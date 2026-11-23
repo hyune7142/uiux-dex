@@ -1,0 +1,29 @@
+<!-- 드로어: 메뉴 버튼을 누르면 옆에서 메뉴 판이 미끄러져 나온다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #phone { left: 190px; top: 24px; width: 260px; height: 352px; overflow: hidden; }
+  #bar { height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 18px; font-weight: 700; }
+  .burger { width: 24px; height: 16px; border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); position: relative; }
+  .burger::after { content: ""; position: absolute; left: 0; right: 0; top: 3.5px; height: 3px; background: var(--ink); }
+  .line { height: 12px; border-radius: 6px; background: var(--plate); margin: 14px 18px 0; }
+  #drawer { position: absolute; left: 0; top: 0; bottom: 0; width: 190px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); padding: 18px 14px; }
+  .m { height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 10px; font-size: 18px; font-weight: 700; }
+  .on { background: var(--accent-soft); color: var(--accent); }
+</style>
+<div id="phone" class="card" data-poster="1.4">
+  <div id="bar"><span class="burger"></span>홈</div>
+  <div class="line" style="width:60%"></div><div class="line"></div><div class="line" style="width:75%"></div><div class="line"></div>
+  <div id="dim" class="dim"></div>
+  <div id="drawer"><p style="font-size:19px;font-weight:800;margin:0 0 12px 12px">메뉴</p><div class="m on">홈</div><div class="m">주문 내역</div><div class="m">설정</div></div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.set("#drawer", { x: -200 }, 0);
+  tl.to("#cur", { x: -98, y: -329, duration: 0.5, ease }, 0.1);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.6);
+  tl.to("#cur", { opacity: 0, duration: 0.2 }, 0.75);
+  tl.to("#dim", { opacity: 1, duration: 0.3 }, 0.7);
+  tl.to("#drawer", { x: 0, duration: 0.45, ease }, 0.7);
+  tl.to("#drawer", { x: -200, duration: 0.35, ease: "power2.in" }, 3.0);
+  tl.to("#dim", { opacity: 0, duration: 0.3 }, 3.05);
+  tl.to("#cur", { x: 0, y: 0, opacity: 0.22, duration: 0.01 }, 3.5);
+</script>

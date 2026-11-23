@@ -1,0 +1,33 @@
+<!-- 캐러셀: 같은 자리에서 여러 장을 넘겨 본다(이전·다음, 몇 번째). data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 30px; width: 420px; height: 340px; padding: 18px; overflow: hidden; }
+  #view { position: absolute; left: 18px; right: 18px; top: 18px; height: 230px; border-radius: 14px; overflow: hidden; background: var(--plate); }
+  #strip { position: absolute; left: 0; top: 0; height: 100%; width: 300%; display: flex; }
+  .slide { width: 384px; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .slide span { width: 220px; height: 150px; border-radius: 14px; background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; }
+  #ctrl { position: absolute; left: 18px; right: 18px; bottom: 22px; display: flex; align-items: center; justify-content: space-between; }
+  .arrow { width: 48px; height: 44px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; }
+  .dots { display: flex; gap: 10px; } .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  #d1 { background: var(--accent); }
+  #d2, #d3 { position: relative; }
+  .on { position: absolute; inset: 0; border-radius: 50%; background: var(--accent); opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div id="view"><div id="strip"><div class="slide"><span>머그컵</span></div><div class="slide"><span>텀블러</span></div><div class="slide"><span>컵받침</span></div></div></div>
+  <div id="ctrl"><span class="arrow">←</span><span class="dots"><i id="d1"></i><i id="d2"><b id="o2" class="on"></b></i><i id="d3"><b id="o3" class="on"></b></i></span><span class="arrow">→</span></div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { x: 162, y: -66, duration: 0.5, ease }, 0.1);
+  tap(0.6);
+  tl.to("#strip", { x: -384, duration: 0.45, ease }, 0.65);
+  tl.to("#d1", { opacity: 0.35, duration: 0.2 }, 0.65); tl.to("#o2", { opacity: 1, duration: 0.2 }, 0.65);
+  tap(1.7);
+  tl.to("#strip", { x: -768, duration: 0.45, ease }, 1.75);
+  tl.to("#o2", { opacity: 0, duration: 0.2 }, 1.75); tl.to("#o3", { opacity: 1, duration: 0.2 }, 1.75);
+  // 처음 장으로 되감기
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.0);
+  tl.to("#strip", { x: 0, duration: 0.5, ease }, 3.2);
+  tl.to("#o3", { opacity: 0, duration: 0.2 }, 3.2); tl.to("#d1", { opacity: 1, duration: 0.2 }, 3.2);
+</script>

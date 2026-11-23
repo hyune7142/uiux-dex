@@ -65,31 +65,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* base 레이어에 두어야 outline-none 같은 유틸리티가 이긴다(레이어 밖 규칙은 유틸리티보다 우선) */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 html {
   /* 상세 창이 스크롤을 막을 때 화면이 옆으로 밀리지 않게 */
   scrollbar-gutter: stable;
-}
-
-/* 카드 → 상세 공유 요소 전환 (term-close: 닫을 때 직접 붙이는 이름) */
-::view-transition-group(.term-morph),
-::view-transition-group(term-close) {
-  animation-duration: 320ms;
-  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-}
-::view-transition {
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
 }

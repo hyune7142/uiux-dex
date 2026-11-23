@@ -1,34 +1,80 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, ViewTransition, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { morph, type MorphParts } from "@/lib/morph";
+
+const REDUCE = "(prefers-reduced-motion: reduce)";
+const cardOf = (slug: string) => document.querySelector<HTMLElement>(`a[data-term="${slug}"]`);
+
+// 창끼리 넘어갈 때(헷갈리는 UI 링크, 그 뒤로 가기)는 카드에서 커지지 않고 내용만 바꾼다
+let lastHiddenAt = 0;
+// 닫는 고스트가 도는 중이면 카드 표시·초점은 고스트가 끝날 때 돌려준다
+let ghosting = false;
+
+const partsOf = (panel: HTMLElement, backdrop: HTMLElement): MorphParts => ({
+  root: panel.querySelector("[data-clip]")!,
+  backdrop,
+  shadow: panel.querySelector("[data-shadow]")!,
+  content: panel.querySelector("[data-content]")!,
+});
+
+/** 창의 복제(고스트)를 카드 자리로 줄인다. 진짜 창은 Next.js가 곧바로 숨겨도 고스트가 이어 보여 준다. */
+function ghostClose(slug: string, el: HTMLElement | null, bd: HTMLElement | null) {
+  if (!el || !bd || ghosting || !el.offsetParent) return;
+  const r = el.getBoundingClientRect();
+  const ghost = document.createElement("div");
+  ghost.className = "fixed inset-0 z-[60] pointer-events-none";
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.inert = true;
+  const bdClone = bd.cloneNode(true) as HTMLElement;
+  const clone = el.cloneNode(true) as HTMLElement;
+  clone.removeAttribute("role");
+  clone.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+  clone.querySelectorAll("[data-term]").forEach((n) => n.removeAttribute("data-term"));
+  Object.assign(clone.style, { position: "fixed", top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px`, margin: "0" });
+  ghost.append(bdClone, clone);
+  document.body.append(ghost);
+  ghosting = true;
+  const card = cardOf(slug);
+  morph(partsOf(clone, bdClone), card, "close", matchMedia(REDUCE).matches).then(() => {
+    ghost.remove();
+    ghosting = false;
+    if (card) {
+      card.style.visibility = "";
+      card.focus();
+    }
+  });
+}
 
 /**
- * 목록에서 연 상세 창. 주소는 /<분류>/<항목>이고 닫으면 뒤로 가기와 같다.
- * 카드와 같은 이름의 ViewTransition으로 카드가 앞으로 나오며 확대된다.
+ * 목록에서 연 상세 창. 주소는 /<분류>/<항목>이고 닫기는 모두 뒤로 가기다.
+ * 열 때: 실제 카드 자리에서 판이 커져 창이 된다. 닫을 때(닫기·Esc·바깥·브라우저 뒤로 가기):
+ * 뒤로 가기 직전에 창의 복제(고스트)를 만들어 카드 자리로 줄인다 — Next.js가 창을 바로 숨겨도 이어진다.
  */
 export function TermModal({ slug, children }: { slug: string; children: ReactNode }) {
   const router = useRouter();
   const panel = useRef<HTMLDivElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
+  // 목록에서 열었으면 닫을 때 카드로 줄이고, 다른 창에서 넘어왔으면 뒤로 가기만 한다(이전 창이 이어받음)
+  const fromList = useRef(true);
+  const close = () => {
+    if (fromList.current) ghostClose(slug, panel.current, backdrop.current);
+    router.back();
+  };
 
-  // 뒤로 가기는 React 전환이 아니라 화면 전환이 없다 → 닫기만 직접 감싸 창이 카드 자리로 줄어들게 한다.
-  // 브라우저 뒤로 가기 버튼은 그대로 즉시 닫힌다.
-  const close = useCallback(() => {
-    const el = panel.current;
-    if (!el || !document.startViewTransition) return router.back();
-    el.style.viewTransitionName = "term-close";
-    let card: HTMLElement | null = null;
-    const vt = document.startViewTransition(async () => {
-      el.style.viewTransitionName = "";
-      router.back();
-      // 창이 숨겨질 때까지 기다린다 (전환 중에는 requestAnimationFrame이 멈추므로 setTimeout)
-      for (let i = 0; i < 60 && el.isConnected && el.offsetParent; i++) await new Promise((r) => setTimeout(r, 16));
-      // 다른 항목 창으로 돌아가는 경우(헷갈리는 UI 링크로 이어 연 경우)는 카드로 줄이지 않는다
-      if (location.pathname === "/") card = document.querySelector<HTMLElement>(`a[data-term="${slug}"]`);
-      if (card) card.style.viewTransitionName = "term-close";
-    });
-    vt.finished.finally(() => card?.style.removeProperty("view-transition-name"));
-  }, [router, slug]);
+  // 그리기 전에 시작해야 첫 프레임이 카드 모양이다
+  useLayoutEffect(() => {
+    const card = cardOf(slug);
+    const swap = performance.now() - lastHiddenAt < 150;
+    fromList.current = !swap;
+    if (card) card.style.visibility = "hidden";
+    if (!swap && panel.current && backdrop.current) {
+      morph(partsOf(panel.current, backdrop.current), card, "open", matchMedia(REDUCE).matches);
+    } else {
+      panel.current?.querySelector("[data-content]")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+    }
+  }, [slug]);
 
   useEffect(() => {
     const page = document.getElementById("page");
@@ -37,32 +83,57 @@ export function TermModal({ slug, children }: { slug: string; children: ReactNod
     panel.current?.querySelector<HTMLElement>("h2")?.focus();
 
     const onKey = (e: KeyboardEvent) => {
-      // 조작 UI 안의 <dialog>에서 누른 Esc는 그 창만 닫는다
-      if (e.key === "Escape" && !(e.target as Element).closest?.("dialog")) close();
+      // 조작 UI 안의 <dialog>·열린 팝오버의 Esc는 그것만 닫는다
+      if (e.key !== "Escape" || (e.target as Element).closest?.("dialog") || document.querySelector(":popover-open")) return;
+      close();
     };
+
+    // 브라우저 뒤로 가기: Next.js가 창을 숨기기 전에 오는 navigate 이벤트에서 고스트를 만든다(없으면 popstate)
+    const toList = (url: string) => new URL(url, location.href).pathname === "/";
+    const onNavigate = (e: Event) => {
+      const n = e as Event & { navigationType?: string; destination?: { url: string } };
+      if (n.navigationType === "traverse" && n.destination && toList(n.destination.url)) ghostClose(slug, panel.current, backdrop.current);
+    };
+    const onPop = () => toList(location.href) && ghostClose(slug, panel.current, backdrop.current);
+    const nav = (window as Window & { navigation?: EventTarget }).navigation;
+
     document.addEventListener("keydown", onKey);
+    nav?.addEventListener("navigate", onNavigate);
+    addEventListener("popstate", onPop, true);
     return () => {
       document.removeEventListener("keydown", onKey);
+      nav?.removeEventListener("navigate", onNavigate);
+      removeEventListener("popstate", onPop, true);
       page?.removeAttribute("inert");
       document.documentElement.style.overflow = "";
-      // 카드는 전환 중 다시 그려지므로 요소 대신 항목으로 찾아 초점을 돌려준다
-      document.querySelector<HTMLElement>(`a[data-term="${slug}"]`)?.focus();
+      lastHiddenAt = performance.now();
+      if (ghosting) return;
+      const card = cardOf(slug);
+      if (card) {
+        card.style.visibility = "";
+        if (location.pathname === "/") card.focus();
+      }
     };
-  }, [close, slug]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- close는 매번 새로 만들어도 같은 일을 한다
+  }, [router, slug]);
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/45 px-3 py-6 sm:px-6 sm:py-12"
-      onClick={(e) => e.target === e.currentTarget && close()}
+      className="fixed inset-0 z-50 overflow-y-auto px-3 py-6 sm:px-6 sm:py-12"
+      onClick={(e) => !panel.current?.contains(e.target as Node) && close()}
     >
-      <ViewTransition name={`term-${slug}`} share="term-morph" default="none">
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`title-${slug}`}
-          ref={panel}
-          className="relative mx-auto max-w-3xl rounded-[20px] bg-surface px-5 pt-6 pb-10 shadow-2xl sm:px-10 sm:pt-10"
-        >
+      <div ref={backdrop} aria-hidden="true" className="fixed inset-0 bg-black/45" />
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`title-${slug}`}
+        className="relative mx-auto max-w-3xl"
+      >
+        <div data-shadow aria-hidden="true" className="absolute inset-0 rounded-[20px] shadow-2xl" />
+        <div data-clip className="relative">
+          <div aria-hidden="true" className="absolute inset-0 rounded-[20px] bg-surface" />
+          <div data-content className="relative px-5 pt-6 pb-10 sm:px-10 sm:pt-10">
           <button
             type="button"
             onClick={close}
@@ -74,8 +145,9 @@ export function TermModal({ slug, children }: { slug: string; children: ReactNod
             </svg>
           </button>
           {children}
+          </div>
         </div>
-      </ViewTransition>
+      </div>
     </div>
   );
 }

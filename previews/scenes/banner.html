@@ -1,0 +1,26 @@
+<!-- 배너: 페이지 위쪽에 붙어 문제가 풀릴 때까지 남는 안내 띠. data-poster = 정지 그림 시각(초) -->
+<style>
+  #page { left: 40px; top: 24px; width: 560px; height: 352px; overflow: hidden; }
+  #nav { height: 50px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid var(--line); }
+  .logo { width: 60px; height: 12px; border-radius: 6px; background: var(--ink); }
+  #inner { height: 58px; display: flex; align-items: center; gap: 14px; margin: 12px 16px 0; padding: 0 16px; border-radius: 12px; border-left: 5px solid var(--accent); background: var(--accent-soft); font-size: 18px; font-weight: 700; }
+  #retry { margin-left: auto; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  #content { padding: 16px 20px; }
+  .line { height: 12px; border-radius: 6px; background: var(--plate); margin-bottom: 14px; }
+</style>
+<div id="page" class="card" data-poster="1.5">
+  <div id="nav"><span class="logo"></span></div>
+  <div id="wrap" style="height:0;overflow:hidden"><div id="inner">오프라인이에요. 연결되면 자동 저장돼요<span id="retry">다시 시도</span></div></div>
+  <div id="content"><div class="line" style="width:40%"></div><div class="line"></div><div class="line" style="width:85%"></div><div class="line"></div><div class="line" style="width:60%"></div></div>
+</div>
+<script>
+  // 배너 자리는 처음부터 있고, 내용을 위로 올려 덮어 두었다가 내려 배너가 끼어드는 모양을 만든다(높이는 움직이지 않음)
+  tl.set("#wrap", { height: 70 }, 0);
+  tl.set("#inner", { opacity: 0, y: -10 }, 0);
+  tl.set("#content", { y: -70 }, 0);
+  tl.to("#content", { y: 0, duration: 0.4, ease }, 0.4);
+  tl.to("#inner", { opacity: 1, y: 0, duration: 0.35, ease }, 0.5);
+  // 연결되면 사라짐
+  tl.to("#inner", { opacity: 0, duration: 0.25 }, 3.1);
+  tl.to("#content", { y: -70, duration: 0.35, ease: "power2.in" }, 3.2);
+</script>

@@ -24,13 +24,16 @@ describe("검색", () => {
   });
 
   it("초성으로 찾는다", () => {
-    expect(find("ㅌㄱ")).toEqual(["toggle"]);
+    expect(find("ㅌㄱ")).toContain("toggle");
+    expect(find("ㅅㅌㄱ")).toEqual(["stagger"]);
+    expect(find("ㄹㄷㅇ")).toEqual(["radio-button"]);
     expect(find("ㅂㅌㅅㅌ")).toEqual(["bottom-sheet"]);
   });
 
   it("다른 항목과 겹치는 말은 둘 다 찾는다", () => {
-    expect(find("dialog").sort()).toEqual(["modal"]);
-    expect(find("알림").sort()).toEqual(["snackbar", "toast"]);
+    expect(find("dialog")).toContain("modal");
+    expect(find("alertdialog")).toEqual(["alert"]);
+    expect(find("알림").sort()).toEqual(["alert", "banner", "snackbar", "toast"]);
   });
 
   it("없는 말은 결과가 없다", () => {

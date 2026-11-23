@@ -7,23 +7,26 @@ const term: Term = {
   category: "components",
   subcategory: "overlay",
   aliases: ["모달 창", "모달 다이얼로그", "다이얼로그", "대화 상자", "modal", "dialog", "modal dialog", "확인 창"],
-  tagline: "가운데 떠서 뒤 화면을 막고 먼저 답하게 하는 창",
-  summary: "화면 가운데 떠서 뒤 화면을 막는 대화 창. 닫거나 답하기 전에는 뒤의 내용을 조작할 수 없다.",
+  tagline: "뒤 화면을 막고 먼저 답하게 하는 다이얼로그",
+  summary:
+    "뒤 화면을 막는 다이얼로그(모달 다이얼로그). 창을 닫거나 답하기 전에는 뒤의 내용을 조작할 수 없다. 흔히 화면 가운데 뜨지만, '모달'은 위치가 아니라 뒤를 막는다는 성질을 말한다.",
   usage: [
     "삭제 확인처럼 하던 일을 멈추고 먼저 답해야 할 때.",
     "짧은 입력(이름 바꾸기 등)을 지금 화면을 떠나지 않고 받을 때.",
     "흐름을 끊으므로 꼭 멈춰야 할 때만 쓴다. 알리기만 하면 되는 일에는 쓰지 않는다.",
   ],
   confusables: [
-    { slug: "bottom-sheet", diff: "모달은 가운데서 뜨고, 바텀시트는 아래에서 올라온다. 바텀시트도 뒤를 막으면 모달의 한 형태다." },
-    { term: "팝업", diff: "'팝업'은 새 브라우저 창부터 작은 겹침 창까지 뭉뚱그린 말이다. 뒤를 막는 창이면 모달이라고 부른다." },
-    { term: "팝오버", diff: "팝오버는 누른 요소 옆에 붙어 뜨고 뒤를 막지 않는다." },
+    { slug: "bottom-sheet", diff: "가운데 모달 다이얼로그와 달리 바텀시트는 아래에서 올라온다. 바텀시트도 뒤를 막으면 모달(모달 바텀시트)이다." },
+    { slug: "popup", diff: "'팝업'은 새 브라우저 창부터 작은 겹침 창까지 뭉뚱그린 말이다. 뒤를 막는 창이면 모달이라고 부른다." },
+    { slug: "popover", diff: "팝오버는 누른 요소 옆에 붙어 뜨고 뒤를 막지 않는다." },
+    { slug: "alert", diff: "알럿은 경고·확인 전용 모달이라 바깥을 눌러도 닫히지 않는다. 모달은 입력 등 더 넓은 용도." },
+    { slug: "dialog", diff: "모달은 다이얼로그의 한 성질이다. 정확한 이름은 '모달 다이얼로그'이고, 뒤를 막지 않는 모달리스 다이얼로그도 있다." },
   ],
   prompts: {
     ko: "메모 삭제 버튼을 누르면 '메모를 삭제할까요?' 모달을 띄워 줘. 뒤 화면은 어둡게 막고, <dialog>를 showModal()로 열어 Esc로 닫히게, 닫히면 삭제 버튼으로 초점이 돌아가게 해 줘.",
     en: "When 'Delete note' is pressed, open a 'Delete this note?' modal. Dim and block the page behind it, open a <dialog> with showModal() so Esc closes it, and return focus to the delete button afterwards.",
     wrong: [
-      { text: "팝업 띄워 줘", why: "새 창, 모달, 툴팁 중 무엇이 나올지 모른다. 가운데서 뒤를 막는 창이면 모달이라고 말한다." },
+      { text: "팝업 띄워 줘", slug: "popup", why: "새 창, 모달, 툴팁 중 무엇이 나올지 모른다. 가운데서 뒤를 막는 창이면 모달이라고 말한다." },
       { text: "아래에서 확인 창 띄워 줘", slug: "bottom-sheet", why: "바텀시트가 나온다. 가운데서 묻는 창이면 모달이라고 말한다." },
     ],
   },

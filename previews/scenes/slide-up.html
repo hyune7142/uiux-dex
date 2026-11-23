@@ -1,0 +1,22 @@
+<!-- 슬라이드 업: 투명도는 그대로, 영역 아래 밖에서 제자리까지 밀려 올라온다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #frame { left: 140px; top: 24px; width: 360px; height: 352px; overflow: hidden; }
+  .line { height: 12px; border-radius: 6px; background: var(--plate); margin: 0 24px 14px; }
+  #panel { position: absolute; left: 0; right: 0; bottom: 0; height: 190px; border-radius: 22px 22px 0 0; background: var(--plate); box-shadow: 0 0 0 1px var(--line); padding: 14px 24px; }
+  .handle { width: 44px; height: 6px; border-radius: 3px; background: var(--ink-muted); margin: 0 auto 18px; }
+  #arrow { position: absolute; left: 40px; bottom: 60px; font-size: 30px; font-weight: 800; color: var(--accent); opacity: 0; }
+</style>
+<div id="frame" class="card" data-poster="1.6">
+  <div style="height:34px"></div>
+  <div class="line" style="width:55%"></div><div class="line"></div><div class="line" style="width:75%"></div>
+  <span id="arrow">↑</span>
+  <div id="panel"><div class="handle"></div><p class="label">하단 패널</p></div>
+</div>
+<script>
+  tl.set("#panel", { y: 200 }, 0);
+  tl.to("#arrow", { opacity: 1, duration: 0.2 }, 0.3);
+  tl.to("#panel", { y: 0, duration: 0.6, ease }, 0.4);
+  tl.to("#arrow", { opacity: 0, duration: 0.2 }, 1.0);
+  // 닫을 때는 반대로(슬라이드 다운)
+  tl.to("#panel", { y: 200, duration: 0.4, ease: "power2.in" }, 3.2);
+</script>

@@ -12,6 +12,8 @@ export const categories: Category[] = [
       { slug: "navigation", nameKo: "탐색", nameEn: "Navigation" },
       { slug: "feedback", nameKo: "피드백", nameEn: "Feedback" },
       { slug: "overlay", nameKo: "겹침 창", nameEn: "Overlay" },
+      // 여러 콘텐츠를 보여 주는 위젯(캐러셀 등)
+      { slug: "content", nameKo: "콘텐츠", nameEn: "Content" },
     ],
   },
   {

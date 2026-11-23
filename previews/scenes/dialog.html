@@ -1,0 +1,40 @@
+<!-- 다이얼로그: 같은 창이 모달(뒤가 어두워지고 막힘)과 모달리스(뒤가 그대로, 눌림)로 번갈아 뜬다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #page { left: 40px; top: 24px; width: 560px; height: 352px; overflow: hidden; }
+  .line { height: 12px; border-radius: 6px; background: var(--plate); margin: 0 28px 14px; }
+  #bg { position: absolute; left: 28px; bottom: 28px; height: 46px; padding: 0 18px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); display: flex; align-items: center; font-size: 18px; font-weight: 700; background: var(--surface); }
+  #win { position: absolute; left: 0; top: 0; width: 240px; height: 150px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 12px 30px rgb(0 0 0 / 0.18); padding: 18px; opacity: 0; }
+  .t { font-size: 20px; font-weight: 800; }
+  .field { height: 40px; border-radius: 10px; box-shadow: 0 0 0 1px var(--line); margin-top: 14px; }
+  .tag { position: absolute; top: 16px; right: 20px; padding: 4px 12px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 800; opacity: 0; }
+  #no { position: absolute; left: 200px; bottom: 34px; padding: 6px 12px; border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 18px; font-weight: 800; opacity: 0; }
+</style>
+<div id="page" class="card" data-poster="1.2">
+  <div style="height:34px"></div>
+  <div class="line" style="width:40%"></div><div class="line"></div><div class="line" style="width:80%"></div><div class="line" style="width:60%"></div>
+  <span id="bg">뒤 화면 버튼</span>
+  <div id="dim" class="dim"></div>
+  <span id="no">✕ 눌리지 않음</span>
+  <div id="win"><p class="t">찾기</p><div class="field"></div></div>
+  <span id="tagM" class="tag">모달</span><span id="tagL" class="tag">모달리스</span>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  // ① 모달: 가운데, 뒤가 어두워지고 뒤 버튼이 눌리지 않는다
+  tl.set("#win", { x: 160, y: 100 }, 0);
+  tl.to(["#dim", "#tagM"], { opacity: 1, duration: 0.3 }, 0.2);
+  tl.fromTo("#win", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.3, ease }, 0.2);
+  tl.to("#cur", { x: -170, y: -58, duration: 0.45, ease }, 0.6);
+  tap(1.05);
+  tl.to("#no", { opacity: 1, duration: 0.15 }, 1.1);
+  tl.to(["#win", "#dim", "#tagM", "#no"], { opacity: 0, duration: 0.25 }, 1.6);
+  // ② 모달리스: 구석, 뒤가 그대로이고 뒤 버튼이 눌린다
+  tl.set("#win", { x: 300, y: 180 }, 1.9);
+  tl.to("#tagL", { opacity: 1, duration: 0.3 }, 1.9);
+  tl.fromTo("#win", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.3, ease }, 1.9);
+  tap(2.4);
+  tl.fromTo("#bg", { scale: 1 }, { scale: 0.94, duration: 0.1, yoyo: true, repeat: 1, immediateRender: false }, 2.4);
+  tl.to(["#win", "#tagL"], { opacity: 0, duration: 0.25 }, 3.3);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.4, ease: "power2.in" }, 3.4);
+</script>

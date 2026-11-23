@@ -12,7 +12,11 @@ export function termMarkdown(t: Term, origin: string) {
 다른 이름: ${t.aliases.join(", ")}
 
 ${t.tagline}. ${t.summary}
-
+${t.kinds ? `\n${t.kinds.parent}\n${list(t.kinds.children.map((k) => `${k.name}: ${k.note}`))}\n` : ""}${
+  t.table
+    ? `\n| ${t.table.head.join(" | ")} |\n|${t.table.head.map(() => "---").join("|")}|\n${t.table.rows.map((r) => `| ${r.join(" | ")} |`).join("\n")}\n`
+    : ""
+}
 ## 용도
 ${list(t.usage)}
 

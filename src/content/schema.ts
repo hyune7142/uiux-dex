@@ -15,6 +15,17 @@ export const termSchema = z
     // 나란히 비교할 때 쓰는 핵심 한마디
     tagline: z.string().trim().min(1).max(40),
     summary: text,
+    // 선택: 상위-하위 관계 도식 (예: 다이얼로그 ⊃ 모달 / 모달리스)
+    kinds: z
+      .object({ parent: text, children: z.array(z.object({ name: text, note: text }).strict()).min(2) })
+      .strict()
+      .optional(),
+    // 선택: 한눈에 비교하는 표 (첫 칸은 구분 이름)
+    table: z
+      .object({ head: z.array(text).min(2), rows: z.array(z.array(text)).min(1) })
+      .strict()
+      .refine((t) => t.rows.every((r) => r.length === t.head.length), "표의 칸 수가 머리줄과 다름")
+      .optional(),
     usage: z.array(text).min(1),
     // 헷갈릴 수 있는 UI: 사전에 있는 항목은 slug로 연결(양방향 필수), 아직 없는 항목만 term(이름)으로 적는다
     confusables: z

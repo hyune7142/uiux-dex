@@ -74,6 +74,50 @@ export function TermDetail({
       <p className="mt-1 font-medium text-ink-muted">{t.nameEn}</p>
       <p className="mt-4 text-[17px]">{t.summary}</p>
 
+      {t.kinds && (
+        <figure className="mt-5 rounded-xl border border-line p-4">
+          <figcaption className="font-bold">{t.kinds.parent}</figcaption>
+          <ul className="mt-3 grid gap-2 border-l-2 border-line pl-4 sm:grid-cols-2">
+            {t.kinds.children.map((k) => (
+              <li key={k.name} className="rounded-lg bg-plate px-3 py-2">
+                <p className="font-semibold">⊂ {k.name}</p>
+                <p className="text-sm text-ink-muted">{k.note}</p>
+              </li>
+            ))}
+          </ul>
+        </figure>
+      )}
+
+      {t.table && (
+        <div className="mt-5 overflow-x-auto rounded-xl border border-line">
+          <table className="w-full min-w-[480px] text-left text-sm">
+            <thead className="bg-plate">
+              <tr>
+                {t.table.head.map((h) => (
+                  <th key={h} scope="col" className="px-3 py-2 font-bold">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {t.table.rows.map(([label, ...cells]) => (
+                <tr key={label} className="border-t border-line">
+                  <th scope="row" className="px-3 py-2 font-semibold whitespace-nowrap">
+                    {label}
+                  </th>
+                  {cells.map((c, i) => (
+                    <td key={i} className="px-3 py-2">
+                      {withCode(c)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       <Section id={`${t.slug}-try`} title="직접 해 보기" H={H}>
         <div className="rounded-[14px] bg-plate p-4 sm:p-6">
           <Demo />

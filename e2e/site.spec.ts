@@ -11,7 +11,8 @@ test.afterEach(async ({ page }) => {
   expect((page as Page & { errors?: string[] }).errors).toEqual([]);
 });
 
-const card = (page: Page, slug: string) => page.locator(`a[data-term="${slug}"]`);
+const card = (page: Page, slug: string) =>
+  page.locator(`a[data-term="${slug}"]`);
 const dialog = (page: Page) => page.locator('[role="dialog"]:visible');
 
 test("카드 → 확대 상세 → Esc로 닫고 카드로 초점 복귀", async ({ page }) => {
@@ -19,14 +20,18 @@ test("카드 → 확대 상세 → Esc로 닫고 카드로 초점 복귀", async
   await card(page, "toggle").click();
   await expect(page).toHaveURL("/components/toggle");
   await expect(dialog(page)).toBeVisible();
-  await expect(dialog(page).getByRole("heading", { name: "토글", exact: true })).toBeFocused();
+  await expect(
+    dialog(page).getByRole("heading", { name: "토글", exact: true }),
+  ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL("/");
   await expect(dialog(page)).toHaveCount(0);
   await expect(card(page, "toggle")).toBeFocused();
 });
 
-test("닫기 버튼과 바깥 누르기, 브라우저 뒤로 가기로 닫힌다", async ({ page }) => {
+test("닫기 버튼과 바깥 누르기, 브라우저 뒤로 가기로 닫힌다", async ({
+  page,
+}) => {
   await page.goto("/");
   await card(page, "hero").click();
   await dialog(page).getByRole("button", { name: "닫기" }).click();
@@ -45,7 +50,9 @@ test("닫기 버튼과 바깥 누르기, 브라우저 뒤로 가기로 닫힌다
 
 test("주소로 바로 들어오면 전체 페이지 상세", async ({ page }) => {
   await page.goto("/components/bottom-sheet");
-  await expect(page.getByRole("heading", { level: 1, name: "바텀시트" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "바텀시트" }),
+  ).toBeVisible();
   await expect(dialog(page)).toHaveCount(0);
   await expect(page).toHaveTitle(/바텀시트/);
 });
@@ -68,23 +75,26 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await search.fill("아래서 올라오는");
   await expect(card(page, "bottom-sheet")).toBeVisible();
 
-  await search.fill("ㅌㄱ");
+  await search.fill("ㅊㅋㅂㅅ");
   await expect(cards).toHaveCount(1);
-  await expect(card(page, "toggle")).toBeVisible();
+  await expect(card(page, "checkbox")).toBeVisible();
 
   await search.fill("없는말없는말");
   await expect(page.getByText("에 맞는 용어가 없어요")).toBeVisible();
   await page.getByRole("button", { name: "검색 지우기" }).click();
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(21);
 });
 
 test("큰 분류로 거르기", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /^모션/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(1);
-  await expect(page.getByRole("button", { name: /^모션/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("a[data-term]")).toHaveCount(4);
+  await expect(page.getByRole("button", { name: /^모션/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.getByRole("button", { name: /^전체/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(8);
+  await expect(page.locator("a[data-term]")).toHaveCount(21);
 });
 
 test("키보드만으로 열고 조작 UI를 쓴다", async ({ page }) => {
@@ -92,6 +102,10 @@ test("키보드만으로 열고 조작 UI를 쓴다", async ({ page }) => {
   await card(page, "toggle").focus();
   await page.keyboard.press("Enter");
   await expect(dialog(page)).toBeVisible();
+  // 창이 열리며 제목으로 초점이 간 뒤에 조작한다
+  await expect(
+    dialog(page).getByRole("heading", { name: "토글", exact: true }),
+  ).toBeFocused();
   const sw = dialog(page).getByRole("switch", { name: "푸시 알림" });
   await expect(sw).toHaveAttribute("aria-checked", "true");
   await sw.focus();
@@ -102,26 +116,45 @@ test("키보드만으로 열고 조작 UI를 쓴다", async ({ page }) => {
 test("체크박스: 하위 일부만 고르면 전체 동의가 중간 상태", async ({ page }) => {
   await page.goto("/components/checkbox");
   const all = page.getByRole("checkbox", { name: "전체 동의" });
-  expect(await all.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(true);
+  expect(await all.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(
+    true,
+  );
   await all.focus();
   await page.keyboard.press("Space");
   await expect(all).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: "마케팅 수신 (선택)" })).toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: "마케팅 수신 (선택)" }),
+  ).toBeChecked();
   await page.getByRole("checkbox", { name: "이용약관 (필수)" }).uncheck();
-  expect(await all.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(true);
+  expect(await all.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(
+    true,
+  );
 });
 
-test("헷갈릴 수 있는 UI: 체크박스를 별개로 보여 주고 그 항목으로 이어 간다", async ({ page }) => {
+test("헷갈릴 수 있는 UI: 체크박스를 별개로 보여 주고 그 항목으로 이어 간다", async ({
+  page,
+}) => {
   await page.goto("/");
   await card(page, "toggle").click();
-  const section = dialog(page).getByRole("region", { name: "헷갈릴 수 있는 UI" });
+  const section = dialog(page).getByRole("region", {
+    name: "헷갈릴 수 있는 UI",
+  });
   await expect(section.getByText("체크박스", { exact: true })).toBeVisible();
-  await expect(section.getByText("누르는 즉시 켜짐·꺼짐이 적용되는 스위치")).toBeVisible();
+  await expect(
+    section.getByText("누르는 즉시 켜짐·꺼짐이 적용되는 스위치").first(),
+  ).toBeVisible();
+  await expect(
+    section.getByText("여러 개를 고른 뒤 저장·제출로 확정하는 선택"),
+  ).toBeVisible();
   await section.getByRole("link", { name: "체크박스 자세히 보기 →" }).click();
   await expect(page).toHaveURL("/components/checkbox");
-  await expect(dialog(page).getByRole("heading", { name: "체크박스", exact: true })).toBeVisible();
+  await expect(
+    dialog(page).getByRole("heading", { name: "체크박스", exact: true }),
+  ).toBeVisible();
   // 체크박스 쪽에도 토글로 되돌아가는 연결이 있다
-  await expect(dialog(page).getByRole("link", { name: "토글 자세히 보기 →" })).toBeVisible();
+  await expect(
+    dialog(page).getByRole("link", { name: "토글 자세히 보기 →" }),
+  ).toBeVisible();
 });
 
 test("조작 UI의 바텀시트는 Esc로 그 창만 닫힌다", async ({ page }) => {
@@ -133,7 +166,9 @@ test("조작 UI의 바텀시트는 Esc로 그 창만 닫힌다", async ({ page }
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
   await expect(page).toHaveURL("/components/bottom-sheet");
-  await expect(dialog(page).getByRole("button", { name: "공유" })).toBeFocused();
+  await expect(
+    dialog(page).getByRole("button", { name: "공유" }),
+  ).toBeFocused();
 });
 
 test("바텀시트는 손잡이를 끌어내리면 닫힌다", async ({ page }) => {
@@ -171,14 +206,21 @@ test("AI 문장 복사 → 복사됨", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/components/toggle");
   await page.getByRole("button", { name: "English 문장 복사" }).click();
-  await expect(page.getByRole("button", { name: "English 문장 복사" })).toHaveText("복사됨");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("role=\"switch\"");
+  await expect(
+    page.getByRole("button", { name: "English 문장 복사" }),
+  ).toHaveText("복사됨");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    'role="switch"',
+  );
 });
 
-test("모드 전환: 시스템 설정을 따르고, 고른 모드는 새로고침해도 깜빡임 없이 유지", async ({ page }) => {
+test("모드 전환: 시스템 설정을 따르고, 고른 모드는 새로고침해도 깜빡임 없이 유지", async ({
+  page,
+}) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  const theme = () =>
+    page.evaluate(() => document.documentElement.dataset.theme);
   expect(await theme()).toBe("dark");
   await page.getByRole("button", { name: "다크 모드" }).click();
   expect(await theme()).toBe("light");
@@ -186,7 +228,10 @@ test("모드 전환: 시스템 설정을 따르고, 고른 모드는 새로고�
   await page.goto("/", { waitUntil: "commit" });
   await page.waitForFunction(() => document.body !== null);
   expect(await theme()).toBe("light");
-  await expect(page.getByRole("button", { name: "다크 모드" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "다크 모드" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
 });
 
 test("움직임 줄이기면 영상 대신 정지 그림", async ({ page }) => {
@@ -200,16 +245,28 @@ test("미리보기 영상은 화면에 보일 때만 재생", async ({ page }) =
   await page.setViewportSize({ width: 1440, height: 700 });
   await page.goto("/");
   const playing = (slug: string) =>
-    page.locator(`a[data-term="${slug}"] video`).evaluate((v: HTMLVideoElement) => !v.paused);
+    page
+      .locator(`a[data-term="${slug}"] video`)
+      .evaluate((v: HTMLVideoElement) => !v.paused);
   await expect.poll(() => playing("toggle")).toBe(true);
   await expect.poll(() => playing("fade-up")).toBe(false);
 });
 
-for (const path of ["/", "/components/toggle", "/components/snackbar"]) {
+for (const path of [
+  "/",
+  "/components/toggle",
+  "/components/snackbar",
+  "/components/carousel",
+  "/layout-patterns/header",
+]) {
   test(`390 폭 가로 넘침 없음: ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
   });
 }
 
@@ -224,10 +281,168 @@ test("AI가 읽는 형태: llms.txt와 항목 마크다운", async ({ request })
 
 test("핵심 구조 요점은 기본으로 접혀 있고 눌러서 펼친다", async ({ page }) => {
   await page.goto("/components/toggle");
-  const details = page.locator("details").filter({ has: page.getByRole("heading", { name: "핵심 구조 요점" }) });
+  const details = page
+    .locator("details")
+    .filter({ has: page.getByRole("heading", { name: "핵심 구조 요점" }) });
   await expect(details).not.toHaveAttribute("open", /.*/);
   await expect(details.getByText("접근성 속성")).toBeHidden();
   await details.locator("summary").click();
   await expect(details).toHaveAttribute("open", /.*/);
   await expect(details.getByText("접근성 속성")).toBeVisible();
 });
+
+test("라디오 버튼: 화살표 키로 옮기면 바로 하나만 선택", async ({ page }) => {
+  await page.goto("/components/radio-button");
+  const standard = page.getByRole("radio", { name: /일반 배송/ });
+  await standard.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("radio", { name: /빠른 배송/ })).toBeChecked();
+  await expect(standard).not.toBeChecked();
+});
+
+test("세그먼트 컨트롤: 고르는 즉시 정렬이 바뀐다", async ({ page }) => {
+  await page.goto("/components/segmented-control");
+  await page.getByText("가격순", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "가격순" })).toBeChecked();
+  await expect(
+    page
+      .getByRole("list", { name: "정렬된 상품" })
+      .getByRole("listitem")
+      .first(),
+  ).toContainText("컵받침");
+});
+
+test("알럿: 취소에 초점, 바깥을 눌러도 닫히지 않고 Esc는 취소", async ({
+  page,
+}) => {
+  await page.goto("/components/alert");
+  await page.getByRole("button", { name: "계정 삭제" }).click();
+  const alert = page.getByRole("alertdialog", { name: "계정을 삭제할까요?" });
+  await expect(alert).toBeVisible();
+  await expect(alert.getByRole("button", { name: "취소" })).toBeFocused();
+  await page.mouse.click(5, 5);
+  await expect(alert).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(alert).toBeHidden();
+  await expect(page.getByText("취소했어요")).toBeVisible();
+});
+
+test("팝오버: 버튼 아래에 열리고 Esc는 팝오버만 닫는다", async ({ page }) => {
+  await page.goto("/");
+  await card(page, "popover").click();
+  const trigger = dialog(page).getByRole("button", { name: "보기 설정" });
+  const pop = page.getByRole("dialog", { name: "보기 설정" });
+  // 카드가 커지는 전환(320ms) 중에는 누르기가 창에 닿지 않으므로 열릴 때까지 다시 누른다
+  await expect(async () => {
+    if (!(await pop.isVisible())) await trigger.click();
+    await expect(pop).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const [t, p] = [await trigger.boundingBox(), await pop.boundingBox()];
+  expect(p!.y).toBeGreaterThan(t!.y + t!.height - 1);
+  await page.keyboard.press("Escape");
+  await expect(pop).toBeHidden();
+  await expect(page).toHaveURL("/components/popover");
+});
+
+test("드로어: 메뉴를 고르면 닫히고 지금 페이지가 표시된다", async ({
+  page,
+}) => {
+  await page.goto("/components/drawer");
+  await page.getByRole("button", { name: "메뉴" }).click();
+  const nav = page.getByRole("navigation", { name: "주요 메뉴" });
+  await expect(nav).toBeVisible();
+  await nav.getByRole("link", { name: "설정" }).click();
+  await expect(nav).toBeHidden();
+  await page.getByRole("button", { name: "메뉴" }).click();
+  await expect(nav.getByRole("link", { name: "설정" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});
+
+test("캐러셀: 다음 버튼으로 넘기고 몇 번째인지 알린다", async ({ page }) => {
+  await page.goto("/components/carousel");
+  const carousel = page.getByRole("region", { name: "상품 사진" });
+  await expect(carousel.getByRole("group", { name: "1 / 3" })).toBeVisible();
+  await carousel.getByRole("button", { name: "다음 사진" }).click();
+  await expect(carousel.getByRole("group", { name: "2 / 3" })).toBeVisible();
+  await expect(carousel.getByRole("group", { name: "1 / 3" })).toBeHidden();
+});
+
+test("헷갈리는 UI 연결: 새 항목과 기존 항목이 서로 이어진다", async ({
+  page,
+}) => {
+  for (const [from, to] of [
+    ["/layout-patterns/hero", "헤더"],
+    ["/layout-patterns/header", "히어로"],
+    ["/motion/fade-up", "스태거"],
+    ["/components/toast", "배너"],
+    ["/components/modal", "다이얼로그"],
+  ]) {
+    await page.goto(from);
+    const section = page.getByRole("region", { name: "헷갈릴 수 있는 UI" });
+    await expect(
+      section.getByRole("link", { name: `${to} 자세히 보기 →` }),
+    ).toBeVisible();
+    await expect(section.getByText("사전에 곧 추가돼요")).toHaveCount(
+      from.includes("header") ? 1 : 0,
+    );
+  }
+});
+
+for (const width of [1440, 390]) {
+  test(`다이얼로그 ${width}: 모달이면 뒤 화면 버튼이 눌리지 않고, 모달리스면 눌리며 창이 안내를 가리지 않는다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/components/dialog");
+    // 상위-하위 도식과 비교표
+    await expect(
+      page.getByRole("figure").getByText("모달리스(비모달) 다이얼로그"),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("table").getByRole("rowheader", { name: "접근성" }),
+    ).toBeVisible();
+
+    const back = page.getByRole("button", { name: /뒤 화면 버튼/ });
+    const win = page.getByRole("dialog", { name: "찾기" });
+    const box = (await back.boundingBox())!;
+
+    const note = page.locator("[data-note]");
+    // 창이 안내 문구·뒤 화면 버튼을 가리지 않는다
+    const apart = async () => {
+      const [a, b2, c] = [
+        (await win.boundingBox())!,
+        (await note.boundingBox())!,
+        (await back.boundingBox())!,
+      ];
+      for (const o of [b2, c])
+        expect(
+          a.x >= o.x + o.width ||
+            o.x >= a.x + a.width ||
+            a.y >= o.y + o.height ||
+            o.y >= a.y + a.height,
+        ).toBe(true);
+    };
+
+    await page.getByRole("button", { name: "모달로 열기" }).click();
+    await expect(win).toBeVisible();
+    await apart();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(back).toContainText("0번 눌림");
+    await page.keyboard.press("Escape");
+    await expect(win).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "모달로 열기" }),
+    ).toBeFocused();
+
+    await page.getByRole("button", { name: "모달리스로 열기" }).click();
+    await expect(win).toBeVisible();
+    await apart();
+    await back.click();
+    await expect(back).toContainText("1번 눌림");
+    await expect(win).toBeVisible();
+    await win.getByRole("textbox").press("Escape");
+    await expect(win).toBeHidden();
+  });
+}

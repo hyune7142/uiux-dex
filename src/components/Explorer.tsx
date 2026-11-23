@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useDeferredValue, useState, ViewTransition } from "react";
+import { useDeferredValue, useState } from "react";
 import type { Category, Term } from "@/content/schema";
 import { matches } from "@/lib/search";
 import { PreviewVideo } from "./PreviewVideo";
@@ -13,7 +12,6 @@ export function Explorer({ terms, categories }: { terms: CardTerm[]; categories:
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string | null>(null);
   const q = useDeferredValue(query);
-  const pathname = usePathname();
 
   const found = terms.filter((t) => matches(t, q));
   const shown = found.filter((t) => !filter || t.category === filter);
@@ -117,14 +115,7 @@ export function Explorer({ terms, categories }: { terms: CardTerm[]; categories:
                 );
                 return (
                   <li key={t.slug}>
-                    {/* 열린 항목의 카드는 이름을 내려놓아 상세 창과 짝을 이뤄 확대된다 */}
-                    {pathname === href ? (
-                      card
-                    ) : (
-                      <ViewTransition name={`term-${t.slug}`} share="term-morph" default="none">
-                        {card}
-                      </ViewTransition>
-                    )}
+                    {card}
                   </li>
                 );
               })}

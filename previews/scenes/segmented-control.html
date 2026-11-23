@@ -1,0 +1,31 @@
+<!-- 세그먼트 컨트롤: 붙은 버튼 중 하나를 고르면 바로 정렬이 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 120px; top: 50px; width: 400px; height: 300px; padding: 22px; }
+  #track { position: relative; display: flex; height: 54px; border-radius: 14px; background: var(--plate); padding: 5px; }
+  #pill { position: absolute; top: 5px; left: 5px; width: 118px; height: 44px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+  .seg { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; color: var(--ink-muted); }
+  .item { position: absolute; left: 22px; right: 22px; height: 52px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); font-size: 19px; font-weight: 600; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div id="track"><div id="pill"></div><span class="seg">최신순</span><span class="seg">인기순</span><span class="seg">가격순</span></div>
+  <div id="a" class="item" style="top:96px">텀블러<span class="muted">18,000원</span></div>
+  <div id="b" class="item" style="top:148px">컵받침<span class="muted">3,000원</span></div>
+  <div id="c" class="item" style="top:200px">머그컵<span class="muted">9,000원</span></div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  // 가격순 → 행 순서가 바뀐다 (컵받침, 머그컵, 텀블러)
+  tl.to("#cur", { x: 136, y: -302, duration: 0.5, ease }, 0.1);
+  tap(0.6);
+  tl.to("#pill", { x: 252, duration: 0.3, ease }, 0.65);
+  tl.to("#b", { y: -52, duration: 0.35, ease }, 0.75);
+  tl.to("#c", { y: -52, duration: 0.35, ease }, 0.75);
+  tl.to("#a", { y: 104, duration: 0.35, ease }, 0.75);
+  // 최신순으로 되돌림
+  tl.to("#cur", { x: -116, duration: 0.45, ease }, 2.2);
+  tap(2.65);
+  tl.to("#pill", { x: 0, duration: 0.3, ease }, 2.7);
+  tl.to(["#a", "#b", "#c"], { y: 0, duration: 0.35, ease }, 2.8);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.3);
+</script>

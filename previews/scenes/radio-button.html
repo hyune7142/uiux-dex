@@ -1,0 +1,24 @@
+<!-- 라디오 버튼: 하나를 고르면 앞서 고른 것은 풀린다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 50px; width: 340px; height: 300px; padding: 26px; }
+  .opt { display: flex; align-items: center; gap: 16px; height: 70px; font-size: 21px; font-weight: 700; }
+  .ring { position: relative; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink-muted); }
+  .dot { position: absolute; inset: 5px; border-radius: 50%; background: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="1.4">
+  <p class="muted" style="font-size:16px;font-weight:700;margin-bottom:6px">배송 방법</p>
+  <div class="opt"><div class="ring"><div id="d1" class="dot"></div></div>일반 배송</div>
+  <div class="opt"><div class="ring"><div id="d2" class="dot" style="opacity:0"></div></div>빠른 배송</div>
+  <div class="opt"><div class="ring"><div id="d3" class="dot" style="opacity:0"></div></div>매장 픽업</div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  const pick = (on, off, at) => { tl.fromTo(on, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.2, ease }, at); tl.to(off, { opacity: 0, duration: 0.15 }, at); };
+  tl.to("#cur", { x: -129, y: -149, duration: 0.5, ease }, 0.1);
+  tap(0.6); pick("#d2", "#d1", 0.65);
+  tl.to("#cur", { y: -79, duration: 0.4, ease }, 1.7);
+  tap(2.1); pick("#d3", "#d2", 2.15);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.0);
+  pick("#d1", "#d3", 3.4);
+</script>

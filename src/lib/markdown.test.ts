@@ -18,4 +18,10 @@ describe("AI가 읽는 형태", () => {
     expect(md).toContain(t.prompts.en);
     expect(md).toContain(t.sources[0].url);
   });
+
+  it("종류 도식과 비교표가 있는 항목은 마크다운에도 넣는다", () => {
+    const md = termMarkdown(terms.find((t) => t.slug === "dialog")!, "https://example.com");
+    expect(md).toContain("모달리스(비모달) 다이얼로그:");
+    expect(md).toContain("| 구분 | 모달 다이얼로그 | 모달리스 다이얼로그 |");
+  });
 });
