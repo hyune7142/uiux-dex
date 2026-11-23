@@ -10,21 +10,27 @@ describe("검색", () => {
   });
 
   it("한글 이름으로 찾는다", () => {
-    expect(find("토글")).toEqual(["toggle-vs-checkbox"]);
+    expect(find("토글")).toEqual(["toggle"]);
+    expect(find("체크박스")).toEqual(["checkbox"]);
   });
 
   it("영문은 대소문자·공백·하이픈을 가리지 않는다", () => {
-    expect(find("Bottom-Sheet")).toEqual(["modal-vs-bottom-sheet"]);
-    expect(find("bottomsheet")).toEqual(["modal-vs-bottom-sheet"]);
+    expect(find("Bottom-Sheet")).toEqual(["bottom-sheet"]);
+    expect(find("bottomsheet")).toEqual(["bottom-sheet"]);
   });
 
   it("풀어 쓴 별칭으로 찾는다", () => {
-    expect(find("아래서 올라오는")).toContain("modal-vs-bottom-sheet");
+    expect(find("아래서 올라오는")).toContain("bottom-sheet");
   });
 
   it("초성으로 찾는다", () => {
-    expect(find("ㅌㄱ")).toEqual(["toggle-vs-checkbox"]);
-    expect(find("ㅂㅌㅅㅌ")).toEqual(["modal-vs-bottom-sheet"]);
+    expect(find("ㅌㄱ")).toEqual(["toggle"]);
+    expect(find("ㅂㅌㅅㅌ")).toEqual(["bottom-sheet"]);
+  });
+
+  it("다른 항목과 겹치는 말은 둘 다 찾는다", () => {
+    expect(find("dialog").sort()).toEqual(["modal"]);
+    expect(find("알림").sort()).toEqual(["snackbar", "toast"]);
   });
 
   it("없는 말은 결과가 없다", () => {

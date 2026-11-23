@@ -29,7 +29,8 @@ npm run typecheck        # 타입 검사
 
 ## 항목 추가
 
-1. `src/content/terms/<slug>.ts` (형식은 `src/content/schema.ts`) → `src/content/index.ts`에 한 줄
+1. `src/content/terms/<slug>.ts` (형식은 `src/content/schema.ts`, 항목 하나 = 용어 하나) → `src/content/index.ts`에 한 줄
+   헷갈리는 항목을 slug로 연결하면 상대 항목에도 되돌아가는 연결을 넣어야 빌드가 통과한다
 2. 조작 UI `src/demos/<Name>.tsx` → `src/demos/index.ts`에 한 줄
 3. 미리보기 장면 `previews/scenes/<slug>.html` → `npm run previews -- <slug>`
 

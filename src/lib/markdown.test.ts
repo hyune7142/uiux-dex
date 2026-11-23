@@ -12,7 +12,7 @@ describe("AI가 읽는 형태", () => {
   it("항목 마크다운에 핵심 단락과 출처가 있다", () => {
     const t = terms[0];
     const md = termMarkdown(t, "https://example.com");
-    for (const h of ["## 용도", "## 헷갈리는 용어", "## AI에게 이렇게 말하세요", "## 핵심 구조 요점", "## 출처"]) {
+    for (const h of ["## 용도", "## 헷갈릴 수 있는 UI", "## AI에게 이렇게 말하세요", "## 핵심 구조 요점", "## 출처"]) {
       expect(md).toContain(h);
     }
     expect(md).toContain(t.prompts.en);

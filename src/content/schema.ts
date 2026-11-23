@@ -12,22 +12,24 @@ export const termSchema = z
     category: slug,
     subcategory: slug,
     aliases: z.array(text).min(1),
+    // 나란히 비교할 때 쓰는 핵심 한마디
+    tagline: z.string().trim().min(1).max(40),
     summary: text,
     usage: z.array(text).min(1),
-    confusions: z
+    // 헷갈릴 수 있는 UI: 사전에 있는 항목은 slug로 연결(양방향 필수), 아직 없는 항목만 term(이름)으로 적는다
+    confusables: z
       .array(
-        z.object({
-          term: text,
-          // 같은 사전 안의 항목이면 slug로 연결 (아직 없는 항목은 비워 둔다)
-          slug: slug.optional(),
-          diff: text,
-        }),
+        z
+          .object({ slug: slug.optional(), term: text.optional(), diff: text })
+          .strict()
+          .refine((c) => !!c.slug !== !!c.term, "slug와 term 중 하나만"),
       )
       .min(1),
     prompts: z.object({
       ko: text,
       en: text,
-      wrong: z.array(z.object({ text, why: text })).min(1),
+      // slug: 이렇게 말하면 대신 나오는 항목
+      wrong: z.array(z.object({ text, why: text, slug: slug.optional() }).strict()).min(1),
     }),
     anatomy: z.object({
       markup: z.array(text).min(1),

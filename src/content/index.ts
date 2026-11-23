@@ -1,13 +1,16 @@
 import { categories } from "./categories";
 import { categorySchema, termSchema, type Term } from "./schema";
+import bottomSheet from "./terms/bottom-sheet";
+import checkbox from "./terms/checkbox";
 import fadeUp from "./terms/fade-up";
 import hero from "./terms/hero";
-import modalVsBottomSheet from "./terms/modal-vs-bottom-sheet";
-import toastVsSnackbar from "./terms/toast-vs-snackbar";
-import toggleVsCheckbox from "./terms/toggle-vs-checkbox";
+import modal from "./terms/modal";
+import snackbar from "./terms/snackbar";
+import toast from "./terms/toast";
+import toggle from "./terms/toggle";
 
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
-const raw: Term[] = [toggleVsCheckbox, toastVsSnackbar, modalVsBottomSheet, hero, fadeUp];
+const raw: Term[] = [toggle, checkbox, toast, snackbar, modal, bottomSheet, hero, fadeUp];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */
 export function validate(items: unknown[]): Term[] {
@@ -22,9 +25,18 @@ export function validate(items: unknown[]): Term[] {
       throw new Error(`${t.slug}: 없는 분류 ${t.category}/${t.subcategory}`);
     }
   }
+  const bySlug = new Map(terms.map((t) => [t.slug, t]));
   for (const t of terms) {
-    for (const c of t.confusions) {
-      if (c.slug && !slugs.has(c.slug)) throw new Error(`${t.slug}: 연결한 항목 ${c.slug}이(가) 없음`);
+    for (const c of t.confusables) {
+      if (!c.slug) continue;
+      const other = bySlug.get(c.slug);
+      if (!other) throw new Error(`${t.slug}: 연결한 항목 ${c.slug}이(가) 없음`);
+      if (c.slug === t.slug) throw new Error(`${t.slug}: 자기 자신과 연결`);
+      // 토글→체크박스면 체크박스→토글도 있어야 한다
+      if (!other.confusables.some((o) => o.slug === t.slug)) throw new Error(`${c.slug}: ${t.slug}로 되돌아가는 연결이 없음`);
+    }
+    for (const w of t.prompts.wrong) {
+      if (w.slug && !slugs.has(w.slug)) throw new Error(`${t.slug}: 잘못 말한 예의 항목 ${w.slug}이(가) 없음`);
     }
   }
   return terms;

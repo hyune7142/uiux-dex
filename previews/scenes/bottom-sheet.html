@@ -1,0 +1,28 @@
+<!-- 바텀시트: 아래에서 올라오고, 손잡이를 끌어내리면 닫힌다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #phone { left: 190px; top: 24px; width: 260px; height: 352px; overflow: hidden; }
+  .line { height: 12px; border-radius: 6px; background: var(--plate); margin: 0 22px 13px; }
+  #sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 210px; border-radius: 22px 22px 0 0; background: var(--surface); box-shadow: 0 0 0 1px var(--line); padding: 12px 22px; }
+  .handle { width: 44px; height: 6px; border-radius: 3px; background: var(--ink-muted); margin: 0 auto 16px; }
+  .t { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .opt { height: 42px; display: flex; align-items: center; font-size: 18px; font-weight: 600; }
+</style>
+<div id="phone" class="card" data-poster="1.3">
+  <div style="height:34px"></div>
+  <div class="line" style="width:55%"></div><div class="line"></div><div class="line" style="width:75%"></div><div class="line"></div><div class="line" style="width:65%"></div><div class="line"></div>
+  <div id="dim" class="dim"></div>
+  <div id="sheet"><div class="handle"></div><p class="t">공유하기</p><div class="opt">링크 복사</div><div class="opt">메일로 보내기</div></div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.set("#sheet", { y: 220 }, 0);
+  tl.to("#dim", { opacity: 1, duration: 0.3 }, 0.3);
+  tl.to("#sheet", { y: 0, duration: 0.5, ease }, 0.3);
+  // 손잡이를 잡고 끌어내려 닫기 (손잡이 위치 약 320, 182)
+  tl.to("#cur", { y: -198, duration: 0.5, ease }, 1.4);
+  tl.to("#cur", { scale: 0.75, duration: 0.12 }, 1.95);
+  tl.to(["#cur", "#sheet"], { y: "+=120", duration: 0.45, ease: "power1.inOut" }, 2.1);
+  tl.to("#sheet", { y: 220, duration: 0.25, ease: "power2.in" }, 2.55);
+  tl.to("#dim", { opacity: 0, duration: 0.3 }, 2.55);
+  tl.to("#cur", { scale: 1, y: 0, duration: 0.5, ease: "power2.in" }, 2.9);
+</script>

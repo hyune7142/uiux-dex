@@ -23,7 +23,8 @@ export function TermModal({ slug, children }: { slug: string; children: ReactNod
       router.back();
       // 창이 숨겨질 때까지 기다린다 (전환 중에는 requestAnimationFrame이 멈추므로 setTimeout)
       for (let i = 0; i < 60 && el.isConnected && el.offsetParent; i++) await new Promise((r) => setTimeout(r, 16));
-      card = document.querySelector<HTMLElement>(`a[data-term="${slug}"]`);
+      // 다른 항목 창으로 돌아가는 경우(헷갈리는 UI 링크로 이어 연 경우)는 카드로 줄이지 않는다
+      if (location.pathname === "/") card = document.querySelector<HTMLElement>(`a[data-term="${slug}"]`);
       if (card) card.style.viewTransitionName = "term-close";
     });
     vt.finished.finally(() => card?.style.removeProperty("view-transition-name"));

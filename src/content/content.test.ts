@@ -1,18 +1,22 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { terms, validate } from ".";
+import { getTerm, terms, validate } from ".";
 import { demos } from "@/demos";
 
-const valid = terms[0];
+// 연결(slug) 없는 항목을 기준으로 형식 오류를 시험한다
+const valid = getTerm("hero")!;
+const toggle = getTerm("toggle")!;
+const checkbox = getTerm("checkbox")!;
 
 describe("항목 데이터 검증", () => {
   it("모든 항목이 스키마를 통과한다", () => {
-    expect(terms.length).toBeGreaterThanOrEqual(5);
+    expect(terms.length).toBe(8);
+    expect(validate([valid])).toHaveLength(1);
   });
 
   it("필드가 빠지면 거부한다", () => {
     const broken: Partial<typeof valid> = { ...valid };
-    delete broken.summary;
+    delete broken.tagline;
     expect(() => validate([broken])).toThrow();
   });
 
@@ -36,9 +40,23 @@ describe("항목 데이터 검증", () => {
     expect(() => validate([valid, valid])).toThrow(/중복/);
   });
 
+  it("헷갈리는 UI는 slug와 이름 중 하나만 쓴다", () => {
+    expect(() => validate([{ ...valid, confusables: [{ diff: "y" }] }])).toThrow();
+    expect(() => validate([{ ...valid, confusables: [{ slug: "toggle", term: "토글", diff: "y" }] }])).toThrow();
+  });
+
   it("없는 항목으로의 연결을 거부한다", () => {
-    const confusions = [{ term: "x", slug: "not-yet", diff: "y" }];
-    expect(() => validate([{ ...valid, confusions }])).toThrow(/not-yet/);
+    expect(() => validate([toggle])).toThrow(/checkbox/);
+  });
+
+  it("되돌아가는 연결이 없으면 거부한다 (양방향)", () => {
+    const oneWay = { ...checkbox, confusables: checkbox.confusables.filter((c) => c.slug !== "toggle") };
+    expect(() => validate([toggle, oneWay])).toThrow(/되돌아가는 연결/);
+  });
+
+  it("잘못 말한 예가 없는 항목을 가리키면 거부한다", () => {
+    const wrong = [{ text: "x", why: "y", slug: "not-yet" }];
+    expect(() => validate([{ ...valid, prompts: { ...valid.prompts, wrong } }])).toThrow(/not-yet/);
   });
 
   it.each(terms.map((t) => t.slug))("%s: 조작 UI와 라이트·다크 미리보기가 있다", (slug) => {

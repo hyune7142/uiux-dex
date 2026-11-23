@@ -1,0 +1,31 @@
+<!-- 체크박스: 하위를 고르면 전체 동의가 중간 상태(—) → 모두 고르면 체크. data-poster = 정지 그림 시각(초) -->
+<style>
+  #form { left: 150px; top: 44px; width: 340px; height: 312px; padding: 26px; }
+  .check { display: flex; align-items: center; gap: 14px; height: 50px; font-size: 21px; font-weight: 600; }
+  #all { font-weight: 800; border-bottom: 1px solid var(--line); margin-bottom: 8px; height: 62px; }
+  .box { position: relative; width: 28px; height: 28px; border-radius: 7px; border: 2px solid var(--ink-muted); }
+  .fill { position: absolute; inset: -2px; border-radius: 7px; background: var(--accent); opacity: 0; }
+  .tick::after { content: ""; position: absolute; left: 9px; top: 3px; width: 7px; height: 14px; border: solid var(--accent-ink); border-width: 0 3px 3px 0; rotate: 45deg; }
+  .dash::after { content: ""; position: absolute; left: 6px; top: 11px; width: 16px; height: 3px; border-radius: 2px; background: var(--accent-ink); }
+</style>
+<div id="form" class="card" data-poster="1.8">
+  <div id="all" class="check"><div class="box"><div id="mix" class="fill dash"></div><div id="full" class="fill tick"></div></div>전체 동의</div>
+  <div class="check"><div class="box"><div id="c1" class="fill tick"></div></div>이용약관</div>
+  <div class="check"><div class="box"><div id="c2" class="fill tick"></div></div>개인정보</div>
+  <div class="check"><div class="box"><div id="c3" class="fill tick"></div></div>마케팅</div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  const on = (sel, at) => tl.to(sel, { opacity: 1, duration: 0.12 }, at);
+  // 하위 하나 → 전체 동의는 중간 상태
+  tl.to("#cur", { x: -130, y: -170, duration: 0.5, ease }, 0.1);
+  tap(0.6); on("#c1", 0.65); on("#mix", 0.7);
+  tl.to("#cur", { y: -120, duration: 0.3, ease }, 1.1);
+  tap(1.4); on("#c2", 1.45);
+  tl.to("#cur", { y: -70, duration: 0.3, ease }, 2.0);
+  // 모두 고르면 체크
+  tap(2.3); on("#c3", 2.35); on("#full", 2.4); tl.to("#mix", { opacity: 0, duration: 0.1 }, 2.4);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.2);
+  tl.to(["#c1", "#c2", "#c3", "#full"], { opacity: 0, duration: 0.3 }, 3.45);
+</script>

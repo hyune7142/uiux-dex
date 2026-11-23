@@ -1,0 +1,23 @@
+<!-- 토스트: 누르면 글만 있는 알림이 떴다가 저절로 사라진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #screen { left: 150px; top: 24px; width: 340px; height: 352px; overflow: hidden; }
+  .line { height: 14px; border-radius: 7px; background: var(--plate); margin: 0 24px 14px; }
+  #save { position: absolute; left: 24px; top: 190px; }
+  #toast { position: absolute; left: 50%; bottom: 26px; margin-left: -90px; width: 180px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--ink); color: var(--canvas); font-size: 20px; font-weight: 700; opacity: 0; }
+</style>
+<div id="screen" class="card" data-poster="1.4">
+  <div style="height:36px"></div>
+  <div class="line" style="width:60%"></div><div class="line"></div><div class="line" style="width:80%"></div><div class="line" style="width:70%"></div>
+  <span id="save" class="btn">저장</span>
+  <div id="toast">저장됐어요</div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.to("#cur", { x: -105, y: -144, duration: 0.5, ease }, 0.1);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.6);
+  tl.fromTo("#save", { scale: 1 }, { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1, immediateRender: false }, 0.6);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 0.9);
+  tl.fromTo("#toast", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease }, 0.75);
+  // 버튼이 없으니 저절로 사라진다
+  tl.to("#toast", { opacity: 0, y: 10, duration: 0.35, ease: "power2.in" }, 2.9);
+</script>

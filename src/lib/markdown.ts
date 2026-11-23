@@ -1,4 +1,4 @@
-import { categories, categoryOf, subcategoryOf, termPath, terms } from "@/content";
+import { categories, categoryOf, getTerm, subcategoryOf, termPath, terms } from "@/content";
 import type { Term } from "@/content/schema";
 
 const list = (items: string[]) => items.map((i) => `- ${i}`).join("\n");
@@ -11,20 +11,25 @@ export function termMarkdown(t: Term, origin: string) {
 주소: ${origin}${termPath(t)}
 다른 이름: ${t.aliases.join(", ")}
 
-${t.summary}
+${t.tagline}. ${t.summary}
 
 ## 용도
 ${list(t.usage)}
 
-## 헷갈리는 용어
-${list(t.confusions.map((c) => `${c.term}: ${c.diff}`))}
+## 헷갈릴 수 있는 UI
+${list(
+  t.confusables.map((c) => {
+    const other = c.slug ? getTerm(c.slug) : undefined;
+    return other ? `${other.nameKo} (${other.nameEn}, ${origin}/md/${other.slug}.md): ${c.diff}` : `${c.term}: ${c.diff}`;
+  }),
+)}
 
 ## AI에게 이렇게 말하세요
 - 한국어: ${t.prompts.ko}
 - English: ${t.prompts.en}
 
 이렇게 말하면 엉뚱한 게 나와요:
-${list(t.prompts.wrong.map((w) => `"${w.text}" — ${w.why}`))}
+${list(t.prompts.wrong.map((w) => `"${w.text}" — ${w.why}${w.slug ? ` (대신 나오는 것: ${getTerm(w.slug)?.nameKo})` : ""}`))}
 
 ## 핵심 구조 요점
 ### 태그
