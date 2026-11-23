@@ -1,0 +1,28 @@
+<!-- 토스트 vs 스낵바: 토스트는 글만 잠깐, 스낵바는 '실행 취소' 버튼 하나와 함께. data-poster = 정지 그림 시각(초) -->
+<style>
+  #screen { left: 150px; top: 24px; width: 340px; height: 352px; overflow: hidden; }
+  .line { height: 14px; border-radius: 7px; background: var(--plate); margin: 0 24px 14px; }
+  #toast, #snack { position: absolute; bottom: 24px; display: flex; align-items: center; border-radius: 14px; background: var(--ink); color: var(--canvas); font-size: 19px; font-weight: 700; opacity: 0; }
+  #toast { left: 50%; margin-left: -80px; width: 160px; height: 50px; justify-content: center; }
+  #snack { left: 18px; right: 18px; height: 56px; padding: 0 18px; justify-content: space-between; }
+  #undo { text-decoration: underline; text-underline-offset: 4px; }
+  .tag { position: absolute; top: 18px; right: 18px; font-size: 15px; font-weight: 700; }
+</style>
+<div id="screen" class="card" data-poster="2.8">
+  <div style="height:40px"></div>
+  <div class="line" style="width:60%"></div><div class="line"></div><div class="line" style="width:80%"></div>
+  <div class="line" style="width:70%"></div><div class="line"></div>
+  <span id="tag1" class="tag muted" style="opacity:0">토스트</span>
+  <span id="tag2" class="tag muted" style="opacity:0">스낵바</span>
+  <div id="toast">저장됐어요</div>
+  <div id="snack"><span>메모를 삭제했어요</span><span id="undo">실행 취소</span></div>
+</div>
+<script>
+  const up = (sel, at) => tl.fromTo(sel, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease }, at);
+  const down = (sel, at) => tl.to(sel, { opacity: 0, y: 12, duration: 0.25, ease: "power2.in" }, at);
+  up("#toast", 0.3); tl.to("#tag1", { opacity: 1, duration: 0.2 }, 0.3);
+  down("#toast", 1.5); tl.to("#tag1", { opacity: 0, duration: 0.2 }, 1.5);
+  up("#snack", 1.9); tl.to("#tag2", { opacity: 1, duration: 0.2 }, 1.9);
+  tl.fromTo("#undo", { scale: 1 }, { scale: 0.92, duration: 0.1, yoyo: true, repeat: 1, immediateRender: false }, 3.0);
+  down("#snack", 3.3); tl.to("#tag2", { opacity: 0, duration: 0.2 }, 3.3);
+</script>

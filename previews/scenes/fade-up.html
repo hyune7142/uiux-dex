@@ -1,0 +1,23 @@
+<!-- 페이드 업: 투명에서 보이며 살짝 아래에서 제자리로 올라오는 등장, 세 장을 시간차로. data-poster = 정지 그림 시각(초) -->
+<style>
+  .item { top: 92px; width: 168px; height: 216px; padding: 16px; }
+  #c1 { left: 48px; } #c2 { left: 236px; } #c3 { left: 424px; }
+  .img { height: 104px; border-radius: 12px; background: var(--plate); }
+  .bar { height: 12px; border-radius: 6px; background: var(--line); margin-top: 16px; }
+  #ghost { position: absolute; left: 48px; top: 120px; width: 168px; height: 216px; border-radius: 18px; border: 2px dashed var(--ink-muted); opacity: 0; }
+  #arrow { position: absolute; left: 120px; top: 330px; font-size: 26px; font-weight: 800; color: var(--accent); opacity: 0; }
+</style>
+<div id="ghost" data-poster="1.6"></div>
+<span id="arrow">↑</span>
+<div id="c1" class="card item"><div class="img"></div><div class="bar" style="width:80%"></div><div class="bar" style="width:55%"></div></div>
+<div id="c2" class="card item"><div class="img"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:50%"></div></div>
+<div id="c3" class="card item"><div class="img"></div><div class="bar" style="width:75%"></div><div class="bar" style="width:45%"></div></div>
+<script>
+  // 이동 거리 28px(영상에서 잘 보이도록 실제 권장값보다 조금 크게), 0.6초, 감속
+  tl.set(["#c1", "#c2", "#c3"], { opacity: 0, y: 28 }, 0);
+  tl.to("#ghost", { opacity: 0.6, duration: 0.2 }, 0.1);
+  tl.to("#arrow", { opacity: 1, duration: 0.2 }, 0.1);
+  tl.to(["#c1", "#c2", "#c3"], { opacity: 1, y: 0, duration: 0.6, ease, stagger: 0.15 }, 0.4);
+  tl.to(["#ghost", "#arrow"], { opacity: 0, duration: 0.2 }, 1.1);
+  tl.to(["#c1", "#c2", "#c3"], { opacity: 0, duration: 0.3 }, 3.5);
+</script>

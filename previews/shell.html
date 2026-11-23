@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- 미리보기 영상 틀 (HyperFrames). scripts/render-previews.mjs가 토큰과 장면(scenes/<slug>.html)을 끼워 넣는다. 직접 고치지 말고 장면 파일을 고친다. -->
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=640, height=400" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Pretendard";
+        src: url("assets/fonts/pretendard.woff2") format("woff2");
+        font-weight: 45 920;
+      }
+      :root {
+        /* TOKENS */
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 640px; height: 400px; overflow: hidden; background: var(--plate); }
+      #root {
+        position: relative; width: 100%; height: 100%; background: var(--plate); color: var(--ink);
+        font-family: "Pretendard", sans-serif; letter-spacing: -0.01em; word-break: keep-all;
+      }
+      /* 장면들이 함께 쓰는 조각 */
+      .card { position: absolute; background: var(--surface); border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
+      .label { font-size: 22px; font-weight: 700; }
+      .muted { color: var(--ink-muted); }
+      .btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-size: 19px; font-weight: 700; }
+      .cursor { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: var(--ink); opacity: 0.22; }
+      .dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.4); border-radius: inherit; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="640" data-height="400" data-fps="30">
+      <!-- SCENE -->
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const ease = "power3.out";
+      /* SCENE_SCRIPT */
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

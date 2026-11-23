@@ -1,0 +1,155 @@
+import Link from "next/link";
+import { Fragment, type ReactNode } from "react";
+import { categoryOf, getTerm, subcategoryOf, termPath } from "@/content";
+import type { Term } from "@/content/schema";
+import { demos } from "@/demos";
+import { CopyButton } from "./CopyButton";
+
+/** "<button>", role="switch", aria-checked 같은 코드 조각을 코드 글꼴로 보여 준다. */
+function withCode(s: string) {
+  return s.split(/(<[^>]+>|\b(?:role|aria-[a-z]+)(?:="[^"]*")?)/).map((part, i) =>
+    i % 2 ? (
+      <code key={i} className="rounded-md bg-plate px-1.5 py-0.5 font-mono text-[0.9em]">
+        {part}
+      </code>
+    ) : (
+      <Fragment key={i}>{part}</Fragment>
+    ),
+  );
+}
+
+function Section({ id, title, H, children }: { id: string; title: string; H: "h2" | "h3"; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="mt-10">
+      <H id={id} className="text-lg leading-[26px] font-bold">
+        {title}
+      </H>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+const bullets = "list-disc space-y-2 pl-5 marker:text-ink-muted";
+
+/** 상세 내용. 전체 페이지(page)는 h1부터, 겹침 창(modal)은 목록의 h1 아래라 h2부터 시작한다. */
+export function TermDetail({ term: t, variant }: { term: Term; variant: "page" | "modal" }) {
+  const Title = variant === "page" ? "h1" : "h2";
+  const H = variant === "page" ? "h2" : "h3";
+  const Demo = demos[t.slug];
+
+  return (
+    <article className="leading-[26px]">
+      <p className="text-sm font-medium text-ink-muted">
+        {categoryOf(t).nameKo} › {subcategoryOf(t).nameKo}
+      </p>
+      <Title id={`title-${t.slug}`} tabIndex={-1} className="mt-1 text-[28px] leading-[34px] font-bold tracking-tight outline-none">
+        {t.nameKo}
+      </Title>
+      <p className="mt-1 font-medium text-ink-muted">{t.nameEn}</p>
+      <p className="mt-4 text-[17px]">{t.summary}</p>
+
+      <Section id={`${t.slug}-try`} title="직접 해 보기" H={H}>
+        <div className="rounded-[14px] bg-plate p-4 sm:p-6">
+          <Demo />
+        </div>
+      </Section>
+
+      <Section id={`${t.slug}-usage`} title="언제 쓰나요" H={H}>
+        <ul className={bullets}>
+          {t.usage.map((u) => (
+            <li key={u}>{u}</li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id={`${t.slug}-confusions`} title="헷갈리는 용어" H={H}>
+        <ul className="space-y-3">
+          {t.confusions.map((c) => {
+            const linked = c.slug ? getTerm(c.slug) : undefined;
+            return (
+              <li key={c.term} className="rounded-xl border border-line px-4 py-3">
+                <p className="font-bold">
+                  {linked ? (
+                    <Link href={termPath(linked)} className="text-accent underline underline-offset-4">
+                      {c.term}
+                    </Link>
+                  ) : (
+                    c.term
+                  )}
+                </p>
+                <p className="mt-1 text-ink-muted">{c.diff}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
+
+      <Section id={`${t.slug}-prompts`} title="AI에게 이렇게 말하세요" H={H}>
+        <ul className="space-y-3">
+          {[
+            { lang: "한국어", text: t.prompts.ko },
+            { lang: "English", text: t.prompts.en },
+          ].map((p) => (
+            <li key={p.lang} className="rounded-xl border border-line bg-surface px-4 py-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm font-bold text-ink-muted">{p.lang}</span>
+                <CopyButton text={p.text} label={`${p.lang} 문장`} />
+              </div>
+              <p className="mt-2" lang={p.lang === "English" ? "en" : "ko"}>
+                {p.text}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 font-bold">이렇게 말하면 엉뚱한 게 나와요</p>
+        <ul className="mt-2 space-y-2">
+          {t.prompts.wrong.map((w) => (
+            <li key={w.text}>
+              <span className="font-semibold">“{w.text}”</span>
+              <span className="text-ink-muted"> — {w.why}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id={`${t.slug}-anatomy`} title="핵심 구조 요점" H={H}>
+        <dl className="space-y-4">
+          {[
+            ["태그", t.anatomy.markup],
+            ["접근성 속성", t.anatomy.aria],
+            ["키보드", t.anatomy.keyboard],
+          ].map(([name, items]) => (
+            <div key={name as string}>
+              <dt className="font-bold">{name}</dt>
+              <dd className="mt-1">
+                <ul className={bullets}>
+                  {(items as string[]).map((s) => (
+                    <li key={s}>{withCode(s)}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section id={`${t.slug}-sources`} title="출처" H={H}>
+        <ul className={bullets}>
+          {t.sources.map((s) => (
+            <li key={s.url}>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 text-sm text-ink-muted">
+          AI 도구용 원문:{" "}
+          <a href={`/md/${t.slug}.md`} className="text-accent underline underline-offset-4">
+            마크다운으로 보기
+          </a>
+        </p>
+      </Section>
+    </article>
+  );
+}

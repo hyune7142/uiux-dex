@@ -1,0 +1,31 @@
+<!-- 히어로: 페이지 맨 위 첫 화면을 차지하는 제목·설명·버튼·이미지 구역. data-poster = 정지 그림 시각(초) -->
+<style>
+  #page { left: 40px; top: 24px; width: 560px; height: 352px; overflow: hidden; }
+  #nav { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--line); }
+  .dot { width: 54px; height: 12px; border-radius: 6px; background: var(--ink); }
+  .menu { display: flex; gap: 10px; } .menu i { display: block; width: 34px; height: 8px; border-radius: 4px; background: var(--line); }
+  #hero { position: absolute; left: 16px; right: 16px; top: 56px; height: 200px; border-radius: 14px; display: flex; align-items: center; gap: 20px; padding: 0 22px; }
+  #outline { position: absolute; inset: 0; border-radius: 14px; border: 3px dashed var(--accent); opacity: 0; }
+  #tag { position: absolute; top: -3px; right: 16px; padding: 3px 10px; border-radius: 0 0 8px 8px; background: var(--accent); color: var(--accent-ink); font-size: 15px; font-weight: 700; opacity: 0; }
+  #h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+  #sub { width: 170px; height: 10px; border-radius: 5px; background: var(--line); margin: 12px 0 16px; }
+  #img { flex: 1; height: 140px; border-radius: 12px; background: var(--plate); padding: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: start; }
+  #img i { height: 30px; border-radius: 6px; background: var(--surface); }
+  .rest { position: absolute; left: 32px; height: 10px; border-radius: 5px; background: var(--plate); }
+</style>
+<div id="page" class="card" data-poster="2.2">
+  <div id="nav"><span class="dot"></span><span class="menu"><i></i><i></i><i></i></span></div>
+  <div id="hero">
+    <div><p id="h1">일정 관리를<br/>한 화면에서</p><div id="sub"></div><span id="cta" class="btn">시작하기</span></div>
+    <div id="img"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="outline"></div><span id="tag">히어로</span>
+  </div>
+  <div class="rest" style="top:282px;width:300px"></div><div class="rest" style="top:304px;width:220px"></div>
+</div>
+<script>
+  const rise = (sel, at) => tl.fromTo(sel, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease }, at);
+  rise("#h1", 0.2); rise("#sub", 0.35); rise("#cta", 0.5); rise("#img", 0.6);
+  tl.to(["#outline", "#tag"], { opacity: 1, duration: 0.3 }, 1.4);
+  tl.to(["#outline", "#tag"], { opacity: 0, duration: 0.3 }, 3.1);
+  tl.to(["#h1", "#sub", "#cta", "#img"], { opacity: 0, duration: 0.3 }, 3.5);
+</script>

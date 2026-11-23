@@ -18,3 +18,16 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# Next.js·시험
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+.vercel
+
+# 캡처·미리보기 렌더 작업 폴더
+.captures/
+.previews-build/
