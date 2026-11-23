@@ -16,7 +16,7 @@ const term: Term = {
   ],
   confusables: [
     { slug: "hero", diff: "히어로는 첫 화면의 고정된 소개 구역이고, 캐러셀은 여러 장을 넘기는 위젯이다. 히어로 안에 캐러셀을 넣기도 한다." },
-    { term: "탭", diff: "탭은 이름이 붙은 패널을 골라 보고, 캐러셀은 순서대로 넘겨 본다." },
+    { slug: "tabs", diff: "탭은 이름이 붙은 패널을 골라 보고, 캐러셀은 순서대로 넘겨 본다." },
   ],
   prompts: {
     ko: "상품 사진 3장을 넘겨 보는 캐러셀을 만들어 줘. 이전·다음 버튼과 '1 / 3' 표시, 자동 넘김을 켜고 끄는 버튼을 넣어 줘. 감싼 요소는 aria-roledescription=\"carousel\", 각 장은 role=\"group\"과 aria-roledescription=\"slide\". 자동 넘김은 기본 꺼짐, 초점이나 마우스가 있으면 멈춰.",

@@ -17,15 +17,16 @@ const term: Term = {
   confusables: [
     { slug: "modal", diff: "팝오버는 누른 곳 옆에 붙고 뒤를 막지 않는다. 모달은 가운데서 뒤를 막는다." },
     { slug: "popup", diff: "팝오버는 내가 누를 때만 그 옆에 뜬다. 레이어 팝업은 페이지에 들어오면 알아서 뜬다." },
-    { term: "툴팁", diff: "툴팁은 마우스를 올리거나 초점이 가면 뜨는 글 한 줄이고 누를 것이 없다. 팝오버는 눌러서 열고 안에 버튼이 있을 수 있다." },
+    { slug: "tooltip", diff: "툴팁은 마우스를 올리거나 초점이 가면 뜨는 글 한 줄이고 누를 것이 없다. 팝오버는 눌러서 열고 안에 버튼이 있을 수 있다." },
     { slug: "dialog", diff: "팝오버는 누른 곳 옆에 붙는 가벼운 겹침이고 바깥을 누르면 스스로 닫힌다. 다이얼로그는 따로 떠서 대화하는 창이다." },
+    { slug: "menu-button", diff: "팝오버는 아무 내용이나 담는 작은 창이고, 메뉴 버튼의 메뉴는 동작 항목만 담고 화살표 키로 고른다." },
   ],
   prompts: {
     ko: "목록 위 '보기 설정' 버튼을 누르면 버튼 바로 아래에 팝오버를 띄워 줘. 안에는 '사진 보기' 체크박스 두 개. HTML popover 속성과 popovertarget으로 만들어 바깥을 누르거나 Esc를 누르면 닫히게 하고, 뒤 화면은 막지 마.",
     en: "When the 'View options' button above the list is pressed, open a popover right below it containing two checkboxes. Build it with the HTML popover attribute and popovertarget so it light-dismisses on outside click or Esc, without blocking the page.",
     wrong: [
       { text: "보기 설정 팝업 띄워 줘", slug: "popup", why: "화면 가운데·구석의 팝업이나 모달이 나온다. 버튼 옆에 붙는 작은 창이면 팝오버." },
-      { text: "보기 설정 툴팁", why: "마우스를 올릴 때만 뜨는 글 상자가 나와 안의 체크박스를 누를 수 없다." },
+      { text: "보기 설정 툴팁", slug: "tooltip", why: "마우스를 올릴 때만 뜨는 글 상자가 나와 안의 체크박스를 누를 수 없다." },
     ],
   },
   anatomy: {

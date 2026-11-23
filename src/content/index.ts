@@ -1,16 +1,24 @@
 import { categories } from "./categories";
 import { categorySchema, termSchema, type Term } from "./schema";
+import accordion from "./terms/accordion";
 import alert from "./terms/alert";
 import banner from "./terms/banner";
 import bottomSheet from "./terms/bottom-sheet";
+import bottomTabBar from "./terms/bottom-tab-bar";
 import carousel from "./terms/carousel";
 import checkbox from "./terms/checkbox";
+import combobox from "./terms/combobox";
 import dialog from "./terms/dialog";
 import drawer from "./terms/drawer";
+import dropdown from "./terms/dropdown";
 import fadeIn from "./terms/fade-in";
 import fadeUp from "./terms/fade-up";
+import hamburgerMenu from "./terms/hamburger-menu";
 import header from "./terms/header";
 import hero from "./terms/hero";
+import kebabMenu from "./terms/kebab-menu";
+import meatballMenu from "./terms/meatball-menu";
+import menuButton from "./terms/menu-button";
 import modal from "./terms/modal";
 import popover from "./terms/popover";
 import popup from "./terms/popup";
@@ -19,15 +27,23 @@ import segmentedControl from "./terms/segmented-control";
 import slideUp from "./terms/slide-up";
 import snackbar from "./terms/snackbar";
 import stagger from "./terms/stagger";
+import stickyHeader from "./terms/sticky-header";
+import tabs from "./terms/tabs";
 import toast from "./terms/toast";
 import toggle from "./terms/toggle";
+import tooltip from "./terms/tooltip";
 
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
   toggle,
   checkbox,
   radioButton,
+  dropdown,
+  combobox,
   segmentedControl,
+  tabs,
+  hamburgerMenu,
+  bottomTabBar,
   drawer,
   toast,
   snackbar,
@@ -38,8 +54,14 @@ const raw: Term[] = [
   bottomSheet,
   popup,
   popover,
+  tooltip,
+  menuButton,
+  kebabMenu,
+  meatballMenu,
   carousel,
+  accordion,
   header,
+  stickyHeader,
   hero,
   fadeUp,
   fadeIn,

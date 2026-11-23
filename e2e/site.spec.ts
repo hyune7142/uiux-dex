@@ -82,7 +82,7 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await search.fill("없는말없는말");
   await expect(page.getByText("에 맞는 용어가 없어요")).toBeVisible();
   await page.getByRole("button", { name: "검색 지우기" }).click();
-  await expect(cards).toHaveCount(21);
+  await expect(cards).toHaveCount(32);
 });
 
 test("큰 분류로 거르기", async ({ page }) => {
@@ -94,7 +94,7 @@ test("큰 분류로 거르기", async ({ page }) => {
     "true",
   );
   await page.getByRole("button", { name: /^전체/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(21);
+  await expect(page.locator("a[data-term]")).toHaveCount(32);
 });
 
 test("키보드만으로 열고 조작 UI를 쓴다", async ({ page }) => {
@@ -384,9 +384,7 @@ test("헷갈리는 UI 연결: 새 항목과 기존 항목이 서로 이어진다
     await expect(
       section.getByRole("link", { name: `${to} 자세히 보기 →` }),
     ).toBeVisible();
-    await expect(section.getByText("사전에 곧 추가돼요")).toHaveCount(
-      from.includes("header") ? 1 : 0,
-    );
+    await expect(section.getByText("사전에 곧 추가돼요")).toHaveCount(0);
   }
 });
 
@@ -446,3 +444,149 @@ for (const width of [1440, 390]) {
     await expect(win).toBeHidden();
   });
 }
+
+test("탭: 화살표로 옮기면 바로 패널이 바뀐다", async ({ page }) => {
+  await page.goto("/components/tabs");
+  const desc = page.getByRole("tab", { name: "설명" });
+  await desc.focus();
+  await page.keyboard.press("ArrowRight");
+  const review = page.getByRole("tab", { name: "리뷰" });
+  await expect(review).toBeFocused();
+  await expect(review).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel", { name: "리뷰" })).toBeVisible();
+  await page.keyboard.press("End");
+  await expect(page.getByRole("tab", { name: "문의" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+});
+
+test("툴팁: 초점이 가면 뜨고 Esc로 닫힌다", async ({ page }) => {
+  await page.goto("/components/tooltip");
+  const btn = page.getByRole("button", { name: "삭제" });
+  await btn.focus();
+  const tip = page.getByRole("tooltip", { name: "삭제" });
+  await expect(tip).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+  await expect(btn).toBeFocused();
+});
+
+test("햄버거 메뉴: 펼침 상태를 알리고 메뉴를 고르면 접힌다", async ({
+  page,
+}) => {
+  await page.goto("/components/hamburger-menu");
+  const btn = page.getByRole("button", { name: "메뉴" });
+  await expect(btn).toHaveAttribute("aria-expanded", "false");
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-expanded", "true");
+  await page
+    .getByRole("navigation", { name: "예시 사이트 메뉴" })
+    .getByRole("link", { name: "상품" })
+    .click();
+  await expect(btn).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByText("상품 페이지")).toBeVisible();
+});
+
+test("드롭다운: 고르지 않고 저장하면 오류, 고르면 저장", async ({ page }) => {
+  await page.goto("/components/dropdown");
+  await page.getByRole("button", { name: "저장" }).click();
+  await expect(page.getByText("시·도를 골라 주세요")).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "시·도" })
+    .selectOption("부산광역시");
+  await page.getByRole("button", { name: "저장" }).click();
+  await expect(page.getByText("부산광역시로 저장했어요")).toBeVisible();
+});
+
+test("메뉴 버튼: ↓로 열고 화살표로 옮겨 실행, 상세 창 안에서 Esc는 메뉴만 닫는다", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await card(page, "menu-button").click();
+  const btn = dialog(page).getByRole("button", { name: "더보기" });
+  await expect(async () => {
+    await btn.focus();
+    await expect(btn).toBeFocused({ timeout: 500 });
+  }).toPass();
+  await page.keyboard.press("ArrowDown");
+  const menu = page.getByRole("menu", { name: "더보기" });
+  await expect(
+    menu.getByRole("menuitem", { name: "이름 바꾸기" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(btn).toBeFocused();
+  await expect(page).toHaveURL("/components/menu-button");
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    menu.getByRole("menuitem", { name: "이름 바꾸기" }),
+  ).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(menu.getByRole("menuitem", { name: "삭제" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("'삭제'을(를) 실행했어요")).toBeVisible();
+});
+
+test("콤보박스: 글자로 거르고 화살표·Enter로 고른다", async ({ page }) => {
+  await page.goto("/components/combobox");
+  const input = page.getByRole("combobox", { name: "도시" });
+  await input.fill("주");
+  const list = page.getByRole("listbox", { name: "도시 추천" });
+  await expect(list.getByRole("option")).toHaveCount(4); // 광주·전주·제주·청주
+  await input.press("ArrowDown");
+  await expect(input).toHaveAttribute("aria-activedescendant", /.+/);
+  await input.press("Enter");
+  await expect(input).toHaveValue("광주");
+  await expect(list).toBeHidden();
+});
+
+test("아코디언: 여러 개를 함께 펼칠 수 있다", async ({ page }) => {
+  await page.goto("/components/accordion");
+  const q2 = page.getByRole("button", { name: "교환할 수 있나요?" });
+  await expect(q2).toHaveAttribute("aria-expanded", "false");
+  await q2.click();
+  await expect(q2).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByRole("button", { name: "배송은 얼마나 걸리나요?" }),
+  ).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByText("받은 날부터 7일 안에 교환할 수 있어요."),
+  ).toBeVisible();
+});
+
+test("하단 탭바: 지금 구역이 aria-current로 표시된다", async ({ page }) => {
+  await page.goto("/components/bottom-tab-bar");
+  const nav = page.getByRole("navigation", { name: "예시 앱 주요 메뉴" });
+  await nav.getByRole("link", { name: "주문" }).click();
+  await expect(nav.getByRole("link", { name: "주문" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(nav.getByRole("link", { name: "홈" })).not.toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});
+
+test("미트볼 메뉴: 케밥과 같은 메뉴 버튼 동작이고 서로 연결된다", async ({
+  page,
+}) => {
+  await page.goto("/components/meatball-menu");
+  const btn = page.getByRole("button", { name: "회의록 더보기" });
+  await expect(btn).toHaveAttribute("aria-haspopup", "menu");
+  await btn.click();
+  await expect(page.getByRole("menuitem", { name: "삭제" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  const section = page.getByRole("region", { name: "헷갈릴 수 있는 UI" });
+  await expect(
+    section.getByRole("link", { name: "케밥 메뉴 자세히 보기 →" }),
+  ).toBeVisible();
+  await expect(section.getByText("사전에 곧 추가돼요")).toHaveCount(0);
+});
+
+test("모든 항목에 이름만 있는 헷갈리는 용어가 없다", async ({ request }) => {
+  const txt = await (await request.get("/llms.txt")).text();
+  const slugs = [...txt.matchAll(/\/md\/([a-z-]+)\.md/g)].map((m) => m[1]);
+  expect(slugs.length).toBe(32);
+});

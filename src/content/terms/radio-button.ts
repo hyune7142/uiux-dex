@@ -17,7 +17,7 @@ const term: Term = {
   confusables: [
     { slug: "checkbox", diff: "라디오는 하나만 고르고, 체크박스는 여러 개를 동시에 고른다." },
     { slug: "segmented-control", diff: "라디오는 목록 모양으로 보기를 설명과 함께 보여 주고, 세그먼트는 짧은 보기를 붙은 버튼으로 즉시 바꾼다." },
-    { term: "드롭다운", diff: "드롭다운은 보기를 접어 두었다가 펼쳐 고른다. 라디오는 모든 보기가 늘 보인다." },
+    { slug: "dropdown", diff: "드롭다운은 보기를 접어 두었다가 펼쳐 고른다. 라디오는 모든 보기가 늘 보인다." },
   ],
   prompts: {
     ko: "주문서에 '배송 방법' 라디오 버튼 그룹을 넣어 줘. 보기는 일반 배송·빠른 배송·매장 픽업 세 개, 기본은 일반 배송. 네이티브 <input type=\"radio\">를 같은 name으로 묶고 <fieldset>과 <legend>로 그룹 이름을 붙여 줘.",

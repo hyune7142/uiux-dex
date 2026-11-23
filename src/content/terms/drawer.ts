@@ -16,14 +16,14 @@ const term: Term = {
   ],
   confusables: [
     { slug: "bottom-sheet", diff: "드로어는 옆에서 나오는 메뉴 판, 바텀시트는 아래에서 올라오는 선택지 판이다." },
-    { term: "햄버거 메뉴", diff: "햄버거는 줄 세 개 모양의 '버튼'이고, 드로어는 그 버튼을 누르면 나오는 '판'이다." },
+    { slug: "hamburger-menu", diff: "햄버거는 줄 세 개 모양의 '버튼'이고, 드로어는 그 버튼을 누르면 나오는 '판'이다." },
   ],
   prompts: {
     ko: "휴대폰 폭에서 헤더의 메뉴 버튼을 누르면 왼쪽에서 내비게이션 드로어가 미끄러져 나오게 해 줘. 뒤 화면은 어둡게 막고(<dialog> showModal), 안에는 <nav>로 메뉴 링크, 지금 페이지는 aria-current=\"page\". Esc나 닫기 버튼으로 닫히고 메뉴 버튼으로 초점이 돌아가게.",
     en: "On mobile, pressing the header's menu button slides a navigation drawer in from the left. Dim and block the page (<dialog> with showModal), put menu links in a <nav>, mark the current page with aria-current=\"page\", and close with Esc or a close button, returning focus to the menu button.",
     wrong: [
       { text: "메뉴를 시트로 띄워 줘", slug: "bottom-sheet", why: "아래에서 올라오는 바텀시트가 나온다. 옆에서 나오는 메뉴 판이면 드로어." },
-      { text: "햄버거 만들어 줘", why: "버튼 모양만 만들고 펼쳐지는 판은 빠질 수 있다. '햄버거 버튼을 누르면 드로어가 열린다'까지 말한다." },
+      { text: "햄버거 만들어 줘", slug: "hamburger-menu", why: "버튼 모양만 만들고 펼쳐지는 판은 빠질 수 있다. '햄버거 버튼을 누르면 드로어가 열린다'까지 말한다." },
     ],
   },
   anatomy: {

@@ -26,7 +26,7 @@ describe("검색", () => {
   it("초성으로 찾는다", () => {
     expect(find("ㅌㄱ")).toContain("toggle");
     expect(find("ㅅㅌㄱ")).toEqual(["stagger"]);
-    expect(find("ㄹㄷㅇ")).toEqual(["radio-button"]);
+    expect(find("ㄹㄷㅇㅂㅌ")).toEqual(["radio-button"]);
     expect(find("ㅂㅌㅅㅌ")).toEqual(["bottom-sheet"]);
   });
 

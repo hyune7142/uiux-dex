@@ -1,0 +1,26 @@
+<!-- 드롭다운: 접혀 있던 상자를 누르면 보기가 펼쳐지고 하나를 고르면 다시 접힌다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 30px; width: 340px; height: 340px; padding: 26px; }
+  #sel { position: relative; height: 56px; border-radius: 14px; box-shadow: 0 0 0 2px var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 20px; font-weight: 700; }
+  #val2 { position: absolute; left: 18px; opacity: 0; }
+  .chev { width: 12px; height: 12px; border-right: 3px solid var(--ink-muted); border-bottom: 3px solid var(--ink-muted); rotate: 45deg; margin-top: -6px; }
+  #list { position: absolute; left: 26px; right: 26px; top: 92px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 12px 30px rgb(0 0 0 / 0.15); padding: 6px; opacity: 0; }
+  .opt { height: 48px; display: flex; align-items: center; padding: 0 14px; border-radius: 10px; font-size: 19px; font-weight: 600; }
+  #hi { position: absolute; left: 6px; right: 6px; top: 102px; height: 48px; border-radius: 10px; background: var(--accent-soft); opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="1.4">
+  <p class="muted" style="font-size:16px;font-weight:700;margin-bottom:10px">시·도</p>
+  <div id="sel"><span id="val1" class="muted">선택하세요</span><span id="val2">부산광역시</span><span class="chev"></span></div>
+  <div id="list"><div id="hi"></div><div class="opt" style="position:relative">서울특별시</div><div class="opt" style="position:relative">인천광역시</div><div class="opt" style="position:relative">부산광역시</div><div class="opt" style="position:relative">대구광역시</div></div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { y: -270, duration: 0.5, ease }, 0.1); tap(0.6);
+  tl.fromTo("#list", { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.2, ease }, 0.7);
+  tl.to("#cur", { y: -150, duration: 0.4, ease }, 1.2); tl.to("#hi", { opacity: 1, duration: 0.15 }, 1.5); tap(1.9);
+  tl.to("#list", { opacity: 0, duration: 0.15 }, 2.05); tl.to("#hi", { opacity: 0, duration: 0.1 }, 2.05);
+  tl.to("#val1", { opacity: 0, duration: 0.1 }, 2.1); tl.to("#val2", { opacity: 1, duration: 0.15 }, 2.15);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.8);
+  tl.to("#val2", { opacity: 0, duration: 0.2 }, 3.5); tl.to("#val1", { opacity: 1, duration: 0.2 }, 3.6);
+</script>

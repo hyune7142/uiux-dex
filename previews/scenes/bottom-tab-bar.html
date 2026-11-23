@@ -1,0 +1,32 @@
+<!-- 하단 탭바: 화면 아래 고정된 주요 메뉴, 누르면 그 구역으로 이동하고 강조가 옮겨 간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #phone { left: 190px; top: 24px; width: 260px; height: 352px; overflow: hidden; }
+  .title { position: absolute; left: 20px; top: 22px; font-size: 24px; font-weight: 800; }
+  .line { position: absolute; left: 20px; height: 12px; border-radius: 6px; background: var(--plate); }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; border-top: 1px solid var(--line); display: flex; }
+  .tb { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--ink-muted); }
+  .tb i { width: 22px; height: 22px; border-radius: 7px; border: 3px solid currentColor; }
+  .on { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--accent); opacity: 0; }
+</style>
+<div id="phone" class="card" data-poster="1.4">
+  <p id="t1" class="title">홈</p><p id="t3" class="title" style="opacity:0">주문</p>
+  <div class="line" style="top:72px;width:150px"></div><div class="line" style="top:96px;width:200px"></div><div class="line" style="top:120px;width:120px"></div>
+  <div id="bar">
+    <span class="tb"><i></i>홈<span id="o1" class="on" style="opacity:1"><i></i>홈</span></span>
+    <span class="tb"><i></i>검색</span>
+    <span class="tb"><i></i>주문<span id="o3" class="on"><i></i>주문</span></span>
+    <span class="tb"><i></i>내 정보</span>
+  </div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.to("#cur", { x: 32, y: -55, duration: 0.5, ease }, 0.1);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.6);
+  tl.to("#o1", { opacity: 0, duration: 0.15 }, 0.65); tl.to("#o3", { opacity: 1, duration: 0.15 }, 0.65);
+  tl.to("#t1", { opacity: 0, duration: 0.15 }, 0.65); tl.to("#t3", { opacity: 1, duration: 0.2 }, 0.75);
+  tl.to("#cur", { x: -95, duration: 0.5, ease }, 2.4);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 2.9);
+  tl.to("#o3", { opacity: 0, duration: 0.15 }, 2.95); tl.to("#o1", { opacity: 1, duration: 0.15 }, 2.95);
+  tl.to("#t3", { opacity: 0, duration: 0.15 }, 2.95); tl.to("#t1", { opacity: 1, duration: 0.2 }, 3.05);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.4, ease: "power2.in" }, 3.4);
+</script>

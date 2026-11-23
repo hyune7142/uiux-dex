@@ -1,0 +1,42 @@
+import type { Term } from "../schema";
+
+const term: Term = {
+  slug: "bottom-tab-bar",
+  nameKo: "하단 탭바",
+  nameEn: "Bottom tab bar (navigation bar)",
+  category: "components",
+  subcategory: "navigation",
+  aliases: ["탭바", "하단 내비게이션", "하단 메뉴", "바텀 내비게이션", "bottom navigation", "tab bar", "bottom nav", "navigation bar"],
+  tagline: "화면 아래 고정된 3~5개의 주요 메뉴",
+  summary: "휴대폰 화면 맨 아래에 고정된 주요 메뉴 막대. 3~5개의 큰 구역(홈·검색·내 정보 등) 사이를 한 번에 오가고, 지금 있는 곳이 강조된다.",
+  usage: [
+    "앱처럼 자주 오가는 최상위 구역이 3~5개일 때. 엄지가 닿는 아래쪽이라 빠르다.",
+    "아이콘과 짧은 글자를 함께 둔다(아이콘만이면 뜻이 흐려진다).",
+    "구역이 많으면 하단 탭바 + 햄버거·드로어를 함께 쓴다.",
+  ],
+  confusables: [
+    { slug: "tabs", diff: "하단 탭바는 앱의 큰 구역 사이를 이동하고, 탭은 한 화면 안의 내용 패널만 바꾼다." },
+    { slug: "sticky-header", diff: "하단 탭바는 화면 아래에 고정된 앱 메뉴, 고정 헤더는 위에 고정된 사이트 헤더다." },
+    { slug: "hamburger-menu", diff: "하단 탭바는 주요 메뉴가 늘 보이고, 햄버거는 메뉴를 숨겨 두었다가 펼친다." },
+  ],
+  prompts: {
+    ko: "휴대폰 폭에서 화면 아래에 하단 탭바를 고정해 줘. '홈·검색·주문·내 정보' 4개, 아이콘 + 글자, 지금 페이지는 파란색과 aria-current=\"page\". <nav aria-label=\"주요 메뉴\"> 안의 링크로 만들고, 아래 안전 영역(env(safe-area-inset-bottom))만큼 여백을 줘.",
+    en: "On mobile, fix a bottom tab bar to the bottom of the screen with four items — Home, Search, Orders, Me — each an icon plus a label; mark the current page in blue with aria-current=\"page\". Build it as links inside <nav aria-label=\"Main\">, with bottom padding for env(safe-area-inset-bottom).",
+    wrong: [
+      { text: "아래에 탭 넣어 줘", slug: "tabs", why: "role=\"tablist\" 탭이 나와 페이지 이동이 아니라 패널 전환처럼 동작한다." },
+      { text: "메뉴는 햄버거로", slug: "hamburger-menu", why: "자주 오가는 구역까지 숨겨져 한 번 더 눌러야 한다." },
+    ],
+  },
+  anatomy: {
+    markup: ["<nav aria-label> 안의 링크 목록(<a>). 탭 패턴(role=\"tab\")이 아니다 — 페이지를 이동하기 때문이다.", "position: fixed; bottom: 0 + 본문 아래 여백, 아이폰 홈 막대만큼 env(safe-area-inset-bottom)."],
+    aria: ["지금 구역의 링크에 aria-current=\"page\".", "아이콘은 aria-hidden, 이름은 보이는 글자로."],
+    keyboard: ["일반 링크와 같다: Tab으로 이동, Enter로 이동."],
+  },
+  sources: [
+    { title: "Material Design 3 — Navigation bar", url: "https://m3.material.io/components/navigation-bar/overview" },
+    { title: "Apple HIG — Tab bars", url: "https://developer.apple.com/design/human-interface-guidelines/tab-bars" },
+    { title: "Nielsen Norman Group — Basic Patterns for Mobile Navigation", url: "https://www.nngroup.com/articles/mobile-navigation-patterns/" },
+  ],
+};
+
+export default term;

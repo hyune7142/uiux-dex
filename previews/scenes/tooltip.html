@@ -1,0 +1,21 @@
+<!-- 툴팁: 아이콘 버튼에 마우스를 올리면 짧은 설명이 뜨고, 떠나면 사라진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 110px; width: 340px; height: 180px; display: flex; align-items: center; justify-content: center; gap: 40px; }
+  .btn2 { position: relative; width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 0 0 2px var(--line); display: flex; align-items: center; justify-content: center; }
+  .btn2 i { width: 26px; height: 26px; border: 3px solid var(--ink); border-radius: 6px; }
+  .tip { position: absolute; bottom: 78px; left: 50%; margin-left: -40px; width: 80px; height: 40px; border-radius: 10px; background: var(--ink); color: var(--canvas); font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="1.0">
+  <div class="btn2"><i></i><span id="t1" class="tip">공유</span></div>
+  <div class="btn2"><i style="border-radius:50%"></i><span id="t2" class="tip">삭제</span></div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.to("#cur", { x: -52, y: -180, duration: 0.5, ease }, 0.1);
+  tl.fromTo("#t1", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.2, ease }, 0.65);
+  tl.to("#t1", { opacity: 0, duration: 0.15 }, 1.8);
+  tl.to("#cur", { x: 52, duration: 0.4, ease }, 1.8);
+  tl.fromTo("#t2", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.2, ease }, 2.25);
+  tl.to("#t2", { opacity: 0, duration: 0.15 }, 3.2);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.2);
+</script>

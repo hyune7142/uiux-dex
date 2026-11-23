@@ -1,0 +1,25 @@
+<!-- 메뉴 버튼: 누르면 동작 목록이 펼쳐지고 고르면 바로 실행된다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 40px; width: 420px; height: 320px; padding: 24px; }
+  #btn { position: absolute; right: 24px; top: 20px; height: 48px; padding: 0 18px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; }
+  .chev { width: 10px; height: 10px; border-right: 3px solid var(--ink-muted); border-bottom: 3px solid var(--ink-muted); rotate: 45deg; margin-top: -5px; }
+  #menu { position: absolute; right: 24px; top: 78px; width: 200px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 12px 30px rgb(0 0 0 / 0.15); padding: 6px; opacity: 0; }
+  .it { position: relative; height: 48px; display: flex; align-items: center; padding: 0 14px; border-radius: 10px; font-size: 19px; font-weight: 600; }
+  #hi { position: absolute; left: 6px; right: 6px; top: 102px; height: 48px; border-radius: 10px; background: var(--accent-soft); opacity: 0; }
+  #done { position: absolute; left: 24px; bottom: 24px; font-size: 18px; font-weight: 700; color: var(--accent); opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="1.5">
+  <p class="label" style="margin-top:10px">회의록.txt</p>
+  <span id="btn">더보기<i class="chev"></i></span>
+  <div id="menu"><div id="hi"></div><div class="it">이름 바꾸기</div><div class="it">복제</div><div class="it">삭제</div></div>
+  <span id="done">'삭제' 실행</span>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { x: 150, y: -296, duration: 0.5, ease }, 0.1); tap(0.6);
+  tl.fromTo("#menu", { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.2, ease }, 0.7);
+  tl.to("#cur", { x: 110, y: -136, duration: 0.45, ease }, 1.2); tl.to("#hi", { opacity: 1, duration: 0.12 }, 1.6); tap(1.9);
+  tl.to(["#menu", "#hi"], { opacity: 0, duration: 0.15 }, 2.05); tl.to("#done", { opacity: 1, duration: 0.2 }, 2.1);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.9); tl.to("#done", { opacity: 0, duration: 0.25 }, 3.4);
+</script>

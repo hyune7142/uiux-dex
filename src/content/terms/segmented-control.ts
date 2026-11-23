@@ -17,14 +17,14 @@ const term: Term = {
   confusables: [
     { slug: "toggle", diff: "세그먼트는 여러 보기 중 하나를 고르고, 토글은 한 기능을 켜고 끈다." },
     { slug: "radio-button", diff: "둘 다 하나만 고른다. 세그먼트는 붙은 버튼 모양으로 즉시 바뀌고, 라디오는 목록 모양으로 보통 제출과 함께 쓴다." },
-    { term: "탭", diff: "탭은 서로 다른 내용 패널을 바꿔 보여 주고, 세그먼트는 같은 내용의 값(정렬·단위)을 바꾼다." },
+    { slug: "tabs", diff: "탭은 서로 다른 내용 패널을 바꿔 보여 주고, 세그먼트는 같은 내용의 값(정렬·단위)을 바꾼다." },
   ],
   prompts: {
     ko: "목록 위에 '최신순 | 인기순 | 가격순' 세그먼트 컨트롤을 넣어 줘. 고르는 즉시 목록이 다시 정렬되고, 하나만 선택돼. 접근성은 라디오 그룹(role=\"radiogroup\" 또는 네이티브 라디오)으로, 화살표 키로 옮겨 가게 해 줘.",
     en: "Add a 'Newest | Popular | Price' segmented control above the list. Selecting a segment re-sorts the list immediately; only one can be selected. Build it as a radio group (native radios or role=\"radiogroup\") so arrow keys move the selection.",
     wrong: [
       { text: "정렬 토글 넣어 줘", slug: "toggle", why: "켜고 끄는 스위치 하나가 나온다. 보기 여러 개 중 하나면 세그먼트 컨트롤이라고 말한다." },
-      { text: "정렬 탭 만들어 줘", why: "탭 패턴(role=\"tablist\")으로 만들어져 아래 내용 패널이 바뀌는 구조가 된다. 값만 바뀌면 세그먼트." },
+      { text: "정렬 탭 만들어 줘", slug: "tabs", why: "탭 패턴(role=\"tablist\")으로 만들어져 아래 내용 패널이 바뀌는 구조가 된다. 값만 바뀌면 세그먼트." },
     ],
   },
   anatomy: {

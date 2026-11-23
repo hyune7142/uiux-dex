@@ -84,7 +84,8 @@ export function TermModal({ slug, children }: { slug: string; children: ReactNod
 
     const onKey = (e: KeyboardEvent) => {
       // 조작 UI 안의 <dialog>·열린 팝오버의 Esc는 그것만 닫는다
-      if (e.key !== "Escape" || (e.target as Element).closest?.("dialog") || document.querySelector(":popover-open")) return;
+      // 조작 UI가 이미 처리한 Esc(메뉴·콤보박스 닫기 등)는 건너뛴다
+      if (e.key !== "Escape" || e.defaultPrevented || (e.target as Element).closest?.("dialog") || document.querySelector(":popover-open")) return;
       close();
     };
 

@@ -1,0 +1,19 @@
+<!-- 고정 헤더: 스크롤해도 헤더가 위에 붙어 있다(내용만 올라간다). data-poster = 정지 그림 시각(초) -->
+<style>
+  #page { left: 170px; top: 24px; width: 300px; height: 352px; overflow: hidden; }
+  #hd { position: absolute; left: 0; right: 0; top: 0; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; background: var(--surface); border-bottom: 2px solid var(--accent); z-index: 2; }
+  .logo { width: 56px; height: 12px; border-radius: 6px; background: var(--ink); }
+  .ic { width: 22px; height: 22px; border-radius: 6px; background: var(--line); }
+  #feed { position: absolute; left: 0; right: 0; top: 70px; padding: 0 16px; }
+  .post { height: 70px; border-radius: 12px; background: var(--plate); margin-bottom: 12px; }
+  #tag { position: absolute; right: 12px; top: 64px; padding: 2px 10px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 800; z-index: 3; }
+</style>
+<div id="page" class="card" data-poster="1.6">
+  <div id="hd"><span class="logo"></span><span class="ic"></span></div>
+  <span id="tag">고정</span>
+  <div id="feed"><div class="post"></div><div class="post"></div><div class="post"></div><div class="post"></div><div class="post"></div><div class="post"></div><div class="post"></div><div class="post"></div></div>
+</div>
+<script>
+  tl.to("#feed", { y: -330, duration: 2.2, ease: "power1.inOut" }, 0.4);
+  tl.to("#feed", { y: 0, duration: 0.8, ease: "power2.inOut" }, 3.0);
+</script>
