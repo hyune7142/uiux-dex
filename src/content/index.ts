@@ -106,6 +106,56 @@ import avatar from "./terms/avatar";
 import dataTable from "./terms/data-table";
 import starRating from "./terms/star-rating";
 import toggleButtonGroup from "./terms/toggle-button-group";
+import button from "./terms/button";
+import iconButton from "./terms/icon-button";
+import splitButton from "./terms/split-button";
+import link from "./terms/link";
+import copyButton from "./terms/copy-button";
+import speedDial from "./terms/speed-dial";
+import swipeActions from "./terms/swipe-actions";
+import toolbar from "./terms/toolbar";
+import contextMenu from "./terms/context-menu";
+import commandPalette from "./terms/command-palette";
+import lightbox from "./terms/lightbox";
+import sideSheet from "./terms/side-sheet";
+import hoverCard from "./terms/hover-card";
+import textarea from "./terms/textarea";
+import passwordInput from "./terms/password-input";
+import otpInput from "./terms/otp-input";
+import tagInput from "./terms/tag-input";
+import rangeSlider from "./terms/range-slider";
+import colorPicker from "./terms/color-picker";
+import timeInput from "./terms/time-input";
+import dateRangePicker from "./terms/date-range-picker";
+import multiSelect from "./terms/multi-select";
+import listbox from "./terms/listbox";
+import sortableList from "./terms/sortable-list";
+import richTextEditor from "./terms/rich-text-editor";
+import navigationBar from "./terms/navigation-bar";
+import megaMenu from "./terms/mega-menu";
+import sideNavigation from "./terms/side-navigation";
+import stepIndicator from "./terms/step-indicator";
+import pageIndicator from "./terms/page-indicator";
+import tableOfContents from "./terms/table-of-contents";
+import skipLink from "./terms/skip-link";
+import menubar from "./terms/menubar";
+import inlineError from "./terms/inline-error";
+import circularProgress from "./terms/circular-progress";
+import statusDot from "./terms/status-dot";
+import callout from "./terms/callout";
+import notificationCenter from "./terms/notification-center";
+import card from "./terms/card";
+import list from "./terms/list";
+import treeView from "./terms/tree-view";
+import timeline from "./terms/timeline";
+import divider from "./terms/divider";
+import tag from "./terms/tag";
+import descriptionList from "./terms/description-list";
+import statCard from "./terms/stat-card";
+import imageGallery from "./terms/image-gallery";
+import calendar from "./terms/calendar";
+import codeBlock from "./terms/code-block";
+import kanbanBoard from "./terms/kanban-board";
 
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
@@ -215,6 +265,56 @@ const raw: Term[] = [
   dataTable,
   starRating,
   toggleButtonGroup,
+  button,
+  iconButton,
+  splitButton,
+  link,
+  copyButton,
+  speedDial,
+  swipeActions,
+  toolbar,
+  contextMenu,
+  commandPalette,
+  lightbox,
+  sideSheet,
+  hoverCard,
+  textarea,
+  passwordInput,
+  otpInput,
+  tagInput,
+  rangeSlider,
+  colorPicker,
+  timeInput,
+  dateRangePicker,
+  multiSelect,
+  listbox,
+  sortableList,
+  richTextEditor,
+  navigationBar,
+  megaMenu,
+  sideNavigation,
+  stepIndicator,
+  pageIndicator,
+  tableOfContents,
+  skipLink,
+  menubar,
+  inlineError,
+  circularProgress,
+  statusDot,
+  callout,
+  notificationCenter,
+  card,
+  list,
+  treeView,
+  timeline,
+  divider,
+  tag,
+  descriptionList,
+  statCard,
+  imageGallery,
+  calendar,
+  codeBlock,
+  kanbanBoard,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

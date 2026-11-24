@@ -1,0 +1,24 @@
+<!-- 콜아웃: 제출 버튼 바로 위, 본문 속에 늘 놓여 있는 '주의' 안내 상자. 시선이 버튼으로 가다 상자를 읽는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 34px; width: 420px; height: 332px; padding: 26px 28px; }
+  .t { font-size: 22px; font-weight: 800; }
+  .line { height: 12px; border-radius: 6px; background: var(--plate); margin-top: 14px; }
+  #co { margin-top: 22px; display: flex; gap: 12px; padding: 16px 18px; border-radius: 12px; border-left: 6px solid var(--ink); background: var(--plate); }
+  #co b { font-size: 20px; }
+  #co p { font-size: 18px; font-weight: 800; }
+  #co small { display: block; margin-top: 4px; font-size: 16px; font-weight: 600; color: var(--ink-muted); }
+  #btn { margin-top: 18px; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <p class="t">환불 신청</p><div class="line" style="width:70%"></div><div class="line" style="width:45%"></div>
+  <div id="co"><b><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2.5L23 21.5H1z" fill="var(--ink)"/><path d="M12 9v6M12 17.6v.4" stroke="var(--plate)" stroke-width="2.4" stroke-linecap="round"/></svg></b><p>주의: 제출하면 고칠 수 없어요<small>사유와 사진을 한 번 더 확인해 주세요.</small></p></div>
+  <span id="btn" class="btn">제출</span>
+</div>
+<div id="cur" class="cursor" style="left:470px;top:380px"></div>
+<script>
+  tl.to("#cur", { x: -290, y: -60, duration: 0.7, ease }, 0.2);
+  tl.fromTo("#co", { x: 0 }, { x: 4, duration: 0.07, yoyo: true, repeat: 3, immediateRender: false }, 1.0);
+  tl.to("#co", { boxShadow: "0 0 0 3px var(--accent)", duration: 0.2 }, 1.0);
+  tl.to("#co", { boxShadow: "0 0 0 0px var(--accent)", duration: 0.3 }, 2.4);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.6, ease: "power2.in" }, 3.0);
+</script>

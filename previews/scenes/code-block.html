@@ -1,0 +1,27 @@
+<!-- 코드 블록: 고정폭 글꼴의 명령어 상자. 오른쪽 위 '코드 복사'를 누르면 '복사됨 ✓'으로 바뀌고, 긴 줄은 상자 안에서만 옆으로 밀린다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 70px; top: 80px; width: 500px; height: 220px; overflow: hidden; }
+  #bar { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 18px; border-bottom: 1px solid var(--line); }
+  #lang { font-size: 15px; font-weight: 700; color: var(--ink-muted); }
+  #copy { position: relative; height: 36px; width: 118px; border-radius: 10px; font-size: 15px; font-weight: 700; display: grid; place-items: center; }
+  #copy span { position: absolute; }
+  #done { opacity: 0; color: var(--accent); }
+  #code { position: relative; height: 170px; overflow: hidden; padding: 22px 18px; font-family: ui-monospace, Menlo, monospace; font-size: 18px; line-height: 38px; white-space: pre; }
+  #lines { position: absolute; left: 18px; top: 22px; }
+  .p { color: var(--ink-muted); }
+</style>
+<div id="box" class="card" data-poster="1.4">
+  <div id="bar"><span id="lang">bash · 설치 명령어</span><span id="copy"><span id="idle">코드 복사</span><span id="done">복사됨 ✓</span></span></div>
+  <div id="code"><div id="lines"><div><span class="p">$ </span>npm install pretendard</div><div><span class="p">$ </span>npx next dev --port 3000 --experimental-https --turbopack</div></div></div>
+</div>
+<div id="cur" class="cursor" style="left:520px;top:390px"></div>
+<script>
+  tl.to("#cur", { x: -10, y: -285, duration: 0.6, ease }, 0.2);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.9);
+  tl.to("#copy", { backgroundColor: "var(--accent-soft)", duration: 0.1 }, 0.95);
+  tl.to("#idle", { opacity: 0, duration: 0.1 }, 1.0); tl.to("#done", { opacity: 1, duration: 0.15 }, 1.0);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 1.7);
+  tl.to("#lines", { x: -170, duration: 0.9, ease: "power2.inOut" }, 2.0);
+  tl.to("#done", { opacity: 0, duration: 0.15 }, 2.9); tl.to("#idle", { opacity: 1, duration: 0.15 }, 2.95); tl.to("#copy", { backgroundColor: "rgba(0,0,0,0)", duration: 0.15 }, 2.9);
+  tl.to("#lines", { x: 0, duration: 0.5, ease }, 3.3);
+</script>

@@ -1,0 +1,46 @@
+<!-- 단계 표시기: '다음'을 누를 때마다 끝낸 단계는 ✓, 지금 단계는 파란 테두리로 옮겨 간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 70px; top: 60px; width: 500px; height: 280px; padding: 34px 40px; }
+  #steps { position: relative; display: flex; justify-content: space-between; }
+  .st { width: 120px; display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative; z-index: 1; font-size: 18px; font-weight: 700; color: var(--ink-muted); }
+  .dot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; font-weight: 800; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line); color: var(--ink-muted); position: relative; }
+  .dot b { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); opacity: 0; }
+  .ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--accent); opacity: 0; }
+  #track { position: absolute; left: 60px; right: 60px; top: 21px; height: 3px; background: var(--line); }
+  #fill { height: 100%; width: 100%; background: var(--accent); transform-origin: left; }
+  #next { position: absolute; right: 40px; bottom: 34px; }
+  #title { position: absolute; left: 40px; bottom: 44px; font-size: 22px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div id="steps"><div id="track"><div id="fill"></div></div>
+    <div class="st" id="s1"><div class="dot">1<b>✓</b><i class="ring"></i></div>장바구니</div>
+    <div class="st" id="s2"><div class="dot">2<b>✓</b><i class="ring"></i></div>배송</div>
+    <div class="st" id="s3"><div class="dot">3<b>✓</b><i class="ring"></i></div>결제</div>
+  </div>
+  <div id="title">1/3단계 · 장바구니</div>
+  <span id="next" class="btn">다음</span>
+</div>
+<div id="cur" class="cursor" style="left:300px;top:380px"></div>
+<script>
+  tl.set("#fill", { scaleX: 0 }, 0);
+  tl.set("#s1 .ring", { opacity: 1 }, 0); tl.set("#s1", { color: "var(--ink)" }, 0);
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  const step = (from, to, fill, title, at) => {
+    tap(at);
+    tl.to(from + " .ring", { opacity: 0, duration: 0.1 }, at + 0.1);
+    tl.to(from + " b", { opacity: 1, duration: 0.2 }, at + 0.1);
+    tl.to("#fill", { scaleX: fill, duration: 0.35, ease }, at + 0.1);
+    tl.to(to + " .ring", { opacity: 1, duration: 0.2 }, at + 0.35);
+    tl.to(to, { color: "var(--ink)", duration: 0.2 }, at + 0.35);
+    tl.set("#title", { textContent: title }, at + 0.2);
+  };
+  tl.to("#cur", { x: 200, y: -86, duration: 0.5, ease }, 0.1);
+  step("#s1", "#s2", 0.5, "2/3단계 · 배송", 0.7);
+  step("#s2", "#s3", 1, "3/3단계 · 결제", 2.0);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.0);
+  tl.to(["#s2 b", "#s1 b", "#s3 .ring", "#s2 .ring"], { opacity: 0, duration: 0.25 }, 3.5);
+  tl.to(["#s2", "#s3"], { color: "var(--ink-muted)", duration: 0.25 }, 3.5);
+  tl.to("#fill", { scaleX: 0, duration: 0.3 }, 3.5);
+  tl.to("#s1 .ring", { opacity: 1, duration: 0.2 }, 3.7);
+  tl.set("#title", { textContent: "1/3단계 · 장바구니" }, 3.6);
+</script>

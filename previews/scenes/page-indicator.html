@@ -1,0 +1,30 @@
+<!-- 페이지 표시점: 장을 넘길 때마다 지금 장의 점이 길쭉한 파란 알약으로 옮겨 간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 40px; width: 340px; height: 320px; padding: 22px; overflow: hidden; }
+  #view { position: relative; height: 190px; border-radius: 14px; overflow: hidden; }
+  #strip { position: absolute; left: 0; top: 0; height: 100%; display: flex; }
+  .sl { width: 296px; height: 190px; display: grid; place-items: center; font-size: 26px; font-weight: 800; }
+  .a { background: var(--accent-soft); } .b { background: var(--plate); }
+  #dots { position: relative; margin: 26px auto 0; width: 150px; height: 14px; }
+  .d { position: absolute; top: 0; width: 14px; height: 14px; border-radius: 7px; background: var(--ink-muted); opacity: 0.45; }
+  #pill { position: absolute; top: 0; left: 0; width: 34px; height: 14px; border-radius: 7px; background: var(--accent); }
+  #cnt { text-align: center; margin-top: 16px; font-size: 18px; font-weight: 700; color: var(--ink-muted); position: relative; height: 24px; }
+  #cnt span { position: absolute; left: 0; right: 0; opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div id="view"><div id="strip"><div class="sl a">여름 세일</div><div class="sl b">신상품</div><div class="sl a">무료 배송</div><div class="sl b">리뷰 이벤트</div><div class="sl a">앱 쿠폰</div></div></div>
+  <div id="dots"><i class="d" style="left:0"></i><i class="d" style="left:34px"></i><i class="d" style="left:68px"></i><i class="d" style="left:102px"></i><i class="d" style="left:136px"></i><i id="pill"></i></div>
+  <div id="cnt"><span id="c0" style="opacity:1">1 / 5</span><span id="c1">2 / 5</span><span id="c2">3 / 5</span></div>
+</div>
+<script>
+  // 알약은 점 자리(34px 간격)에서 폭을 넓혀 덮는다
+  tl.set("#pill", { x: -10 }, 0);
+  const go = (k, at, prev) => {
+    tl.to("#strip", { x: -296 * k, duration: 0.45, ease }, at);
+    tl.to("#pill", { x: 34 * k - 10, duration: 0.35, ease }, at + 0.05);
+    tl.to(prev, { opacity: 0, duration: 0.1 }, at + 0.1); tl.to("#c" + k, { opacity: 1, duration: 0.1 }, at + 0.15);
+  };
+  go(1, 0.6, "#c0"); go(2, 1.8, "#c1");
+  tl.to("#strip", { x: 0, duration: 0.5, ease }, 3.3); tl.to("#pill", { x: -10, duration: 0.4, ease }, 3.35);
+  tl.to("#c2", { opacity: 0, duration: 0.1 }, 3.4); tl.to("#c0", { opacity: 1, duration: 0.1 }, 3.45);
+</script>

@@ -3,6 +3,7 @@ import Accordion from "./Accordion";
 import Badge from "./Badge";
 import Breadcrumb from "./Breadcrumb";
 import Chip from "./Chip";
+import { Calendar, Card, CodeBlock, DescriptionList, Divider, ImageGallery, KanbanBoard, List, StatCard, Tag, Timeline, TreeView } from "./Content";
 import Coachmark from "./Coachmark";
 import Confirm from "./Confirm";
 import DateInput from "./DateInput";
@@ -45,6 +46,11 @@ import FileUpload from "./FileUpload";
 import SearchField from "./SearchField";
 import StarRating from "./StarRating";
 import ToggleButtonGroup from "./ToggleButtonGroup";
+import { Button, ContextMenu, CopyButton, IconButton, LinkDemo, SpeedDial, SplitButton, SwipeActions, Toolbar } from "./Actions";
+import { CommandPalette, HoverCard, Lightbox, SideSheet } from "./Overlays";
+import { ColorPicker, DateRangePicker, Listbox, MultiSelect, OtpInput, PasswordInput, RangeSlider, RichTextEditor, SortableList, TagInput, Textarea, TimeInput } from "./Inputs";
+import { Menubar, MegaMenu, NavigationBar, PageIndicator, SideNavigation, SkipLink, StepIndicator, TableOfContents } from "./Navigation";
+import { Callout, CircularProgress, InlineError, NotificationCenter, StatusDot } from "./Feedback";
 import FloatingActionButton from "./FloatingActionButton";
 import { InfiniteScroll, Pagination } from "./Flow";
 import { BentoGrid, CardGrid } from "./Grids";
@@ -182,4 +188,54 @@ export const demos: Record<string, ComponentType> = {
   "data-table": DataTable,
   "star-rating": StarRating,
   "toggle-button-group": ToggleButtonGroup,
+  button: Button,
+  "icon-button": IconButton,
+  "split-button": SplitButton,
+  link: LinkDemo,
+  "copy-button": CopyButton,
+  "speed-dial": SpeedDial,
+  "swipe-actions": SwipeActions,
+  toolbar: Toolbar,
+  "context-menu": ContextMenu,
+  "command-palette": CommandPalette,
+  lightbox: Lightbox,
+  "side-sheet": SideSheet,
+  "hover-card": HoverCard,
+  textarea: Textarea,
+  "password-input": PasswordInput,
+  "otp-input": OtpInput,
+  "tag-input": TagInput,
+  "range-slider": RangeSlider,
+  "color-picker": ColorPicker,
+  "time-input": TimeInput,
+  "date-range-picker": DateRangePicker,
+  "multi-select": MultiSelect,
+  listbox: Listbox,
+  "sortable-list": SortableList,
+  "rich-text-editor": RichTextEditor,
+  "navigation-bar": NavigationBar,
+  "mega-menu": MegaMenu,
+  "side-navigation": SideNavigation,
+  "step-indicator": StepIndicator,
+  "page-indicator": PageIndicator,
+  "table-of-contents": TableOfContents,
+  "skip-link": SkipLink,
+  menubar: Menubar,
+  "inline-error": InlineError,
+  "circular-progress": CircularProgress,
+  "status-dot": StatusDot,
+  callout: Callout,
+  "notification-center": NotificationCenter,
+  card: Card,
+  list: List,
+  "tree-view": TreeView,
+  timeline: Timeline,
+  divider: Divider,
+  tag: Tag,
+  "description-list": DescriptionList,
+  "stat-card": StatCard,
+  "image-gallery": ImageGallery,
+  calendar: Calendar,
+  "code-block": CodeBlock,
+  "kanban-board": KanbanBoard,
 };

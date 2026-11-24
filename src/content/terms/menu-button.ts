@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Menu button",
   category: "components",
   subcategory: "action",
-  aliases: ["드롭다운 메뉴", "액션 메뉴", "더보기 메뉴", "menu button", "dropdown menu", "action menu", "context menu", "펼치는 메뉴"],
+  aliases: ["드롭다운 메뉴", "액션 메뉴", "더보기 메뉴", "menu button", "dropdown menu", "action menu", "펼치는 메뉴"],
   tagline: "눌러서 펼친 목록에서 '할 일'을 고르는 버튼",
   summary: "누르면 동작 목록(메뉴)이 펼쳐지고, 하나를 고르면 그 일이 바로 실행되는 버튼. 값을 입력하는 드롭다운과 달리 '무엇을 할지'를 고른다.",
   usage: [
@@ -20,6 +20,11 @@ const term: Term = {
     { slug: "popover", diff: "메뉴는 동작 항목만 담고 화살표 키로 고른다. 팝오버는 체크박스·글 등 아무 내용이나 담는 작은 창이다." },
     { slug: "meatball-menu", diff: "미트볼 메뉴는 가로 점 세 개 아이콘 모양의 메뉴 버튼이다." },
     { slug: "floating-action-button", diff: "플로팅 버튼은 화면 구석에 떠서 대표 동작 하나를 바로 하고, 메뉴 버튼은 여러 동작 중 하나를 고르게 펼친다." },
+    { slug: "split-button", diff: "분할 버튼은 왼쪽을 누르면 기본 동작이 바로 실행되고 오른쪽 ▾만 메뉴를 연다. 메뉴 버튼은 누르면 메뉴만 펼친다." },
+    { slug: "speed-dial", diff: "스피드 다이얼은 떠 있는 둥근 버튼 위로 작은 동작 버튼들이 솟아오른다. 메뉴 버튼은 제자리 아래로 글 목록을 펼친다." },
+    { slug: "context-menu", diff: "컨텍스트 메뉴는 보이는 버튼 없이 대상 위에서 오른쪽 클릭·길게 눌러 그 자리에 뜬다. 메뉴 버튼은 보이는 버튼을 눌러 연다." },
+    { slug: "mega-menu", diff: "메가 메뉴는 웹사이트에서 '어디로 갈지'를 여러 묶음 링크로 넓게 펼친다. 메뉴 버튼은 '할 일'을 세로 한 줄로 고른다." },
+    { slug: "menubar", diff: "메뉴바는 메뉴 버튼 여러 개를 한 줄에 이어 붙인 것처럼 ←/→로 옆 메뉴로 옮겨 간다. 메뉴 버튼은 버튼 하나에 메뉴 하나다." },
   ],
   prompts: {
     ko: "카드 오른쪽 위에 '더보기' 메뉴 버튼을 만들어 줘. 누르면 '이름 바꾸기·복제·삭제' 메뉴가 펼쳐지고, WAI-ARIA 메뉴 버튼 패턴으로 버튼에 aria-haspopup=\"menu\"와 aria-expanded, 목록은 role=\"menu\"·\"menuitem\". 열리면 첫 항목에 초점, ↑/↓로 옮기고 Enter로 실행, Esc로 닫으면 버튼으로 초점이 돌아가게.",

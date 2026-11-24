@@ -1,0 +1,604 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { panel, primaryBtn, secondaryBtn } from "./ui";
+
+// 버튼·실행 묶음(T-05 묶음 1)의 조작 UI. 메뉴가 붙는 것(분할 버튼·스피드 다이얼·컨텍스트 메뉴)은 아래 MenuList를 함께 쓴다.
+
+const danger = "h-10 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-red-600 hover:border-ink-muted dark:text-red-400";
+const menuItem = "h-10 w-full rounded-lg px-3 text-left text-sm font-semibold whitespace-nowrap hover:bg-plate focus:bg-plate focus:outline-none";
+
+const Status = ({ children }: { children: ReactNode }) => (
+  <p role="status" className="mt-3 min-h-5 text-sm text-ink-muted">
+    {children}
+  </p>
+);
+
+/** 바깥을 누르면 닫는다 */
+function useOutside(ref: RefObject<HTMLElement | null>, open: boolean, close: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && close();
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [ref, open, close]);
+}
+
+/**
+ * WAI-ARIA APG 메뉴: 열리면 첫 항목에 초점, ↑/↓·Home/End 이동, Enter 실행, Esc는 닫고 여는 쪽으로 초점(onClose(true)), Tab은 닫기만.
+ */
+function MenuList({
+  id,
+  label,
+  items,
+  onPick,
+  onClose,
+  className,
+  style,
+}: {
+  id?: string;
+  label: string;
+  items: string[];
+  onPick: (item: string) => void;
+  onClose: (refocus: boolean) => void;
+  className: string;
+  style?: CSSProperties;
+}) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  useEffect(() => refs.current[0]?.focus(), []);
+  const onKey = (e: KeyboardEvent) => {
+    const i = refs.current.findIndex((el) => el === document.activeElement);
+    const n = items.length;
+    const to = { ArrowDown: (i + 1) % n, ArrowUp: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+    if (to !== undefined) {
+      e.preventDefault();
+      refs.current[to]?.focus();
+    } else if (e.key === "Escape") {
+      e.preventDefault(); // 상세 창까지 닫히지 않게
+      e.stopPropagation();
+      onClose(true);
+    } else if (e.key === "Tab") onClose(false);
+  };
+  return (
+    <ul id={id} role="menu" aria-label={label} onKeyDown={onKey} className={className} style={style}>
+      {items.map((item, i) => (
+        <li key={item} role="none">
+          <button
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            onClick={() => onPick(item)}
+            className={menuItem}
+          >
+            {item}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const menuBox = "z-10 w-44 rounded-xl border border-line bg-surface p-1 text-ink shadow-xl";
+
+export function Button() {
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!busy) return;
+    const t = setTimeout(() => {
+      setBusy(false);
+      setMsg("주문했어요");
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [busy]);
+
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <p className="font-semibold">주문서</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          aria-disabled={busy}
+          onClick={() => {
+            if (busy) return;
+            setMsg("");
+            setBusy(true);
+          }}
+          className={`${primaryBtn} aria-disabled:opacity-60`}
+        >
+          {busy ? "주문하는 중…" : "주문하기"}
+        </button>
+        <button type="button" onClick={() => setMsg("'장바구니로'(보조 버튼)를 눌렀어요")} className={secondaryBtn}>
+          장바구니로
+        </button>
+        <button type="button" onClick={() => setMsg("'쿠폰 보기'(텍스트 버튼)를 눌렀어요")} className="h-10 rounded-xl px-3 text-sm font-semibold text-accent hover:bg-plate">
+          쿠폰 보기
+        </button>
+        <button type="button" onClick={() => setMsg("'주문 취소'(위험 버튼) — 실제로는 확인 창을 먼저 띄워요")} className={danger}>
+          주문 취소
+        </button>
+      </div>
+      <p className="mt-2 text-xs text-ink-muted">주 · 보조 · 텍스트 · 위험 — 중요한 하나만 색을 채워요</p>
+      <Status>{msg}</Status>
+    </div>
+  );
+}
+
+const ICONS = [
+  { label: "공유", d: "M4 9v4h8V9M8 2v8M5 5l3-3 3 3" },
+  { label: "북마크", d: "M4 2h8v12l-4-3-4 3z" },
+  { label: "삭제", d: "M3 4h10M6 4V2.5h4V4M4.5 4l.7 9h5.6l.7-9" },
+];
+
+export function IconButton() {
+  const [msg, setMsg] = useState("");
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="font-semibold">여름 휴가 사진</span>
+        <div className="flex gap-1">
+          {ICONS.map((ic) => (
+            <span key={ic.label} className="group relative">
+              <button
+                type="button"
+                aria-label={ic.label}
+                onClick={() => setMsg(`'${ic.label}' 아이콘 버튼을 눌렀어요`)}
+                className="grid size-11 place-items-center rounded-full hover:bg-plate"
+              >
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d={ic.d} />
+                </svg>
+              </button>
+              {/* 눈에 보이는 이름표. 이름은 aria-label이 이미 알리므로 화면 낭독기에는 숨긴다 */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-full left-1/2 mt-1 hidden -translate-x-1/2 rounded-lg bg-ink px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-canvas group-focus-within:block group-hover:block"
+              >
+                {ic.label}
+              </span>
+            </span>
+          ))}
+        </div>
+      </div>
+      <p className="mt-6 text-xs text-ink-muted">그림만 있어도 버튼마다 이름(aria-label)이 있어요. 올리거나 초점이 가면 이름표가 보여요.</p>
+      <Status>{msg}</Status>
+    </div>
+  );
+}
+
+export function SplitButton() {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [msg, setMsg] = useState("");
+  const wrap = useRef<HTMLDivElement>(null);
+  const caret = useRef<HTMLButtonElement>(null);
+  const close = (refocus: boolean) => {
+    setOpen(false);
+    if (refocus) caret.current?.focus();
+  };
+  useOutside(wrap, open, () => setOpen(false));
+
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <p className="font-semibold">새 메일</p>
+      <p className="mt-1 text-sm text-ink-muted">받는 사람: 팀 전체 · 제목: 주간 회의</p>
+      <div ref={wrap} role="group" aria-label="보내기" className="relative mt-4 inline-flex">
+        <button type="button" onClick={() => setMsg("바로 보냈어요")} className="h-10 rounded-l-xl bg-accent px-4 text-sm font-semibold text-accent-ink">
+          보내기
+        </button>
+        <button
+          ref={caret}
+          type="button"
+          aria-label="보내기 옵션"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={open ? `${id}-menu` : undefined}
+          onClick={() => setOpen(!open)}
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowDown") return;
+            e.preventDefault();
+            setOpen(true);
+          }}
+          className="grid h-10 w-10 place-items-center rounded-r-xl border-l border-accent-ink/40 bg-accent text-accent-ink"
+        >
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
+            <path d="M3 4.5l3 3 3-3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+          </svg>
+        </button>
+        {open && (
+          <MenuList
+            id={`${id}-menu`}
+            label="보내기 옵션"
+            items={["예약 보내기", "임시 저장"]}
+            onPick={(item) => {
+              setMsg(`'${item}'을(를) 골랐어요`);
+              close(true);
+            }}
+            onClose={close}
+            className={`absolute top-full left-0 mt-1 ${menuBox}`}
+          />
+        )}
+      </div>
+      <Status>{msg}</Status>
+    </div>
+  );
+}
+
+export function LinkDemo() {
+  const [big, setBig] = useState(false);
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <p className={big ? "text-lg leading-8" : "text-sm leading-6"}>
+        링크는 다른 주소로 <b>이동</b>해요 —{" "}
+        <Link href="/components/button" className="font-semibold text-accent underline underline-offset-4">
+          버튼 항목 보기
+        </Link>
+        . 버튼은 이 화면에서 <b>일</b>을 해요 — 오른쪽 아래 버튼은 이 글의 크기만 바꿔요.
+      </p>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <span className="text-xs text-ink-muted">링크는 ⌘/Ctrl+클릭으로 새 탭에 열려요</span>
+        <button type="button" aria-pressed={big} onClick={() => setBig(!big)} className={secondaryBtn}>
+          글자 크게
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const INVITE = "https://moa.example/invite/7F3K";
+
+export function CopyButton() {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [state, setState] = useState<"idle" | "done" | "fail">("idle");
+  useEffect(() => {
+    if (state !== "done") return;
+    const t = setTimeout(() => setState("idle"), 2000);
+    return () => clearTimeout(t);
+  }, [state]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(INVITE);
+      setState("done");
+    } catch {
+      input.current?.select(); // 권한이 없으면 직접 복사하게 골라 둔다
+      setState("fail");
+    }
+  };
+
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <label htmlFor={`${id}-url`} className="text-sm font-semibold">
+        초대 링크
+      </label>
+      <div className="mt-2 flex gap-2">
+        <input
+          ref={input}
+          id={`${id}-url`}
+          readOnly
+          value={INVITE}
+          className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-sm"
+        />
+        <button type="button" onClick={copy} className={`${state === "done" ? secondaryBtn : primaryBtn} w-28 shrink-0`}>
+          {state === "done" ? "복사됨 ✓" : "링크 복사"}
+        </button>
+      </div>
+      <Status>
+        {state === "done" && "초대 링크를 복사했어요"}
+        {state === "fail" && "복사하지 못했어요. 링크를 골라 두었으니 ⌘C(Ctrl+C)로 복사해 주세요"}
+      </Status>
+    </div>
+  );
+}
+
+export function SpeedDial() {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [msg, setMsg] = useState("");
+  const wrap = useRef<HTMLDivElement>(null);
+  const fab = useRef<HTMLButtonElement>(null);
+  const close = (refocus: boolean) => {
+    setOpen(false);
+    if (refocus) fab.current?.focus();
+  };
+  useOutside(wrap, open, () => setOpen(false));
+
+  return (
+    <div className={`${panel} relative mx-auto h-72 max-w-md overflow-hidden`}>
+      <p className="font-semibold">메모</p>
+      <p role="status" className="mt-1 text-sm text-ink-muted">
+        {msg || "오른쪽 아래 + 를 눌러 보세요"}
+      </p>
+      <div ref={wrap} className="absolute right-4 bottom-4 flex flex-col items-end gap-3">
+        {open && (
+          <MenuList
+            id={`${id}-menu`}
+            label="새로 만들기"
+            items={["글 메모", "사진 메모", "음성 메모"]}
+            onPick={(item) => {
+              setMsg(`'${item}'을(를) 새로 만들어요`);
+              close(true);
+            }}
+            onClose={close}
+            className="flex flex-col items-end gap-2 [&_button]:rounded-full [&_button]:border [&_button]:border-line [&_button]:bg-surface [&_button]:shadow-md"
+          />
+        )}
+        <button
+          ref={fab}
+          type="button"
+          aria-label="새로 만들기"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={open ? `${id}-menu` : undefined}
+          onClick={() => setOpen(!open)}
+          className="grid size-14 place-items-center rounded-2xl bg-accent text-accent-ink shadow-lg"
+        >
+          <svg
+            aria-hidden="true"
+            width="22"
+            height="22"
+            viewBox="0 0 16 16"
+            className={`transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-45" : ""}`}
+          >
+            <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const MAILS = ["주간 회의 안내", "택배 도착 알림", "영수증 보내 드려요"];
+const OPEN_AT = -88; // 열린 줄이 밀려 있는 거리(삭제 버튼 폭)
+
+export function SwipeActions() {
+  const [mails, setMails] = useState(MAILS);
+  const [openRow, setOpenRow] = useState<string | null>(null);
+  const [drag, setDrag] = useState<{ mail: string; x: number } | null>(null);
+  const [removed, setRemoved] = useState<string | null>(null);
+  const start = useRef({ x: 0, base: 0 });
+  const del = useRef<Record<string, HTMLButtonElement | null>>({});
+  const toggles = useRef<Record<string, HTMLButtonElement | null>>({});
+  const undo = useRef<HTMLButtonElement>(null);
+
+  const end = (mail: string) => {
+    if (drag?.mail === mail) setOpenRow(drag.x < OPEN_AT / 2 ? mail : null);
+    setDrag(null);
+  };
+  const remove = (mail: string) => {
+    setMails((m) => m.filter((x) => x !== mail));
+    setOpenRow(null);
+    setRemoved(mail);
+    requestAnimationFrame(() => undo.current?.focus());
+  };
+
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <ul aria-label="받은 메일" className="divide-y divide-line">
+        {mails.map((m) => {
+          const open = openRow === m;
+          const x = drag?.mail === m ? drag.x : open ? OPEN_AT : 0;
+          return (
+            <li key={m} className="relative overflow-hidden">
+              <button
+                ref={(el) => {
+                  del.current[m] = el;
+                }}
+                type="button"
+                aria-label={`${m} 삭제`}
+                inert={!open}
+                onClick={() => remove(m)}
+                className="absolute inset-y-0 right-0 w-[88px] bg-red-600 text-sm font-semibold text-white"
+              >
+                삭제
+              </button>
+              <div
+                onPointerDown={(e) => {
+                  if ((e.target as Element).closest("button")) return; // ⋯ 버튼은 그냥 누르게
+                  start.current = { x: e.clientX, base: open ? OPEN_AT : 0 };
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setDrag({ mail: m, x: start.current.base });
+                }}
+                onPointerMove={(e) => {
+                  if (drag?.mail !== m) return;
+                  const dx = e.clientX - start.current.x;
+                  setDrag({ mail: m, x: Math.max(OPEN_AT, Math.min(0, start.current.base + dx)) });
+                }}
+                onPointerUp={() => end(m)}
+                onPointerCancel={() => end(m)}
+                style={{ translate: `${x}px 0` }}
+                className={`relative flex h-14 touch-pan-y items-center justify-between gap-2 bg-surface select-none ${drag?.mail === m ? "" : "transition-[translate] duration-200 ease-out motion-reduce:transition-none"}`}
+              >
+                <span className="truncate font-semibold">{m}</span>
+                {/* 밀 수 없는 사용자를 위한 같은 동작(WCAG 2.5.1·2.5.7) */}
+                <button
+                  ref={(el) => {
+                    toggles.current[m] = el;
+                  }}
+                  type="button"
+                  aria-label={`${m} 동작 보기`}
+                  aria-expanded={open}
+                  onClick={() => {
+                    setOpenRow(open ? null : m);
+                    if (!open) requestAnimationFrame(() => del.current[m]?.focus());
+                  }}
+                  className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-plate"
+                >
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16">
+                    <circle cx="3" cy="8" r="1.5" fill="currentColor" />
+                    <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+                    <circle cx="13" cy="8" r="1.5" fill="currentColor" />
+                  </svg>
+                </button>
+              </div>
+            </li>
+          );
+        })}
+        {mails.length === 0 && <li className="py-3 text-ink-muted">메일 없음</li>}
+      </ul>
+      <div className="mt-3 flex min-h-10 items-center justify-between gap-3">
+        <p role="status" className="text-sm text-ink-muted">
+          {removed ? `'${removed}'을(를) 지웠어요` : "줄을 왼쪽으로 밀거나 ⋯ 를 눌러 보세요"}
+        </p>
+        {removed && (
+          <button
+            ref={undo}
+            type="button"
+            onClick={() => {
+              setMails(MAILS.filter((x) => x === removed || mails.includes(x)));
+              setRemoved(null);
+              requestAnimationFrame(() => toggles.current[removed]?.focus());
+            }}
+            className={secondaryBtn}
+          >
+            실행 취소
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const TOOLS = [
+  { key: "bold", label: "굵게", group: "style", d: "M5 3h4a2.5 2.5 0 0 1 0 5H5zM5 8h4.5a2.5 2.5 0 0 1 0 5H5z" },
+  { key: "italic", label: "기울임", group: "style", d: "M7 3h5M4 13h5M9.5 3l-3 10" },
+  { key: "left", label: "왼쪽 정렬", group: "align", d: "M2 4h12M2 8h8M2 12h10" },
+  { key: "center", label: "가운데 정렬", group: "align", d: "M2 4h12M4 8h8M3 12h10" },
+  { key: "link", label: "링크 넣기", group: "insert", d: "M7 9l2-2M6 5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M10 11l-1 1A2.5 2.5 0 0 1 5.5 8.5l1-1" },
+] as const;
+
+/** APG 툴바: Tab은 막대에 한 번만 멈추고(로빙 tabindex), ←/→·Home/End로 도구 사이를 옮긴다. */
+export function Toolbar() {
+  const [current, setCurrent] = useState(0);
+  const [on, setOn] = useState({ bold: false, italic: false });
+  const [align, setAlign] = useState<"left" | "center">("left");
+  const [msg, setMsg] = useState("");
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const onKey = (e: KeyboardEvent) => {
+    const n = TOOLS.length;
+    const to = { ArrowRight: (current + 1) % n, ArrowLeft: (current - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    setCurrent(to);
+    refs.current[to]?.focus();
+  };
+  const press = (t: (typeof TOOLS)[number]) => {
+    if (t.key === "bold" || t.key === "italic") setOn({ ...on, [t.key]: !on[t.key] });
+    else if (t.key === "left" || t.key === "center") setAlign(t.key);
+    else setMsg("'링크 넣기'를 눌렀어요");
+  };
+  const pressed = (t: (typeof TOOLS)[number]) =>
+    t.key === "bold" || t.key === "italic" ? on[t.key] : t.key === "link" ? undefined : align === t.key;
+
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div role="toolbar" aria-label="글 서식" onKeyDown={onKey} className="flex items-center gap-1 rounded-xl border border-line p-1">
+        {TOOLS.map((t, i) => (
+          <span key={t.key} className="contents">
+            {i > 0 && TOOLS[i - 1].group !== t.group && <span role="separator" aria-orientation="vertical" className="mx-1 h-6 w-px bg-line" />}
+            <button
+              ref={(el) => {
+                refs.current[i] = el;
+              }}
+              type="button"
+              aria-label={t.label}
+              aria-pressed={pressed(t)}
+              tabIndex={i === current ? 0 : -1}
+              onFocus={() => setCurrent(i)}
+              onClick={() => press(t)}
+              className="grid size-10 place-items-center rounded-lg hover:bg-plate aria-pressed:bg-accent-soft aria-pressed:text-accent"
+            >
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d={t.d} />
+              </svg>
+            </button>
+          </span>
+        ))}
+      </div>
+      <p
+        className={`mt-3 rounded-xl bg-plate p-3 text-sm ${on.bold ? "font-bold" : ""} ${on.italic ? "italic" : ""} ${align === "center" ? "text-center" : ""}`}
+      >
+        오늘 회의에서 정한 일을 적어 둡니다.
+      </p>
+      <Status>{msg || "Tab 한 번에 막대로 들어가 ←/→로 도구를 옮겨요"}</Status>
+    </div>
+  );
+}
+
+const FILES = ["회의록.txt", "예산표.xlsx", "로고.png"];
+
+export function ContextMenu() {
+  const id = useId();
+  const [menu, setMenu] = useState<{ file: string; x: number; y: number } | null>(null);
+  const [msg, setMsg] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+  const menuWrap = useRef<HTMLDivElement>(null);
+  const rows = useRef<Record<string, HTMLButtonElement | null>>({});
+  useOutside(menuWrap, !!menu, () => setMenu(null));
+
+  const openAt = (file: string, clientX: number, clientY: number) => {
+    const r = box.current!.getBoundingClientRect();
+    // 판 밖으로 나가지 않게 안쪽으로 접는다
+    setMenu({ file, x: Math.max(0, Math.min(clientX - r.left, r.width - 184)), y: Math.max(0, Math.min(clientY - r.top, r.height - 140)) });
+  };
+  const close = (refocus: boolean) => {
+    const file = menu?.file;
+    setMenu(null);
+    if (refocus && file) rows.current[file]?.focus();
+  };
+
+  return (
+    <div ref={box} className={`${panel} relative mx-auto max-w-md`}>
+      <ul aria-label="파일" className="divide-y divide-line">
+        {FILES.map((f) => (
+          <li key={f}>
+            <button
+              ref={(el) => {
+                rows.current[f] = el;
+              }}
+              type="button"
+              aria-describedby={`${id}-hint`}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                openAt(f, e.clientX, e.clientY);
+              }}
+              onKeyDown={(e) => {
+                if (e.key !== "ContextMenu" && !(e.key === "F10" && e.shiftKey)) return;
+                e.preventDefault();
+                const r = e.currentTarget.getBoundingClientRect();
+                openAt(f, r.left + 24, r.bottom);
+              }}
+              onClick={() => setMsg(`'${f}'을(를) 골랐어요 — 오른쪽 클릭해 보세요`)}
+              className="flex h-12 w-full items-center px-2 text-left font-semibold hover:bg-plate"
+            >
+              {f}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p id={`${id}-hint`} className="mt-2 text-xs text-ink-muted">
+        오른쪽 클릭(휴대폰은 길게 누르기), 키보드는 Shift+F10
+      </p>
+      {menu && (
+        <div ref={menuWrap} className="absolute" style={{ left: menu.x, top: menu.y }}>
+          <MenuList
+            label={`${menu.file} 메뉴`}
+            items={["이름 바꾸기", "복사", "삭제"]}
+            onPick={(item) => {
+              setMsg(`'${menu.file}' — '${item}'을(를) 실행했어요`);
+              close(true);
+            }}
+            onClose={close}
+            className={menuBox}
+          />
+        </div>
+      )}
+      <Status>{msg}</Status>
+    </div>
+  );
+}

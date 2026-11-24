@@ -1,0 +1,23 @@
+<!-- 리스트박스: 늘 펼쳐진 목록에서 ↓를 누를 때마다 고른 보기가 한 칸씩 옮겨 간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 30px; width: 340px; height: 340px; padding: 22px 24px; }
+  #lb { position: absolute; left: 24px; top: 64px; width: 292px; border-radius: 14px; box-shadow: 0 0 0 2px var(--accent); padding: 6px; }
+  .op { height: 46px; line-height: 46px; padding: 0 14px; font-size: 18px; font-weight: 600; position: relative; z-index: 1; }
+  #hl { position: absolute; left: 6px; top: 6px; width: 280px; height: 46px; border-radius: 10px; background: var(--accent-soft); }
+  #ck { position: absolute; right: 18px; top: 6px; line-height: 46px; color: var(--accent); font-weight: 800; z-index: 1; }
+  #key { position: absolute; left: 520px; top: 170px; width: 50px; height: 46px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 3px 0 var(--line); display: grid; place-items: center; font-size: 22px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="1.5">
+  <p class="label muted" style="font-size:18px">표시 언어</p>
+  <div id="lb"><div id="hl"></div><span id="ck">✓</span>
+    <div class="op">한국어</div><div class="op">English</div><div class="op">日本語</div><div class="op">中文</div><div class="op">Español</div>
+  </div>
+</div>
+<div id="key">↓</div>
+<script>
+  [0.6, 1.2].forEach((t, i) => {
+    tl.fromTo("#key", { y: 0 }, { y: 3, duration: 0.08, yoyo: true, repeat: 1, immediateRender: false }, t);
+    tl.to(["#hl", "#ck"], { y: (i + 1) * 46, duration: 0.18, ease }, t + 0.05);
+  });
+  tl.to(["#hl", "#ck"], { y: 0, duration: 0.3, ease }, 3.3);
+</script>

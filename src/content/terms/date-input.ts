@@ -18,6 +18,9 @@ const term: Term = {
   confusables: [
     { slug: "picker", diff: "피커는 달력·휠에서 보며 고르고, 날짜 입력은 숫자를 직접 친다. 먼 날짜는 날짜 입력, 가까운 날짜(예약)는 피커가 빠르다." },
     { slug: "text-field", diff: "텍스트 필드는 아무 글자나 받는 칸 하나다. 날짜 입력은 연·월·일을 나눠 숫자만 받고, 실제로 있는 날짜인지 검사한다." },
+    { slug: "otp-input", diff: "인증번호 입력도 칸이 나뉘지만 모두 같은 숫자 한 자리이고 한 덩어리 값이다. 날짜 입력의 칸은 연·월·일로 뜻이 다르다." },
+    { slug: "time-input", diff: "시간 입력은 같은 방식(칸에 직접 치기)으로 시·분을 넣는다. 날짜 입력은 연·월·일을 넣는다." },
+    { slug: "calendar", diff: "캘린더는 날짜별 일정을 보는 격자이고 입력이 아니다. 날짜 입력은 연·월·일 숫자를 직접 친다." },
   ],
   prompts: {
     ko: "회원가입 폼에 생년월일 날짜 입력을 만들어 줘. <fieldset>과 legend '생년월일', 힌트 '예: 1990 3 7', 연(4자리)·월·일 세 칸은 inputmode=\"numeric\"과 autocomplete=\"bday-year/bday-month/bday-day\". 확인을 누르면 빈 칸·없는 날짜·미래 날짜를 각각 다른 오류 문장으로 알리고 틀린 칸에 aria-invalid를 줘.",

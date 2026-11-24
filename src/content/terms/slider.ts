@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Slider",
   category: "components",
   subcategory: "input",
-  aliases: ["슬라이드 바", "레인지", "범위 입력", "값 막대", "slider", "range", "range input", "range slider", "끌어서 값 고르기"],
+  aliases: ["슬라이드 바", "레인지", "범위 입력", "값 막대", "slider", "range", "range input", "끌어서 값 고르기"],
   tagline: "막대 위 손잡이를 끌어 범위 안의 값을 고르는 입력",
   summary:
     "정해진 범위(최소~최대) 위의 손잡이를 끌거나 화살표 키로 움직여 값을 고르는 입력. 정확한 숫자보다 '대략 이만큼'을 빠르게 맞출 때 좋고, 바뀌는 결과를 바로 보여 줄 때 가장 잘 맞는다.",
@@ -20,6 +20,7 @@ const term: Term = {
     { slug: "progress-bar", diff: "진행 막대는 생김새가 비슷하지만 작업이 얼마나 됐는지 보여 주기만 하고 사용자가 움직일 수 없다." },
     { slug: "carousel", diff: "캐러셀은 여러 장을 넘겨 보는 위젯이다. 현업에서 '슬라이더'라고 부르기도 해 AI가 헷갈린다 — 값을 고르는 입력이면 'range 슬라이더'라고 말한다." },
     { slug: "star-rating", diff: "별점은 다섯 칸 중 하나를 눌러 고르는 정수 점수다. 슬라이더는 손잡이를 끌어 넓은 범위의 값을 고른다." },
+    { slug: "range-slider", diff: "범위 슬라이더는 손잡이 두 개로 최소~최대 구간을 고른다. 슬라이더는 손잡이 하나로 값 하나를 고른다." },
   ],
   prompts: {
     ko: "화면 밝기를 0~100%로 고르는 슬라이더를 만들어 줘. <input type=\"range\" min=\"0\" max=\"100\" step=\"5\">에 <label>을 연결하고, 지금 값을 옆에 '70%'로 보여 주며 aria-valuetext도 '70%'로. 끌거나 ←/→로 바꾸면 미리보기 밝기가 즉시 바뀌게.",

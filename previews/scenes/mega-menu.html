@@ -1,0 +1,35 @@
+<!-- 메가 메뉴: 주 메뉴 '카테고리'를 누르면 헤더 아래로 넓은 판이 열려 세 묶음의 링크가 한눈에 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #page { left: 40px; top: 24px; width: 560px; height: 352px; overflow: hidden; }
+  #nav { height: 56px; display: flex; align-items: center; gap: 26px; padding: 0 22px; border-bottom: 1px solid var(--line); font-size: 19px; font-weight: 700; }
+  .logo { width: 56px; height: 12px; border-radius: 6px; background: var(--ink); }
+  #cat { color: var(--ink); }
+  #panel { position: absolute; left: 0; right: 0; top: 56px; height: 196px; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 14px 28px rgb(0 0 0 / 0.12); display: grid; grid-template-columns: repeat(3, 1fr); padding: 20px 26px; gap: 10px; transform-origin: top; }
+  .g h { display: block; font-size: 15px; font-weight: 800; color: var(--ink-muted); margin-bottom: 12px; }
+  .g p { font-size: 19px; font-weight: 700; margin-bottom: 12px; }
+  #content { padding: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .tile { height: 110px; border-radius: 12px; background: var(--plate); }
+</style>
+<div id="page" class="card" data-poster="1.6">
+  <div id="nav"><span class="logo"></span><span id="cat">카테고리 ▾</span><span class="muted">이벤트</span></div>
+  <div id="content"><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i></div>
+  <div id="panel">
+    <div class="g"><h>가전</h><p>냉장고</p><p>세탁기</p><p>TV</p></div>
+    <div class="g"><h>가구</h><p id="sofa">소파</p><p>책상</p><p>의자</p></div>
+    <div class="g"><h>생활</h><p>수납</p><p>조명</p><p>침구</p></div>
+  </div>
+</div>
+<div id="cur" class="cursor" style="left:200px;top:330px"></div>
+<script>
+  tl.set("#panel", { opacity: 0, scaleY: 0.92 }, 0);
+  tl.to("#cur", { y: -278, duration: 0.5, ease }, 0.1);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.65);
+  tl.to("#cat", { color: "var(--accent)", duration: 0.1 }, 0.7);
+  tl.to("#panel", { opacity: 1, scaleY: 1, duration: 0.3, ease }, 0.75);
+  tl.to("#cur", { x: 150, y: -182, duration: 0.6, ease }, 1.7);
+  tl.to("#sofa", { color: "var(--accent)", duration: 0.15 }, 2.3);
+  tl.to("#panel", { opacity: 0, duration: 0.25 }, 3.2);
+  tl.to("#cat", { color: "var(--ink)", duration: 0.2 }, 3.2);
+  tl.to("#sofa", { color: "var(--ink)", duration: 0.1 }, 3.5);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.3);
+</script>

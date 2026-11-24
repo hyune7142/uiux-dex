@@ -1,0 +1,26 @@
+<!-- 호버 카드: 이름 링크에 마우스를 올리면 잠시 뒤 프로필 미리보기 카드가 뜨고, 카드 위로 옮겨도 유지된다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 70px; top: 40px; width: 500px; height: 320px; padding: 26px; }
+  #txt { font-size: 19px; line-height: 1.7; font-weight: 500; }
+  #nm { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  #hc { position: absolute; left: 96px; top: 140px; width: 280px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 14px 34px rgb(0 0 0 / 0.2); padding: 18px; opacity: 0; }
+  .av { width: 52px; height: 52px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 22px; font-weight: 800; }
+  #pl { display: inline-block; margin-top: 10px; color: var(--accent); font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <p id="txt"><span id="nm">@지민</span> 님이 댓글을 남겼어요: “버튼 색이 더 진하면 좋겠어요.”</p>
+</div>
+<div id="hc">
+  <div style="display:flex;gap:12px;align-items:center"><span class="av">지</span><span><span style="display:block;font-size:19px;font-weight:800">지민</span><span class="muted" style="font-size:15px;font-weight:600">디자인 팀 · 팔로워 128</span></span></div>
+  <p style="margin-top:10px;font-size:16px">화면 구성과 글꼴을 맡고 있어요.</p>
+  <span id="pl">프로필 보기</span>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.to("#cur", { x: -194, y: -298, duration: 0.5, ease }, 0.1);
+  tl.fromTo("#hc", { opacity: 0, y: -4 }, { opacity: 1, y: 0, duration: 0.2, ease }, 1.1);
+  tl.to("#cur", { x: -170, y: -100, duration: 0.5, ease }, 1.8);
+  tl.to("#cur", { x: 150, y: -40, duration: 0.5, ease }, 2.8);
+  tl.to("#hc", { opacity: 0, duration: 0.2 }, 3.5);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.3, ease: "power2.in" }, 3.6);
+</script>

@@ -10,8 +10,8 @@ describe("검색", () => {
   });
 
   it("한글 이름으로 찾는다", () => {
-    expect(find("토글").sort()).toEqual(["toggle", "toggle-button-group"]); // 토글 버튼 그룹도 "토글"을 품는다
-    expect(find("체크박스")).toEqual(["checkbox"]);
+    expect(find("토글").sort()).toEqual(["toggle", "toggle-button-group", "toolbar"]); // 토글 버튼 그룹도 "토글"을 품고, 툴바 설명에 "토글 버튼"이 나온다
+    expect(find("체크박스").sort()).toEqual(["checkbox", "multi-select"]); // 멀티 셀렉트의 별칭 "체크박스 드롭다운"
   });
 
   it("영문은 대소문자·공백·하이픈을 가리지 않는다", () => {
@@ -25,16 +25,16 @@ describe("검색", () => {
 
   it("초성으로 찾는다", () => {
     expect(find("ㅌㄱ")).toContain("toggle");
-    // 초성은 부분 일치라 '시간 선택기'(피커)·'해시태그'(칩)·'선택 과부하'도 걸린다
-    expect(find("ㅅㅌㄱ").sort()).toEqual(["chip", "choice-overload", "picker", "stagger"]);
-    expect(find("ㄹㄷㅇㅂㅌ")).toEqual(["radio-button"]);
+    // 초성은 부분 일치라 '시간 선택기'(피커)·'해시태그'(칩·태그 입력)·'선택 과부하'·'색상 선택기'·'기간 선택기'도 걸린다
+    expect(find("ㅅㅌㄱ").sort()).toEqual(["chip", "choice-overload", "color-picker", "date-range-picker", "picker", "stagger", "tag-input"]);
+    expect(find("ㄹㄷㅇㅂㅌ").sort()).toEqual(["radio-button", "split-button"]); // (드)롭다운 버튼 — 분할 버튼의 별칭
     expect(find("ㅂㅌㅅㅌ").sort()).toEqual(["bottom-sheet", "scramble-text"]); // 스크램(블 텍스트) — 초성은 부분 일치
   });
 
   it("다른 항목과 겹치는 말은 둘 다 찾는다", () => {
     expect(find("dialog")).toContain("modal");
     expect(find("alertdialog").sort()).toEqual(["alert", "confirm"]); // 위험한 컨펌도 알럿 대화 상자로 만든다
-    expect(find("알림").sort()).toEqual(["alert", "badge", "banner", "snackbar", "toast"]);
+    expect(find("알림").sort()).toEqual(["alert", "badge", "banner", "callout", "notification-center", "snackbar", "toast"]); // 콜아웃의 "알림 상자", 알림 센터
   });
 
   it("없는 말은 결과가 없다", () => {

@@ -1,0 +1,31 @@
+<!-- 인라인 오류 메시지: @ 없이 칸을 떠나면 칸 바로 위에 고칠 방법이 나타나고, 고치면 바로 사라진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 120px; top: 50px; width: 400px; height: 300px; padding: 30px 32px; }
+  .lab { font-size: 19px; font-weight: 800; color: var(--ink-muted); }
+  #errw { height: 0; overflow: hidden; }
+  #err { display: flex; align-items: center; gap: 8px; padding-top: 10px; font-size: 18px; font-weight: 700; }
+  #err i { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--surface); font-style: normal; font-size: 14px; font-weight: 900; display: grid; place-items: center; }
+  #field { position: relative; margin-top: 10px; height: 54px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--line); padding: 0 16px; line-height: 54px; font-size: 20px; font-weight: 600; }
+  #t2 { position: absolute; left: 16px; opacity: 0; }
+  #btn { margin-top: 22px; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <p class="lab">이메일</p>
+  <div id="errw"><p id="err"><i>!</i>이메일에 @를 넣어 주세요</p></div>
+  <div id="field"><span id="t1">hana.mail.com</span><span id="t2">hana@mail.com</span></div>
+  <span id="btn" class="btn">가입하기</span>
+</div>
+<script>
+  tl.set("#t1", { clipPath: "inset(0 100% 0 0)" }, 0);
+  tl.to("#field", { boxShadow: "inset 0 0 0 2px var(--accent)", duration: 0.15 }, 0.2);
+  tl.to("#t1", { clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "none" }, 0.3);
+  // 칸을 떠남 → 오류
+  tl.to("#field", { boxShadow: "inset 0 0 0 3px var(--ink)", duration: 0.15 }, 1.2);
+  tl.to("#errw", { height: 38, duration: 0.25, ease }, 1.2);
+  // 고치면 바로 사라짐
+  tl.to("#t1", { opacity: 0, duration: 0.1 }, 2.4); tl.to("#t2", { opacity: 1, duration: 0.1 }, 2.4);
+  tl.to("#errw", { height: 0, duration: 0.25 }, 2.5);
+  tl.to("#field", { boxShadow: "inset 0 0 0 2px var(--accent)", duration: 0.15 }, 2.5);
+  tl.to("#field", { boxShadow: "inset 0 0 0 1.5px var(--line)", duration: 0.2 }, 3.5);
+  tl.to("#t2", { opacity: 0, duration: 0.2 }, 3.6);
+</script>

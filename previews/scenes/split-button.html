@@ -1,0 +1,31 @@
+<!-- 분할 버튼: 왼쪽은 기본 동작을 바로 실행, 오른쪽 ▾는 다른 방법 메뉴를 연다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 120px; top: 50px; width: 400px; height: 300px; }
+  #main { position: absolute; left: 150px; top: 150px; width: 120px; height: 50px; border-radius: 12px 0 0 12px; background: var(--accent); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; }
+  #caret { position: absolute; left: 271px; top: 150px; width: 50px; height: 50px; border-radius: 0 12px 12px 0; background: var(--accent); display: grid; place-items: center; }
+  #caret i { width: 10px; height: 10px; border-right: 3px solid var(--accent-ink); border-bottom: 3px solid var(--accent-ink); rotate: 45deg; margin-top: -5px; }
+  #menu { position: absolute; left: 150px; top: 208px; width: 200px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 12px 30px rgb(0 0 0 / 0.18); padding: 6px; opacity: 0; }
+  .it { height: 44px; display: flex; align-items: center; padding: 0 14px; font-size: 18px; font-weight: 600; border-radius: 10px; }
+  #sent { position: absolute; left: 150px; top: 216px; font-size: 17px; font-weight: 700; color: var(--accent); opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="2.2"></div>
+<p class="label" style="position:absolute;left:150px;top:80px">새 메일</p>
+<p class="muted" style="position:absolute;left:150px;top:114px;font-size:16px">받는 사람: 팀 전체</p>
+<div id="main">보내기</div>
+<div id="caret"><i></i></div>
+<p id="sent">✓ 바로 보냈어요</p>
+<div id="menu"><div id="i1" class="it">예약 보내기</div><div class="it">임시 저장</div></div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.to("#cur", { x: -110, y: -205, duration: 0.5, ease }, 0.1);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.6);
+  tl.to("#sent", { opacity: 1, duration: 0.2 }, 0.7);
+  tl.to("#sent", { opacity: 0, duration: 0.2 }, 1.4);
+  tl.to("#cur", { x: -24, y: -205, duration: 0.3, ease }, 1.4);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.75);
+  tl.fromTo("#menu", { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.2, ease }, 1.85);
+  tl.to("#cur", { x: -110, y: -150, duration: 0.3, ease }, 2.4);
+  tl.to("#i1", { backgroundColor: "var(--plate)", duration: 0.15 }, 2.65);
+  tl.to("#menu", { opacity: 0, duration: 0.2 }, 3.3);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.4, ease: "power2.in" }, 3.4);
+</script>

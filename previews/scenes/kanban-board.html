@@ -1,0 +1,32 @@
+<!-- 칸반 보드: '할 일·진행 중·완료' 세 열. '디자인 검토' 카드를 들어 '진행 중' 열로 옮기면 열의 카드 수가 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .col { position: absolute; top: 40px; width: 186px; height: 320px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); padding: 14px 12px; }
+  .h { font-size: 17px; font-weight: 800; height: 30px; position: relative; }
+  .c { position: relative; display: inline-block; width: 14px; height: 20px; }
+  .c em { font-style: normal; color: var(--ink-muted); position: absolute; left: 0; top: 0; }
+  .k { position: absolute; left: 12px; width: 162px; height: 52px; border-radius: 10px; background: var(--plate); display: flex; align-items: center; padding: 0 14px; font-size: 16px; font-weight: 700; }
+  #mv { z-index: 2; }
+  .n2 { opacity: 0; }
+</style>
+<div class="col" style="left:15px" data-poster="2.2"><p class="h">할 일 <span class="c"><em class="n1">2</em><em class="n2">1</em></span></p></div>
+<div class="col" style="left:227px"><p class="h">진행 중 <span class="c"><em class="n1">1</em><em class="n2">2</em></span></p></div>
+<div class="col" style="left:439px"><p class="h">완료 <span class="c"><em>1</em></span></p></div>
+<div class="k" style="left:27px;top:142px">문구 다듬기</div>
+<div class="k" style="left:239px;top:84px">로그인 화면</div>
+<div class="k" style="left:451px;top:84px">아이콘 정리</div>
+<div id="mv" class="k" style="left:27px;top:84px">디자인 검토</div>
+<div id="cur" class="cursor" style="left:420px;top:390px;z-index:3"></div>
+<script>
+  tl.to("#cur", { x: -310, y: -280, duration: 0.5, ease }, 0.1);
+  tl.to("#cur", { scale: 0.7, duration: 0.1 }, 0.6);
+  tl.to("#mv", { boxShadow: "0 0 0 2px var(--accent), 0 14px 30px rgb(0 0 0 / 0.2)", rotation: -2, duration: 0.15 }, 0.65);
+  tl.to("#mv", { x: 212, y: 58, duration: 0.7, ease: "power2.inOut" }, 0.8);
+  tl.to("#cur", { x: -98, y: -222, duration: 0.7, ease: "power2.inOut" }, 0.8);
+  tl.to("#mv", { boxShadow: "0 0 0 0px var(--accent)", rotation: 0, duration: 0.15 }, 1.55);
+  tl.to("#cur", { scale: 1, duration: 0.1 }, 1.55);
+  tl.to(".k[style*='top:142px']", { y: -58, duration: 0.25, ease }, 1.6);
+  tl.to(".n1", { opacity: 0, duration: 0.1 }, 1.6); tl.to(".n2", { opacity: 1, duration: 0.15 }, 1.6);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.6);
+  tl.to("#mv", { x: 0, y: 0, duration: 0.45, ease }, 3.4); tl.to(".k[style*='top:142px']", { y: 0, duration: 0.3 }, 3.4);
+  tl.to(".n2", { opacity: 0, duration: 0.1 }, 3.4); tl.to(".n1", { opacity: 1, duration: 0.15 }, 3.4);
+</script>

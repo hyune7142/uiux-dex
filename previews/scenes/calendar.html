@@ -1,0 +1,43 @@
+<!-- 캘린더: 12월 달력 칸에 일정 점이 찍혀 있고, 초점이 화살표로 옮겨 가 15일을 열면 아래에 그날 일정 3개가 펼쳐진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 130px; top: 12px; width: 380px; height: 376px; padding: 14px 20px; }
+  .mh { font-size: 18px; font-weight: 800; text-align: center; }
+  #wk, #grid { position: absolute; left: 20px; display: grid; grid-template-columns: repeat(7, 48px); text-align: center; }
+  #wk { top: 44px; font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+  #grid { top: 66px; row-gap: 2px; font-size: 15px; font-weight: 600; }
+  #grid span { position: relative; height: 34px; padding-top: 4px; }
+  #grid span b { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); display: flex; gap: 2px; }
+  #grid span b i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  #today { box-shadow: inset 0 0 0 2px var(--ink); border-radius: 50%; width: 28px; height: 28px; margin: 0 auto; display: grid; place-items: center; margin-top: -4px; }
+  #focus { position: absolute; left: 20px; top: 66px; width: 48px; height: 34px; border-radius: 8px; box-shadow: inset 0 0 0 2px var(--accent); }
+  #pick { position: absolute; left: 30px; top: 67px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); opacity: 0; }
+  #day { position: absolute; left: 20px; top: 276px; width: 340px; padding: 10px 14px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; font-weight: 600; opacity: 0; }
+  #day p:first-child { font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="2.4">
+  <p class="mh">2026년 12월 일정</p>
+  <div id="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+  <div id="pick"></div>
+  <div id="grid">
+    <span></span><span></span><span>1</span><span>2</span><span><em id="today" style="font-style:normal">3</em><b><i></i><i></i></b></span><span>4</span><span>5</span>
+    <span>6</span><span>7</span><span>8<b><i></i></b></span><span>9</span><span>10</span><span>11</span><span>12</span>
+    <span>13</span><span>14</span><span id="d15">15<b><i></i><i></i><i></i></b></span><span>16</span><span>17</span><span>18</span><span>19</span>
+    <span>20</span><span>21</span><span>22</span><span>23</span><span>24<b><i></i></b></span><span>25</span><span>26</span>
+    <span>27</span><span>28</span><span>29</span><span>30</span><span>31<b><i></i></b></span><span></span><span></span>
+  </div>
+  <div id="focus"></div>
+  <div id="day"><p>12월 15일 화요일 일정</p><p>14:00 분기 발표</p><p>16:00 회고</p><p>18:30 저녁 약속</p></div>
+</div>
+<script>
+  // 초점: 3일(목, 4번째 칸) → ↓ 10일 → ↓ 17일 → ← ← 15일
+  tl.set("#focus", { x: 192 }, 0);
+  tl.to("#focus", { y: 36, duration: 0.15 }, 0.5);
+  tl.to("#focus", { y: 72, duration: 0.15 }, 0.85);
+  tl.to("#focus", { x: 144, duration: 0.15 }, 1.2);
+  tl.to("#focus", { x: 96, duration: 0.15 }, 1.5);
+  tl.set("#pick", { x: 96, y: 72 }, 0);
+  tl.to("#pick", { opacity: 1, duration: 0.15 }, 1.9); tl.to("#d15", { color: "var(--accent-ink)", duration: 0.15 }, 1.9);
+  tl.fromTo("#day", { y: 8 }, { opacity: 1, y: 0, duration: 0.3, ease, immediateRender: false }, 1.95);
+  tl.to(["#day", "#pick"], { opacity: 0, duration: 0.2 }, 3.5); tl.to("#d15", { color: "var(--ink)", duration: 0.2 }, 3.5);
+  tl.to("#focus", { x: 192, y: 0, duration: 0.25 }, 3.5);
+</script>

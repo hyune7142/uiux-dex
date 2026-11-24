@@ -1,0 +1,23 @@
+<!-- 목록: 같은 모양의 줄(아바타·이름·번호·›)이 위아래로 쌓이고, 한 줄 → 두 줄로 보조 글이 열린다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 36px; width: 340px; height: 328px; overflow: hidden; }
+  .row { position: absolute; left: 0; width: 340px; height: 82px; display: flex; align-items: center; gap: 14px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+  .av { width: 44px; height: 44px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 19px; font-weight: 800; flex-shrink: 0; }
+  .n { font-size: 20px; font-weight: 700; }
+  .s { font-size: 16px; font-weight: 600; color: var(--ink-muted); opacity: 0; margin-top: 2px; }
+  .chev { margin-left: auto; font-size: 24px; color: var(--ink-muted); }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div class="row" style="top:0"><span class="av">김</span><span><p class="n">김하나</p><p class="s">010-1234-5678</p></span><span class="chev">›</span></div>
+  <div class="row" style="top:82px"><span class="av">박</span><span><p class="n">박두리</p><p class="s">010-2345-6789</p></span><span class="chev">›</span></div>
+  <div class="row" style="top:164px"><span class="av">이</span><span><p class="n">이세나</p><p class="s">010-3456-7890</p></span><span class="chev">›</span></div>
+  <div class="row" style="top:246px;border-bottom:0"><span class="av">최</span><span><p class="n">최네오</p><p class="s">010-4567-8901</p></span><span class="chev">›</span></div>
+</div>
+<script>
+  tl.set(".n", { y: 12 }, 0); tl.set(".s", { y: 6 }, 0);
+  tl.to(".n", { y: 0, duration: 0.35, stagger: 0.08, ease }, 0.7);
+  tl.to(".s", { opacity: 1, y: 0, duration: 0.35, stagger: 0.08, ease }, 0.7);
+  tl.to(".row:nth-child(2)", { backgroundColor: "var(--plate)", duration: 0.2 }, 2.0);
+  tl.to(".row:nth-child(2)", { backgroundColor: "rgba(0,0,0,0)", duration: 0.3 }, 2.8);
+  tl.to(".s", { opacity: 0, y: 6, duration: 0.3, ease }, 3.4); tl.to(".n", { y: 12, duration: 0.3, ease }, 3.4);
+</script>

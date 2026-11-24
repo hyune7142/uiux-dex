@@ -1,0 +1,32 @@
+<!-- 멀티 셀렉트: 목록을 열어 여러 곳에 체크하는 동안 목록이 열려 있고, 닫으면 '지역 3곳'. data-poster = 정지 그림 시각(초) -->
+<style>
+  #btn { position: absolute; left: 170px; top: 40px; width: 300px; height: 54px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 19px; font-weight: 700; padding: 0 18px; line-height: 54px; }
+  #btn i { position: absolute; right: 18px; font-style: normal; }
+  #list { position: absolute; left: 170px; top: 102px; width: 300px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 12px 30px rgb(0 0 0 / 0.18); padding: 6px; opacity: 0; }
+  .op { height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 12px; font-size: 18px; font-weight: 600; border-radius: 10px; }
+  .bx { width: 22px; height: 22px; border-radius: 5px; box-shadow: inset 0 0 0 2px var(--ink-muted); display: grid; place-items: center; font-size: 14px; color: var(--accent-ink); }
+</style>
+<div id="btn"><span id="t1">지역 전체</span><span id="t2" style="display:none">지역 3곳</span><i>▾</i></div>
+<div id="list">
+  <div class="op"><span id="b1" class="bx"></span>서울</div><div class="op"><span id="b2" class="bx"></span>경기</div>
+  <div class="op"><span class="bx"></span>인천</div><div class="op"><span id="b4" class="bx"></span>부산</div><div class="op"><span class="bx"></span>제주</div>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px" data-poster="2.3"></div>
+<script>
+  tl.to("#cur", { x: -10, y: -323, duration: 0.5, ease }, 0.1);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.6);
+  tl.fromTo("#list", { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.2, ease }, 0.7);
+  const chk = (sel, t, y) => {
+    tl.to("#cur", { x: -200, y, duration: 0.3, ease }, t - 0.35);
+    tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.1, yoyo: true, repeat: 1, immediateRender: false }, t - 0.05);
+    tl.to(sel, { backgroundColor: "var(--accent)", boxShadow: "inset 0 0 0 2px var(--accent)", duration: 0.12 }, t);
+    tl.set(sel, { textContent: "✓" }, t);
+  };
+  chk("#b1", 1.2, -260); chk("#b2", 1.6, -214); chk("#b4", 2.0, -122);
+  tl.to("#list", { opacity: 0, duration: 0.2 }, 2.6);
+  tl.set("#t1", { display: "none" }, 2.6); tl.set("#t2", { display: "inline" }, 2.6);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.8);
+  tl.set(["#b1", "#b2", "#b4"], { textContent: "" }, 3.7);
+  tl.to(["#b1", "#b2", "#b4"], { backgroundColor: "rgba(0,0,0,0)", boxShadow: "inset 0 0 0 2px var(--ink-muted)", duration: 0.1 }, 3.7);
+  tl.set("#t2", { display: "none" }, 3.7); tl.set("#t1", { display: "inline" }, 3.7);
+</script>

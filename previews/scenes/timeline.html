@@ -1,0 +1,31 @@
+<!-- 타임라인: 세로선으로 이은 배송 기록. 새 기록 '배송 완료'가 맨 위에 붙으며 '현재' 점이 옮겨 간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 30px; width: 340px; height: 340px; padding: 24px 26px; overflow: hidden; }
+  #list { position: absolute; left: 26px; top: 24px; }
+  .ev { position: relative; height: 72px; padding-left: 34px; }
+  .ev::before { content: ""; position: absolute; left: 8px; top: 24px; bottom: -6px; width: 3px; background: var(--line); }
+  .ev:last-child::before { display: none; }
+  .dot { position: absolute; left: 1px; top: 6px; width: 17px; height: 17px; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--ink-muted); background: var(--surface); }
+  .now .dot { background: var(--accent); box-shadow: none; }
+  .w { font-size: 19px; font-weight: 800; }
+  .m { font-size: 15px; font-weight: 600; color: var(--ink-muted); margin-top: 2px; }
+  .pill { font-size: 13px; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); margin-left: 8px; vertical-align: 2px; }
+  #new { opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="2.0">
+  <div id="list">
+    <div id="new" class="ev now"><span class="dot"></span><p class="w">배송 완료<span class="pill">현재</span></p><p class="m">12월 2일 오후 2:10 · 문 앞</p></div>
+    <div id="old" class="ev now"><span class="dot" id="od"></span><p class="w">배송 출발<span class="pill" id="op">현재</span></p><p class="m">12월 2일 오전 7:05 · 성동</p></div>
+    <div class="ev"><span class="dot"></span><p class="w">상품 출고</p><p class="m">12월 1일 오후 4:40 · 이천</p></div>
+    <div class="ev"><span class="dot"></span><p class="w">주문 접수</p><p class="m">12월 1일 오전 9:12</p></div>
+  </div>
+</div>
+<script>
+  tl.set("#list", { y: -72 }, 0);
+  tl.to("#list", { y: 0, duration: 0.45, ease }, 0.9);
+  tl.to("#new", { opacity: 1, duration: 0.3 }, 1.1);
+  tl.to("#op", { opacity: 0, duration: 0.2 }, 1.1);
+  tl.to("#od", { background: "var(--surface)", boxShadow: "inset 0 0 0 3px var(--ink-muted)", duration: 0.2 }, 1.1);
+  tl.to("#new", { opacity: 0, duration: 0.25 }, 3.4); tl.to("#list", { y: -72, duration: 0.35 }, 3.5);
+  tl.to("#op", { opacity: 1, duration: 0.2 }, 3.6); tl.to("#od", { background: "var(--accent)", boxShadow: "inset 0 0 0 0px var(--ink-muted)", duration: 0.2 }, 3.6);
+</script>

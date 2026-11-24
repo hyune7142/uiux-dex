@@ -1,0 +1,35 @@
+<!-- 아이콘 버튼: 글자 없이 그림만 있는 버튼. 올리면 이름표가 보이고, 누르면 그 일을 한다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 90px; top: 100px; width: 460px; height: 200px; }
+  .ib { position: absolute; top: 132px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; }
+  .ib svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tip { position: absolute; top: 192px; padding: 4px 10px; border-radius: 8px; background: var(--ink); color: var(--canvas); font-size: 15px; font-weight: 700; opacity: 0; translate: -50% 0; }
+  #msg { position: absolute; left: 120px; top: 250px; font-size: 17px; font-weight: 600; opacity: 0; }
+  .photo { position: absolute; left: 120px; top: 128px; width: 76px; height: 60px; border-radius: 10px; background: linear-gradient(160deg,#ffb36b,#e0547a 55%,#3b3f8f); }
+</style>
+<div id="box" class="card" data-poster="1.2"></div>
+<div class="photo"></div>
+<p class="label" style="position:absolute;left:210px;top:144px;font-size:19px">휴가 사진</p>
+<div id="b1" class="ib" style="left:346px"><svg viewBox="0 0 16 16"><path d="M4 9v4h8V9M8 2v8M5 5l3-3 3 3"/></svg></div>
+<div id="b2" class="ib" style="left:404px"><svg viewBox="0 0 16 16"><path d="M4 2h8v12l-4-3-4 3z"/></svg></div>
+<div id="b3" class="ib" style="left:462px"><svg viewBox="0 0 16 16"><path d="M3 4h10M6 4V2.5h4V4M4.5 4l.7 9h5.6l.7-9"/></svg></div>
+<span id="t1" class="tip" style="left:372px">공유</span>
+<span id="t2" class="tip" style="left:430px">북마크</span>
+<p id="msg" class="muted">‘북마크’에 넣었어요</p>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.to("#cur", { x: 52, y: -222, duration: 0.5, ease }, 0.2);
+  tl.to("#b1", { backgroundColor: "var(--plate)", duration: 0.15 }, 0.7);
+  tl.to("#t1", { opacity: 1, duration: 0.2 }, 0.75);
+  tl.to("#b1", { backgroundColor: "rgba(0,0,0,0)", duration: 0.15 }, 1.6);
+  tl.to("#t1", { opacity: 0, duration: 0.15 }, 1.6);
+  tl.to("#cur", { x: 110, y: -222, duration: 0.3, ease }, 1.6);
+  tl.to("#b2", { backgroundColor: "var(--plate)", duration: 0.15 }, 1.9);
+  tl.to("#t2", { opacity: 1, duration: 0.2 }, 1.95);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 2.3);
+  tl.to("#b2 svg", { fill: "var(--accent)", stroke: "var(--accent)", duration: 0.15 }, 2.4);
+  tl.to("#msg", { opacity: 1, duration: 0.2 }, 2.45);
+  tl.to(["#t2", "#msg"], { opacity: 0, duration: 0.2 }, 3.5);
+  tl.to("#b2", { backgroundColor: "rgba(0,0,0,0)", duration: 0.2 }, 3.5);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.4, ease: "power2.in" }, 3.5);
+</script>

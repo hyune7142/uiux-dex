@@ -1,0 +1,30 @@
+<!-- 스와이프 액션: 목록 줄을 왼쪽으로 밀면 밑에 숨은 '삭제'가 드러나고, 누르면 줄이 사라진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 130px; top: 40px; width: 380px; height: 320px; overflow: hidden; padding-top: 18px; }
+  .row { position: relative; height: 66px; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .del { position: absolute; right: 0; top: 0; bottom: 0; width: 100px; background: #e5484d; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
+  .fg { position: absolute; inset: 0; background: var(--surface); display: flex; align-items: center; padding: 0 22px; font-size: 19px; font-weight: 700; }
+  #snack { position: absolute; left: 150px; top: 300px; width: 340px; height: 44px; border-radius: 12px; background: var(--ink); color: var(--canvas); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 16px; font-weight: 600; opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="1.5">
+  <div class="row"><div class="fg">주간 회의 안내</div></div>
+  <div id="r2" class="row"><div class="del">삭제</div><div id="fg2" class="fg">택배 도착 알림</div></div>
+  <div id="r3" class="row"><div class="fg">영수증 보내 드려요</div></div>
+  <div id="r4" class="row" style="border:0"><div class="fg">이번 주 일정</div></div>
+</div>
+<div id="snack"><span>지웠어요</span><span style="color:var(--accent-soft)">실행 취소</span></div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.to("#cur", { x: 120, y: -229, duration: 0.5, ease }, 0.1);
+  tl.to("#cur", { scale: 0.8, duration: 0.1 }, 0.6);
+  tl.to("#cur", { x: 20, duration: 0.5, ease: "power1.inOut" }, 0.7);
+  tl.to("#fg2", { x: -100, duration: 0.5, ease: "power1.inOut" }, 0.7);
+  tl.to("#cur", { scale: 1, duration: 0.1 }, 1.2);
+  tl.to("#cur", { x: 130, duration: 0.4, ease }, 1.6);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 2.05);
+  tl.to("#r2", { opacity: 0, duration: 0.2 }, 2.2);
+  tl.to(["#r3", "#r4"], { y: -67, duration: 0.3, ease }, 2.3);
+  tl.fromTo("#snack", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25, ease }, 2.3);
+  tl.to("#snack", { opacity: 0, duration: 0.2 }, 3.5);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.4, ease: "power2.in" }, 3.4);
+</script>

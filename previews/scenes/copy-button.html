@@ -1,0 +1,25 @@
+<!-- 복사 버튼: 누르면 글을 클립보드에 넣고, 버튼이 잠깐 '복사됨'으로 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 110px; width: 520px; height: 180px; }
+  #field { position: absolute; left: 88px; top: 180px; width: 318px; height: 52px; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--line); display: flex; align-items: center; padding: 0 16px; font-size: 17px; font-weight: 500; }
+  #btn { position: absolute; left: 418px; top: 180px; width: 134px; height: 52px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-size: 18px; font-weight: 700; }
+  #done { position: absolute; left: 418px; top: 180px; width: 134px; height: 52px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); font-size: 18px; font-weight: 700; opacity: 0; }
+  #btn, #done { display: flex; align-items: center; justify-content: center; }
+</style>
+<div id="box" class="card" data-poster="1.6"></div>
+<p style="position:absolute;left:88px;top:140px;font-size:17px;font-weight:700">초대 링크</p>
+<div id="field">moa.example/invite/7F3K</div>
+<div id="btn">링크 복사</div>
+<div id="done">복사됨 ✓</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.to("#cur", { x: 165, y: -174, duration: 0.6, ease }, 0.2);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.9);
+  tl.to("#field", { backgroundColor: "var(--accent-soft)", duration: 0.15, yoyo: true, repeat: 1 }, 1.0);
+  tl.to("#btn", { opacity: 0, duration: 0.15 }, 1.0);
+  tl.fromTo("#done", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.25, ease }, 1.0);
+  tl.to("#cur", { x: 60, y: -40, duration: 0.5, ease }, 1.4);
+  tl.to("#done", { opacity: 0, duration: 0.2 }, 3.0);
+  tl.to("#btn", { opacity: 1, duration: 0.2 }, 3.0);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.4, ease: "power2.in" }, 3.4);
+</script>

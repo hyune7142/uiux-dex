@@ -1,0 +1,30 @@
+<!-- 태그 입력: 낱말을 치고 Enter를 누르면 칩이 되어 칸 안에 쌓인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 80px; top: 90px; width: 480px; height: 220px; padding: 28px 30px; }
+  #field { position: absolute; left: 30px; top: 74px; width: 420px; height: 60px; border-radius: 14px; box-shadow: 0 0 0 2px var(--accent); }
+  .chip { position: absolute; top: 12px; height: 36px; padding: 0 12px 0 16px; border-radius: 18px; background: var(--accent-soft); color: var(--accent); font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  #typing { position: absolute; top: 0; line-height: 60px; font-size: 19px; clip-path: inset(0 100% 0 0); }
+  #enter { position: absolute; left: 30px; top: 150px; font-size: 16px; font-weight: 700; color: var(--accent); opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="2.6">
+  <p class="label muted" style="font-size:19px">태그</p>
+  <div id="field">
+    <span class="chip" style="left:12px">디자인 <span>×</span></span>
+    <span id="c2" class="chip" style="left:118px;opacity:0">접근성 <span>×</span></span>
+    <span id="c3" class="chip" style="left:224px;opacity:0">UX <span>×</span></span>
+    <span id="typing" style="left:126px">접근성</span>
+    <span id="typing2" style="position:absolute;left:232px;top:0;line-height:60px;font-size:19px;clip-path:inset(0 100% 0 0)">UX</span>
+  </div>
+  <p id="enter">↵ Enter로 태그 넣기</p>
+</div>
+<script>
+  tl.to("#typing", { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "none" }, 0.3);
+  tl.to("#enter", { opacity: 1, duration: 0.15 }, 1.0);
+  tl.to("#typing", { opacity: 0, duration: 0.1 }, 1.2);
+  tl.fromTo("#c2", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.25, ease }, 1.2);
+  tl.to("#typing2", { clipPath: "inset(0 0% 0 0)", duration: 0.4, ease: "none" }, 1.6);
+  tl.to("#typing2", { opacity: 0, duration: 0.1 }, 2.2);
+  tl.fromTo("#c3", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.25, ease }, 2.2);
+  tl.to("#enter", { opacity: 0, duration: 0.2 }, 3.3);
+  tl.to(["#c2", "#c3"], { opacity: 0, duration: 0.25 }, 3.5);
+</script>

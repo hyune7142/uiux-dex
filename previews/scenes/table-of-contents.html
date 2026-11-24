@@ -1,0 +1,31 @@
+<!-- 목차: 글을 내려 읽으면 오른쪽 '이 페이지에서' 목록의 강조 막대가 지금 구역을 따라간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 40px; top: 30px; width: 560px; height: 340px; overflow: hidden; }
+  #doc { position: absolute; left: 0; top: 0; width: 360px; height: 340px; overflow: hidden; border-right: 1px solid var(--line); }
+  #inner { padding: 22px 26px; }
+  .h { font-size: 21px; font-weight: 800; margin: 18px 0 12px; }
+  .line { display: block; height: 11px; border-radius: 6px; background: var(--plate); margin-bottom: 11px; }
+  #toc { position: absolute; left: 384px; top: 26px; width: 150px; }
+  #toc p { font-size: 14px; font-weight: 800; color: var(--ink-muted); margin-bottom: 12px; }
+  #list { position: relative; border-left: 3px solid var(--line); }
+  .li { height: 38px; line-height: 38px; padding-left: 14px; font-size: 17px; font-weight: 700; color: var(--ink-muted); }
+  #mark { position: absolute; left: -3px; top: 0; width: 3px; height: 38px; background: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="1.9">
+  <div id="doc"><div id="inner">
+    <p class="h">신청 방법</p><i class="line"></i><i class="line" style="width:80%"></i><i class="line" style="width:60%"></i><i class="line"></i>
+    <p class="h">신청 기간</p><i class="line" style="width:90%"></i><i class="line"></i><i class="line" style="width:70%"></i><i class="line"></i>
+    <p class="h">배송비</p><i class="line"></i><i class="line" style="width:75%"></i><i class="line"></i><i class="line" style="width:55%"></i>
+    <p class="h">돌려받는 때</p><i class="line" style="width:85%"></i><i class="line"></i><i class="line" style="width:65%"></i>
+  </div></div>
+  <div id="toc"><p>이 페이지에서</p><div id="list"><div class="li" id="l0" style="color:var(--accent)">신청 방법</div><div class="li" id="l1">신청 기간</div><div class="li" id="l2">배송비</div><div class="li" id="l3">돌려받는 때</div><i id="mark"></i></div></div>
+</div>
+<script>
+  const at = (k, t, y) => {
+    tl.to("#inner", { y, duration: 0.6, ease }, t);
+    tl.to("#mark", { y: 38 * k, duration: 0.3, ease }, t + 0.3);
+    tl.to(".li", { color: "var(--ink-muted)", duration: 0.1 }, t + 0.3);
+    tl.to("#l" + k, { color: "var(--accent)", duration: 0.15 }, t + 0.35);
+  };
+  at(1, 0.5, -132); at(2, 1.5, -264); at(3, 2.4, -390); at(0, 3.3, 0);
+</script>

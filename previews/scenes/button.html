@@ -1,0 +1,38 @@
+<!-- 버튼: 중요도에 따라 주·보조·텍스트·위험 모양을 나누고, 주 버튼을 누르면 이 화면에서 일이 일어난다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 40px; top: 80px; width: 560px; height: 240px; }
+  .b { position: absolute; top: 170px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; }
+  #p { left: 66px; width: 150px; background: var(--accent); color: var(--accent-ink); }
+  #s { left: 230px; width: 136px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line); }
+  #t { left: 380px; width: 96px; color: var(--accent); }
+  #d { left: 488px; width: 96px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line); color: #e5484d; }
+  .cap { position: absolute; top: 232px; font-size: 15px; font-weight: 600; text-align: center; }
+  .t2 { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; }
+  #ok { position: absolute; left: 66px; top: 268px; font-size: 18px; font-weight: 700; color: var(--accent); opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="0.3"></div>
+<p class="label" style="position:absolute;left:66px;top:110px">주문서</p>
+<div id="p" class="b"><span id="p1">주문하기</span><span id="p2" class="t2">주문하는 중…</span></div>
+<div id="s" class="b">장바구니로</div>
+<div id="t" class="b">쿠폰 보기</div>
+<div id="d" class="b">주문 취소</div>
+<p class="cap muted" style="left:66px;width:150px">주 버튼</p>
+<p class="cap muted" style="left:230px;width:136px">보조</p>
+<p class="cap muted" style="left:380px;width:96px">텍스트</p>
+<p class="cap muted" style="left:488px;width:96px">위험</p>
+<p id="ok">✓ 주문했어요</p>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.to("#cur", { x: -179, y: -185, duration: 0.6, ease }, 0.3);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.0);
+  tl.to("#p", { scale: 0.96, duration: 0.1, yoyo: true, repeat: 1 }, 1.0);
+  tl.to("#p1", { opacity: 0, duration: 0.15 }, 1.1);
+  tl.to("#p2", { opacity: 1, duration: 0.15 }, 1.1);
+  tl.to("#p", { opacity: 0.6, duration: 0.15 }, 1.1);
+  tl.to("#p2", { opacity: 0, duration: 0.15 }, 2.2);
+  tl.to("#p1", { opacity: 1, duration: 0.15 }, 2.2);
+  tl.to("#p", { opacity: 1, duration: 0.15 }, 2.2);
+  tl.fromTo("#ok", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.25, ease }, 2.25);
+  tl.to("#ok", { opacity: 0, duration: 0.2 }, 3.5);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.4, ease: "power2.in" }, 3.4);
+</script>

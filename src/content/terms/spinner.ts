@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Spinner",
   category: "components",
   subcategory: "feedback",
-  aliases: ["로딩 스피너", "로딩 아이콘", "뱅글뱅글", "빙글빙글 도는 거", "로더", "spinner", "loading spinner", "loader", "activity indicator", "원형 진행 표시"],
+  aliases: ["로딩 스피너", "로딩 아이콘", "뱅글뱅글", "빙글빙글 도는 거", "로더", "spinner", "loading spinner", "loader", "activity indicator"],
   tagline: "언제 끝날지 모를 때 빙글 도는 '처리 중' 표시",
   summary:
     "얼마나 남았는지 모르는 작업이 진행 중임을 빙글 도는 원으로 보여 주는 표시. 끝을 모르는 '불확정' 진행 표시의 대표 모양이다. 몇 초 안의 기다림에 맞고, 길어지면 얼마나 남았는지 보여 주는 진행 막대가 낫다.",
@@ -20,6 +20,7 @@ const term: Term = {
     { slug: "progress-bar", diff: "진행 막대는 몇 % 됐는지 채워 보여 줄 수 있고, 스피너는 끝을 모를 때 돌기만 한다." },
     { slug: "doherty-threshold", diff: "도허티 임계는 스피너가 필요 없을 만큼(약 0.4초 안쪽) 빨리 응답하자는 기준이고, 스피너는 그보다 늦을 때 기다림을 알리는 표시다." },
     { slug: "empty-state", diff: "빈 상태는 기다림이 끝나고 결과가 0개일 때 보이는 결과 화면이다. 스피너는 아직 기다리는 중이라는 표시다." },
+    { slug: "circular-progress", diff: "원형 진행 표시는 고리가 0→100%로 채워져 얼마나 남았는지 알려 준다(확정). 스피너는 끝을 모를 때 돌기만 한다(불확정)." },
   ],
   prompts: {
     ko: "'새로고침' 버튼을 누르면 목록 자리에 스피너와 '불러오는 중…' 글을 보여 줘. 감싼 영역은 role=\"status\"로 화면 낭독기에 알리고 목록에 aria-busy=\"true\", 움직임 줄이기 설정이면 회전을 멈추고 글만 보이게. 1초 안에 끝나면 스피너를 띄우지 마.",

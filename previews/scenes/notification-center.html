@@ -1,0 +1,42 @@
+<!-- 알림 센터: 숫자 배지가 달린 종을 누르면 알림 목록이 열리고, '모두 읽음'을 누르면 굵은 글과 배지가 사라진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #page { left: 60px; top: 20px; width: 520px; height: 360px; overflow: hidden; }
+  #nav { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--line); }
+  .logo { width: 56px; height: 12px; border-radius: 6px; background: var(--ink); }
+  #bell { position: relative; display: flex; }
+  #badge { position: absolute; right: -10px; top: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 800; display: grid; place-items: center; }
+  #pop { position: absolute; right: 14px; top: 64px; width: 340px; padding: 10px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 14px 30px rgb(0 0 0 / 0.16); transform-origin: top right; }
+  #ph { display: flex; justify-content: space-between; padding: 6px 10px 10px; font-size: 19px; font-weight: 800; }
+  #all { color: var(--accent); font-size: 16px; }
+  .n { position: relative; display: flex; gap: 10px; padding: 10px; font-size: 16px; }
+  .n i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: none; }
+  .n b, .n span { display: block; }
+  .n small { font-size: 13px; color: var(--ink-muted); }
+  .n span { position: absolute; left: 29px; top: 10px; font-weight: 500; color: var(--ink-muted); opacity: 0; }
+  .line { height: 12px; border-radius: 6px; background: var(--plate); margin: 16px 20px 0; }
+</style>
+<div id="page" class="card" data-poster="1.4">
+  <div id="nav"><span class="logo"></span><span id="bell"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4" stroke-linecap="round"/></svg><b id="badge">3</b></span></div>
+  <div class="line" style="width:50%"></div><div class="line"></div><div class="line" style="width:70%"></div>
+  <div id="pop">
+    <div id="ph"><span>알림</span><span id="all">모두 읽음</span></div>
+    <div class="n"><i></i><div><b>박두리님이 댓글을 달았어요</b><span>박두리님이 댓글을 달았어요</span><small>3분 전</small></div></div>
+    <div class="n"><i></i><div><b>휴가 신청이 승인됐어요</b><span>휴가 신청이 승인됐어요</span><small>1시간 전</small></div></div>
+    <div class="n"><i></i><div><b>주문한 의자가 출발했어요</b><span>주문한 의자가 출발했어요</span><small>어제</small></div></div>
+  </div>
+</div>
+<div id="cur" class="cursor" style="left:360px;top:360px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.set("#pop", { opacity: 0, scale: 0.94 }, 0);
+  tl.to("#cur", { x: 180, y: -311, duration: 0.6, ease }, 0.1); tap(0.75);
+  tl.to("#pop", { opacity: 1, scale: 1, duration: 0.25, ease }, 0.8);
+  tl.to("#cur", { x: 126, y: -236, duration: 0.5, ease }, 1.7); tap(2.25);
+  tl.to(".n b", { opacity: 0, duration: 0.15 }, 2.3); tl.to(".n span", { opacity: 1, duration: 0.15 }, 2.3);
+  tl.to(".n i", { opacity: 0, duration: 0.15 }, 2.3);
+  tl.to("#badge", { scale: 0, duration: 0.2 }, 2.35);
+  tl.to("#all", { color: "var(--ink-muted)", duration: 0.15 }, 2.3);
+  tl.to("#pop", { opacity: 0, duration: 0.25 }, 3.3);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.3);
+  tl.set(".n b, .n i", { opacity: 1 }, 3.7); tl.set(".n span", { opacity: 0 }, 3.7); tl.to("#badge", { scale: 1, duration: 0.2 }, 3.7); tl.set("#all", { color: "var(--accent)" }, 3.7);
+</script>

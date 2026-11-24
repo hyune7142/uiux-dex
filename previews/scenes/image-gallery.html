@@ -1,0 +1,38 @@
+<!-- 이미지 갤러리: 큰 사진 + 아래 작은 사진 다섯 장. 작은 사진을 차례로 누르면 큰 사진이 바뀌고 파란 테두리가 따라간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 170px; top: 18px; width: 300px; height: 364px; padding: 16px; }
+  #big { position: relative; width: 268px; height: 201px; border-radius: 12px; overflow: hidden; }
+  #big i { position: absolute; inset: 0; opacity: 0; }
+  #big i:first-child { opacity: 1; }
+  .cap { margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--ink-muted); position: relative; height: 22px; }
+  .cap span { position: absolute; left: 0; top: 0; opacity: 0; }
+  .cap span:first-child { opacity: 1; }
+  #thumbs { margin-top: 10px; display: grid; grid-template-columns: repeat(5, 46px); gap: 9px; }
+  #thumbs i { height: 46px; border-radius: 8px; opacity: 0.8; }
+  #ring { position: absolute; left: 14px; top: 255px; width: 50px; height: 50px; border-radius: 10px; box-shadow: 0 0 0 3px var(--accent); }
+  .p1 { background: linear-gradient(160deg,#dfe9f5,#8fb1d6 50%,#3d5a80); }
+  .p2 { background: linear-gradient(160deg,#c9e7a8,#5a9e5c 55%,#24452b); }
+  .p3 { background: linear-gradient(160deg,#ffb36b,#e0547a 55%,#3b3f8f); }
+  .p4 { background: linear-gradient(170deg,#2b2d5c,#6a3d8f 50%,#f2a65a); }
+  .p5 { background: linear-gradient(160deg,#f5e3c3,#c99a5b 55%,#5c3d1e); }
+</style>
+<div id="box" class="card" data-poster="1.4">
+  <div id="big"><i class="p1"></i><i class="p3" id="b3"></i><i class="p5" id="b5"></i></div>
+  <p class="cap"><span id="c1">사진 1 / 5 · 앞모습</span><span id="c3">사진 3 / 5 · 뒷모습</span><span id="c5">사진 5 / 5 · 메고 있는 모습</span></p>
+  <div id="thumbs"><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><i class="p5"></i></div>
+  <div id="ring"></div>
+</div>
+<div id="cur" class="cursor" style="left:470px;top:395px"></div>
+<script>
+  tl.to("#cur", { x: -151, y: -97, duration: 0.5, ease }, 0.2);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.75);
+  tl.to("#ring", { x: 110, duration: 0.2, ease }, 0.85); tl.to("#b3", { opacity: 1, duration: 0.25 }, 0.85);
+  tl.to("#c1", { opacity: 0, duration: 0.1 }, 0.85); tl.to("#c3", { opacity: 1, duration: 0.15 }, 0.9);
+  tl.to("#cur", { x: -41, duration: 0.4, ease }, 1.8);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 2.25);
+  tl.to("#ring", { x: 220, duration: 0.2, ease }, 2.35); tl.to("#b5", { opacity: 1, duration: 0.25 }, 2.35);
+  tl.to("#c3", { opacity: 0, duration: 0.1 }, 2.35); tl.to("#c5", { opacity: 1, duration: 0.15 }, 2.4);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.0);
+  tl.to(["#b3", "#b5", "#c3", "#c5"], { opacity: 0, duration: 0.2 }, 3.6); tl.to("#c1", { opacity: 1, duration: 0.2 }, 3.6);
+  tl.to("#ring", { x: 0, duration: 0.25 }, 3.6);
+</script>

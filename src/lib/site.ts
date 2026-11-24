@@ -4,6 +4,5 @@ export const SITE_URL = (process.env.SITE_URL ?? "http://localhost:3780").replac
 // 만든 사람 (바닥글·llms.txt)
 export const AUTHOR = {
   name: "이정현 (JeongHyeon)",
-  portfolio: "https://jeonghyeonportfolio.vercel.app",
   github: "https://github.com/hyune7142",
 };

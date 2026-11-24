@@ -31,3 +31,4 @@ playwright-report/
 # 캡처·미리보기 렌더 작업 폴더
 .captures/
 .previews-build/
+.env*

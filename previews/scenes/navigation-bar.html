@@ -1,0 +1,33 @@
+<!-- 내비게이션 바: 목록에서 대화를 누르면 같은 위 줄이 '‹ 뒤로 · 제목 · 동작'으로 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #phone { left: 200px; top: 16px; width: 240px; height: 368px; overflow: hidden; }
+  .bar { position: absolute; left: 0; right: 0; top: 0; height: 58px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid var(--line); font-weight: 800; }
+  #b1 { font-size: 24px; justify-content: space-between; }
+  #b2 { font-size: 19px; justify-content: space-between; opacity: 0; }
+  .ic { color: var(--accent); font-size: 26px; font-weight: 700; display: flex; }
+  .scr { position: absolute; left: 0; right: 0; top: 58px; bottom: 0; }
+  .row { height: 58px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 18px; font-weight: 700; }
+  .av { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); }
+  #s2 { padding: 14px; opacity: 0; }
+  .bub { padding: 10px 14px; border-radius: 14px; font-size: 16px; font-weight: 600; margin-bottom: 10px; width: 75%; background: var(--plate); }
+  .me { margin-left: auto; background: var(--accent-soft); width: 60%; }
+</style>
+<div id="phone" class="card" data-poster="1.6">
+  <div id="b1" class="bar"><span>메시지</span><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span></div>
+  <div id="b2" class="bar"><span class="ic">‹</span><span>김하나</span><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg></span></div>
+  <div id="s1" class="scr"><div class="row" id="r1"><i class="av"></i>김하나</div><div class="row"><i class="av"></i>박두리</div><div class="row"><i class="av"></i>이세찬</div></div>
+  <div id="s2" class="scr"><p class="bub">내일 회의 몇 시예요?</p><p class="bub me">오전 10시요!</p></div>
+</div>
+<div id="cur" class="cursor" style="left:300px;top:300px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { y: -197, duration: 0.5, ease }, 0.1); tap(0.65);
+  tl.to("#r1", { backgroundColor: "var(--plate)", duration: 0.1 }, 0.65);
+  tl.to(["#b1", "#s1"], { opacity: 0, x: -30, duration: 0.25 }, 0.85);
+  tl.fromTo(["#b2", "#s2"], { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.3, ease, immediateRender: false }, 0.9);
+  tl.to("#cur", { x: -84, y: -255, duration: 0.5, ease }, 2.0); tap(2.55);
+  tl.to(["#b2", "#s2"], { opacity: 0, x: 30, duration: 0.25 }, 2.7);
+  tl.to(["#b1", "#s1"], { opacity: 1, x: 0, duration: 0.3, ease }, 2.75);
+  tl.to("#r1", { backgroundColor: "var(--surface)", duration: 0.2 }, 2.8);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.3);
+</script>

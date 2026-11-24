@@ -41,15 +41,6 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
             <span>Made by {AUTHOR.name}</span>
             <span aria-hidden="true">·</span>
             <a
-              href={AUTHOR.portfolio}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-4 hover:text-ink"
-            >
-              포트폴리오
-            </a>
-            <span aria-hidden="true">·</span>
-            <a
               href={AUTHOR.github}
               target="_blank"
               rel="noopener noreferrer"

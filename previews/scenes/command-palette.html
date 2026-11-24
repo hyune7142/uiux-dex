@@ -1,0 +1,47 @@
+<!-- 커맨드 팔레트: ⌘K를 누르면 가운데 위에 검색 창이 뜨고, 몇 글자로 명령을 걸러 Enter로 실행한다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #app { left: 40px; top: 24px; width: 560px; height: 352px; overflow: hidden; }
+  .line { position: absolute; left: 28px; height: 12px; border-radius: 6px; background: var(--plate); }
+  #pal { position: absolute; left: 110px; top: 50px; width: 420px; border-radius: 18px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgb(0 0 0 / 0.25); padding: 10px; opacity: 0; }
+  #inp { height: 50px; border-radius: 12px; background: var(--plate); display: flex; align-items: center; padding: 0 14px; font-size: 19px; font-weight: 600; }
+  #ph { color: var(--ink-muted); position: absolute; }
+  .q { opacity: 0; }
+  .c { height: 44px; margin-top: 4px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 17px; font-weight: 700; }
+  .c i { font-style: normal; font-size: 14px; color: var(--ink-muted); }
+  #c3 { background: var(--accent-soft); color: var(--accent); }
+  #kc { position: absolute; left: 260px; top: 330px; display: flex; gap: 8px; opacity: 0; }
+  #kc span { height: 38px; min-width: 42px; padding: 0 10px; border-radius: 9px; background: var(--surface); box-shadow: inset 0 -3px 0 var(--line), 0 0 0 2px var(--line); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  #done { position: absolute; left: 170px; top: 160px; width: 300px; text-align: center; font-size: 19px; font-weight: 700; color: var(--accent); opacity: 0; }
+</style>
+<div id="app" class="card" data-poster="2.0">
+  <p class="label" style="position:absolute;left:28px;top:24px">메모</p>
+  <div class="line" style="top:78px;width:60%"></div><div class="line" style="top:106px;width:80%"></div><div class="line" style="top:134px;width:45%"></div><div class="line" style="top:162px;width:70%"></div>
+  <div id="dim" class="dim"></div>
+</div>
+<p id="done">✓ ‘설정 열기’를 실행했어요</p>
+<div id="pal">
+  <div id="inp"><span id="ph">명령을 입력하세요</span><span id="q1" class="q">설</span><span id="q2" class="q">정</span></div>
+  <div id="c1" class="c">새 메모 만들기<i>⌘N</i></div>
+  <div id="c2" class="c">어두운 모드로 바꾸기<i>⌘D</i></div>
+  <div id="c3" class="c">설정 열기<i>⌘,</i></div>
+  <div id="c4" class="c">메모 내보내기<i>⌘E</i></div>
+</div>
+<div id="kc"><span>⌘</span><span>K</span></div>
+<script>
+  tl.set("#c3", { backgroundColor: "rgba(0,0,0,0)", color: "var(--ink)" }, 0);
+  tl.set("#c1", { backgroundColor: "var(--accent-soft)", color: "var(--accent)" }, 0);
+  tl.to("#kc", { opacity: 1, duration: 0.15 }, 0.2);
+  tl.to("#kc", { opacity: 0, duration: 0.15 }, 0.75);
+  tl.to("#dim", { opacity: 1, duration: 0.2 }, 0.6);
+  tl.fromTo("#pal", { opacity: 0, y: -8, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.22, ease }, 0.6);
+  tl.to("#ph", { opacity: 0, duration: 0.01 }, 1.1);
+  tl.to("#q1", { opacity: 1, duration: 0.01 }, 1.1);
+  tl.to("#q2", { opacity: 1, duration: 0.01 }, 1.3);
+  tl.to(["#c1", "#c2", "#c4"], { opacity: 0, duration: 0.15 }, 1.35);
+  tl.to("#c3", { y: -96, duration: 0.2, ease }, 1.4);
+  tl.set("#c3", { backgroundColor: "var(--accent-soft)", color: "var(--accent)" }, 1.4);
+  tl.to("#pal", { opacity: 0, duration: 0.15 }, 2.4);
+  tl.to("#dim", { opacity: 0, duration: 0.2 }, 2.4);
+  tl.to("#done", { opacity: 1, duration: 0.2 }, 2.5);
+  tl.to("#done", { opacity: 0, duration: 0.2 }, 3.6);
+</script>

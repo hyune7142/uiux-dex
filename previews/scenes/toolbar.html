@@ -1,0 +1,42 @@
+<!-- 툴바: 도구 버튼을 한 줄에 모은 막대. Tab 한 번에 들어가 화살표로 도구를 옮기고, 굵게를 켜면 글이 굵어진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 70px; top: 50px; width: 500px; height: 300px; padding: 26px; }
+  #bar { position: absolute; left: 96px; top: 76px; width: 448px; height: 60px; border-radius: 14px; box-shadow: inset 0 0 0 2px var(--line); }
+  .tb { position: absolute; top: 82px; width: 48px; height: 48px; border-radius: 10px; display: grid; place-items: center; }
+  .tb svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .sep { position: absolute; top: 92px; width: 2px; height: 28px; background: var(--line); }
+  #ring { position: absolute; top: 80px; left: 104px; width: 52px; height: 52px; border-radius: 12px; box-shadow: 0 0 0 3px var(--accent); opacity: 0; }
+  #text { position: absolute; left: 96px; top: 160px; width: 448px; padding: 18px; border-radius: 14px; background: var(--plate); font-size: 20px; font-weight: 400; }
+  #key { position: absolute; left: 270px; top: 290px; height: 38px; padding: 0 14px; border-radius: 9px; box-shadow: inset 0 -3px 0 var(--line), 0 0 0 2px var(--line); background: var(--surface); font-size: 18px; font-weight: 700; display: flex; align-items: center; opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="2.4"></div>
+<div id="bar"></div>
+<div id="t1" class="tb" style="left:106px"><svg viewBox="0 0 16 16"><path d="M5 3h4a2.5 2.5 0 0 1 0 5H5zM5 8h4.5a2.5 2.5 0 0 1 0 5H5z"/></svg></div>
+<div id="t2" class="tb" style="left:158px"><svg viewBox="0 0 16 16"><path d="M7 3h5M4 13h5M9.5 3l-3 10"/></svg></div>
+<div class="sep" style="left:216px"></div>
+<div class="tb" style="left:228px"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h8M2 12h10"/></svg></div>
+<div class="tb" style="left:280px"><svg viewBox="0 0 16 16"><path d="M2 4h12M4 8h8M3 12h10"/></svg></div>
+<div class="sep" style="left:338px"></div>
+<div class="tb" style="left:350px"><svg viewBox="0 0 16 16"><path d="M7 9l2-2M6 5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M10 11l-1 1A2.5 2.5 0 0 1 5.5 8.5l1-1"/></svg></div>
+<div id="ring"></div>
+<p id="text">오늘 회의에서 정한 일을 적어 둡니다.</p>
+<p id="bold" style="position:absolute;left:96px;top:160px;width:448px;padding:18px;font-size:20px;font-weight:800;opacity:0">오늘 회의에서 정한 일을 적어 둡니다.</p>
+<div id="key"><span id="k1">Tab</span><span id="k2" style="position:absolute;left:0;right:0;text-align:center;opacity:0">→</span></div>
+<script>
+  tl.to("#key", { opacity: 1, duration: 0.15 }, 0.3);
+  tl.to("#ring", { opacity: 1, duration: 0.15 }, 0.45);
+  tl.to("#k1", { opacity: 0, duration: 0.1 }, 0.9);
+  tl.to("#k2", { opacity: 1, duration: 0.1 }, 0.9);
+  tl.to("#ring", { x: 52, duration: 0.2, ease }, 1.0);
+  tl.to("#ring", { x: 0, duration: 0.2, ease }, 1.5);
+  tl.to("#key", { opacity: 0, duration: 0.15 }, 1.7);
+  tl.to("#t1", { backgroundColor: "var(--accent-soft)", duration: 0.15 }, 2.0);
+  tl.to("#t1 svg", { stroke: "var(--accent)", duration: 0.15 }, 2.0);
+  tl.to("#text", { color: "rgba(0,0,0,0)", duration: 0.15 }, 2.05);
+  tl.to("#bold", { opacity: 1, duration: 0.15 }, 2.05);
+  tl.to("#ring", { opacity: 0, duration: 0.2 }, 3.5);
+  tl.to("#t1", { backgroundColor: "rgba(0,0,0,0)", duration: 0.2 }, 3.6);
+  tl.to("#t1 svg", { stroke: "var(--ink)", duration: 0.2 }, 3.6);
+  tl.to("#bold", { opacity: 0, duration: 0.2 }, 3.6);
+  tl.to("#text", { color: "var(--ink)", duration: 0.2 }, 3.6);
+</script>

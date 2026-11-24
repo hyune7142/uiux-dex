@@ -1,0 +1,29 @@
+<!-- 카드: 사진·지역·제목·설명·저장 버튼을 담은 판 한 장. 커서가 저장을 눌러 별이 차고, 카드를 누르면 살짝 눌린다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 185px; top: 30px; width: 270px; height: 340px; overflow: hidden; }
+  #img { height: 152px; background: linear-gradient(160deg,#ffb36b,#e0547a 55%,#3b3f8f); }
+  #body { padding: 16px 20px; }
+  .r { font-size: 15px; font-weight: 600; }
+  .t { margin-top: 4px; font-size: 24px; font-weight: 800; }
+  .d { margin-top: 4px; font-size: 16px; font-weight: 600; }
+  #save { position: absolute; right: 18px; bottom: 18px; height: 40px; padding: 0 16px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 700; background: var(--surface); }
+  #star2 { position: absolute; left: 16px; opacity: 0; color: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div id="img"></div>
+  <div id="body"><p class="r muted">강원 · 강릉</p><p class="t">경포 해변</p><p class="d">해 질 녘 산책길이 예쁜 바다</p></div>
+  <span id="save"><span id="star1">☆</span><span id="star2">★</span>저장</span>
+</div>
+<div id="cur" class="cursor" style="left:520px;top:390px"></div>
+<script>
+  tl.to("#cur", { x: -134, y: -60, duration: 0.6, ease }, 0.2);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.9);
+  tl.to("#star1", { opacity: 0, duration: 0.1 }, 1.0); tl.to("#star2", { opacity: 1, duration: 0.15 }, 1.0);
+  tl.to("#save", { boxShadow: "0 0 0 2px var(--accent)", duration: 0.15 }, 1.0);
+  tl.to("#cur", { x: -230, y: -200, duration: 0.6, ease }, 1.8);
+  tl.to("#box", { scale: 0.98, boxShadow: "0 0 0 2px var(--accent)", duration: 0.12 }, 2.5);
+  tl.to("#box", { scale: 1, boxShadow: "0 0 0 1px var(--line)", duration: 0.2 }, 2.7);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.2);
+  tl.to("#star2", { opacity: 0, duration: 0.15 }, 3.6); tl.to("#star1", { opacity: 1, duration: 0.15 }, 3.6);
+  tl.to("#save", { boxShadow: "0 0 0 1px var(--line)", duration: 0.15 }, 3.6);
+</script>
