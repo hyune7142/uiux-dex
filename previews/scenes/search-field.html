@@ -1,0 +1,29 @@
+<!-- 검색창: 돋보기 칸에 낱말을 넣고 Enter → 결과 수와 결과 목록. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 100px; top: 40px; width: 440px; height: 320px; padding: 24px; }
+  #field { position: relative; height: 56px; border-radius: 14px; border: 2px solid var(--line); display: flex; align-items: center; padding-left: 52px; font-size: 22px; font-weight: 700; }
+  #mag { position: absolute; left: 18px; top: 15px; width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--ink-muted); }
+  #mag::after { content: ""; position: absolute; left: 15px; top: 15px; width: 9px; height: 3px; background: var(--ink-muted); rotate: 45deg; }
+  #ph { position: absolute; left: 52px; color: var(--ink-muted); font-weight: 500; }
+  #typed span { opacity: 0; }
+  #focus { position: absolute; inset: -2px; border-radius: 14px; border: 3px solid var(--accent); opacity: 0; }
+  #x { position: absolute; right: 14px; top: 14px; width: 24px; height: 24px; border-radius: 50%; background: var(--plate); opacity: 0; }
+  #count { margin-top: 18px; font-size: 18px; font-weight: 700; color: var(--ink-muted); opacity: 0; }
+  .res { height: 46px; border-bottom: 1px solid var(--line); display: flex; align-items: center; font-size: 20px; font-weight: 700; opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="2.4">
+  <div id="field"><div id="mag"></div><span id="ph">용어 검색</span><span id="typed"><span>토</span></span><div id="x"></div><div id="focus"></div></div>
+  <p id="count">‘토’ 결과 3개</p>
+  <div class="res">토글</div><div class="res">토스트</div><div class="res">토글 버튼 그룹</div>
+</div>
+<script>
+  tl.to("#focus", { opacity: 1, duration: 0.2 }, 0.4);
+  tl.to("#ph", { opacity: 0, duration: 0.05 }, 0.9);
+  tl.to("#typed span", { opacity: 1, duration: 0.05 }, 0.9);
+  tl.to("#x", { opacity: 1, duration: 0.2 }, 0.95);
+  // Enter → 결과
+  tl.to("#count", { opacity: 1, duration: 0.25 }, 1.5);
+  tl.to(".res", { opacity: 1, duration: 0.3, stagger: 0.12 }, 1.6);
+  tl.to(["#count", ".res", "#typed span", "#x", "#focus"], { opacity: 0, duration: 0.3 }, 3.4);
+  tl.to("#ph", { opacity: 1, duration: 0.2 }, 3.6);
+</script>

@@ -1,0 +1,23 @@
+<!-- 크로스페이드: 같은 자리에서 이전 화면이 사라지는 동안 새 화면이 나타난다(잠깐 겹침). data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 40px; width: 420px; height: 320px; padding: 20px; }
+  .pic { position: absolute; left: 20px; top: 20px; width: 380px; height: 220px; border-radius: 14px; overflow: hidden; }
+  #a { background: var(--plate); }
+  #b { background: var(--accent-soft); opacity: 0; }
+  .sun { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: var(--accent); }
+  .hill { position: absolute; bottom: -60px; width: 300px; height: 160px; border-radius: 50%; background: var(--surface); }
+  .cap { position: absolute; left: 20px; top: 258px; font-size: 22px; font-weight: 800; }
+  #capb { opacity: 0; left: auto; right: 20px; }
+</style>
+<div id="box" class="card" data-poster="1.5">
+  <div id="a" class="pic"><div class="sun" style="left:60px;top:40px"></div><div class="hill" style="left:-40px"></div></div>
+  <div id="b" class="pic"><div class="sun" style="left:270px;top:70px"></div><div class="hill" style="left:140px"></div></div>
+  <p id="capa" class="cap">어제의 사진</p><p id="capb" class="cap">오늘의 사진</p>
+</div>
+<script>
+  // 사라짐과 나타남이 같은 시간에 — 중간에는 두 장이 겹쳐 보인다
+  tl.to(["#a", "#capa"], { opacity: 0, duration: 1.0, ease: "none" }, 1.0);
+  tl.to(["#b", "#capb"], { opacity: 1, duration: 1.0, ease: "none" }, 1.0);
+  tl.to(["#b", "#capb"], { opacity: 0, duration: 0.5, ease: "none" }, 3.3);
+  tl.to(["#a", "#capa"], { opacity: 1, duration: 0.5, ease: "none" }, 3.3);
+</script>

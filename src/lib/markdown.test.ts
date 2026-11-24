@@ -6,6 +6,7 @@ describe("AI가 읽는 형태", () => {
   it("llms.txt에 모든 항목의 마크다운 주소가 있다", () => {
     const txt = llmsTxt("https://example.com");
     expect(txt.startsWith("# UI Glossary")).toBe(true);
+    expect(txt).toContain("Made by 이정현 (JeongHyeon) — https://jeonghyeonportfolio.vercel.app");
     for (const t of terms) expect(txt).toContain(`https://example.com/md/${t.slug}.md`);
   });
 

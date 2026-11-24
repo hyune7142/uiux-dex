@@ -20,7 +20,31 @@ import Combobox from "./Combobox";
 import Dialog from "./Dialog";
 import Drawer from "./Drawer";
 import Dropdown from "./Dropdown";
-import { CountUp, EaseIn, EaseOut, FadeIn, FadeUp, Marquee, SlideUp, Stagger, TypingEffect } from "./Enter";
+import {
+  Bounce,
+  CountUp,
+  Crossfade,
+  EaseIn,
+  EaseOut,
+  FadeIn,
+  FadeOut,
+  FadeUp,
+  Marquee,
+  Parallax,
+  ScrambleText,
+  ScrollDrivenAnimation,
+  SharedElementTransition,
+  SlideUp,
+  Spring,
+  Stagger,
+  TypingEffect,
+} from "./Enter";
+import Avatar from "./Avatar";
+import DataTable from "./DataTable";
+import FileUpload from "./FileUpload";
+import SearchField from "./SearchField";
+import StarRating from "./StarRating";
+import ToggleButtonGroup from "./ToggleButtonGroup";
 import FloatingActionButton from "./FloatingActionButton";
 import { InfiniteScroll, Pagination } from "./Flow";
 import { BentoGrid, CardGrid } from "./Grids";
@@ -44,6 +68,11 @@ import TextField from "./TextField";
 import Toast from "./Toast";
 import Toggle from "./Toggle";
 import Tooltip from "./Tooltip";
+import { ChoiceOverload, DefaultEffect, GoalGradientEffect, LossAversion, ScarcityEffect, SocialProof } from "./Choices";
+import { DohertyThreshold, FittsLaw, HicksLaw, JakobsLaw, MillersLaw } from "./Laws";
+import { FPattern, Footer, GridSystem, HolyGrailLayout, HorizontalScroll, ListDetail, MagazineLayout, MasonryLayout, SidebarLayout, SingleColumnForm } from "./PageLayouts";
+import { BackToTop, DashboardLayout, EmptyState, Onboarding, SplashScreen } from "./Screens";
+import { AestheticUsabilityEffect, PeakEndRule, VonRestorffEffect, ZeigarnikEffect } from "./Memory";
 
 // 항목 slug → 조작 UI. 새 항목은 여기에 한 줄 추가한다.
 export const demos: Record<string, ComponentType> = {
@@ -109,4 +138,48 @@ export const demos: Record<string, ComponentType> = {
   marquee: Marquee,
   "count-up": CountUp,
   "typing-effect": TypingEffect,
+  "loss-aversion": LossAversion,
+  "default-effect": DefaultEffect,
+  "scarcity-effect": ScarcityEffect,
+  "social-proof": SocialProof,
+  "choice-overload": ChoiceOverload,
+  "goal-gradient-effect": GoalGradientEffect,
+  "hicks-law": HicksLaw,
+  "fitts-law": FittsLaw,
+  "jakobs-law": JakobsLaw,
+  "millers-law": MillersLaw,
+  "doherty-threshold": DohertyThreshold,
+  "peak-end-rule": PeakEndRule,
+  "von-restorff-effect": VonRestorffEffect,
+  "zeigarnik-effect": ZeigarnikEffect,
+  "aesthetic-usability-effect": AestheticUsabilityEffect,
+  "magazine-layout": MagazineLayout,
+  "masonry-layout": MasonryLayout,
+  "f-pattern": FPattern,
+  "sidebar-layout": SidebarLayout,
+  "grid-system": GridSystem,
+  "holy-grail-layout": HolyGrailLayout,
+  "list-detail": ListDetail,
+  "single-column-form": SingleColumnForm,
+  footer: Footer,
+  "horizontal-scroll": HorizontalScroll,
+  "empty-state": EmptyState,
+  onboarding: Onboarding,
+  "splash-screen": SplashScreen,
+  "dashboard-layout": DashboardLayout,
+  "back-to-top": BackToTop,
+  "fade-out": FadeOut,
+  crossfade: Crossfade,
+  spring: Spring,
+  bounce: Bounce,
+  "scramble-text": ScrambleText,
+  "shared-element-transition": SharedElementTransition,
+  parallax: Parallax,
+  "scroll-driven-animation": ScrollDrivenAnimation,
+  "search-field": SearchField,
+  "file-upload": FileUpload,
+  avatar: Avatar,
+  "data-table": DataTable,
+  "star-rating": StarRating,
+  "toggle-button-group": ToggleButtonGroup,
 };

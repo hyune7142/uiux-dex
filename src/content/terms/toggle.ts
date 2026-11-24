@@ -17,6 +17,7 @@ const term: Term = {
   confusables: [
     { slug: "checkbox", diff: "토글은 누르는 즉시 적용되고, 체크박스는 고른 뒤 '저장'이나 '제출'을 눌러야 적용된다." },
     { slug: "segmented-control", diff: "세그먼트는 둘 이상의 보기 중 하나로 전환하고, 토글은 한 기능을 켜고 끈다." },
+    { slug: "toggle-button-group", diff: "토글 버튼은 버튼 모양으로 눌린 채 남고 도구 막대에서 지금 작업에 바로 적용된다(aria-pressed). 토글(스위치)은 설정 하나를 켜고 끈다." },
   ],
   prompts: {
     ko: "알림 설정 화면에 '푸시 알림' 토글 스위치를 넣어 줘. 누르는 즉시 켜짐/꺼짐이 저장되고, role=\"switch\"와 aria-checked로 상태를 알려 줘. 라벨은 상태와 상관없이 '푸시 알림'으로 고정해 줘.",

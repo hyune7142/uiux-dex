@@ -1,0 +1,18 @@
+<!-- 성배 레이아웃: 헤더 · 메뉴 | 본문 | 보조 · 푸터 다섯 구역이 한 페이지 틀을 이룬다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #g { position: absolute; left: 70px; top: 30px; width: 500px; height: 340px; display: grid; grid-template-columns: 110px 1fr 110px; grid-template-rows: 56px 1fr 56px; grid-template-areas: "h h h" "n m a" "f f f"; gap: 10px; }
+  .a { border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+  .soft { background: var(--accent-soft); box-shadow: none; }
+  .m { background: var(--accent); color: var(--accent-ink); box-shadow: none; font-size: 24px; }
+</style>
+<div id="g" data-poster="2.0">
+  <div class="a" style="grid-area:h">헤더</div>
+  <div class="a soft" style="grid-area:n">메뉴</div>
+  <div class="a m" style="grid-area:m">본문</div>
+  <div class="a soft" style="grid-area:a">보조</div>
+  <div class="a" style="grid-area:f">푸터</div>
+</div>
+<script>
+  tl.fromTo("#g .a", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.35, stagger: 0.22, ease }, 0.2);
+  tl.to("#g .a", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

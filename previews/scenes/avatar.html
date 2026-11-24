@@ -1,0 +1,35 @@
+<!-- 아바타: 사진·이니셜·기본 그림 순으로 대신하는 동그란 프로필, 겹친 묶음(+5)과 모서리 배지. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 70px; top: 50px; width: 500px; height: 300px; padding: 26px; }
+  .row { display: flex; gap: 28px; margin-top: 18px; }
+  .av { position: relative; width: 84px; height: 84px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 28px; font-weight: 800; }
+  .photo { background: var(--accent); }
+  .photo i { position: absolute; left: 27px; top: 16px; width: 30px; height: 30px; border-radius: 50%; background: var(--surface); }
+  .photo b { position: absolute; left: 12px; top: 52px; width: 60px; height: 60px; border-radius: 50%; background: var(--surface); }
+  .ini { background: var(--accent-soft); color: var(--ink); }
+  .fb { background: var(--plate); }
+  .fb i { position: absolute; left: 29px; top: 18px; width: 26px; height: 26px; border-radius: 50%; background: var(--ink-muted); }
+  .fb b { position: absolute; left: 16px; top: 50px; width: 52px; height: 52px; border-radius: 50%; background: var(--ink-muted); }
+  .cap { font-size: 17px; font-weight: 700; color: var(--ink-muted); text-align: center; margin-top: 8px; }
+  #group { display: flex; margin-top: 26px; align-items: center; gap: 16px; font-size: 19px; font-weight: 700; }
+  #group .av { width: 56px; height: 56px; margin-right: -16px; box-shadow: 0 0 0 4px var(--surface); font-size: 19px; }
+  #badge { position: absolute; left: 92px; top: 70px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 17px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 4px var(--surface); }
+  .pop { opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <div class="row">
+    <div class="pop"><div class="av photo"><i></i><b></b></div><p class="cap">사진</p></div>
+    <div class="pop"><div class="av ini">하늘</div><p class="cap">이니셜</p></div>
+    <div class="pop"><div class="av fb"><i></i><b></b></div><p class="cap">기본 그림</p></div>
+  </div>
+  <div id="group" class="pop"><div class="av photo"><i style="left:17px;top:10px;width:22px;height:22px"></i><b style="left:8px;top:34px;width:40px;height:40px"></b></div><div class="av ini">도윤</div><div class="av fb"></div><div class="av ini" style="background:var(--plate)">+5</div><span style="margin-left:24px" class="muted">함께 편집 중</span></div>
+  <div id="badge">3</div>
+</div>
+<script>
+  tl.set(".pop", { opacity: 0, y: 12 }, 0);
+  tl.set("#badge", { scale: 0 }, 0);
+  tl.to(".pop", { opacity: 1, y: 0, duration: 0.4, stagger: 0.25, ease }, 0.3);
+  tl.to("#badge", { scale: 1, duration: 0.35, ease: "back.out(2)" }, 1.6);
+  tl.to([".pop", "#badge"], { opacity: 0, duration: 0.3 }, 3.4);
+  tl.set("#badge", { opacity: 1, scale: 0 }, 3.75);
+</script>

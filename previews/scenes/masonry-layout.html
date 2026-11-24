@@ -1,0 +1,21 @@
+<!-- 마소너리: 같은 폭·다른 높이 카드가 차례로 가장 짧은 단 아래에 붙어 세로 빈틈 없이 쌓인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #m { position: absolute; left: 110px; top: 28px; width: 420px; height: 344px; }
+  .b { position: absolute; width: 128px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); padding: 10px 12px; font-size: 20px; font-weight: 800; opacity: 0; }
+  .b.hi { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+</style>
+<div id="m" data-poster="2.6">
+  <div class="b" style="left:0;top:0;height:110px">1</div>
+  <div class="b" style="left:146px;top:0;height:64px">2</div>
+  <div class="b" style="left:292px;top:0;height:140px">3</div>
+  <div class="b" style="left:146px;top:78px;height:84px">4</div>
+  <div class="b" style="left:0;top:124px;height:96px">5</div>
+  <div class="b" style="left:292px;top:154px;height:72px">6</div>
+  <div class="b" style="left:146px;top:176px;height:120px">7</div>
+  <div class="b" style="left:0;top:234px;height:100px">8</div>
+  <div class="b hi" style="left:292px;top:240px;height:96px">9</div>
+</div>
+<script>
+  tl.fromTo("#m .b", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.2, ease }, 0.2);
+  tl.to("#m .b", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

@@ -1,0 +1,21 @@
+<!-- 그리드 시스템: 12단 기준선 위에 헤더(12단)·본문(8단)·옆 칸(4단)이 맞춰 놓인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #w { position: absolute; left: 40px; top: 40px; width: 560px; height: 320px; border-radius: 18px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+  #cols, #blk { position: absolute; inset: 20px; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 10px; row-gap: 12px; grid-template-rows: 52px 1fr; }
+  .c { grid-row: 1 / 3; background: var(--accent); opacity: 0.2; border-radius: 4px; }
+  .k { border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 3px var(--ink); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; }
+</style>
+<div id="w" data-poster="2.4">
+  <div id="cols"><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i></div>
+  <div id="blk">
+    <div class="k" style="grid-column: span 12">헤더 · 12단</div>
+    <div class="k" style="grid-column: span 8">본문 · 8단</div>
+    <div class="k" style="grid-column: span 4">옆 칸 · 4단</div>
+  </div>
+</div>
+<script>
+  tl.set(".k", { opacity: 0 }, 0);
+  tl.fromTo(".c", { scaleY: 0, opacity: 0.2 }, { scaleY: 1, duration: 0.4, stagger: 0.05, ease }, 0.2);
+  tl.fromTo(".k", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.25, ease }, 1.1);
+  tl.to(".k", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

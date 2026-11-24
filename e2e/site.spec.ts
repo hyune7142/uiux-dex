@@ -82,19 +82,19 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await search.fill("없는말없는말");
   await expect(page.getByText("에 맞는 용어가 없어요")).toBeVisible();
   await page.getByRole("button", { name: "검색 지우기" }).click();
-  await expect(cards).toHaveCount(62);
+  await expect(cards).toHaveCount(106);
 });
 
 test("큰 분류로 거르기", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /^모션/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(9);
+  await expect(page.locator("a[data-term]")).toHaveCount(17);
   await expect(page.getByRole("button", { name: /^모션/ })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   await page.getByRole("button", { name: /^전체/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(62);
+  await expect(page.locator("a[data-term]")).toHaveCount(106);
 });
 
 test("키보드만으로 열고 조작 UI를 쓴다", async ({ page }) => {
@@ -588,7 +588,7 @@ test("미트볼 메뉴: 케밥과 같은 메뉴 버튼 동작이고 서로 연�
 test("모든 항목에 이름만 있는 헷갈리는 용어가 없다", async ({ request }) => {
   const txt = await (await request.get("/llms.txt")).text();
   const slugs = [...txt.matchAll(/\/md\/([a-z-]+)\.md/g)].map((m) => m[1]);
-  expect(slugs.length).toBe(62);
+  expect(slugs.length).toBe(106);
 });
 
 test("슬라이더·스테퍼: 키보드로 값을 바꾸고 끝값에서 멈춘다", async ({
@@ -811,6 +811,115 @@ test.describe("모션 놀이터: 선택한 값이 실제 애니메이션에 반�
       "디자이너를 위한 용어 사전",
     );
   });
+
+  // 무대 안 요소의 마지막 애니메이션 정보
+  const anim = (page: Page, sel: string) =>
+    page
+      .locator("[data-stage]")
+      .locator(sel)
+      .first()
+      .evaluate((el) => {
+        const a = el.getAnimations().at(-1);
+        const t = a?.effect?.getTiming();
+        const k = (a?.effect as KeyframeEffect | undefined)?.getKeyframes();
+        return {
+          duration: t?.duration,
+          delay: t?.delay,
+          easing: t?.easing,
+          fill: t?.fill,
+          first: k?.[0]?.transform,
+          last: k?.at(-1)?.transform,
+          timeline: a?.timeline?.constructor.name,
+        };
+      });
+  // linear(0, 0.35 …) 이징의 진행 값들(뒤에 붙는 % 위치는 뺀다)
+  const points = (easing?: string) =>
+    (easing ?? "")
+      .replace(/^linear\(|\)$/g, "")
+      .split(",")
+      .map((p) => parseFloat(p));
+
+  test("페이드 아웃: 고른 시간·곡선으로 사라지고 사라진 채 남는다", async ({ page }) => {
+    await page.goto("/motion/fade-out");
+    expect((await timings(page))[0].easing).toBe("ease-in");
+    await page.getByRole("combobox", { name: "속도" }).selectOption("300");
+    await page.getByRole("combobox", { name: "이징" }).selectOption("linear");
+    expect(await anim(page, "li")).toMatchObject({ duration: 300, easing: "linear", fill: "forwards" });
+  });
+
+  test("크로스페이드: '새 화면 시작'을 고르면 새 화면이 그만큼 늦게 나타난다", async ({ page }) => {
+    await page.goto("/motion/crossfade");
+    await page.getByRole("combobox", { name: "속도" }).selectOption("600");
+    expect((await timings(page)).map((m) => m.delay)).toEqual([0, 0]);
+    await page.getByRole("combobox", { name: "새 화면 시작" }).selectOption("1");
+    expect((await timings(page)).map((m) => m.delay)).toEqual([0, 600]);
+    await expect(page.locator("[data-stage]")).toContainText("다 사라진 뒤");
+  });
+
+  test("스프링: 튕김 정도를 고르면 linear() 곡선이 바뀌고, 세게는 목표(1)를 넘는다", async ({ page }) => {
+    await page.goto("/motion/spring");
+    const pick = async (v: string) => {
+      await page.getByRole("combobox", { name: "튕김 정도" }).selectOption(v);
+      return (await timings(page))[0].easing;
+    };
+    const none = await pick("none");
+    const strong = await pick("strong");
+    expect(strong).toMatch(/^linear\(/);
+    expect(Math.max(...points(none))).toBeLessThanOrEqual(1);
+    expect(Math.max(...points(strong))).toBeGreaterThan(1.3);
+    await page.getByRole("combobox", { name: "속도" }).selectOption("2400");
+    expect((await timings(page))[0].duration).toBe(2400);
+  });
+
+  test("바운스: 세게는 바닥(1)에 여러 번 닿되 넘지 않고, 없음과 곡선이 다르다", async ({ page }) => {
+    await page.goto("/motion/bounce");
+    const strong = (await timings(page))[0].easing;
+    const pts = points(strong);
+    expect(Math.max(...pts)).toBeLessThanOrEqual(1);
+    // 바닥에 닿았다가 다시 떠오르는 횟수(올라가다 내려가는 꺾임)
+    const hops = pts.filter((p, i) => i > 0 && i < pts.length - 1 && p > pts[i - 1] && p > pts[i + 1]).length;
+    expect(hops).toBeGreaterThanOrEqual(2);
+    await page.getByRole("combobox", { name: "튕김 정도" }).selectOption("none");
+    expect((await timings(page))[0].easing).not.toBe(strong);
+  });
+
+  test("스크램블 텍스트: 고른 시간 동안 뒤섞이다 완성된 글로 멈추고, 화면 낭독기에는 완성된 글만", async ({ page }) => {
+    await page.goto("/motion/scramble-text");
+    await page.getByRole("combobox", { name: "속도" }).selectOption("300");
+    expect((await timings(page))[0].duration).toBe(300);
+    const fig = page.locator("[data-stage]");
+    await expect(fig.locator("[data-text]")).toHaveText("DESIGN 용어 사전");
+    await expect(fig.locator("[data-text]")).toHaveAttribute("aria-hidden", "true");
+    await expect(fig.locator(".sr-only")).toHaveText("DESIGN 용어 사전");
+  });
+
+  test("공유 요소 전환: 상세 그림이 목록의 작은 자리에서 고른 시간·곡선으로 커진다", async ({ page }) => {
+    await page.goto("/motion/shared-element-transition");
+    await page.getByRole("combobox", { name: "속도" }).selectOption("600");
+    await page.getByRole("combobox", { name: "이징" }).selectOption("ease-out");
+    const a = await anim(page, "[data-to]");
+    expect(a).toMatchObject({ duration: 600, easing: "ease-out", last: "none" });
+    expect(a.first).toMatch(/translate\(.+\) scale\(/);
+  });
+
+  test("패럴랙스: 배경 속도를 고르면 스크롤 타임라인에 묶인 배경 이동량이 바뀐다", async ({ page }) => {
+    await page.goto("/motion/parallax");
+    await page.getByRole("combobox", { name: "배경 속도" }).selectOption("0.15");
+    const slow = await anim(page, "[data-bg]");
+    expect(slow.timeline).toBe("ScrollTimeline");
+    expect(parseFloat(String(slow.last).replace("translateY(", ""))).toBeGreaterThan(100);
+    await page.getByRole("combobox", { name: "배경 속도" }).selectOption("1");
+    expect((await anim(page, "[data-bg]")).last).toBe("translateY(0px)");
+    // 스크롤 상자는 키보드로도 굴릴 수 있다
+    await expect(page.getByRole("region", { name: "패럴랙스 체험 스크롤 상자" })).toHaveAttribute("tabindex", "0");
+  });
+
+  test("스크롤 연동: 진행 막대는 스크롤 타임라인, 카드는 보이는 구간(뷰 타임라인)에 묶이고 이동 거리가 반영된다", async ({ page }) => {
+    await page.goto("/motion/scroll-driven-animation");
+    await page.getByRole("combobox", { name: "이동 거리" }).selectOption("8");
+    expect(await anim(page, "[data-progress]")).toMatchObject({ timeline: "ScrollTimeline", first: "scaleX(0)", last: "scaleX(1)" });
+    expect(await anim(page, "[data-reveal]")).toMatchObject({ timeline: "ViewTimeline", first: "translateY(8px)" });
+  });
 });
 
 test("컨펌: 돌아가기에 초점, Esc는 돌아가기, 확정하면 결과를 알린다", async ({
@@ -922,4 +1031,273 @@ test("코치마크: 다음에 초점, Esc는 안내만 닫고 시작 버튼으�
   await expect(tip).toHaveCount(0);
   await expect(start).toBeFocused();
   await expect(page).toHaveURL(/\/components\/coachmark$/); // 상세 창은 그대로
+});
+
+test("UX 원리로 거르면 17개가 작은 분류(인지 편향·UX 법칙·기억·지각)로 나온다", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^UX 원리/ }).click();
+  await expect(page.locator("a[data-term]")).toHaveCount(17);
+  const sub = (slug: string) =>
+    page.locator(`a[data-term="${slug}"] p`).first();
+  await expect(sub("loss-aversion")).toHaveText("인지 편향");
+  await expect(sub("fitts-law")).toHaveText("UX 법칙");
+  await expect(sub("peak-end-rule")).toHaveText("기억·지각");
+});
+
+test("힉의 법칙: 보기 수를 고르고 찾을 과일을 누르면 그 보기 수의 시간이 남는다", async ({
+  page,
+}) => {
+  await page.goto("/ux-principles/hicks-law");
+  await page.getByRole("combobox", { name: "보기 수" }).selectOption("2");
+  await page.getByRole("button", { name: "시작", exact: true }).click();
+  const target = (await page
+    .locator("p", { hasText: "를 찾아 누르세요" })
+    .locator("span")
+    .textContent())!;
+  const other = target === "사과" ? "배" : "사과";
+  await page.getByRole("button", { name: other, exact: true }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "아니에요" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: target, exact: true }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "보기 2개에서" }),
+  ).toBeVisible();
+});
+
+test("밀러의 법칙: 3초 본 숫자를 적으면 맞은 자리 수를 보여 준다", async ({
+  page,
+}) => {
+  await page.goto("/ux-principles/millers-law");
+  await page
+    .getByRole("combobox", { name: "보여 주는 방식" })
+    .selectOption("chunked");
+  await page.getByRole("button", { name: "3초 보기" }).click();
+  await expect(page.getByText("731-4082-596")).toBeVisible();
+  const input = page.getByRole("textbox", {
+    name: "방금 본 숫자를 기억나는 대로 적어 보세요",
+  });
+  await expect(input).toBeVisible({ timeout: 5000 });
+  await input.fill("7314000000");
+  await input.press("Enter");
+  await expect(
+    page.getByLabel("맞은 자리 수").getByText("5 / 10"),
+  ).toBeVisible();
+});
+
+test("도허티 임계: 응답 지연을 고르면 그만큼 뒤에 결과와 응답 시간이 알려진다", async ({
+  page,
+}) => {
+  await page.goto("/ux-principles/doherty-threshold");
+  await page.getByRole("combobox", { name: "응답 지연" }).selectOption("3000");
+  await expect(page.getByText("3초 — 기다린다고 느껴요")).toBeVisible();
+  await page.getByRole("button", { name: "‘우산’ 검색" }).click();
+  await expect(page.getByText("불러오는 중…")).toBeVisible({ timeout: 2000 });
+  await expect(
+    page.getByRole("status").filter({ hasText: /결과 3개 · 응답 3\.\d\d초/ }),
+  ).toBeVisible({ timeout: 5000 });
+});
+
+test("디폴트 효과: 기본값을 '켜진 채'로 바꾸면 칸이 체크된 채 시작하고, 그대로 내면 그대로 뒀다고 알린다", async ({
+  page,
+}) => {
+  await page.goto("/ux-principles/default-effect");
+  const box = page.getByRole("checkbox", {
+    name: "장기 기증 희망자로 등록합니다",
+  });
+  await expect(box).not.toBeChecked();
+  await page.getByText("켜진 채 시작 (옵트아웃)").click();
+  await expect(box).toBeChecked();
+  await page.getByRole("button", { name: "신청하기" }).click();
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "등록 함 · 기본값을 그대로 뒀어요" }),
+  ).toBeVisible();
+});
+
+test("목표 기울기 효과: 2칸 찍힌 카드는 17%에서 시작하고 도장을 찍으면 남은 잔 수가 준다", async ({
+  page,
+}) => {
+  await page.goto("/ux-principles/goal-gradient-effect");
+  await expect(page.getByLabel("도장 12칸 중 2칸 찍힘")).toBeVisible();
+  await page.getByRole("button", { name: "커피 사기" }).click();
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "산 커피 1잔 · 무료까지 9잔 · 채운 비율 25%" }),
+  ).toBeVisible();
+  await page.locator("label", { hasText: "10칸 빈 카드" }).click();
+  await expect(page.getByLabel("도장 10칸 중 0칸 찍힘")).toBeVisible();
+});
+
+test("만든 사람: 모든 페이지 바닥글에 포트폴리오·GitHub 링크(새 탭)와 아이콘", async ({
+  page,
+  request,
+}) => {
+  for (const path of ["/", "/components/toggle"]) {
+    await page.goto(path);
+    const footer = page.getByRole("contentinfo");
+    await expect(footer).toContainText("Made by 이정현 (JeongHyeon)");
+    for (const [name, href] of [
+      ["포트폴리오", "https://jeonghyeonportfolio.vercel.app"],
+      ["GitHub", "https://github.com/hyune7142"],
+    ]) {
+      const link = footer.getByRole("link", { name });
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+  }
+  for (const icon of ["/favicon.ico", "/icon.png", "/apple-icon.png"])
+    expect((await request.get(icon)).status()).toBe(200);
+  await page.goto("/");
+  expect(await page.locator('link[rel="icon"]').count()).toBeGreaterThan(0);
+  expect(await page.locator('link[rel="apple-touch-icon"]').count()).toBe(1);
+  expect(await (await request.get("/llms.txt")).text()).toContain(
+    "Made by 이정현 (JeongHyeon)",
+  );
+});
+
+test("레이아웃·패턴으로 거르면 24개가 나오고 새 작은 분류 '화면 유형'이 보인다", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^레이아웃·패턴/ }).click();
+  await expect(page.locator("a[data-term]")).toHaveCount(24);
+  const sub = (slug: string) => page.locator(`a[data-term="${slug}"] p`).first();
+  await expect(sub("empty-state")).toHaveText("화면 유형");
+  await expect(sub("masonry-layout")).toHaveText("배치");
+  await expect(sub("footer")).toHaveText("페이지 구역");
+});
+
+test("마스터-디테일: 좁은 화면에서 고르면 상세 제목으로, 목록으로 돌아오면 고른 메일로 초점", async ({ page }) => {
+  await page.goto("/layout-patterns/list-detail");
+  await page.getByText("좁은 화면", { exact: true }).click();
+  await page.getByRole("button", { name: /민지/ }).click();
+  await expect(page.getByRole("heading", { name: "주말 약속" })).toBeFocused();
+  await page.getByRole("button", { name: "← 목록" }).click();
+  const item = page.getByRole("button", { name: /민지/ });
+  await expect(item).toBeFocused();
+  await expect(item).toHaveAttribute("aria-current", "true");
+});
+
+test("빈 상태: 마지막 할 일을 지우면 빈 상태와 추가 버튼이 나오고, 버튼은 입력칸으로 초점을 보낸다", async ({ page }) => {
+  await page.goto("/layout-patterns/empty-state");
+  await expect(page.getByRole("heading", { name: "아직 할 일이 없어요" })).toBeVisible();
+  const input = page.getByRole("textbox", { name: "새 할 일" });
+  await input.fill("우유 사기");
+  await input.press("Enter");
+  await expect(page.getByRole("list", { name: "할 일" }).getByRole("listitem")).toHaveCount(1);
+  await page.getByRole("button", { name: "우유 사기 지우기" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "할 일을 모두 지웠어요" })).toBeVisible();
+  await page.getByRole("button", { name: "할 일 추가" }).click();
+  await expect(input).toBeFocused();
+});
+
+test("온보딩: 다음으로 단계가 넘어가며 제목에 초점, 건너뛰면 홈과 '다시 보기'가 나온다", async ({ page }) => {
+  await page.goto("/layout-patterns/onboarding");
+  await expect(page.getByText("1 / 3", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "다음" }).click();
+  await expect(page.getByRole("heading", { name: "알림을 받을까요?" })).toBeFocused();
+  await expect(page.getByText("2 / 3", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "건너뛰기" }).click();
+  await expect(page.getByRole("heading", { name: "홈", exact: true })).toBeFocused();
+  await page.getByRole("button", { name: "시작 안내 다시 보기" }).click();
+  await expect(page.getByRole("heading", { name: "관심 주제를 골라 주세요" })).toBeFocused();
+});
+
+test("맨 위로 버튼: 두 화면 넘게 내리면 나타나고, 누르면 맨 위로 가며 글 제목에 초점", async ({ page }) => {
+  await page.goto("/components/back-to-top");
+  const region = page.getByRole("region", { name: "도움말 긴 글 (스크롤)" });
+  const btn = page.getByRole("button", { name: "↑ 맨 위로" });
+  await expect(btn).toHaveCount(0);
+  await region.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect(btn).toBeVisible();
+  await btn.click();
+  await expect(page.getByRole("heading", { name: "모아 도움말" })).toBeFocused();
+  await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBe(0);
+  await expect(btn).toHaveCount(0);
+});
+
+test("사이드바·가로 스크롤: 접기 버튼이 레일로 바꾸고, 다음 버튼이 목록을 옆으로 민다", async ({ page }) => {
+  await page.goto("/layout-patterns/sidebar-layout");
+  const toggle = page.getByRole("button", { name: /사이드바 접기/ });
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await toggle.click();
+  await expect(page.getByRole("button", { name: /사이드바 펼치기/ })).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("link", { name: "주문" })).toBeVisible(); // 이름은 숨겨도 링크 이름은 남는다
+
+  await page.goto("/layout-patterns/horizontal-scroll");
+  const shelf = page.getByRole("region", { name: "최근 본 상품 (옆으로 스크롤)" });
+  await expect(page.getByRole("button", { name: "이전 상품" })).toBeDisabled();
+  await page.getByRole("button", { name: "다음 상품" }).click();
+  await expect.poll(() => shelf.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  await expect(page.getByRole("button", { name: "이전 상품" })).toBeEnabled();
+});
+
+test("검색창: 검색 영역에서 Enter로 찾으면 결과 수를 알리고, Esc는 검색어만 지운다", async ({ page }) => {
+  await page.goto("/components/search-field");
+  const search = page.getByRole("search");
+  const box = search.getByRole("searchbox", { name: "용어 검색" });
+  await box.fill("토");
+  await box.press("Enter");
+  await expect(page.getByRole("status").filter({ hasText: "결과" })).toHaveText("‘토’ 결과 2개");
+  await expect(page.getByRole("list", { name: "검색 결과" }).getByRole("listitem")).toHaveCount(2);
+  await box.press("Escape");
+  await expect(box).toHaveValue("");
+  await expect(box).toBeFocused();
+});
+
+test("파일 업로드: 고른 파일마다 진행이 차고, 너무 큰 파일은 이유를 보이며, 빼기로 뺀다", async ({ page }) => {
+  await page.goto("/components/file-upload");
+  await page.getByLabel("파일 선택").setInputFiles([
+    { name: "견적서.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(240 * 1024) },
+    { name: "큰사진.png", mimeType: "image/png", buffer: Buffer.alloc(6 * 1024 * 1024) },
+  ]);
+  const files = page.getByRole("list", { name: "고른 파일" });
+  await expect(files.getByRole("listitem")).toHaveCount(2);
+  await expect(files).toContainText("5MB보다 커서 올릴 수 없어요");
+  await expect(page.getByText("1개 모두 올렸어요.")).toBeVisible();
+  await expect(files.getByRole("progressbar", { name: "견적서.pdf 올리기" })).toHaveAttribute("value", "100");
+  await page.getByRole("button", { name: "큰사진.png 빼기" }).click();
+  await expect(files.getByRole("listitem")).toHaveCount(1);
+});
+
+test("데이터 표: 정렬한 열에만 aria-sort가 붙고 행 순서가 바뀐다", async ({ page }) => {
+  await page.goto("/components/data-table");
+  const table = page.getByRole("table", { name: /이번 주 주문/ });
+  const price = table.getByRole("columnheader", { name: /금액/ });
+  const qty = table.getByRole("columnheader", { name: /수량/ });
+  await expect(price).toHaveAttribute("aria-sort", "descending");
+  await expect(table.getByRole("row").nth(1)).toContainText("원두");
+  await qty.getByRole("button").click();
+  await expect(qty).toHaveAttribute("aria-sort", "ascending");
+  await expect(price).not.toHaveAttribute("aria-sort");
+  await expect(table.getByRole("row").nth(1)).toContainText("텀블러");
+  await qty.getByRole("button").click();
+  await expect(qty).toHaveAttribute("aria-sort", "descending");
+  await expect(table.getByRole("row").nth(1)).toContainText("컵받침");
+});
+
+test("별점·토글 버튼 그룹: 별점은 화살표로 바로 고르고, 토글 버튼은 여럿이 함께 눌린 채 남는다", async ({ page }) => {
+  await page.goto("/components/star-rating");
+  const group = page.getByRole("group", { name: "이 용어 사전은 어땠나요?" });
+  await group.getByRole("radio", { name: "1점 별로예요" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(group.getByRole("radio", { name: "4점 좋아요" })).toBeChecked();
+  await expect(group).toContainText("4점 — 좋아요");
+  await expect(page.getByRole("img", { name: "평균 별점 5점 만점에 4.3점" })).toBeVisible();
+
+  await page.goto("/components/toggle-button-group");
+  const bold = page.getByRole("button", { name: "굵게" });
+  const italic = page.getByRole("button", { name: "기울임" });
+  await expect(bold).toHaveAttribute("aria-pressed", "true");
+  await italic.click();
+  await expect(italic).toHaveAttribute("aria-pressed", "true");
+  await expect(bold).toHaveAttribute("aria-pressed", "true");
+  await bold.click();
+  await expect(bold).toHaveAttribute("aria-pressed", "false");
 });

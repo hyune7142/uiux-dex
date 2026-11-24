@@ -1,0 +1,35 @@
+<!-- 심미적 사용성 효과: 칸·순서가 같은 양식도 정돈된 쪽을 더 쓰기 쉽다고 평가한다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .col { position: absolute; top: 24px; width: 268px; height: 300px; padding: 20px; }
+  #l { left: 40px; } #r { left: 332px; }
+  .h { font-size: 19px; font-weight: 800; color: var(--ink-muted); }
+  .f { margin-top: 12px; }
+  .lb { font-size: 17px; font-weight: 700; }
+  .in { margin-top: 6px; height: 36px; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--line); }
+  .go { margin-top: 16px; height: 42px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .stars { position: absolute; left: 0; right: 0; top: 340px; display: flex; gap: 6px; justify-content: center; }
+  .stars i { width: 24px; height: 24px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line); }
+  .stars i.f2 { background: var(--accent); box-shadow: none; opacity: 0; }
+  #s1 { left: 40px; width: 268px; } #s2 { left: 332px; width: 268px; right: auto; }
+</style>
+<div id="l" class="col card" data-poster="2.4">
+  <div class="h">엉성한 양식</div>
+  <div class="f" style="margin-left:0;width:92%"><div class="lb" style="font-size:17px">이름:</div><div class="in" style="height:30px;border-radius:0"></div></div>
+  <div class="f" style="margin-left:26px;width:72%"><div class="lb" style="font-size:20px">이메일:</div><div class="in" style="height:42px"></div></div>
+  <div class="f" style="margin-left:10px;width:84%"><div class="lb" style="font-weight:500">비밀번호:</div><div class="in" style="border-radius:4px"></div></div>
+  <div class="go" style="margin-left:110px;width:110px;height:34px;border-radius:3px;font-size:17px">가입하기</div>
+</div>
+<div id="r" class="col card">
+  <div class="h">정돈된 양식</div>
+  <div class="f"><div class="lb">이름</div><div class="in"></div></div>
+  <div class="f"><div class="lb">이메일</div><div class="in"></div></div>
+  <div class="f"><div class="lb">비밀번호</div><div class="in"></div></div>
+  <div class="go">가입하기</div>
+</div>
+<div class="stars" id="s1" style="position:absolute"><i class="f2"></i><i class="f2"></i><i></i><i></i><i></i></div>
+<div class="stars" id="s2" style="position:absolute"><i class="f2"></i><i class="f2"></i><i class="f2"></i><i class="f2"></i><i></i></div>
+<script>
+  tl.to("#s1 .f2", { opacity: 1, duration: 0.15, stagger: 0.12 }, 0.6);
+  tl.to("#s2 .f2", { opacity: 1, duration: 0.15, stagger: 0.12 }, 1.2);
+  tl.to(["#s1 .f2", "#s2 .f2"], { opacity: 0, duration: 0.3 }, 3.5);
+</script>

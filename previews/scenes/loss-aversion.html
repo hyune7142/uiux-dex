@@ -1,0 +1,28 @@
+<!-- 손실 회피: 같은 1만 원이라도 잃는 쪽이 얻는 쪽보다 약 2배 무겁게 느껴진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 30px; width: 520px; height: 300px; }
+  .post { position: absolute; left: 252px; top: 120px; width: 16px; height: 150px; border-radius: 8px; background: var(--ink-muted); }
+  .base { position: absolute; left: 190px; top: 262px; width: 140px; height: 16px; border-radius: 8px; background: var(--ink-muted); }
+  #beam { position: absolute; left: 60px; top: 110px; width: 400px; height: 14px; border-radius: 7px; background: var(--ink); }
+  .pan { position: absolute; top: 14px; width: 150px; height: 96px; display: flex; flex-direction: column; align-items: center; }
+  .pan i { width: 2px; height: 26px; background: var(--ink-muted); }
+  .pan b { margin-top: 0; width: 150px; padding: 12px 0; border-radius: 14px; text-align: center; font-size: 21px; font-weight: 900; }
+  #pl { left: -20px; } #pr { right: -20px; }
+  #pl b { background: var(--plate); color: var(--ink); }
+  #pr b { background: var(--accent); color: var(--accent-ink); }
+  #cap { position: absolute; left: 0; right: 0; top: 352px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div class="post"></div><div class="base"></div>
+  <div id="beam">
+    <div class="pan" id="pl"><i></i><b>얻는 1만 원</b></div>
+    <div class="pan" id="pr"><i></i><b>잃는 1만 원</b></div>
+  </div>
+</div>
+<div id="cap">잃는 아픔 ≈ 얻는 기쁨의 2배</div>
+<script>
+  tl.to("#beam", { rotation: 12, duration: 0.9, ease: "back.out(1.6)" }, 0.4);
+  tl.to(["#pl", "#pr"], { rotation: -12, duration: 0.9, ease: "back.out(1.6)" }, 0.4);
+  tl.to("#beam", { rotation: 0, duration: 0.5, ease }, 3.4);
+  tl.to(["#pl", "#pr"], { rotation: 0, duration: 0.5, ease }, 3.4);
+</script>

@@ -1,4 +1,5 @@
 import { categories, categoryOf, getTerm, subcategoryOf, termPath, terms } from "@/content";
+import { AUTHOR } from "./site";
 import type { Term } from "@/content/schema";
 
 const list = (items: string[]) => items.map((i) => `- ${i}`).join("\n");
@@ -65,6 +66,8 @@ export function llmsTxt(origin: string) {
   return `# UI Glossary (UI 용어 사전)
 
 > 웹 UI 요소의 정확한 이름(한글·영문), 용도, 헷갈리는 비슷한 용어, AI에게 구현을 시킬 때 쓰는 문장, 핵심 접근성 구조를 모은 사전. 각 항목은 아래 마크다운 주소에서 읽을 수 있다.
+
+Made by ${AUTHOR.name} — ${AUTHOR.portfolio} · ${AUTHOR.github}
 
 ${sections}`;
 }

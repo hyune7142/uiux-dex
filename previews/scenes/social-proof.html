@@ -1,0 +1,27 @@
+<!-- 사회적 증거: 별점·후기 수·'가장 많이 고름' 딱지를 보고 남들이 고른 것을 따라 고른다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .p { position: absolute; top: 50px; width: 250px; height: 290px; padding: 20px; }
+  #a { left: 56px; } #b { left: 334px; }
+  .img { height: 110px; border-radius: 14px; background: var(--plate); }
+  .n { margin-top: 14px; font-size: 21px; font-weight: 800; }
+  .r { margin-top: 8px; font-size: 18px; font-weight: 700; color: var(--ink-muted); }
+  .r b { color: var(--accent); }
+  #tag { position: absolute; z-index: 2; line-height: 1.2; left: 20px; top: -16px; padding: 6px 14px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 17px; font-weight: 800; opacity: 0; }
+  #ring { position: absolute; inset: 0; border-radius: 18px; box-shadow: 0 0 0 4px var(--accent); opacity: 0; }
+</style>
+<div id="a" class="p card" data-poster="1.8">
+  <div class="img"></div><div class="n">무선 이어폰 A</div><div class="r">★ 4.2 (후기 12개)</div>
+</div>
+<div id="b" class="p card">
+  <i id="ring"></i><span id="tag">가장 많이 고름</span>
+  <div class="img"></div><div class="n">무선 이어폰 B</div><div class="r"><b>★ 4.6</b> (후기 1,248개)</div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.fromTo("#tag", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, ease }, 0.5);
+  tl.to("#cur", { x: 140, y: -170, duration: 0.7, ease }, 0.9);
+  tl.to("#ring", { opacity: 1, duration: 0.2 }, 1.6);
+  tl.to("#b", { scale: 0.97, duration: 0.08, yoyo: true, repeat: 1 }, 1.65);
+  tl.to(["#ring", "#tag"], { opacity: 0, duration: 0.3 }, 3.4);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.45, ease: "power2.in" }, 3.4);
+</script>

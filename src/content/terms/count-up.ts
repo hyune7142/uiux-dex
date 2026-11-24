@@ -18,6 +18,7 @@ const term: Term = {
   confusables: [
     { slug: "progress-bar", diff: "진행 막대는 작업이 얼마나 됐는지 실제 진행을 보여 준다. 카운트 업은 이미 정해진 숫자를 꾸밈으로 올려 보일 뿐이다." },
     { slug: "typing-effect", diff: "타이핑 효과는 글자가 한 자씩 써지고, 카운트 업은 같은 자리의 숫자 값이 계속 바뀌며 올라간다." },
+    { slug: "scramble-text", diff: "스크램블은 아무 글자가 무작위로 바뀌다 답으로 확정된다. 카운트 업은 숫자가 작은 값부터 순서대로 올라간다." },
   ],
   prompts: {
     ko: "성과 구역의 '누적 이용자 12,480명' 숫자에 카운트 업 효과를 넣어 줘. 화면에 보일 때(IntersectionObserver) 한 번만 0→12,480을 1.2초 ease-out으로, 천 단위 쉼표와 tabular-nums. 움직이는 숫자는 aria-hidden, 최종 숫자는 화면 낭독기용 글로 따로 두고, 움직임 줄이기 설정이면 바로 최종 숫자를 보여 줘.",

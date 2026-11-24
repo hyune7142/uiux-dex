@@ -1,0 +1,31 @@
+<!-- 대시보드 레이아웃: 위에 핵심 숫자 카드 줄, 아래 큰 그래프와 처리할 목록이 한 화면에 모인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #d { position: absolute; left: 36px; top: 28px; width: 568px; height: 344px; }
+  #k { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kp { border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); padding: 10px 14px; }
+  .kp small { display: block; font-size: 17px; font-weight: 600; color: var(--ink-muted); }
+  .kp b { display: block; font-size: 24px; }
+  .kp span { font-size: 17px; font-weight: 700; }
+  #row { margin-top: 12px; display: grid; grid-template-columns: 2fr 1fr; gap: 12px; height: 220px; }
+  .pn { border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); padding: 12px 14px; font-size: 17px; font-weight: 700; }
+  #bars { display: flex; align-items: flex-end; gap: 10px; height: 160px; margin-top: 10px; }
+  #bars i { flex: 1; border-radius: 6px 6px 0 0; background: var(--accent); transform-origin: bottom center; }
+  .pn p { margin-top: 10px; font-weight: 500; color: var(--ink-muted); }
+</style>
+<div id="d" data-poster="2.2">
+  <div id="k">
+    <div class="kp"><small>매출</small><b>1,240만</b><span>▲ 12%</span></div>
+    <div class="kp"><small>주문</small><b>318</b><span>▲ 5%</span></div>
+    <div class="kp"><small>방문</small><b>9,870</b><span>▼ 3%</span></div>
+    <div class="kp"><small>전환율</small><b>3.2%</b><span>▲ 0.4</span></div>
+  </div>
+  <div id="row">
+    <div class="pn">일별 매출<div id="bars"><i style="height:50%"></i><i style="height:68%"></i><i style="height:60%"></i><i style="height:88%"></i><i style="height:76%"></i><i style="height:100%"></i><i style="height:92%"></i></div></div>
+    <div class="pn">처리할 주문<p>#1042 배송</p><p>#1041 환불</p><p>#1039 문의</p></div>
+  </div>
+</div>
+<script>
+  tl.fromTo(".kp", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.1, ease }, 0.2);
+  tl.fromTo("#bars i", { scaleY: 0 }, { scaleY: 1, duration: 0.5, stagger: 0.07, ease }, 0.8);
+  tl.to(".kp, #bars i", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

@@ -62,6 +62,50 @@ import tooltip from "./terms/tooltip";
 import typingEffect from "./terms/typing-effect";
 import zPattern from "./terms/z-pattern";
 import zigzagLayout from "./terms/zigzag-layout";
+import aestheticUsabilityEffect from "./terms/aesthetic-usability-effect";
+import choiceOverload from "./terms/choice-overload";
+import defaultEffect from "./terms/default-effect";
+import dohertyThreshold from "./terms/doherty-threshold";
+import fittsLaw from "./terms/fitts-law";
+import goalGradientEffect from "./terms/goal-gradient-effect";
+import hicksLaw from "./terms/hicks-law";
+import jakobsLaw from "./terms/jakobs-law";
+import lossAversion from "./terms/loss-aversion";
+import millersLaw from "./terms/millers-law";
+import peakEndRule from "./terms/peak-end-rule";
+import scarcityEffect from "./terms/scarcity-effect";
+import socialProof from "./terms/social-proof";
+import vonRestorffEffect from "./terms/von-restorff-effect";
+import zeigarnikEffect from "./terms/zeigarnik-effect";
+import masonryLayout from "./terms/masonry-layout";
+import fPattern from "./terms/f-pattern";
+import magazineLayout from "./terms/magazine-layout";
+import sidebarLayout from "./terms/sidebar-layout";
+import gridSystem from "./terms/grid-system";
+import holyGrailLayout from "./terms/holy-grail-layout";
+import listDetail from "./terms/list-detail";
+import singleColumnForm from "./terms/single-column-form";
+import footer from "./terms/footer";
+import horizontalScroll from "./terms/horizontal-scroll";
+import emptyState from "./terms/empty-state";
+import onboarding from "./terms/onboarding";
+import splashScreen from "./terms/splash-screen";
+import dashboardLayout from "./terms/dashboard-layout";
+import backToTop from "./terms/back-to-top";
+import fadeOut from "./terms/fade-out";
+import crossfade from "./terms/crossfade";
+import spring from "./terms/spring";
+import bounce from "./terms/bounce";
+import scrambleText from "./terms/scramble-text";
+import sharedElementTransition from "./terms/shared-element-transition";
+import parallax from "./terms/parallax";
+import scrollDrivenAnimation from "./terms/scroll-driven-animation";
+import searchField from "./terms/search-field";
+import fileUpload from "./terms/file-upload";
+import avatar from "./terms/avatar";
+import dataTable from "./terms/data-table";
+import starRating from "./terms/star-rating";
+import toggleButtonGroup from "./terms/toggle-button-group";
 
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
@@ -127,6 +171,50 @@ const raw: Term[] = [
   typingEffect,
   anchoring,
   framingEffect,
+  lossAversion,
+  defaultEffect,
+  scarcityEffect,
+  socialProof,
+  choiceOverload,
+  goalGradientEffect,
+  hicksLaw,
+  fittsLaw,
+  jakobsLaw,
+  millersLaw,
+  dohertyThreshold,
+  peakEndRule,
+  vonRestorffEffect,
+  zeigarnikEffect,
+  aestheticUsabilityEffect,
+  masonryLayout,
+  fPattern,
+  magazineLayout,
+  sidebarLayout,
+  gridSystem,
+  holyGrailLayout,
+  listDetail,
+  singleColumnForm,
+  footer,
+  horizontalScroll,
+  emptyState,
+  onboarding,
+  splashScreen,
+  dashboardLayout,
+  backToTop,
+  fadeOut,
+  crossfade,
+  spring,
+  bounce,
+  scrambleText,
+  sharedElementTransition,
+  parallax,
+  scrollDrivenAnimation,
+  searchField,
+  fileUpload,
+  avatar,
+  dataTable,
+  starRating,
+  toggleButtonGroup,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

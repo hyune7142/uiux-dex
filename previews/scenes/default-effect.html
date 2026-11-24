@@ -1,0 +1,25 @@
+<!-- 디폴트 효과: 기본값을 '켜짐'으로 두면 대부분 그대로 둔다 — 옵트인 12% 대 옵트아웃 99.98%. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 40px; width: 520px; height: 280px; padding: 26px; }
+  .row { position: relative; height: 64px; margin-top: 22px; }
+  .lb { font-size: 19px; font-weight: 800; }
+  .track { margin-top: 10px; height: 22px; border-radius: 11px; background: var(--plate); overflow: hidden; }
+  .fill { height: 100%; width: 100%; border-radius: 11px; background: var(--accent); transform-origin: left center; }
+  #f1 { background: var(--ink-muted); }
+  .v { position: absolute; right: 0; top: 0; font-size: 20px; font-weight: 900; opacity: 0; }
+  .ck { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; }
+  .box { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; }
+</style>
+<div id="box" class="card" data-poster="2.0">
+  <div class="ck"><span class="box">✓</span>장기 기증 희망 (처음부터 체크됨)</div>
+  <div class="row"><div class="lb">꺼진 채 시작 · 독일</div><div class="track"><div class="fill" id="f1"></div></div><div class="v" id="v1">약 12%</div></div>
+  <div class="row"><div class="lb">켜진 채 시작 · 오스트리아</div><div class="track"><div class="fill" id="f2"></div></div><div class="v" id="v2">99.98%</div></div>
+</div>
+<script>
+  tl.set(".fill", { scaleX: 0 }, 0);
+  tl.to("#f1", { scaleX: 0.12, duration: 0.8, ease }, 0.4);
+  tl.to("#f2", { scaleX: 0.9998, duration: 1.1, ease }, 0.4);
+  tl.to(["#v1", "#v2"], { opacity: 1, duration: 0.3 }, 1.2);
+  tl.to(["#f1", "#f2"], { scaleX: 0, duration: 0.4 }, 3.5);
+  tl.to(["#v1", "#v2"], { opacity: 0, duration: 0.3 }, 3.5);
+</script>

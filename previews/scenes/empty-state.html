@@ -1,0 +1,23 @@
+<!-- 빈 상태: 할 일이 없을 때 이유와 '할 일 추가' 버튼을 보여 주고, 추가하면 목록으로 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 30px; width: 340px; height: 340px; }
+  #empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #ico { width: 72px; height: 72px; border-radius: 20px; background: var(--plate); display: flex; align-items: center; justify-content: center; font-size: 34px; color: var(--ink-muted); }
+  #empty b { margin-top: 18px; font-size: 22px; }
+  #empty p { margin-top: 6px; font-size: 18px; color: var(--ink-muted); }
+  #empty .btn { margin-top: 20px; }
+  #list { position: absolute; left: 24px; right: 24px; top: 28px; }
+  .it { height: 56px; margin-bottom: 12px; border-radius: 12px; background: var(--plate); display: flex; align-items: center; padding: 0 16px; font-size: 19px; font-weight: 700; opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="0.5">
+  <div id="empty"><div id="ico">✓</div><b>아직 할 일이 없어요</b><p>오늘 할 일을 하나 적어 보세요</p><span class="btn">할 일 추가</span></div>
+  <div id="list"><div class="it">우유 사기</div><div class="it">택배 찾기</div></div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:300px"></div>
+<script>
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.1);
+  tl.to("#empty", { opacity: 0, duration: 0.2 }, 1.3);
+  tl.fromTo(".it", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.25, ease }, 1.5);
+  tl.to(".it", { opacity: 0, duration: 0.2 }, 3.3);
+  tl.to("#empty", { opacity: 1, duration: 0.3 }, 3.5);
+</script>

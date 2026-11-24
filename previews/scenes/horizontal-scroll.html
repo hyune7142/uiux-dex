@@ -1,0 +1,26 @@
+<!-- 가로 스크롤 목록: 카드 한 줄을 옆으로 밀면 카드 경계에 딱 멈춘다(스크롤 스냅). 끝 카드는 잘려 '더 있음'을 알린다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #shelf { left: 40px; top: 70px; width: 560px; height: 260px; overflow: hidden; }
+  #tt { position: absolute; left: 24px; top: 18px; font-size: 20px; font-weight: 800; }
+  #row { position: absolute; left: 24px; top: 60px; display: flex; gap: 16px; }
+  .p { width: 140px; height: 172px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); overflow: hidden; flex-shrink: 0; }
+  .p i { display: block; height: 118px; background: var(--accent-soft); }
+  .p span { display: block; padding: 10px 12px; font-size: 18px; font-weight: 700; }
+  #nx { position: absolute; right: 18px; top: 14px; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+</style>
+<div id="shelf" class="card" data-poster="1.4">
+  <p id="tt">최근 본 상품</p><span id="nx">›</span>
+  <div id="row">
+    <div class="p"><i></i><span>1 머그컵</span></div><div class="p"><i></i><span>2 텀블러</span></div><div class="p"><i></i><span>3 컵받침</span></div>
+    <div class="p"><i></i><span>4 접시</span></div><div class="p"><i></i><span>5 냄비</span></div><div class="p"><i></i><span>6 도마</span></div><div class="p"><i></i><span>7 수저</span></div>
+  </div>
+</div>
+<div id="cur" class="cursor" style="left:582px;top:104px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tap(0.5); tl.to("#row", { x: -156, duration: 0.45, ease }, 0.6);
+  tap(1.6); tl.to("#row", { x: -312, duration: 0.45, ease }, 1.7);
+  tl.to("#row", { x: -380, duration: 0.25, ease: "power1.out" }, 2.6);
+  tl.to("#row", { x: -312, duration: 0.3, ease }, 2.85);
+  tl.to("#row", { x: 0, duration: 0.6, ease: "power2.inOut" }, 3.3);
+</script>

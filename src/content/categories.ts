@@ -24,6 +24,8 @@ export const categories: Category[] = [
       { slug: "section", nameKo: "페이지 구역", nameEn: "Section" },
       { slug: "arrangement", nameKo: "배치", nameEn: "Arrangement" },
       { slug: "flow", nameKo: "흐름", nameEn: "Flow" },
+      // 구역·배치가 아니라 화면 한 장 전체가 맡는 역할(빈 상태·온보딩·스플래시·대시보드)
+      { slug: "screen-type", nameKo: "화면 유형", nameEn: "Screen types" },
     ],
   },
   {
@@ -35,12 +37,23 @@ export const categories: Category[] = [
       { slug: "easing", nameKo: "이징", nameEn: "Easing" },
       // 요소가 아니라 글자·숫자 자체가 움직이는 효과(마키·카운트 업·타이핑)
       { slug: "text-effect", nameKo: "텍스트 효과", nameEn: "Text effects" },
+      // 화면·내용이 다른 것으로 바뀔 때 둘을 잇는 움직임(크로스페이드·공유 요소 전환)
+      { slug: "transition", nameKo: "화면 전환", nameEn: "Transitions" },
+      // 시간이 아니라 스크롤 위치에 묶인 움직임(패럴랙스·스크롤 연동)
+      { slug: "scroll", nameKo: "스크롤 효과", nameEn: "Scroll effects" },
     ],
   },
   {
     slug: "ux-principles",
     nameKo: "UX 원리",
     nameEn: "UX Principles",
-    subcategories: [{ slug: "cognitive-bias", nameKo: "인지 편향", nameEn: "Cognitive bias" }],
+    subcategories: [
+      // 판단·선택이 한쪽으로 치우치는 현상(앵커링·손실 회피·디폴트·희소성·사회적 증거 등)
+      { slug: "cognitive-bias", nameKo: "인지 편향", nameEn: "Cognitive bias" },
+      // 시간·크기·개수처럼 설계 수치로 바로 옮겨 쓰는 경험칙(힉·피츠·밀러·도허티·제이콥)
+      { slug: "ux-law", nameKo: "UX 법칙", nameEn: "UX laws" },
+      // 경험을 어떻게 기억하고 지각하느냐(피크엔드·폰 레스토프·자이가르닉·심미적 사용성)
+      { slug: "memory-perception", nameKo: "기억·지각", nameEn: "Memory & perception" },
+    ],
   },
 ];

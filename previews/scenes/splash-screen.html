@@ -1,0 +1,20 @@
+<!-- 스플래시 화면: 앱이 준비되는 동안만 로고 화면이 잠깐 보이고 곧 첫 화면으로 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #ph { left: 200px; top: 14px; width: 240px; height: 372px; border-radius: 30px; overflow: hidden; }
+  #home { position: absolute; inset: 0; padding: 20px; }
+  #home b { font-size: 21px; }
+  #home i { display: block; height: 62px; margin-top: 14px; border-radius: 14px; background: var(--plate); }
+  #sp { position: absolute; inset: 0; background: var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #logo { width: 84px; height: 84px; border-radius: 24px; background: var(--accent-ink); color: var(--accent); font-size: 40px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  #sp p { margin-top: 14px; color: var(--accent-ink); font-size: 20px; font-weight: 800; }
+</style>
+<div id="ph" class="card" data-poster="0.8">
+  <div id="home"><b>모아</b><i></i><i></i><i></i><i></i></div>
+  <div id="sp"><div id="logo">모</div><p>모아</p></div>
+</div>
+<script>
+  tl.fromTo("#logo", { scale: 0.85 }, { scale: 1, duration: 0.5, ease }, 0.2);
+  tl.to("#sp", { opacity: 0, duration: 0.35 }, 1.6);
+  tl.fromTo("#home i", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease, immediateRender: false }, 1.75);
+  tl.to("#sp", { opacity: 1, duration: 0.3 }, 3.6);
+</script>

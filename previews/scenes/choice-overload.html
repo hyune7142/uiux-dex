@@ -1,0 +1,32 @@
+<!-- 선택 과부하: 잼 6종 앞에서는 30%가 샀지만 24종 앞에서는 3%만 샀다(Iyengar & Lepper, 2000). data-poster = 정지 그림 시각(초) -->
+<style>
+  .col { position: absolute; top: 24px; width: 268px; height: 300px; padding: 20px; }
+  #l { left: 40px; } #r { left: 332px; }
+  .h { font-size: 22px; font-weight: 800; }
+  .g { margin-top: 16px; display: grid; gap: 8px; }
+  #l .g { grid-template-columns: repeat(3, 1fr); } #r .g { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .j { aspect-ratio: 1; border-radius: 30% 30% 40% 40%; background: var(--accent-soft); box-shadow: inset 0 -10px 0 var(--accent); }
+  #r .j { box-shadow: inset 0 -6px 0 var(--accent); }
+  .t { position: absolute; left: 20px; right: 20px; bottom: 20px; font-size: 21px; font-weight: 800; opacity: 0; }
+  #t1 { color: var(--accent); } #t2 { color: var(--ink-muted); }
+  #pick { box-shadow: inset 0 -10px 0 var(--accent), 0 0 0 4px var(--ink); }
+  #cap { position: absolute; left: 0; right: 0; top: 344px; text-align: center; font-size: 19px; font-weight: 700; color: var(--ink-muted); }
+</style>
+<div id="l" class="col card" data-poster="2.2">
+  <div class="h">잼 6종</div>
+  <div class="g"><i class="j"></i><i class="j" id="pick"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i></div>
+  <div class="t" id="t1">멈춘 사람 중 30% 구매</div>
+</div>
+<div id="r" class="col card">
+  <div class="h">잼 24종</div>
+  <div class="g"><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i></div>
+  <div class="t" id="t2">멈춘 사람 중 3% 구매</div>
+</div>
+<div id="cap">보기가 너무 많으면 고르지 않고 떠나기도 한다</div>
+<script>
+  tl.fromTo("#pick", { scale: 1 }, { scale: 1.15, duration: 0.3, ease }, 0.8);
+  tl.to("#t1", { opacity: 1, duration: 0.3 }, 1.0);
+  tl.to("#t2", { opacity: 1, duration: 0.3 }, 1.5);
+  tl.to("#pick", { scale: 1, duration: 0.3 }, 3.5);
+  tl.to(["#t1", "#t2"], { opacity: 0, duration: 0.3 }, 3.5);
+</script>

@@ -1,0 +1,35 @@
+<!-- 힉의 법칙: 보기 2개에서는 금방 고르고, 보기 8개에서는 고르는 데 더 오래 걸린다(로그 꼴). data-poster = 정지 그림 시각(초) -->
+<style>
+  .col { position: absolute; top: 28px; width: 268px; height: 300px; padding: 20px; }
+  #l { left: 40px; } #r { left: 332px; }
+  .h { font-size: 22px; font-weight: 800; }
+  .g { margin-top: 16px; display: grid; gap: 8px; }
+  #l .g { grid-template-columns: 1fr 1fr; } #r .g { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .o { height: 48px; border-radius: 10px; background: var(--plate); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
+  .pick { position: absolute; inset: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; opacity: 0; }
+  .t { position: absolute; left: 20px; right: 20px; bottom: 22px; font-size: 20px; font-weight: 800; color: var(--accent); opacity: 0; }
+  .bar { position: absolute; left: 20px; bottom: 64px; width: 228px; height: 10px; border-radius: 5px; background: var(--accent); transform-origin: left center; }
+  #cap { position: absolute; left: 0; right: 0; top: 348px; text-align: center; font-size: 19px; font-weight: 700; color: var(--ink-muted); }
+</style>
+<div id="l" class="col card" data-poster="2.8">
+  <div class="h">보기 2개</div>
+  <div class="g"><div class="o" style="position:relative">예<span class="pick" id="p1">예</span></div><div class="o">아니요</div></div>
+  <div class="bar" id="b1"></div><div class="t" id="t1">금방 골랐다</div>
+</div>
+<div id="r" class="col card">
+  <div class="h">보기 8개</div>
+  <div class="g"><div class="o">사과</div><div class="o">배</div><div class="o">귤</div><div class="o">감</div><div class="o">키위</div><div class="o" style="position:relative">망고<span class="pick" id="p2">망고</span></div><div class="o">자두</div><div class="o">체리</div></div>
+  <div class="bar" id="b2"></div><div class="t" id="t2">더 오래 걸렸다</div>
+</div>
+<div id="cap">보기가 2배 될 때마다 고르는 시간이 한 칸씩 는다</div>
+<script>
+  tl.set(".bar", { scaleX: 0 }, 0);
+  tl.to("#b1", { scaleX: 0.3, duration: 0.6, ease: "none" }, 0.3);
+  tl.to("#p1", { opacity: 1, duration: 0.15 }, 0.9);
+  tl.to("#t1", { opacity: 1, duration: 0.25 }, 0.95);
+  tl.to("#b2", { scaleX: 0.75, duration: 1.5, ease: "none" }, 0.3);
+  tl.to("#p2", { opacity: 1, duration: 0.15 }, 1.8);
+  tl.to("#t2", { opacity: 1, duration: 0.25 }, 1.85);
+  tl.to(["#p1", "#p2", "#t1", "#t2"], { opacity: 0, duration: 0.3 }, 3.5);
+  tl.to(["#b1", "#b2"], { scaleX: 0, duration: 0.3 }, 3.5);
+</script>

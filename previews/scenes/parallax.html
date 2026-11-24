@@ -1,0 +1,26 @@
+<!-- 패럴랙스: 스크롤하면 앞의 글은 보통 빠르기로, 뒤의 산 그림은 더 느리게 올라가 깊이감이 생긴다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 30px; width: 340px; height: 340px; overflow: hidden; }
+  #bg { position: absolute; left: 0; top: 0; width: 340px; height: 340px; }
+  #fg { position: absolute; left: 0; top: 0; width: 340px; }
+  .chip { position: absolute; left: 24px; padding: 12px 18px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 21px; font-weight: 800; }
+  .sun { position: absolute; left: 240px; top: 50px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); }
+  .mt { position: absolute; width: 0; height: 0; border-left: 120px solid transparent; border-right: 120px solid transparent; border-bottom: 170px solid var(--plate); }
+  #bar { position: absolute; right: 8px; top: 12px; width: 6px; height: 80px; border-radius: 3px; background: var(--ink-muted); opacity: 0.6; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div id="bg"><div class="sun"></div><div class="mt" style="left:-40px;top:190px"></div><div class="mt" style="left:110px;top:170px"></div></div>
+  <div id="fg">
+    <p class="chip" style="top:40px">1. 산 아래에서</p>
+    <p class="chip" style="top:200px">2. 능선을 따라</p>
+    <p class="chip" style="top:360px">3. 정상에서</p>
+  </div>
+  <div id="bar"></div>
+</div>
+<script>
+  // 글은 260px 올라가는 동안 배경은 80px만 — 배경이 멀리 있는 것처럼 보인다
+  tl.to("#fg", { y: -260, duration: 2.2, ease: "power1.inOut" }, 0.4);
+  tl.to("#bg", { y: -80, duration: 2.2, ease: "power1.inOut" }, 0.4);
+  tl.to("#bar", { y: 220, duration: 2.2, ease: "power1.inOut" }, 0.4);
+  tl.to(["#fg", "#bg", "#bar"], { y: 0, duration: 0.8, ease: "power2.inOut" }, 3.1);
+</script>

@@ -1,0 +1,18 @@
+<!-- 바운스: 공이 바닥(목표)에 닿아 점점 낮게 튀어 오르다 멈춘다 — 바닥을 넘지 않는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 170px; top: 30px; width: 300px; height: 340px; }
+  #floor { position: absolute; left: 30px; right: 30px; top: 290px; height: 6px; border-radius: 3px; background: var(--ink-muted); }
+  #ball { position: absolute; left: 124px; top: 40px; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); }
+  .tag { position: absolute; left: 30px; top: 300px; width: 240px; text-align: center; font-size: 19px; font-weight: 700; color: var(--ink-muted); padding-top: 8px; }
+</style>
+<div id="box" class="card" data-poster="1.05">
+  <div id="ball"></div>
+  <div id="floor"></div>
+</div>
+<script>
+  // 198px 떨어져 바닥에 닿고 통통 튄다
+  tl.to("#ball", { y: 198, duration: 1.6, ease: "bounce.out" }, 0.3);
+  tl.to("#ball", { opacity: 0, duration: 0.3 }, 3.3);
+  tl.set("#ball", { y: 0 }, 3.65);
+  tl.to("#ball", { opacity: 1, duration: 0.2 }, 3.7);
+</script>

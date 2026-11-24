@@ -1,0 +1,21 @@
+<!-- 페이드 아웃: 떠 있던 알림이 제자리에서 투명해지며 사라진다(이동 없음). data-poster = 정지 그림 시각(초) -->
+<style>
+  #page { left: 120px; top: 40px; width: 400px; height: 320px; padding: 24px; }
+  .line { height: 14px; border-radius: 7px; background: var(--plate); margin-top: 18px; }
+  #toast { left: 170px; top: 250px; width: 300px; height: 64px; border-radius: 16px; background: var(--ink); color: var(--surface); display: flex; align-items: center; gap: 12px; padding: 0 20px; font-size: 20px; font-weight: 700; position: absolute; }
+  #toast i { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); }
+  #ghost { left: 170px; top: 250px; width: 300px; height: 64px; border-radius: 16px; border: 2px dashed var(--ink-muted); position: absolute; opacity: 0; }
+</style>
+<div id="page" class="card" data-poster="1.5">
+  <p class="label">메모</p>
+  <div class="line" style="width:85%"></div><div class="line" style="width:70%"></div><div class="line" style="width:78%"></div>
+</div>
+<div id="ghost"></div>
+<div id="toast"><i></i>저장했어요</div>
+<script>
+  // 자리는 그대로, 투명도만 1 → 0 (영상에서 보이도록 실제 권장값보다 길게)
+  tl.to("#toast", { opacity: 0, duration: 1.2, ease: "power1.in" }, 0.8);
+  tl.to("#ghost", { opacity: 0.5, duration: 0.3 }, 1.7);
+  tl.to("#ghost", { opacity: 0, duration: 0.3 }, 3.0);
+  tl.to("#toast", { opacity: 1, duration: 0.3 }, 3.5);
+</script>

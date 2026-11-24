@@ -1,0 +1,26 @@
+<!-- 밀러의 법칙(청킹): 붙어 있는 11자리 숫자를 3덩어리로 끊으면 기억하기 쉬워진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 60px; width: 520px; height: 230px; }
+  .q { position: absolute; left: 0; right: 0; top: 30px; text-align: center; font-size: 19px; font-weight: 700; color: var(--ink-muted); }
+  .num { position: absolute; left: 0; right: 0; top: 92px; text-align: center; font-size: 46px; font-weight: 800; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+  #b { display: flex; justify-content: center; gap: 18px; opacity: 0; }
+  #b span { padding: 4px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); }
+  .t { position: absolute; left: 0; right: 0; top: 172px; text-align: center; font-size: 20px; font-weight: 800; }
+  #t2 { color: var(--accent); opacity: 0; }
+  #cap { position: absolute; left: 0; right: 0; top: 326px; text-align: center; font-size: 19px; font-weight: 700; color: var(--ink-muted); }
+</style>
+<div id="box" class="card" data-poster="2.4">
+  <div class="q">이 번호를 외워 보세요</div>
+  <div class="num" id="a">01038274615</div>
+  <div class="num" id="b"><span>010</span><span>3827</span><span>4615</span></div>
+  <div class="t" id="t1">숫자 11개 — 벅차다</div>
+  <div class="t" id="t2">덩어리 3개 — 쉽다</div>
+</div>
+<div id="cap">핵심은 '7개'가 아니라 덩어리로 묶기</div>
+<script>
+  tl.to(["#a", "#t1"], { opacity: 0, duration: 0.3 }, 1.4);
+  tl.fromTo("#b", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.4, ease }, 1.5);
+  tl.to("#t2", { opacity: 1, duration: 0.3 }, 1.6);
+  tl.to(["#b", "#t2"], { opacity: 0, duration: 0.3 }, 3.5);
+  tl.to(["#a", "#t1"], { opacity: 1, duration: 0.3 }, 3.6);
+</script>

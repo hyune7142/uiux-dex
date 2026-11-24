@@ -1,0 +1,35 @@
+<!-- 사이드바 레이아웃: 옆에 늘 붙은 세로 메뉴. 접기를 누르면 아이콘만 남은 레일이 되고 본문이 넓어진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #app { left: 70px; top: 40px; width: 500px; height: 320px; overflow: hidden; }
+  #side { position: absolute; left: 0; top: 0; bottom: 0; width: 170px; background: var(--plate); transform-origin: left center; }
+  .it { position: absolute; left: 16px; display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 700; color: var(--ink-muted); }
+  .it i { width: 26px; height: 26px; border-radius: 8px; background: var(--line); }
+  .it.on { color: var(--accent); }
+  .it.on i { background: var(--accent); }
+  .lab { display: inline-block; }
+  #main { position: absolute; left: 190px; top: 20px; right: 20px; }
+  #main b { font-size: 22px; }
+  .tile { display: inline-block; width: 92px; height: 60px; margin: 14px 10px 0 0; border-radius: 10px; background: var(--plate); }
+  #btn { position: absolute; left: 16px; top: 14px; font-size: 17px; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+</style>
+<div id="app" class="card" data-poster="0.4">
+  <div id="side"></div>
+  <span id="btn">«</span>
+  <div class="it on" style="top:66px"><i></i><span class="lab">홈</span></div>
+  <div class="it" style="top:116px"><i></i><span class="lab">주문</span></div>
+  <div class="it" style="top:166px"><i></i><span class="lab">상품</span></div>
+  <div class="it" style="top:216px"><i></i><span class="lab">설정</span></div>
+  <div id="main"><b>홈</b><br /><span class="tile"></span><span class="tile"></span><span class="tile"></span><span class="tile"></span><span class="tile"></span><span class="tile"></span></div>
+</div>
+<div id="cur" class="cursor" style="left:110px;top:68px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tap(0.8);
+  tl.to(".lab", { opacity: 0, duration: 0.2 }, 0.9);
+  tl.to("#side", { scaleX: 58 / 170, duration: 0.4, ease }, 0.95);
+  tl.to("#main", { x: -112, duration: 0.4, ease }, 0.95);
+  tap(2.6);
+  tl.to("#side", { scaleX: 1, duration: 0.4, ease }, 2.75);
+  tl.to("#main", { x: 0, duration: 0.4, ease }, 2.75);
+  tl.to(".lab", { opacity: 1, duration: 0.2 }, 3.05);
+</script>

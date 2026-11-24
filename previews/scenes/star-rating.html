@@ -1,0 +1,28 @@
+<!-- 별점: 별을 따라 움직여 네 번째를 누르면 거기까지 칠해지고 '4점 좋아요'. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 120px; top: 60px; width: 400px; height: 280px; padding: 26px; }
+  #stars { position: relative; display: flex; gap: 6px; margin-top: 20px; }
+  .st { position: relative; width: 60px; height: 60px; font-size: 54px; line-height: 60px; text-align: center; color: var(--ink-muted); }
+  .st i { position: absolute; inset: 0; font-style: normal; color: var(--accent); opacity: 0; }
+  #msg { margin-top: 18px; font-size: 22px; font-weight: 800; opacity: 0; }
+  #avg { font-size: 18px; font-weight: 700; color: var(--ink-muted); }
+</style>
+<div id="box" class="card" data-poster="2.0">
+  <p class="label">이 사전은 어땠나요?</p>
+  <div id="stars"></div>
+  <p id="msg">4점 — 좋아요</p>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  const box = document.querySelector("#stars");
+  box.innerHTML = [1, 2, 3, 4, 5].map((n) => `<span class="st">☆<i id="s${n}">★</i></span>`).join("");
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  // 첫 별 위로 와서 오른쪽으로 훑고 네 번째에서 누른다
+  tl.to("#cur", { x: -144, y: -192, duration: 0.5, ease }, 0.1);
+  tl.to("#cur", { x: 54, duration: 0.8, ease: "power1.inOut" }, 0.7);
+  tap(1.55);
+  ["#s1", "#s2", "#s3", "#s4"].forEach((s, i) => tl.to(s, { opacity: 1, duration: 0.12 }, 1.6 + i * 0.06));
+  tl.to("#msg", { opacity: 1, duration: 0.2 }, 1.85);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.8);
+  tl.to(["#s1", "#s2", "#s3", "#s4", "#msg"], { opacity: 0, duration: 0.3 }, 3.4);
+</script>

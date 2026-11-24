@@ -18,13 +18,16 @@ const term: Term = {
   confusables: [
     { slug: "card-grid", diff: "카드 그리드는 같은 크기 카드가 반복되는 목록이고, 벤토 그리드는 크기가 다른 타일로 중요도를 나눈 한 장의 구성이다." },
     { slug: "hero", diff: "히어로는 첫 화면 맨 위의 소개 구역 하나이고, 벤토 그리드는 여러 내용을 타일로 나눠 담는 배치 방식이다. 히어로 아래 기능 소개에 벤토를 자주 쓴다." },
+    { slug: "masonry-layout", diff: "마소너리는 같은 폭 카드가 높이만 달라 가로줄 없이 엇갈려 쌓인다. 벤토 그리드는 가로·세로 칸을 맞춰 몇 개 타일만 크게 키운다." },
+    { slug: "magazine-layout", diff: "매거진 레이아웃은 제목·그림·요약을 갖춘 기사들을 편집 중요도로 크기를 달리한 지면이다. 벤토 그리드는 짧은 이름의 타일로 기능을 요약한다." },
+    { slug: "dashboard-layout", diff: "대시보드 레이아웃은 실제 숫자·그래프를 매일 보는 화면 유형이다. 벤토 그리드는 배치 방식이라 대시보드 타일 배치에 빌려 쓰기도 한다." },
   ],
   prompts: {
     ko: "기능 소개 구역을 벤토 그리드로 만들어 줘. CSS Grid 4열, 칸 사이 16px, 모서리 20px. '빠른 검색' 타일은 2열×2행으로 크게, 나머지 4개는 1칸씩. 768px보다 좁으면 1열로 쌓고 마크업 순서(큰 타일 먼저)대로 보이게.",
     en: "Lay out the features section as a bento grid: CSS Grid with 4 columns, 16px gaps and 20px corner radius. Make the 'Fast search' tile span 2 columns × 2 rows and the other four tiles one cell each. Below 768px stack them in one column in source order, largest tile first.",
     wrong: [
       { text: "기능을 카드 그리드로 나열해 줘", slug: "card-grid", why: "같은 크기 카드가 줄지어 나와 무엇이 주인공인지 보이지 않는다." },
-      { text: "Masonry로 배치해 줘", why: "핀터레스트처럼 높이만 다른 칸이 세로로 엇갈려 쌓이는 배치가 나온다. 가로·세로 칸을 맞춘 도시락 모양이면 벤토 그리드." },
+      { text: "Masonry로 배치해 줘", slug: "masonry-layout", why: "핀터레스트처럼 높이만 다른 칸이 세로로 엇갈려 쌓이는 배치가 나온다. 가로·세로 칸을 맞춘 도시락 모양이면 벤토 그리드." },
     ],
   },
   anatomy: {

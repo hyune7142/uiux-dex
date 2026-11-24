@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { panel, secondaryBtn } from "./ui";
 
 /** 보기 둘 중 하나를 고르는 라디오 묶음(세그먼트 모양). */
-function Seg<T extends string>({ legend, options, value, onChange }: { legend: string; options: [T, string][]; value: T; onChange: (v: T) => void }) {
+export function Seg<T extends string>({ legend, options, value, onChange }: { legend: string; options: [T, string][]; value: T; onChange: (v: T) => void }) {
   const id = useId();
   return (
     <fieldset className="flex items-center gap-3">

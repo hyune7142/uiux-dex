@@ -1,0 +1,22 @@
+<!-- F 패턴: 글이 많은 화면에서 위 두 줄은 가로로, 나머지는 왼쪽 끝만 세로로 훑는 시선 자국이 생긴다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #doc { left: 120px; top: 24px; width: 400px; height: 352px; padding: 26px 28px; }
+  .ln { height: 14px; border-radius: 7px; background: var(--plate); margin-bottom: 14px; }
+  .h { position: absolute; background: var(--accent); opacity: 0.35; border-radius: 10px; transform-origin: left top; }
+  #cap { position: absolute; left: 28px; bottom: 18px; font-size: 18px; font-weight: 700; color: var(--ink-muted); }
+</style>
+<div id="doc" class="card" data-poster="2.6">
+  <div class="ln"></div><div class="ln"></div><div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln" style="width:85%"></div>
+  <div class="ln"></div><div class="ln" style="width:60%"></div><div class="ln"></div><div class="ln" style="width:75%"></div><div class="ln"></div><div class="ln" style="width:50%"></div>
+  <div id="t1" class="h" style="left:20px;top:18px;width:350px;height:30px"></div>
+  <div id="t2" class="h" style="left:20px;top:102px;width:200px;height:30px"></div>
+  <div id="st" class="h" style="left:20px;top:18px;width:56px;height:280px"></div>
+  <p id="cap">위 두 줄 + 왼쪽 세로</p>
+</div>
+<script>
+  tl.set(".h", { opacity: 0 }, 0);
+  tl.fromTo("#t1", { scaleX: 0, opacity: 0.35 }, { scaleX: 1, duration: 0.7, ease: "power1.inOut" }, 0.3);
+  tl.fromTo("#t2", { scaleX: 0, opacity: 0.35 }, { scaleX: 1, duration: 0.5, ease: "power1.inOut" }, 1.1);
+  tl.fromTo("#st", { scaleY: 0, opacity: 0.35 }, { scaleY: 1, duration: 0.8, ease: "power1.inOut" }, 1.7);
+  tl.to(".h", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

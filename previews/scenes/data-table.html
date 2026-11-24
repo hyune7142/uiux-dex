@@ -1,0 +1,30 @@
+<!-- 데이터 표: 열 머리 '금액'을 누르면 행이 금액 순으로 다시 정렬된다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 40px; width: 520px; height: 320px; padding: 20px 24px; }
+  .tr { position: absolute; left: 24px; right: 24px; height: 50px; display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; align-items: center; font-size: 20px; border-bottom: 1px solid var(--line); }
+  .tr span:nth-child(2), .tr span:nth-child(3) { text-align: right; padding-right: 12px; }
+  #head { top: 20px; font-weight: 800; color: var(--ink-muted); border-bottom: 2px solid var(--line); }
+  #sort { position: relative; }
+  #arrow { color: var(--accent); opacity: 0; margin-left: 4px; }
+  #on { position: absolute; right: 2px; top: -8px; width: 112px; height: 40px; border-radius: 10px; background: var(--accent-soft); opacity: 0; z-index: -1; }
+  .tr b { font-weight: 700; }
+</style>
+<div id="box" class="card" data-poster="2.0">
+  <div id="head" class="tr"><span>상품</span><span>수량</span><span id="sort"><i id="on"></i>금액<span id="arrow">▼</span></span></div>
+  <div class="tr" id="r1" style="top:72px"><b>머그컵</b><span>2</span><span>18,000</span></div>
+  <div class="tr" id="r2" style="top:122px"><b>텀블러</b><span>1</span><span>24,000</span></div>
+  <div class="tr" id="r3" style="top:172px"><b>컵받침</b><span>6</span><span>9,000</span></div>
+  <div class="tr" id="r4" style="top:222px"><b>원두</b><span>3</span><span>42,000</span></div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { x: 175, y: -305, duration: 0.6, ease }, 0.1); tap(0.75);
+  tl.to(["#on", "#arrow"], { opacity: 1, duration: 0.15 }, 0.85);
+  // 금액 큰 순: 원두 → 텀블러 → 머그컵 → 컵받침
+  const go = { "#r4": -150, "#r1": 100, "#r3": 50 };
+  Object.entries(go).forEach(([sel, y]) => tl.to(sel, { y, duration: 0.6, ease: "power2.inOut" }, 0.95));
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.6);
+  Object.keys(go).forEach((sel) => tl.to(sel, { y: 0, duration: 0.5, ease: "power2.inOut" }, 3.2));
+  tl.to(["#on", "#arrow"], { opacity: 0, duration: 0.2 }, 3.2);
+</script>
