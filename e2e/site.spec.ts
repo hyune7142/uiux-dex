@@ -1144,7 +1144,7 @@ test("만든 사람: 모든 페이지 바닥글에 GitHub 링크(새 탭)와 아
   for (const path of ["/", "/components/toggle"]) {
     await page.goto(path);
     const footer = page.getByRole("contentinfo");
-    await expect(footer).toContainText("Made by 이정현 (JeongHyeon)");
+    await expect(footer).toContainText("Made by Hyune91");
     for (const [name, href] of [
       ["GitHub", "https://github.com/hyune7142"],
     ]) {
@@ -1160,7 +1160,7 @@ test("만든 사람: 모든 페이지 바닥글에 GitHub 링크(새 탭)와 아
   expect(await page.locator('link[rel="icon"]').count()).toBeGreaterThan(0);
   expect(await page.locator('link[rel="apple-touch-icon"]').count()).toBe(1);
   expect(await (await request.get("/llms.txt")).text()).toContain(
-    "Made by 이정현 (JeongHyeon)",
+    "Made by Hyune91",
   );
 });
 
@@ -1976,7 +1976,7 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(nav(page).getByRole("link", { name: /^입력/ })).toHaveAttribute("aria-current", "true");
   });
 
-  test("검색과 거르기를 함께: 개수는 검색 결과 기준, 결과 0개면 거르기 풀기", async ({ page }) => {
+  test("검색과 거르기를 함께: 개수는 검색 결과 기준, 결과 0개면 다른 분류 결과로 안내", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("searchbox", { name: "용어 검색" }).fill("토글");
     await expect(page).toHaveURL("/?q=%ED%86%A0%EA%B8%80");
@@ -1985,7 +1985,8 @@ test.describe("분류 탐색기 (T-06)", () => {
     await nav(page).getByRole("link", { name: /^모션/ }).click();
     await expect(page).toHaveURL("/?c=motion&q=%ED%86%A0%EA%B8%80");
     await expect(page.getByText("모션에서 ‘토글’에 맞는 용어가 없어요")).toBeVisible();
-    await page.getByRole("button", { name: "거르기 풀기" }).click();
+    await expect(page.getByText("다른 분류에서 3개를 찾았어요.")).toBeVisible();
+    await page.getByRole("button", { name: "전체에서 3개 보기" }).click();
     await expect(page).toHaveURL("/?q=%ED%86%A0%EA%B8%80");
     await expect(cards(page)).toHaveCount(3);
     await nav(page).getByRole("link", { name: /^입력/ }).click();

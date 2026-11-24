@@ -55,6 +55,9 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* 코드·숫자도 운영체제 고정폭 글꼴 대신 Pretendard로 통일(대장님: iOS·맥·윈도우·안드로이드 같은 글꼴) */
+  --font-mono: "Pretendard Variable", Pretendard, ui-monospace, monospace;
+  --font-serif: "Pretendard Variable", Pretendard, serif;
 }
 
 body {

@@ -177,11 +177,15 @@ export function Explorer({ terms, categories }: { terms: CardTerm[]; categories:
               <p className="text-lg font-bold">
                 {label ? `${label}에서 ` : ""}‘{query}’에 맞는 용어가 없어요
               </p>
-              <p className="mt-2 text-ink-muted">다른 이름이나 영어로 찾아보세요. 예: 모달, sheet, 알림</p>
+              <p className="mt-2 text-ink-muted">
+                {c && found.length
+                  ? `다른 분류에서 ${found.length}개를 찾았어요.`
+                  : "다른 이름이나 영어로 찾아보세요. 예: 모달, sheet, 알림"}
+              </p>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
                 {c && (
                   <button type="button" onClick={() => pick({ c: null, s: null })} className="h-10 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink">
-                    거르기 풀기
+                    {found.length ? `전체에서 ${found.length}개 보기` : "거르기 풀기"}
                   </button>
                 )}
                 <button

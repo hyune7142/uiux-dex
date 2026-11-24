@@ -721,7 +721,7 @@ export function SortableList() {
 
 const FORMATS = [
   { cmd: "bold", label: "굵게", text: "B", cls: "font-bold" },
-  { cmd: "italic", label: "기울임", text: "I", cls: "italic font-serif" },
+  { cmd: "italic", label: "기울임", text: "I", cls: "italic" },
   { cmd: "insertUnorderedList", label: "글머리 목록", text: "•", cls: "text-lg" },
 ] as const;
 

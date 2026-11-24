@@ -23,15 +23,20 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
+      aria-label="다크 모드"
+      title={dark ? "라이트 모드로" : "다크 모드로"}
       aria-pressed={theme ? dark : undefined}
       onClick={() => setTheme(dark ? "light" : "dark")}
-      className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium text-ink hover:border-ink-muted aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
+      className="grid size-10 place-items-center rounded-full text-ink-muted hover:bg-plate hover:text-ink"
     >
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
-        <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" />
+      {/* 라이트에서는 달(누르면 어둡게), 다크에서는 해. 첫 그림부터 맞도록 data-theme으로 고른다 */}
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dark:hidden">
+        <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z" />
       </svg>
-      다크 모드
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="hidden dark:block">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+      </svg>
     </button>
   );
 }

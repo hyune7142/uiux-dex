@@ -9,11 +9,11 @@ import { themeScript } from "@/lib/theme";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "UI Glossary — UI 용어 사전",
-    template: "%s — UI Glossary",
+    default: "UI · UX Glossary — UI · UX 용어 사전",
+    template: "%s — UI · UX Glossary",
   },
   description:
-    "프론트엔드 개발자와 디자이너가 같은 말로 이야기하도록, 웹 UI 요소의 이름·뜻·쓰임을 직접 만져 보며 확인하는 UI 용어 사전.",
+    "프론트엔드 개발자와 디자이너가 같은 말로 이야기하도록, 웹 UI 요소의 이름·뜻·쓰임을 직접 만져 보며 확인하는 UI · UX 용어 사전.",
 };
 
 export default function RootLayout({ children, modal }: LayoutProps<"/">) {
@@ -25,27 +25,28 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
       <body className="min-h-dvh">
         {/* 상세 창이 열리면 이 영역 전체가 inert가 된다 */}
         <div id="page">
-          <header className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
-            <Link href="/" className="flex items-baseline gap-2 rounded-lg">
-              <span className="text-lg font-bold tracking-tight">
-                UI Glossary
-              </span>
-              <span className="text-sm font-medium text-ink-muted">
-                UI 용어 사전
-              </span>
-            </Link>
-            <ThemeToggle />
+          {/* 머리줄은 브랜드만(한글 이름은 첫 화면 제목이 맡는다), 아래 선으로 본문과 나눈다 */}
+          <header className="border-b border-line bg-surface">
+            <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
+              <Link href="/" className="rounded-lg text-lg font-bold tracking-tight">
+                UI · UX Glossary
+              </Link>
+              <ThemeToggle />
+            </div>
           </header>
           {children}
-          <footer className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-4 py-8 text-sm text-ink-muted sm:px-6">
+          <footer className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 border-t border-line px-4 py-8 text-sm text-ink-muted sm:px-6">
             <span>Made by {AUTHOR.name}</span>
-            <span aria-hidden="true">·</span>
             <a
               href={AUTHOR.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-4 hover:text-ink"
+              className="inline-flex items-center gap-1.5 rounded-lg hover:text-ink"
             >
+              {/* 깃허브 공식 마크(Octicons mark-github) */}
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+              </svg>
               GitHub
             </a>
           </footer>
