@@ -14,6 +14,11 @@ test.afterEach(async ({ page }) => {
 const card = (page: Page, slug: string) =>
   page.locator(`a[data-term="${slug}"]`);
 const dialog = (page: Page) => page.locator('[role="dialog"]:visible');
+/** 카드가 그 작은 분류 제목(h3, 개수 포함) 아래 묶음에 있는지 */
+const expectGroup = async (page: Page, slug: string, sub: string) => {
+  const group = page.locator("[data-sub]").filter({ has: page.locator(`a[data-term="${slug}"]`) });
+  await expect(group.getByRole("heading", { level: 3 })).toHaveText(new RegExp(`^${sub}\\s*\\d+$`));
+};
 
 test("카드 → 확대 상세 → Esc로 닫고 카드로 초점 복귀", async ({ page }) => {
   await page.goto("/");
@@ -87,13 +92,14 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
 
 test("큰 분류로 거르기", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /^모션/ }).click();
+  const nav = page.getByRole("navigation", { name: "분류" });
+  await nav.getByRole("link", { name: /^모션/ }).click();
   await expect(page.locator("a[data-term]")).toHaveCount(17);
-  await expect(page.getByRole("button", { name: /^모션/ })).toHaveAttribute(
-    "aria-pressed",
+  await expect(nav.getByRole("link", { name: /^모션/ })).toHaveAttribute(
+    "aria-current",
     "true",
   );
-  await page.getByRole("button", { name: /^전체/ }).click();
+  await nav.getByRole("link", { name: /^전체/ }).click();
   await expect(page.locator("a[data-term]")).toHaveCount(156);
 });
 
@@ -1037,13 +1043,11 @@ test("UX 원리로 거르면 17개가 작은 분류(인지 편향·UX 법칙·�
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /^UX 원리/ }).click();
+  await page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: /^UX 원리/ }).click();
   await expect(page.locator("a[data-term]")).toHaveCount(17);
-  const sub = (slug: string) =>
-    page.locator(`a[data-term="${slug}"] p`).first();
-  await expect(sub("loss-aversion")).toHaveText("인지 편향");
-  await expect(sub("fitts-law")).toHaveText("UX 법칙");
-  await expect(sub("peak-end-rule")).toHaveText("기억·지각");
+  await expectGroup(page, "loss-aversion", "인지 편향");
+  await expectGroup(page, "fitts-law", "UX 법칙");
+  await expectGroup(page, "peak-end-rule", "기억·지각");
 });
 
 test("힉의 법칙: 보기 수를 고르고 찾을 과일을 누르면 그 보기 수의 시간이 남는다", async ({
@@ -1162,12 +1166,11 @@ test("만든 사람: 모든 페이지 바닥글에 GitHub 링크(새 탭)와 아
 
 test("레이아웃·패턴으로 거르면 24개가 나오고 새 작은 분류 '화면 유형'이 보인다", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /^레이아웃·패턴/ }).click();
+  await page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: /^레이아웃·패턴/ }).click();
   await expect(page.locator("a[data-term]")).toHaveCount(24);
-  const sub = (slug: string) => page.locator(`a[data-term="${slug}"] p`).first();
-  await expect(sub("empty-state")).toHaveText("화면 유형");
-  await expect(sub("masonry-layout")).toHaveText("배치");
-  await expect(sub("footer")).toHaveText("페이지 구역");
+  await expectGroup(page, "empty-state", "화면 유형");
+  await expectGroup(page, "masonry-layout", "배치");
+  await expectGroup(page, "footer", "페이지 구역");
 });
 
 test("마스터-디테일: 좁은 화면에서 고르면 상세 제목으로, 목록으로 돌아오면 고른 메일로 초점", async ({ page }) => {
@@ -1868,4 +1871,140 @@ test("설명 목록·구분선·타임라인: 바꾸기 링크 이름에 대상,
   await expect(log.getByRole("listitem").first()).toContainText("배송 출발");
   await expect(log.getByRole("listitem").first()).toHaveAttribute("aria-current", "step");
   await expect(tryIt(page).getByRole("status")).toHaveText("새 기록: 배송 출발");
+});
+
+test.describe("분류 탐색기 (T-06)", () => {
+  const nav = (page: Page) => page.getByRole("navigation", { name: "분류" }); // 화면에 보이는 쪽만 잡힌다
+  const cards = (page: Page) => page.locator("a[data-term]");
+  const countOf = async (link: ReturnType<Page["locator"]>) => Number((await link.textContent())!.match(/\d+/)![0]);
+
+  test("넓은 화면: 왼쪽 내비게이터에서 작은 분류를 고르면 그 묶음만, 개수·제목·알림이 맞는다", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const input = nav(page).getByRole("link", { name: /^입력 \d+$/ });
+    const n = await countOf(input);
+    expect(n).toBeGreaterThan(0);
+    await input.click();
+    await expect(page).toHaveURL("/?c=components&s=input");
+    await expect(cards(page)).toHaveCount(n);
+    await expect(input).toHaveAttribute("aria-current", "true");
+    await expect(nav(page).locator("[aria-current]")).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText(/^컴포넌트/);
+    await expect(page.getByRole("heading", { level: 3 })).toHaveText([`입력 ${n}`]);
+    await expect(page.getByRole("status").filter({ hasText: "입력" })).toHaveText(`컴포넌트 › 입력 ${n}개`);
+    // 내비게이터는 스크롤해도 붙어 있다
+    await page.evaluate(() => scrollTo(0, 2000));
+    await expect.poll(() => nav(page).evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+    await expect(input).toBeInViewport();
+    // 내려온 채 다른 작은 분류를 고르면 새 목록의 처음이 보인다
+    await nav(page).getByRole("link", { name: /^버튼·실행/ }).click();
+    await expect(page.getByRole("heading", { level: 3, name: /^버튼·실행/ })).toBeInViewport();
+  });
+
+  test("좁은 화면(390): 큰 분류 칩을 고르면 둘째 줄에 작은 분류 칩이 나오고 넘침이 없다", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect(page.getByRole("list", { name: /작은 분류/ })).toHaveCount(0);
+    await nav(page).getByRole("link", { name: /^컴포넌트/ }).click();
+    const subs = page.getByRole("list", { name: "컴포넌트 작은 분류" });
+    await expect(subs.getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
+    const action = subs.getByRole("link", { name: /^버튼·실행/ });
+    const n = await countOf(action);
+    await action.click();
+    await expect(page).toHaveURL("/?c=components&s=action");
+    await expect(cards(page)).toHaveCount(n);
+    await expect(action).toHaveAttribute("aria-current", "true");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    // 검색창과 칩 두 줄이 붙은 영역이 화면의 4분의 1을 넘지 않는다
+    const bar = await page.locator("form[role=search]").evaluate((f) => f.parentElement!.offsetHeight);
+    expect(bar).toBeLessThanOrEqual(844 / 4);
+  });
+
+  test("좁은 화면: 공유 주소로 들어오면 끝쪽 작은 분류 칩도 보이게 스크롤된다", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/?c=motion&s=scroll");
+    const chip = page.getByRole("list", { name: "모션 작은 분류" }).getByRole("link", { name: /^스크롤 효과/ });
+    await expect
+      .poll(() =>
+        chip.evaluate((a) => {
+          const r = a.getBoundingClientRect();
+          const box = a.closest("ul")!.getBoundingClientRect();
+          return r.left >= box.left - 1 && r.right <= box.right + 1;
+        }),
+      )
+      .toBe(true);
+  });
+
+  test("주소: 공유·뒤로 가기·새로고침에서 거르기가 유지되고, 잘못된 값은 전체", async ({ page }) => {
+    await page.goto("/?c=motion&s=easing");
+    const easing = nav(page).getByRole("link", { name: /^이징/ });
+    const n = await countOf(easing);
+    await expect(cards(page)).toHaveCount(n);
+    await expect(easing).toHaveAttribute("aria-current", "true");
+
+    await nav(page).getByRole("link", { name: /^UX 원리/ }).click();
+    await expect(page).toHaveURL("/?c=ux-principles");
+    await expect(cards(page)).toHaveCount(17);
+    await page.goBack();
+    await expect(page).toHaveURL("/?c=motion&s=easing");
+    await expect(cards(page)).toHaveCount(n);
+    await page.goForward();
+    await expect(cards(page)).toHaveCount(17);
+    await page.reload();
+    await expect(cards(page)).toHaveCount(17);
+    await expect(nav(page).getByRole("link", { name: /^UX 원리/ })).toHaveAttribute("aria-current", "true");
+
+    await page.goto("/?c=nope&s=input");
+    await expect(cards(page)).toHaveCount(156);
+    await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
+    await page.goto("/?c=motion&s=input"); // 다른 큰 분류의 작은 분류는 무시하고 큰 분류만
+    await expect(cards(page)).toHaveCount(17);
+  });
+
+  test("상세 창을 열고 닫아도 거르기와 검색어가 남고 카드로 초점이 돌아온다", async ({ page }) => {
+    await page.goto("/?c=components&s=input&q=%ED%86%A0");
+    await expect(page.getByRole("searchbox", { name: "용어 검색" })).toHaveValue("토");
+    const before = await cards(page).count();
+    await card(page, "toggle").click();
+    await expect(page).toHaveURL("/components/toggle");
+    await expect(dialog(page)).toBeVisible();
+    await expect(cards(page)).toHaveCount(before); // 창 뒤의 목록도 그대로
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL("/?c=components&s=input&q=%ED%86%A0");
+    await expect(cards(page)).toHaveCount(before);
+    await expect(card(page, "toggle")).toBeFocused();
+    await expect(nav(page).getByRole("link", { name: /^입력/ })).toHaveAttribute("aria-current", "true");
+  });
+
+  test("검색과 거르기를 함께: 개수는 검색 결과 기준, 결과 0개면 거르기 풀기", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("searchbox", { name: "용어 검색" }).fill("토글");
+    await expect(page).toHaveURL("/?q=%ED%86%A0%EA%B8%80");
+    await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveText("전체 3");
+    await expect(nav(page).getByRole("link", { name: /^모션/ })).toHaveText("모션 0");
+    await nav(page).getByRole("link", { name: /^모션/ }).click();
+    await expect(page).toHaveURL("/?c=motion&q=%ED%86%A0%EA%B8%80");
+    await expect(page.getByText("모션에서 ‘토글’에 맞는 용어가 없어요")).toBeVisible();
+    await page.getByRole("button", { name: "거르기 풀기" }).click();
+    await expect(page).toHaveURL("/?q=%ED%86%A0%EA%B8%80");
+    await expect(cards(page)).toHaveCount(3);
+    await nav(page).getByRole("link", { name: /^입력/ }).click();
+    await expect(cards(page)).toHaveCount(1); // 토글만 입력, 토글 버튼 그룹·툴바는 버튼·실행
+    await expect(card(page, "toggle")).toBeVisible();
+  });
+
+  test("키보드만으로 내비게이터를 옮겨 고르고, 초점 테두리가 보인다", async ({ page }) => {
+    await page.goto("/");
+    const all = nav(page).getByRole("link", { name: /^전체/ });
+    await all.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    const input = nav(page).getByRole("link", { name: /^입력/ });
+    await expect(input).toBeFocused();
+    expect(await input.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL("/?c=components&s=input");
+    await expect(input).toBeFocused();
+    await expect(input).toHaveAttribute("aria-current", "true");
+  });
 });

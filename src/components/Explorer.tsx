@@ -1,128 +1,235 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useEffect, useRef, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import type { Category, Term } from "@/content/schema";
+import { browseHref, parseBrowse, type Browse } from "@/lib/browse";
 import { matches } from "@/lib/search";
 import { PreviewVideo } from "./PreviewVideo";
 
 export type CardTerm = Pick<Term, "slug" | "category" | "subcategory" | "nameKo" | "nameEn" | "aliases" | "summary">;
 
+// 거르기 상태의 원본은 주소(?c=&s=&q=). useSearchParams는 정적 페이지에서 목록 전체를 브라우저 렌더로 미뤄
+// 검색 노출을 잃으므로, 주소를 직접 구독한다. 상세 창(가로채기 라우트)이 열려 주소가 바뀌어도
+// 뒤의 목록은 마지막 목록 주소를 유지해야 카드가 제자리에 있다.
+let listSearch = "";
+const listeners = new Set<() => void>();
+function subscribe(cb: () => void) {
+  listeners.add(cb);
+  addEventListener("popstate", cb);
+  return () => {
+    listeners.delete(cb);
+    removeEventListener("popstate", cb);
+  };
+}
+function getSnapshot() {
+  if (location.pathname === "/") listSearch = location.search;
+  return listSearch;
+}
+/** Next.js가 pushState·replaceState를 라우터에 이어 준다(공식 안내). 구독자에게는 직접 알린다. */
+function go(href: string, replace = false) {
+  history[replace ? "replaceState" : "pushState"](null, "", href);
+  listeners.forEach((l) => l());
+}
+
 export function Explorer({ terms, categories }: { terms: CardTerm[]; categories: Category[] }) {
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<string | null>(null);
+  const search = useSyncExternalStore(subscribe, getSnapshot, () => "");
+  const { c, s, q: query } = parseBrowse(search, categories, terms);
   const q = useDeferredValue(query);
+  const bar = useRef<HTMLDivElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+
+  // 항목이 하나도 없는 분류는 내비게이터·칩에 만들지 않는다(categories.ts만 고치면 새 작은 분류가 저절로 나타남)
+  const tree = categories
+    .map((cat) => ({ ...cat, subs: cat.subcategories.filter((sub) => terms.some((t) => t.category === cat.slug && t.subcategory === sub.slug)) }))
+    .filter((cat) => cat.subs.length);
 
   const found = terms.filter((t) => matches(t, q));
-  const shown = found.filter((t) => !filter || t.category === filter);
-  const sections = categories
-    .filter((c) => !filter || c.slug === filter)
-    .map((c) => ({
-      ...c,
-      // 작은 분류 순서대로 놓아 같은 역할끼리 붙어 보이게 한다
-      items: c.subcategories.flatMap((s) =>
-        shown.filter((t) => t.category === c.slug && t.subcategory === s.slug).map((t) => ({ ...t, sub: s.nameKo })),
-      ),
+  const counts = new Map<string, number>();
+  for (const t of found) {
+    for (const k of [t.category, `${t.category}/${t.subcategory}`]) counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  const shown = found.filter((t) => (!c || t.category === c) && (!s || t.subcategory === s));
+  const sections = tree
+    .filter((cat) => !c || cat.slug === c)
+    .map((cat) => ({
+      ...cat,
+      groups: cat.subs
+        .filter((sub) => !s || sub.slug === s)
+        .map((sub) => ({ ...sub, items: shown.filter((t) => t.category === cat.slug && t.subcategory === sub.slug) }))
+        .filter((g) => g.items.length),
     }))
-    .filter((c) => c.items.length);
+    .filter((cat) => cat.groups.length);
 
-  const chip = (active: boolean) =>
-    `h-9 rounded-full border px-4 text-sm font-medium whitespace-nowrap ${
-      active ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface text-ink hover:border-ink-muted"
+  const cat = tree.find((x) => x.slug === c);
+  const label = [cat?.nameKo, cat?.subs.find((x) => x.slug === s)?.nameKo].filter(Boolean).join(" › ");
+
+  // 좁은 화면: 공유 주소로 들어와도 고른 칩이 가로 스크롤 밖에 숨지 않게
+  useEffect(() => {
+    bar.current?.querySelectorAll<HTMLElement>("ul [aria-current]").forEach((a) => {
+      const ul = a.closest("ul")!;
+      if (a.offsetLeft + a.offsetWidth > ul.scrollLeft + ul.clientWidth || a.offsetLeft < ul.scrollLeft) ul.scrollLeft = a.offsetLeft - 16;
+    });
+  }, [c, s]);
+
+  const pick = (to: Pick<Browse, "c" | "s">) => {
+    go(browseHref({ ...to, q: query }));
+    // 목록 시작을 지나 내려와 있었다면 바뀐 목록의 처음(검색 줄 바로 아래)으로 올린다
+    const top = (results.current?.getBoundingClientRect().top ?? 0) - (bar.current?.offsetHeight ?? 0);
+    if (top < 0) scrollBy(0, top);
+  };
+
+  /** 거르기 링크: 주소가 있어 새 탭·공유가 되고, 그냥 누르면 페이지를 다시 받지 않고 주소만 바꾼다. */
+  const filterLink = (to: Pick<Browse, "c" | "s">, current: boolean, className: string, children: ReactNode) => (
+    <a
+      href={browseHref({ ...to, q: query })}
+      aria-current={current ? "true" : undefined}
+      onClick={(e: MouseEvent) => {
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        pick(to);
+      }}
+      className={className}
+    >
+      {children}
+    </a>
+  );
+  const num = (n: number) => <span className="tabular-nums">{n}</span>;
+
+  const row = (active: boolean, sub = false) =>
+    `flex min-h-9 items-center justify-between gap-3 rounded-xl px-3 py-1.5 text-sm ${sub ? "ml-3" : "font-semibold"} ${
+      active ? "bg-accent-soft text-accent" : `${sub ? "text-ink-muted" : "text-ink"} hover:bg-plate hover:text-ink`
     }`;
+  const chip = (active: boolean, small = false) =>
+    `inline-flex shrink-0 items-center gap-1.5 rounded-full border whitespace-nowrap font-medium ${
+      small ? "h-8 px-3 text-[13px]" : "h-9 px-4 text-sm"
+    } ${active ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface text-ink hover:border-ink-muted"}`;
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-24 sm:px-6">
-      <div className="sticky top-0 z-10 -mx-4 bg-canvas px-4 py-3 sm:-mx-6 sm:px-6">
-        <form role="search" onSubmit={(e) => e.preventDefault()}>
-          <label htmlFor="q" className="sr-only">
-            용어 검색
-          </label>
-          <input
-            id="q"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="이름·영문·초성으로 찾기 (예: 바텀시트, ㅌㄱ)"
-            autoComplete="off"
-            className="h-12 w-full rounded-xl border border-line bg-surface px-4 text-base text-ink placeholder:text-ink-muted focus:border-accent"
-          />
-        </form>
-        <div role="group" aria-label="큰 분류로 거르기" className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
-          <button type="button" aria-pressed={!filter} onClick={() => setFilter(null)} className={chip(!filter)}>
-            전체 <span className="tabular-nums">{found.length}</span>
-          </button>
-          {/* 아직 항목이 없는 분류는 칩을 만들지 않는다 */}
-          {categories.filter((c) => terms.some((t) => t.category === c.slug)).map((c) => {
-            const n = found.filter((t) => t.category === c.slug).length;
-            return (
-              <button
-                key={c.slug}
-                type="button"
-                aria-pressed={filter === c.slug}
-                onClick={() => setFilter(filter === c.slug ? null : c.slug)}
-                className={chip(filter === c.slug)}
-              >
-                {c.nameKo} <span className="tabular-nums">{n}</span>
-              </button>
-            );
-          })}
+    <div className="mx-auto max-w-[1200px] px-4 pb-24 sm:px-6 lg:grid lg:grid-cols-[208px_minmax(0,1fr)] lg:gap-10">
+      {/* 넓은 화면: 왼쪽에 붙어 있는 분류 나무. 길면 그 안에서만 스크롤 */}
+      <nav aria-label="분류" className="sticky top-0 hidden max-h-dvh self-start overflow-y-auto py-3 lg:block">
+        <ul className="space-y-3 pb-6">
+          <li>{filterLink({ c: null, s: null }, !c, row(!c), <>전체 {num(found.length)}</>)}</li>
+          {tree.map((x) => (
+            <li key={x.slug}>
+              {filterLink({ c: x.slug, s: null }, c === x.slug && !s, row(c === x.slug && !s), <>{x.nameKo} {num(counts.get(x.slug) ?? 0)}</>)}
+              <ul className="mt-0.5 space-y-0.5">
+                {x.subs.map((sub) => {
+                  const on = c === x.slug && s === sub.slug;
+                  return (
+                    <li key={sub.slug}>
+                      {filterLink({ c: x.slug, s: sub.slug }, on, row(on, true), <>{sub.nameKo} {num(counts.get(`${x.slug}/${sub.slug}`) ?? 0)}</>)}
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="min-w-0">
+        <div ref={bar} className="sticky top-0 z-10 -mx-4 bg-canvas px-4 py-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+          <form role="search" onSubmit={(e) => e.preventDefault()}>
+            <label htmlFor="q" className="sr-only">
+              용어 검색
+            </label>
+            <input
+              id="q"
+              type="search"
+              value={query}
+              // 글자마다 기록을 쌓지 않도록 검색어는 지금 기록을 바꾼다
+              onChange={(e) => go(browseHref({ c, s, q: e.target.value }), true)}
+              placeholder="이름·영문·초성으로 찾기 (예: 바텀시트, ㅌㄱ)"
+              autoComplete="off"
+              className="h-12 w-full rounded-xl border border-line bg-surface px-4 text-base text-ink placeholder:text-ink-muted focus:border-accent"
+            />
+          </form>
+          {/* 좁은 화면: 큰 분류 칩, 고르면 둘째 줄에 그 작은 분류 칩 */}
+          <nav aria-label="분류" className="lg:hidden">
+            <ul className="relative mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+              <li>{filterLink({ c: null, s: null }, !c, chip(!c), <>전체 {num(found.length)}</>)}</li>
+              {tree.map((x) => (
+                <li key={x.slug}>{filterLink({ c: x.slug, s: null }, c === x.slug, chip(c === x.slug), <>{x.nameKo} {num(counts.get(x.slug) ?? 0)}</>)}</li>
+              ))}
+            </ul>
+            {cat && (
+              <ul aria-label={`${cat.nameKo} 작은 분류`} className="relative mt-2 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+                <li>{filterLink({ c: cat.slug, s: null }, !s, chip(!s, true), <>전체 {num(counts.get(cat.slug) ?? 0)}</>)}</li>
+                {cat.subs.map((sub) => (
+                  <li key={sub.slug}>
+                    {filterLink({ c: cat.slug, s: sub.slug }, s === sub.slug, chip(s === sub.slug, true), <>{sub.nameKo} {num(counts.get(`${cat.slug}/${sub.slug}`) ?? 0)}</>)}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </nav>
+        </div>
+
+        <p role="status" className="sr-only">
+          {q || c ? `${label || "전체"}${q ? ` ‘${q}’` : ""} ${shown.length}개` : ""}
+        </p>
+
+        <div ref={results}>
+          {sections.length === 0 ? (
+            <div className="mt-10 rounded-[20px] border border-line bg-surface px-6 py-12 text-center">
+              <p className="text-lg font-bold">
+                {label ? `${label}에서 ` : ""}‘{query}’에 맞는 용어가 없어요
+              </p>
+              <p className="mt-2 text-ink-muted">다른 이름이나 영어로 찾아보세요. 예: 모달, sheet, 알림</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-2">
+                {c && (
+                  <button type="button" onClick={() => pick({ c: null, s: null })} className="h-10 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink">
+                    거르기 풀기
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => go(browseHref({ c, s, q: "" }), true)}
+                  className={`h-10 rounded-xl px-5 text-sm font-semibold ${c ? "border border-line text-ink hover:border-ink-muted" : "bg-accent text-accent-ink"}`}
+                >
+                  검색 지우기
+                </button>
+              </div>
+            </div>
+          ) : (
+            sections.map((x) => (
+              <section key={x.slug} aria-labelledby={`cat-${x.slug}`} className="mt-8">
+                <h2 id={`cat-${x.slug}`} className="flex items-baseline gap-2 text-lg font-bold">
+                  {x.nameKo}
+                  <span className="text-sm font-medium text-ink-muted">{x.nameEn}</span>
+                </h2>
+                {x.groups.map((g) => (
+                  <div key={g.slug} data-sub={g.slug} className="mt-5">
+                    <h3 className="flex items-baseline gap-1.5 text-[15px] font-semibold">
+                      {g.nameKo}{" "}
+                      <span className="text-[13px] font-medium text-ink-muted tabular-nums">{g.items.length}</span>
+                    </h3>
+                    <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
+                      {g.items.map((t) => (
+                        <li key={t.slug}>
+                          <Link
+                            href={`/${t.category}/${t.slug}`}
+                            data-term={t.slug}
+                            className="block h-full rounded-[20px] border border-line bg-surface p-3 transition-colors hover:border-ink-muted"
+                          >
+                            <PreviewVideo slug={t.slug} />
+                            <div className="px-1.5 pt-3 pb-1">
+                              <h4 className="text-[17px] leading-6 font-bold">{t.nameKo}</h4>
+                              <p className="text-sm font-medium text-ink-muted">{t.nameEn}</p>
+                            </div>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </section>
+            ))
+          )}
         </div>
       </div>
-
-      <p role="status" className="sr-only">
-        {q ? `${shown.length}개 찾음` : ""}
-      </p>
-
-      {sections.length === 0 ? (
-        <div className="mt-10 rounded-[20px] border border-line bg-surface px-6 py-12 text-center">
-          <p className="text-lg font-bold">‘{query}’에 맞는 용어가 없어요</p>
-          <p className="mt-2 text-ink-muted">다른 이름이나 영어로 찾아보세요. 예: 모달, sheet, 알림</p>
-          <button
-            type="button"
-            onClick={() => {
-              setQuery("");
-              setFilter(null);
-            }}
-            className="mt-6 h-10 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink"
-          >
-            검색 지우기
-          </button>
-        </div>
-      ) : (
-        sections.map((c) => (
-          <section key={c.slug} aria-labelledby={`cat-${c.slug}`} className="mt-8">
-            <h2 id={`cat-${c.slug}`} className="flex items-baseline gap-2 text-lg font-bold">
-              {c.nameKo}
-              <span className="text-sm font-medium text-ink-muted">{c.nameEn}</span>
-            </h2>
-            <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
-              {c.items.map((t) => {
-                const href = `/${t.category}/${t.slug}`;
-                const card = (
-                  <Link
-                    href={href}
-                    data-term={t.slug}
-                    className="block h-full rounded-[20px] border border-line bg-surface p-3 transition-colors hover:border-ink-muted"
-                  >
-                    <PreviewVideo slug={t.slug} />
-                    <div className="px-1.5 pt-3 pb-1">
-                      <p className="text-[13px] font-medium text-ink-muted">{t.sub}</p>
-                      <h3 className="mt-0.5 text-[17px] leading-6 font-bold">{t.nameKo}</h3>
-                      <p className="text-sm font-medium text-ink-muted">{t.nameEn}</p>
-                    </div>
-                  </Link>
-                );
-                return (
-                  <li key={t.slug}>
-                    {card}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))
-      )}
     </div>
   );
 }
