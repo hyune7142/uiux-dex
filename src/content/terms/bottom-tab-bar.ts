@@ -18,6 +18,7 @@ const term: Term = {
     { slug: "tabs", diff: "하단 탭바는 앱의 큰 구역 사이를 이동하고, 탭은 한 화면 안의 내용 패널만 바꾼다." },
     { slug: "sticky-header", diff: "하단 탭바는 화면 아래에 고정된 앱 메뉴, 고정 헤더는 위에 고정된 사이트 헤더다." },
     { slug: "hamburger-menu", diff: "하단 탭바는 주요 메뉴가 늘 보이고, 햄버거는 메뉴를 숨겨 두었다가 펼친다." },
+    { slug: "floating-action-button", diff: "플로팅 버튼은 이동이 아니라 '새로 만들기' 같은 동작 하나를 하고, 하단 탭바는 앱 구역 사이를 이동한다." },
   ],
   prompts: {
     ko: "휴대폰 폭에서 화면 아래에 하단 탭바를 고정해 줘. '홈·검색·주문·내 정보' 4개, 아이콘 + 글자, 지금 페이지는 파란색과 aria-current=\"page\". <nav aria-label=\"주요 메뉴\"> 안의 링크로 만들고, 아래 안전 영역(env(safe-area-inset-bottom))만큼 여백을 줘.",

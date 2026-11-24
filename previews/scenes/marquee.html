@@ -1,0 +1,18 @@
+<!-- 마키: 글자 띠가 옆으로 끊김 없이 흘러간다(같은 목록 두 벌을 이어 붙여 절반만큼 이동). data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 0; top: 110px; width: 640px; height: 180px; border-radius: 0; overflow: hidden; }
+  .strip { position: absolute; left: 0; display: flex; white-space: nowrap; }
+  .strip span { flex: none; width: 140px; text-align: center; margin-right: 16px; padding: 10px 0; border-radius: 999px; background: var(--plate); font-size: 22px; font-weight: 800; }
+  #s2 span { background: var(--accent-soft); }
+</style>
+<div id="box" class="card" data-poster="1.0">
+  <div id="s1" class="strip" style="top:30px"><span>토글</span><span>모달</span><span>바텀시트</span><span>툴팁</span><span>캐러셀</span><span>토글</span><span>모달</span><span>바텀시트</span><span>툴팁</span><span>캐러셀</span></div>
+  <div id="s2" class="strip" style="top:100px;left:-624px"><span>스켈레톤</span><span>배지</span><span>칩</span><span>피커</span><span>스켈레톤</span><span>배지</span><span>칩</span><span>피커</span><span>스켈레톤</span><span>배지</span><span>칩</span><span>피커</span></div>
+</div>
+<script>
+  // 한 벌의 폭만큼 4초에 정확히 이동 → 끝 장면이 첫 장면과 같아 영상 반복도 이음매가 없다
+  const w1 = 5 * 156; // 칸 140 + 간격 16
+  const w2 = 4 * 156;
+  tl.fromTo("#s1", { x: 0 }, { x: -w1, duration: 4, ease: "none" }, 0);
+  tl.fromTo("#s2", { x: 0 }, { x: w2, duration: 4, ease: "none" }, 0);
+</script>

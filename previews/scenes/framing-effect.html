@@ -1,0 +1,28 @@
+<!-- 프레이밍 효과: 같은 고기를 '살코기 75%'와 '지방 25%'로 말하면 평가가 달라진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .col { position: absolute; top: 50px; width: 250px; height: 300px; padding: 24px; display: flex; flex-direction: column; align-items: center; }
+  #l { left: 56px; } #r { left: 334px; }
+  .tag { margin-top: 12px; font-size: 32px; font-weight: 800; }
+  .sub { font-size: 16px; color: var(--ink-muted); font-weight: 600; }
+  .meat { width: 80px; height: 80px; border-radius: 18px; background: var(--plate); display: flex; align-items: center; justify-content: center; }
+  .meat b { width: 50px; height: 36px; border-radius: 40% 50% 45% 40%; background: var(--accent-soft); box-shadow: inset 0 0 0 4px var(--accent); }
+  .stars { margin-top: 22px; display: flex; gap: 6px; }
+  .stars i { width: 26px; height: 26px; border-radius: 50%; background: var(--plate); }
+  .stars i.f { background: var(--accent); opacity: 0; }
+  #eq { position: absolute; left: 0; right: 0; top: 362px; text-align: center; font-size: 18px; font-weight: 700; color: var(--ink-muted); opacity: 0; }
+</style>
+<div id="l" class="col card" data-poster="2.2">
+  <div class="meat"><b></b></div><div class="tag">살코기 75%</div><div class="sub">다진 소고기 500g</div>
+  <div class="stars" id="s1"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
+</div>
+<div id="r" class="col card">
+  <div class="meat"><b></b></div><div class="tag">지방 25%</div><div class="sub">다진 소고기 500g</div>
+  <div class="stars" id="s2"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div>
+</div>
+<div id="eq">둘은 같은 고기예요</div>
+<script>
+  tl.to("#s1 .f", { opacity: 1, duration: 0.15, stagger: 0.12 }, 0.5);
+  tl.to("#s2 .f", { opacity: 1, duration: 0.15, stagger: 0.12 }, 1.1);
+  tl.to("#eq", { opacity: 1, duration: 0.3 }, 1.8);
+  tl.to(["#s1 .f", "#s2 .f", "#eq"], { opacity: 0, duration: 0.3 }, 3.5);
+</script>

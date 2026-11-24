@@ -1,0 +1,21 @@
+<!-- 배지: 알림 아이콘 귀퉁이의 숫자가 새 알림마다 바뀌고, 읽으면 사라진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 120px; top: 70px; width: 400px; height: 260px; padding: 26px; }
+  #bar { height: 76px; border-radius: 14px; background: var(--plate); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+  #bell { position: relative; width: 56px; height: 56px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 2px var(--line); display: flex; align-items: center; justify-content: center; }
+  #bell i { width: 24px; height: 24px; border: 3px solid var(--ink); border-radius: 12px 12px 4px 4px; }
+  .bd { position: absolute; top: -10px; right: -12px; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 15px; background: var(--accent); color: var(--accent-ink); font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; opacity: 0; }
+  .st { display: inline-block; margin-top: 26px; padding: 6px 14px; border-radius: 999px; background: var(--accent-soft); font-size: 18px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div id="bar"><span class="label">내 가게</span><span id="bell"><i></i><b id="b1" class="bd">1</b><b id="b2" class="bd">2</b><b id="b3" class="bd">3</b></span></div>
+  <p style="font-size:19px;margin-top:22px">머그컵 2개 <span class="st">배송 중</span></p>
+</div>
+<script>
+  tl.fromTo("#b1", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 0.4);
+  tl.set("#b1", { opacity: 0 }, 1.0);
+  tl.fromTo("#b2", { opacity: 1, scale: 1.25 }, { scale: 1, duration: 0.25, ease }, 1.0);
+  tl.set("#b2", { opacity: 0 }, 1.5);
+  tl.fromTo("#b3", { opacity: 1, scale: 1.25 }, { scale: 1, duration: 0.25, ease }, 1.5);
+  tl.to("#b3", { opacity: 0, scale: 0.4, duration: 0.25 }, 3.1);
+</script>

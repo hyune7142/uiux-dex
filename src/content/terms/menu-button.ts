@@ -19,6 +19,7 @@ const term: Term = {
     { slug: "kebab-menu", diff: "케밥 메뉴는 점 세 개 아이콘으로 만든 메뉴 버튼의 한 모양이다." },
     { slug: "popover", diff: "메뉴는 동작 항목만 담고 화살표 키로 고른다. 팝오버는 체크박스·글 등 아무 내용이나 담는 작은 창이다." },
     { slug: "meatball-menu", diff: "미트볼 메뉴는 가로 점 세 개 아이콘 모양의 메뉴 버튼이다." },
+    { slug: "floating-action-button", diff: "플로팅 버튼은 화면 구석에 떠서 대표 동작 하나를 바로 하고, 메뉴 버튼은 여러 동작 중 하나를 고르게 펼친다." },
   ],
   prompts: {
     ko: "카드 오른쪽 위에 '더보기' 메뉴 버튼을 만들어 줘. 누르면 '이름 바꾸기·복제·삭제' 메뉴가 펼쳐지고, WAI-ARIA 메뉴 버튼 패턴으로 버튼에 aria-haspopup=\"menu\"와 aria-expanded, 목록은 role=\"menu\"·\"menuitem\". 열리면 첫 항목에 초점, ↑/↓로 옮기고 Enter로 실행, Esc로 닫으면 버튼으로 초점이 돌아가게.",

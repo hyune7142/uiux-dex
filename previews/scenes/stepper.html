@@ -1,0 +1,29 @@
+<!-- 스테퍼: + 버튼을 누를 때마다 수량이 1씩 늘고 합계가 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 100px; width: 420px; height: 200px; padding: 28px 32px; }
+  #row { display: flex; align-items: center; gap: 16px; margin-top: 22px; }
+  .sb { width: 60px; height: 60px; border-radius: 14px; box-shadow: 0 0 0 2px var(--line); display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; }
+  #num { position: relative; width: 72px; height: 60px; border-radius: 14px; background: var(--plate); overflow: hidden; }
+  .n { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; }
+  #sum { margin-left: auto; text-align: right; position: relative; width: 110px; height: 56px; }
+  .s { position: absolute; right: 0; bottom: 0; font-size: 22px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="2.4">
+  <div class="label muted" style="font-size:20px">아메리카노 수량</div>
+  <div id="row">
+    <div class="sb" style="opacity:.4">−</div>
+    <div id="num"><span class="n" id="n1">1</span><span class="n" id="n2" style="opacity:0">2</span><span class="n" id="n3" style="opacity:0">3</span></div>
+    <div id="plus" class="sb">+</div>
+    <div id="sum"><span class="muted" style="font-size:17px">합계</span><span class="s" id="s1">4,500원</span><span class="s" id="s2" style="opacity:0">9,000원</span><span class="s" id="s3" style="opacity:0">13,500원</span></div>
+  </div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:390px"></div>
+<script>
+  const tap = (at) => { tl.to("#cur", { scale: 0.7, duration: 0.1 }, at); tl.to("#cur", { scale: 1, duration: 0.1 }, at + 0.12); tl.to("#plus", { scale: 0.9, duration: 0.1 }, at); tl.to("#plus", { scale: 1, duration: 0.1 }, at + 0.12); };
+  const swap = (a, b, at) => { tl.to(a, { opacity: 0, y: -16, duration: 0.2 }, at); tl.fromTo(b, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.2, immediateRender: false }, at); };
+  tl.to("#cur", { x: -14, y: -154, duration: 0.5, ease }, 0.1);
+  tap(0.8); swap("#n1", "#n2", 0.85); swap("#s1", "#s2", 0.85);
+  tap(1.6); swap("#n2", "#n3", 1.65); swap("#s2", "#s3", 1.65);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.8);
+  swap("#n3", "#n1", 3.4); swap("#s3", "#s1", 3.4);
+</script>

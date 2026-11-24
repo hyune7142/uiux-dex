@@ -1,0 +1,35 @@
+<!-- 페이지네이션: 목록 아래의 쪽 번호를 누르면 목록이 다음 묶음으로 바뀌고 지금 쪽이 표시된다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 100px; top: 28px; width: 440px; height: 344px; padding: 20px 26px; }
+  .page { position: absolute; left: 26px; right: 26px; top: 20px; }
+  .row { height: 46px; display: flex; align-items: center; font-size: 19px; font-weight: 600; border-bottom: 1px solid var(--line); }
+  #nav { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; gap: 8px; }
+  .pg { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; }
+  .on { position: absolute; width: 44px; height: 44px; border-radius: 12px; background: var(--accent); }
+  #nav .pg { position: relative; }
+  .n { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .w { color: var(--accent-ink); }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div class="page" id="p1"><div class="row">1번째 공지</div><div class="row">2번째 공지</div><div class="row">3번째 공지</div><div class="row">4번째 공지</div><div class="row">5번째 공지</div></div>
+  <div class="page" id="p2" style="opacity:0"><div class="row">6번째 공지</div><div class="row">7번째 공지</div><div class="row">8번째 공지</div><div class="row">9번째 공지</div><div class="row">10번째 공지</div></div>
+  <div id="nav">
+    <span class="pg muted">‹</span>
+    <span class="pg"><span class="on" id="on" style="left:0;top:0"></span><span class="n">1</span><span class="n w" id="l1">1</span></span>
+    <span class="pg"><span class="n">2</span><span class="n w" id="l2" style="opacity:0">2</span></span>
+    <span class="pg">3</span><span class="pg muted">…</span><span class="pg">9</span>
+    <span class="pg muted">›</span>
+  </div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:390px"></div>
+<script>
+  tl.to("#cur", { x: -50, y: -78, duration: 0.5, ease }, 0.1);
+  tl.to("#cur", { scale: 0.7, duration: 0.1 }, 0.7); tl.to("#cur", { scale: 1, duration: 0.1 }, 0.82);
+  tl.to("#on", { x: 52, duration: 0.3, ease }, 0.75);
+  tl.to("#p1", { opacity: 0, duration: 0.15 }, 0.75); tl.to("#p2", { opacity: 1, duration: 0.25 }, 0.85);
+  tl.to("#l1", { opacity: 0, duration: 0.1 }, 0.8); tl.to("#l2", { opacity: 1, duration: 0.1 }, 0.9);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.8);
+  tl.to("#on", { x: 0, duration: 0.3, ease }, 3.4);
+  tl.to("#p2", { opacity: 0, duration: 0.15 }, 3.4); tl.to("#p1", { opacity: 1, duration: 0.25 }, 3.5);
+  tl.to("#l2", { opacity: 0, duration: 0.1 }, 3.4); tl.to("#l1", { opacity: 1, duration: 0.1 }, 3.5);
+</script>

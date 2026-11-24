@@ -1,0 +1,23 @@
+<!-- 카드 그리드: 같은 크기 카드가 격자로 반복되고, 폭이 줄면 한 줄의 카드 수가 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #a, #b { position: absolute; left: 60px; top: 40px; width: 520px; height: 320px; display: grid; gap: 14px; }
+  #a { grid-template-columns: repeat(4, 1fr); }
+  #b { left: 140px; width: 360px; grid-template-columns: repeat(3, 1fr); opacity: 0; }
+  .c { background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--line); overflow: hidden; display: flex; flex-direction: column; }
+  .c i { flex: 1; background: var(--accent-soft); }
+  .c span { height: 34px; display: flex; align-items: center; padding: 0 10px; font-size: 17px; font-weight: 700; }
+</style>
+<div id="a" data-poster="1.0">
+  <div class="c"><i></i><span>머그컵</span></div><div class="c"><i></i><span>텀블러</span></div><div class="c"><i></i><span>접시</span></div><div class="c"><i></i><span>냄비</span></div>
+  <div class="c"><i></i><span>도마</span></div><div class="c"><i></i><span>수저</span></div><div class="c"><i></i><span>주전자</span></div><div class="c"><i></i><span>컵받침</span></div>
+</div>
+<div id="b">
+  <div class="c"><i></i><span>머그컵</span></div><div class="c"><i></i><span>텀블러</span></div><div class="c"><i></i><span>접시</span></div>
+  <div class="c"><i></i><span>냄비</span></div><div class="c"><i></i><span>도마</span></div><div class="c"><i></i><span>수저</span></div>
+</div>
+<script>
+  tl.to("#a", { opacity: 0, duration: 0.3 }, 1.7);
+  tl.to("#b", { opacity: 1, duration: 0.3 }, 1.8);
+  tl.to("#b", { opacity: 0, duration: 0.3 }, 3.4);
+  tl.to("#a", { opacity: 1, duration: 0.3 }, 3.5);
+</script>

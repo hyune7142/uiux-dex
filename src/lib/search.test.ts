@@ -25,15 +25,16 @@ describe("검색", () => {
 
   it("초성으로 찾는다", () => {
     expect(find("ㅌㄱ")).toContain("toggle");
-    expect(find("ㅅㅌㄱ")).toEqual(["stagger"]);
+    // 초성은 부분 일치라 '시간 선택기'(피커)·'해시태그'(칩)도 걸린다
+    expect(find("ㅅㅌㄱ").sort()).toEqual(["chip", "picker", "stagger"]);
     expect(find("ㄹㄷㅇㅂㅌ")).toEqual(["radio-button"]);
     expect(find("ㅂㅌㅅㅌ")).toEqual(["bottom-sheet"]);
   });
 
   it("다른 항목과 겹치는 말은 둘 다 찾는다", () => {
     expect(find("dialog")).toContain("modal");
-    expect(find("alertdialog")).toEqual(["alert"]);
-    expect(find("알림").sort()).toEqual(["alert", "banner", "snackbar", "toast"]);
+    expect(find("alertdialog").sort()).toEqual(["alert", "confirm"]); // 위험한 컨펌도 알럿 대화 상자로 만든다
+    expect(find("알림").sort()).toEqual(["alert", "badge", "banner", "snackbar", "toast"]);
   });
 
   it("없는 말은 결과가 없다", () => {

@@ -1,0 +1,23 @@
+<!-- 지그재그 레이아웃: 그림·글 줄을 좌우 번갈아 쌓고, 시선이 그 줄을 따라 오간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #page { left: 70px; top: 20px; width: 500px; height: 360px; padding: 16px; }
+  .row { position: absolute; left: 16px; right: 16px; height: 100px; display: flex; gap: 16px; align-items: center; }
+  .pic { width: 170px; height: 88px; border-radius: 12px; background: var(--accent-soft); }
+  .txt { flex: 1; }
+  .txt b { display: block; font-size: 20px; font-weight: 800; }
+  .txt i { display: block; height: 12px; width: 80%; border-radius: 6px; background: var(--plate); margin-top: 10px; }
+  #eye { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--accent); opacity: 0.85; left: 290px; top: 66px; }
+</style>
+<div id="page" class="card" data-poster="1.6">
+  <div class="row" style="top:16px"><div class="pic"></div><div class="txt"><b>사진으로 기록</b><i></i></div></div>
+  <div class="row" style="top:130px;flex-direction:row-reverse"><div class="pic"></div><div class="txt"><b>함께 쓰기</b><i></i></div></div>
+  <div class="row" style="top:244px"><div class="pic"></div><div class="txt"><b>어디서나</b><i></i></div></div>
+  <div id="eye"></div>
+</div>
+<script>
+  // 글을 따라가는 시선이 줄마다 좌우로 크게 오간다
+  tl.fromTo("#eye", { x: 0, y: 0, opacity: 0 }, { opacity: 0.85, duration: 0.2 }, 0.2);
+  tl.to("#eye", { x: -240, y: 114, duration: 0.8, ease: "power2.inOut" }, 0.6);
+  tl.to("#eye", { x: 0, y: 228, duration: 0.8, ease: "power2.inOut" }, 1.8);
+  tl.to("#eye", { opacity: 0, duration: 0.3 }, 3.4);
+</script>

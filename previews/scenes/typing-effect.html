@@ -1,0 +1,21 @@
+<!-- 타이핑 효과: 글자가 한 자씩 써지고 끝에 글자 표시(커서)가 깜빡인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 110px; width: 520px; height: 180px; padding: 30px; }
+  #line { font-size: 34px; font-weight: 800; margin-top: 14px; display: flex; align-items: center; }
+  #line span { opacity: 0; white-space: pre; }
+  #caret { display: inline-block; width: 4px; height: 40px; margin-left: 3px; background: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="2.8">
+  <p class="label muted">UI 용어 사전 —</p>
+  <p id="line"></p>
+</div>
+<script>
+  const line = document.querySelector("#line");
+  line.innerHTML = [..."디자이너를 위한 용어 사전"].map((c) => `<span>${c}</span>`).join("") + '<i id="caret"></i>';
+  const chars = line.querySelectorAll("span");
+  tl.set(chars, { opacity: 0 }, 0);
+  tl.to(chars, { opacity: 1, duration: 0.01, stagger: 0.12 }, 0.3);
+  // 다 쓴 뒤 커서 깜빡임(짧게만)
+  tl.to("#caret", { opacity: 0, duration: 0.01, yoyo: true, repeat: 3, repeatDelay: 0.25 }, 2.2);
+  tl.to(chars, { opacity: 0, duration: 0.3 }, 3.5);
+</script>

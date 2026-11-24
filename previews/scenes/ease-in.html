@@ -1,0 +1,23 @@
+<!-- 이즈 인: 천천히 출발해 빨라지며 끝난다(퇴장에 어울림). 같은 거리·같은 시간, 아래 줄은 비교용 반대 곡선. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 40px; top: 40px; width: 560px; height: 320px; padding: 24px; }
+  .lane { position: absolute; left: 24px; right: 24px; height: 56px; border-radius: 28px; background: var(--plate); }
+  .ball { position: absolute; left: 6px; top: 6px; width: 44px; height: 44px; border-radius: 50%; }
+  .tag { position: absolute; left: 24px; font-size: 18px; font-weight: 800; }
+  #curve { position: absolute; right: 24px; top: 20px; width: 64px; height: 64px; }
+</style>
+<div id="box" class="card" data-poster="1.0">
+  <p class="tag" style="top:24px">ease-in</p>
+  <svg id="curve" viewBox="-6 -6 112 112"><rect width="100" height="100" fill="none" stroke="var(--line)" stroke-width="3"/><path d="M0 100 C42 100 100 100 100 0" fill="none" stroke="var(--accent)" stroke-width="7"/></svg>
+  <div class="lane" style="top:96px"><div id="a" class="ball" style="background:var(--accent)"></div></div>
+  <p class="tag muted" style="top:184px">비교: ease-out</p>
+  <div class="lane" style="top:220px"><div id="b" class="ball" style="background:var(--ink-muted)"></div></div>
+</div>
+<script>
+  // 두 공이 같은 시간(1.6초)에 같은 거리를 간다 — 빨라지고 느려지는 곳만 다르다
+  tl.to("#a", { x: 456, duration: 1.6, ease: "power2.in" }, 0.3);
+  tl.to("#b", { x: 456, duration: 1.6, ease: "power2.out" }, 0.3);
+  tl.to(["#a", "#b"], { opacity: 0, duration: 0.3 }, 3.3);
+  tl.set(["#a", "#b"], { x: 0 }, 3.65);
+  tl.to(["#a", "#b"], { opacity: 1, duration: 0.2 }, 3.7);
+</script>

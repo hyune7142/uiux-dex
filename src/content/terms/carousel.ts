@@ -17,13 +17,17 @@ const term: Term = {
   confusables: [
     { slug: "hero", diff: "히어로는 첫 화면의 고정된 소개 구역이고, 캐러셀은 여러 장을 넘기는 위젯이다. 히어로 안에 캐러셀을 넣기도 한다." },
     { slug: "tabs", diff: "탭은 이름이 붙은 패널을 골라 보고, 캐러셀은 순서대로 넘겨 본다." },
+    { slug: "slider", diff: "슬라이더는 막대 위 손잡이를 끌어 값을 고르는 입력이다. 캐러셀을 '슬라이더'라고도 불러 헷갈리니, 넘겨 보는 위젯이면 캐러셀이라고 말한다." },
+    { slug: "card-grid", diff: "카드 그리드는 카드를 모두 한꺼번에 펼쳐 보여 주고, 캐러셀은 한 자리에서 몇 장씩 넘겨 본다." },
+    { slug: "pagination", diff: "페이지네이션은 긴 목록을 쪽으로 나눠 번호로 오가고, 캐러셀의 점(●○○)은 한 자리에서 몇 번째 장인지만 보여 준다." },
+    { slug: "marquee", diff: "마키는 한 줄 띠가 쉬지 않고 흘러가기만 하고, 캐러셀은 한 장씩 넘기며 몇 번째인지 알리고 직접 넘길 수 있다." },
   ],
   prompts: {
     ko: "상품 사진 3장을 넘겨 보는 캐러셀을 만들어 줘. 이전·다음 버튼과 '1 / 3' 표시, 자동 넘김을 켜고 끄는 버튼을 넣어 줘. 감싼 요소는 aria-roledescription=\"carousel\", 각 장은 role=\"group\"과 aria-roledescription=\"slide\". 자동 넘김은 기본 꺼짐, 초점이나 마우스가 있으면 멈춰.",
     en: "Build a carousel for three product photos with previous/next buttons, a '1 / 3' indicator and a button to start/stop auto-rotation. Use aria-roledescription=\"carousel\" on the container and role=\"group\" with aria-roledescription=\"slide\" on each slide. Auto-rotation is off by default and pauses on focus or hover.",
     wrong: [
       { text: "메인에 슬라이드 배너 넣어 줘", slug: "hero", why: "히어로·배너와 섞여 무엇이 넘어가는지 정해지지 않는다. 넘겨 보는 위젯이면 캐러셀이라고 말한다." },
-      { text: "슬라이더 넣어 줘", why: "값을 끌어 고르는 입력 슬라이더(range)가 나올 수 있다." },
+      { text: "슬라이더 넣어 줘", slug: "slider", why: "값을 끌어 고르는 입력 슬라이더(range)가 나올 수 있다." },
     ],
   },
   anatomy: {

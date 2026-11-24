@@ -1,0 +1,32 @@
+<!-- 칩: 알약 모양 필터를 켜고 끄면 목록이 걸러진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 70px; top: 40px; width: 500px; height: 320px; padding: 24px; }
+  .chips { display: flex; gap: 10px; }
+  .chip { position: relative; width: 140px; text-align: center; white-space: nowrap; height: 44px; padding: 0; border-radius: 999px; box-shadow: 0 0 0 2px var(--line); font-size: 18px; font-weight: 700; line-height: 44px; color: var(--ink-muted); }
+  .on { position: absolute; inset: 0; border-radius: 999px; background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); color: var(--ink); white-space: nowrap; opacity: 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; }
+  .p { height: 64px; border-radius: 12px; background: var(--plate); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  #count { font-size: 18px; font-weight: 800; margin-top: 18px; }
+</style>
+<div id="box" class="card" data-poster="2.4">
+  <div class="chips">
+    <span class="chip">무료 배송<span id="o1" class="on">✓ 무료 배송</span></span>
+    <span class="chip">오늘 도착<span id="o2" class="on">✓ 오늘 도착</span></span>
+    <span class="chip">할인 중</span>
+  </div>
+  <div class="grid"><div class="p">머그컵</div><div id="x1" class="p">텀블러</div><div class="p">도마</div><div id="x2" class="p">접시</div><div id="x3" class="p">냄비</div><div id="x4" class="p">주전자</div></div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.to("#cur", { x: -156, y: -294, duration: 0.5, ease }, 0.1);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.6);
+  tl.to("#o1", { opacity: 1, duration: 0.15 }, 0.7);
+  tl.to(["#x1", "#x4"], { opacity: 0.15, scale: 0.94, duration: 0.3 }, 0.8);
+  tl.to("#cur", { x: -6, duration: 0.4, ease }, 1.4);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.8);
+  tl.to("#o2", { opacity: 1, duration: 0.15 }, 1.9);
+  tl.to(["#x2"], { opacity: 0.15, scale: 0.94, duration: 0.3 }, 2.0);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.0);
+  tl.to(["#o1", "#o2"], { opacity: 0, duration: 0.3 }, 3.5);
+  tl.to(["#x1", "#x2", "#x4"], { opacity: 1, scale: 1, duration: 0.3 }, 3.5);
+</script>

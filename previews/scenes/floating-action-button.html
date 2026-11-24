@@ -1,0 +1,30 @@
+<!-- 플로팅 버튼: 목록을 내려도 오른쪽 아래에 떠 있고, 누르면 새 메모가 맨 위에 생긴다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 170px; top: 24px; width: 300px; height: 352px; overflow: hidden; }
+  #list { position: absolute; left: 0; right: 0; top: 0; }
+  .row { height: 58px; display: flex; align-items: center; padding: 0 22px; font-size: 19px; font-weight: 600; border-bottom: 1px solid var(--line); }
+  #new { color: var(--accent); font-weight: 800; }
+  #fab { position: absolute; right: 18px; bottom: 18px; height: 60px; width: 150px; border-radius: 18px; background: var(--accent); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 19px; font-weight: 800; box-shadow: 0 6px 16px rgb(0 0 0 / 0.25); transform-origin: right center; }
+  #fab b { font-size: 30px; line-height: 1; }
+</style>
+<div id="box" class="card" data-poster="1.0">
+  <div id="list">
+    <div class="row" id="new" style="opacity:0">새 메모</div>
+    <div class="row">장보기 목록</div><div class="row">회의 메모</div><div class="row">여행 준비</div><div class="row">읽을 책</div><div class="row">운동 계획</div><div class="row">선물 아이디어</div><div class="row">영화 목록</div>
+  </div>
+  <div id="fab"><b>+</b><span>새 메모</span></div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:390px"></div>
+<script>
+  tl.set("#list", { y: -58 }, 0);
+  tl.to("#list", { y: -170, duration: 0.8, ease: "power2.inOut" }, 0.2);
+  tl.to("#list", { y: -58, duration: 0.6, ease }, 1.2);
+  tl.to("#cur", { x: 70, y: -70, duration: 0.5, ease }, 1.6);
+  tl.to("#cur", { scale: 0.7, duration: 0.1 }, 2.15); tl.to("#cur", { scale: 1, duration: 0.1 }, 2.27);
+  tl.to("#fab", { scale: 0.94, duration: 0.1 }, 2.15); tl.to("#fab", { scale: 1, duration: 0.1 }, 2.27);
+  tl.to("#list", { y: 0, duration: 0.35, ease }, 2.3);
+  tl.to("#new", { opacity: 1, duration: 0.3 }, 2.35);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.1);
+  tl.to("#new", { opacity: 0, duration: 0.25 }, 3.5);
+  tl.to("#list", { y: -58, duration: 0.3 }, 3.6);
+</script>

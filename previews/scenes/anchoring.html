@@ -1,0 +1,31 @@
+<!-- 앵커링: 먼저 본 기준 숫자(높음/낮음)에 따라 같은 상품의 어림 가격이 그쪽으로 끌려간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .col { position: absolute; top: 40px; width: 250px; height: 320px; padding: 22px; }
+  #l { left: 56px; } #r { left: 334px; }
+  .q { font-size: 17px; font-weight: 700; color: var(--ink-muted); }
+  .anc { margin-top: 8px; font-size: 30px; font-weight: 800; color: var(--accent); }
+  .line { position: absolute; left: 22px; right: 22px; top: 170px; height: 6px; border-radius: 3px; background: var(--plate); }
+  .dot { position: absolute; top: 158px; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: var(--ink); }
+  .ans { position: absolute; left: 22px; right: 22px; top: 232px; font-size: 24px; font-weight: 800; opacity: 0; }
+  .ans small { display: block; font-size: 16px; color: var(--ink-muted); font-weight: 600; }
+  .ax { position: absolute; top: 198px; font-size: 15px; color: var(--ink-muted); font-weight: 600; }
+</style>
+<div id="l" class="col card" data-poster="2.4">
+  <div class="q">먼저 본 기준</div><div class="anc">249,000원</div>
+  <div class="line"></div><span class="ax" style="left:22px">싸다</span><span class="ax" style="right:22px">비싸다</span>
+  <div class="dot" id="d1" style="left:125px"></div>
+  <div class="ans" id="a1"><small>그럼 얼마일까?</small>약 19만 원</div>
+</div>
+<div id="r" class="col card">
+  <div class="q">먼저 본 기준</div><div class="anc">49,000원</div>
+  <div class="line"></div><span class="ax" style="left:22px">싸다</span><span class="ax" style="right:22px">비싸다</span>
+  <div class="dot" id="d2" style="left:125px"></div>
+  <div class="ans" id="a2"><small>그럼 얼마일까?</small>약 7만 원</div>
+</div>
+<script>
+  tl.to("#d1", { x: 64, duration: 0.9, ease }, 0.6);
+  tl.to("#d2", { x: -64, duration: 0.9, ease }, 0.6);
+  tl.to(["#a1", "#a2"], { opacity: 1, y: 0, duration: 0.3 }, 1.4);
+  tl.to(["#a1", "#a2"], { opacity: 0, duration: 0.3 }, 3.4);
+  tl.to(["#d1", "#d2"], { x: 0, duration: 0.5, ease }, 3.4);
+</script>

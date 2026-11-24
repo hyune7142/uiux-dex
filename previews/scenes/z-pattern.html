@@ -1,0 +1,31 @@
+<!-- Z 패턴: 시선이 왼쪽 위 → 오른쪽 위 → 왼쪽 아래 → 오른쪽 아래로 Z자를 그린다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #page { left: 40px; top: 24px; width: 560px; height: 352px; overflow: hidden; }
+  .spot { position: absolute; padding: 10px 16px; border-radius: 12px; background: var(--plate); font-size: 19px; font-weight: 800; }
+  #hl { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--accent); left: 70px; top: 50px; }
+  #img { position: absolute; left: 150px; top: 110px; width: 260px; height: 110px; border-radius: 14px; background: var(--accent-soft); }
+  .seg { position: absolute; height: 4px; border-radius: 2px; background: var(--accent); transform-origin: 0 50%; }
+</style>
+<div id="page" class="card" data-poster="3.2">
+  <div id="img"></div>
+  <div id="s1" class="seg" style="left:70px;top:50px;width:420px"></div>
+  <div id="s2" class="seg" style="left:490px;top:50px;width:490px;rotate:149deg"></div>
+  <div id="s3" class="seg" style="left:70px;top:302px;width:420px"></div>
+  <div id="hl"></div>
+  <span class="spot" style="left:24px;top:28px">1 로고</span>
+  <span class="spot" style="right:24px;top:28px">2 메뉴</span>
+  <span class="spot" style="left:24px;bottom:28px">3 큰 제목</span>
+  <span class="btn" style="position:absolute;right:24px;bottom:28px">4 시작하기</span>
+</div>
+<script>
+  tl.set(["#s1", "#s2", "#s3"], { scaleX: 0, opacity: 1 }, 0);
+  tl.set("#hl", { opacity: 1 }, 0);
+  tl.to("#hl", { x: 420, duration: 0.7, ease: "power1.inOut" }, 0.3);
+  tl.to("#s1", { scaleX: 1, duration: 0.7, ease: "power1.inOut" }, 0.3);
+  tl.to("#hl", { x: 0, y: 252, duration: 0.8, ease: "power1.inOut" }, 1.1);
+  tl.to("#s2", { scaleX: 1, duration: 0.8, ease: "power1.inOut" }, 1.1);
+  tl.to("#hl", { x: 420, duration: 0.7, ease: "power1.inOut" }, 2.0);
+  tl.to("#s3", { scaleX: 1, duration: 0.7, ease: "power1.inOut" }, 2.0);
+  tl.to(["#s1", "#s2", "#s3", "#hl"], { opacity: 0, duration: 0.3 }, 3.5);
+  tl.set("#hl", { x: 0, y: 0 }, 3.85);
+</script>

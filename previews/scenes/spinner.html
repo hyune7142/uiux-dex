@@ -1,0 +1,15 @@
+<!-- 스피너: 끝을 모르는 기다림 동안 원이 빙글 돌고 '불러오는 중…' 글이 함께 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 170px; top: 80px; width: 300px; height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+  #ring { position: relative; width: 76px; height: 76px; }
+  #ring i { position: absolute; inset: 0; border-radius: 50%; border: 8px solid var(--plate); }
+  #arc { position: absolute; inset: 0; border-radius: 50%; border: 8px solid transparent; border-top-color: var(--accent); border-right-color: var(--accent); }
+  #txt { font-size: 21px; font-weight: 700; color: var(--ink-muted); }
+</style>
+<div id="box" class="card" data-poster="1.0">
+  <div id="ring"><i></i><div id="arc"></div></div>
+  <span id="txt">불러오는 중…</span>
+</div>
+<script>
+  tl.fromTo("#arc", { rotation: 0 }, { rotation: 1440, duration: 4, ease: "none" }, 0);
+</script>

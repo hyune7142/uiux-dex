@@ -1,0 +1,30 @@
+<!-- 날짜 입력: 연·월·일 세 칸에 숫자를 직접 친다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 60px; width: 420px; height: 280px; padding: 26px; }
+  .row { display: flex; gap: 16px; margin-top: 18px; }
+  .f p { font-size: 17px; font-weight: 700; color: var(--ink-muted); }
+  .f div { position: relative; margin-top: 6px; height: 56px; border-radius: 12px; box-shadow: 0 0 0 2px var(--line); font-size: 24px; font-weight: 700; padding: 0 14px; line-height: 56px; overflow: hidden; }
+  .ch { opacity: 0; }
+  .ring { position: absolute; inset: 0; border-radius: 12px; box-shadow: 0 0 0 3px var(--accent); opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="2.8">
+  <p class="label">생년월일</p>
+  <p class="muted" style="font-size:17px;margin-top:4px">예: 1990 3 7</p>
+  <div class="row">
+    <div class="f"><p>연</p><div style="width:120px"><span class="ch y">1</span><span class="ch y">9</span><span class="ch y">9</span><span class="ch y">0</span><b id="r1" class="ring"></b></div></div>
+    <div class="f"><p>월</p><div style="width:80px"><span class="ch m">3</span><b id="r2" class="ring"></b></div></div>
+    <div class="f"><p>일</p><div style="width:80px"><span class="ch d">7</span><b id="r3" class="ring"></b></div></div>
+  </div>
+</div>
+<script>
+  tl.to("#r1", { opacity: 1, duration: 0.1 }, 0.3);
+  tl.to(".y", { opacity: 1, duration: 0.01, stagger: 0.18 }, 0.5);
+  tl.to("#r1", { opacity: 0, duration: 0.1 }, 1.3);
+  tl.to("#r2", { opacity: 1, duration: 0.1 }, 1.3);
+  tl.to(".m", { opacity: 1, duration: 0.01 }, 1.6);
+  tl.to("#r2", { opacity: 0, duration: 0.1 }, 2.0);
+  tl.to("#r3", { opacity: 1, duration: 0.1 }, 2.0);
+  tl.to(".d", { opacity: 1, duration: 0.01 }, 2.3);
+  tl.to("#r3", { opacity: 0, duration: 0.1 }, 3.2);
+  tl.to(".ch", { opacity: 0, duration: 0.3 }, 3.5);
+</script>

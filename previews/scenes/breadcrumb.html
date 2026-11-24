@@ -1,0 +1,27 @@
+<!-- 브레드크럼: '홈 › 가전 › 주방가전 › 전기포트' 경로에서 위 단계를 눌러 올라간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 70px; width: 540px; height: 260px; padding: 28px; }
+  #trail { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
+  .lk { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  .sep { color: var(--ink-muted); }
+  #here { color: var(--ink); }
+  #title { font-size: 30px; font-weight: 800; margin-top: 30px; position: relative; height: 40px; }
+  #title span { position: absolute; left: 0; top: 0; }
+  .bar { height: 14px; border-radius: 7px; background: var(--plate); margin-top: 18px; }
+</style>
+<div id="box" class="card" data-poster="1.0">
+  <div id="trail"><span class="lk">홈</span><span class="sep">›</span><span class="lk">가전</span><span id="s3" class="sep">›</span><span id="k3" class="lk">주방가전</span><span id="s4" class="sep">›</span><span id="here">전기포트</span></div>
+  <p id="title"><span id="t1">전기포트</span><span id="t2" style="opacity:0">가전</span></p>
+  <div class="bar" style="width:80%"></div><div class="bar" style="width:60%"></div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.to("#cur", { x: -177, y: -263, duration: 0.6, ease }, 1.2);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.8);
+  // 가전으로 올라가면 뒤 단계가 빠지고 가전이 지금 페이지가 된다
+  tl.to(["#s3", "#k3", "#s4", "#here", "#t1"], { opacity: 0, duration: 0.2 }, 1.95);
+  tl.to("#t2", { opacity: 1, duration: 0.2 }, 2.05);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.8);
+  tl.to(["#s3", "#k3", "#s4", "#here", "#t1"], { opacity: 1, duration: 0.3 }, 3.5);
+  tl.to("#t2", { opacity: 0, duration: 0.3 }, 3.5);
+</script>

@@ -2,36 +2,66 @@ import { categories } from "./categories";
 import { categorySchema, termSchema, type Term } from "./schema";
 import accordion from "./terms/accordion";
 import alert from "./terms/alert";
+import anchoring from "./terms/anchoring";
+import badge from "./terms/badge";
 import banner from "./terms/banner";
+import bentoGrid from "./terms/bento-grid";
 import bottomSheet from "./terms/bottom-sheet";
 import bottomTabBar from "./terms/bottom-tab-bar";
+import breadcrumb from "./terms/breadcrumb";
+import cardGrid from "./terms/card-grid";
 import carousel from "./terms/carousel";
 import checkbox from "./terms/checkbox";
+import chip from "./terms/chip";
+import coachmark from "./terms/coachmark";
 import combobox from "./terms/combobox";
+import confirm from "./terms/confirm";
+import countUp from "./terms/count-up";
+import dateInput from "./terms/date-input";
 import dialog from "./terms/dialog";
 import drawer from "./terms/drawer";
 import dropdown from "./terms/dropdown";
+import easeIn from "./terms/ease-in";
+import easeOut from "./terms/ease-out";
 import fadeIn from "./terms/fade-in";
 import fadeUp from "./terms/fade-up";
+import floatingActionButton from "./terms/floating-action-button";
+import framingEffect from "./terms/framing-effect";
 import hamburgerMenu from "./terms/hamburger-menu";
 import header from "./terms/header";
 import hero from "./terms/hero";
+import infiniteScroll from "./terms/infinite-scroll";
 import kebabMenu from "./terms/kebab-menu";
+import label from "./terms/label";
+import marquee from "./terms/marquee";
 import meatballMenu from "./terms/meatball-menu";
 import menuButton from "./terms/menu-button";
 import modal from "./terms/modal";
+import pagination from "./terms/pagination";
+import picker from "./terms/picker";
+import placeholder from "./terms/placeholder";
 import popover from "./terms/popover";
 import popup from "./terms/popup";
+import progressBar from "./terms/progress-bar";
 import radioButton from "./terms/radio-button";
 import segmentedControl from "./terms/segmented-control";
+import skeleton from "./terms/skeleton";
 import slideUp from "./terms/slide-up";
+import slider from "./terms/slider";
 import snackbar from "./terms/snackbar";
+import spinner from "./terms/spinner";
+import splitScreen from "./terms/split-screen";
 import stagger from "./terms/stagger";
+import stepper from "./terms/stepper";
 import stickyHeader from "./terms/sticky-header";
 import tabs from "./terms/tabs";
+import textField from "./terms/text-field";
 import toast from "./terms/toast";
 import toggle from "./terms/toggle";
 import tooltip from "./terms/tooltip";
+import typingEffect from "./terms/typing-effect";
+import zPattern from "./terms/z-pattern";
+import zigzagLayout from "./terms/zigzag-layout";
 
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
@@ -41,32 +71,62 @@ const raw: Term[] = [
   dropdown,
   combobox,
   segmentedControl,
+  slider,
+  stepper,
+  textField,
+  label,
+  placeholder,
+  picker,
+  dateInput,
+  chip,
   tabs,
   hamburgerMenu,
   bottomTabBar,
   drawer,
+  breadcrumb,
   toast,
   snackbar,
   banner,
+  spinner,
+  skeleton,
+  progressBar,
+  badge,
   dialog,
   modal,
   alert,
+  confirm,
   bottomSheet,
   popup,
   popover,
   tooltip,
+  coachmark,
   menuButton,
   kebabMenu,
   meatballMenu,
+  floatingActionButton,
   carousel,
   accordion,
   header,
   stickyHeader,
   hero,
+  cardGrid,
+  bentoGrid,
+  zPattern,
+  zigzagLayout,
+  splitScreen,
+  pagination,
+  infiniteScroll,
   fadeUp,
   fadeIn,
   slideUp,
   stagger,
+  easeIn,
+  easeOut,
+  marquee,
+  countUp,
+  typingEffect,
+  anchoring,
+  framingEffect,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

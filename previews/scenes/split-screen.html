@@ -1,0 +1,25 @@
+<!-- 스플릿 화면: 화면을 좌우 반으로 나눠 한쪽은 브랜드, 한쪽은 폼을 둔다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #page { left: 40px; top: 24px; width: 560px; height: 352px; overflow: hidden; }
+  #left { position: absolute; left: 0; top: 0; width: 280px; height: 352px; background: var(--accent); color: var(--accent-ink); padding: 32px; }
+  #left b { font-size: 30px; font-weight: 800; display: block; margin-top: 200px; }
+  #left span { font-size: 18px; }
+  #right { position: absolute; left: 280px; top: 0; width: 280px; height: 352px; padding: 40px 28px; }
+  .fl { font-size: 17px; font-weight: 700; color: var(--ink-muted); margin-top: 14px; }
+  .in { height: 44px; border-radius: 10px; box-shadow: 0 0 0 2px var(--line); margin-top: 6px; }
+  #right .btn { width: 100%; margin-top: 24px; }
+  #divider { position: absolute; left: 279px; top: 0; width: 3px; height: 352px; background: var(--ink); opacity: 0; }
+</style>
+<div id="page" class="card" data-poster="1.4">
+  <div id="left"><b>모아</b><span>사진을 한곳에 모아요</span></div>
+  <div id="right"><p class="label">로그인</p><p class="fl">이메일</p><div class="in"></div><p class="fl">비밀번호</p><div class="in"></div><span class="btn">로그인</span></div>
+  <div id="divider"></div>
+</div>
+<script>
+  // 두 쪽이 양옆에서 들어와 가운데서 만난다 → 나눈 선을 잠깐 보여 준다
+  tl.fromTo("#left", { x: -280 }, { x: 0, duration: 0.6, ease }, 0.2);
+  tl.fromTo("#right", { x: 280, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease }, 0.2);
+  tl.to("#divider", { opacity: 0.5, duration: 0.2, yoyo: true, repeat: 1 }, 1.0);
+  tl.to("#left", { x: -280, duration: 0.4, ease: "power2.in" }, 3.5);
+  tl.to("#right", { x: 280, opacity: 0, duration: 0.4, ease: "power2.in" }, 3.5);
+</script>

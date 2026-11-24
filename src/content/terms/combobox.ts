@@ -16,6 +16,7 @@ const term: Term = {
   ],
   confusables: [
     { slug: "dropdown", diff: "콤보박스는 글자를 쳐서 목록을 거르며 고르고, 드롭다운은 펼친 목록에서 고르기만 한다." },
+    { slug: "text-field", diff: "텍스트 필드는 친 글자가 그대로 값이 되고, 콤보박스는 치는 동안 추천 목록이 열려 골라 넣는다." },
   ],
   prompts: {
     ko: "도시 입력칸을 콤보박스로 만들어 줘. 글자를 치면 아래에 맞는 도시가 걸러져 나오고(최대 8개), ↑/↓로 옮겨 Enter로 고르면 입력칸이 채워지게. WAI-ARIA 콤보박스 패턴으로 input에 role=\"combobox\", aria-expanded, aria-controls, aria-activedescendant, 목록은 role=\"listbox\"·\"option\". 결과 수는 화면 낭독기에 알려 줘.",

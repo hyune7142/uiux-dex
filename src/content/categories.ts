@@ -33,6 +33,8 @@ export const categories: Category[] = [
     subcategories: [
       { slug: "enter-exit", nameKo: "등장·퇴장", nameEn: "Enter / Exit" },
       { slug: "easing", nameKo: "이징", nameEn: "Easing" },
+      // 요소가 아니라 글자·숫자 자체가 움직이는 효과(마키·카운트 업·타이핑)
+      { slug: "text-effect", nameKo: "텍스트 효과", nameEn: "Text effects" },
     ],
   },
   {

@@ -1,0 +1,42 @@
+import type { Term } from "../schema";
+
+const term: Term = {
+  slug: "card-grid",
+  nameKo: "카드 그리드",
+  nameEn: "Card grid",
+  category: "layout-patterns",
+  subcategory: "arrangement",
+  aliases: ["카드 목록", "카드 배치", "카드 레이아웃", "격자 목록", "그리드 뷰", "card grid", "card layout", "grid view", "타일 목록"],
+  tagline: "같은 크기 카드를 격자로 반복해 늘어놓은 목록",
+  summary:
+    "같은 모양·크기의 카드를 가로세로 격자로 반복해 늘어놓은 목록. 카드 하나가 항목 하나(상품·글·장소)이고, 화면 폭에 따라 한 줄의 카드 수가 저절로 바뀐다. 이 사전의 첫 화면도 카드 그리드다.",
+  usage: [
+    "사진이 중요한 상품·장소·작품을 훑어보며 고를 때. 글 위주로 빠르게 비교하면 목록(리스트)이나 표가 낫다(Nielsen Norman Group).",
+    "카드 안 구성(사진·제목·요약·가격)을 모두 같은 순서로 맞춰야 눈이 빨리 훑는다.",
+    "카드 전체를 누르게 하려면 제목 링크 하나를 카드 전체로 넓히고, 카드 안에 다른 버튼을 여러 개 겹쳐 두지 않는다.",
+  ],
+  confusables: [
+    { slug: "bento-grid", diff: "벤토 그리드는 크기가 다른 타일로 중요도를 나눈 구성이고, 카드 그리드는 같은 크기 카드의 반복이다." },
+    { slug: "carousel", diff: "캐러셀은 한 자리에서 몇 장씩 넘겨 보고, 카드 그리드는 모두 한꺼번에 펼쳐 보여 준다." },
+  ],
+  prompts: {
+    ko: "상품 목록을 카드 그리드로 만들어 줘. grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)), 간격 16px. 카드는 위에 4:3 사진, 아래 상품명·가격, 모두 같은 높이. <ul>/<li>로 만들고 상품명 링크를 카드 전체 누르기 영역으로 넓혀 줘.",
+    en: "Build the product list as a card grid: grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) with 16px gaps. Each card has a 4:3 image on top and the product name and price below, all cards the same height. Use <ul>/<li> and stretch the product-name link to make the whole card clickable.",
+    wrong: [
+      { text: "상품을 벤토로 배치해 줘", slug: "bento-grid", why: "카드마다 크기가 달라져 같은 무게의 상품끼리 비교하기 어렵다." },
+      { text: "상품 카드 슬라이드로 보여 줘", slug: "carousel", why: "몇 장만 보이고 넘겨야 하는 캐러셀이 나온다." },
+    ],
+  },
+  anatomy: {
+    markup: ["<ul> + display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)).", "카드는 <li> 안의 <article>, 제목은 제목 태그(h2·h3) 안의 링크."],
+    aria: ["목록이라는 것과 개수가 읽히도록 <ul>/<li>를 쓴다.", "카드 전체를 누르는 영역으로 만들 때도 접근성 이름은 제목 하나로 짧게."],
+    keyboard: ["카드마다 Tab 한 번(제목 링크). 카드 안에 버튼이 많으면 Tab이 길어진다 — 꼭 필요한 것만 둔다."],
+  },
+  sources: [
+    { title: "Nielsen Norman Group — Cards: UI-Component Definition", url: "https://www.nngroup.com/articles/cards-component/" },
+    { title: "Material Design 3 — Cards", url: "https://m3.material.io/components/cards/overview" },
+    { title: "MDN — repeat() (auto-fill)", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/repeat" },
+  ],
+};
+
+export default term;

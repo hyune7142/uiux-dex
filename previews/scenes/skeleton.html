@@ -1,0 +1,32 @@
+<!-- 스켈레톤: 불러오는 동안 실제 목록과 같은 자리의 회색 틀이 깜빡이다가 내용으로 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 60px; width: 420px; height: 280px; padding: 18px 26px; }
+  .row { position: absolute; left: 26px; right: 26px; height: 72px; display: flex; align-items: center; gap: 16px; }
+  .img { width: 52px; height: 52px; border-radius: 12px; background: var(--plate); flex: none; }
+  .bar { height: 18px; border-radius: 9px; background: var(--plate); }
+  .real .img { background: var(--accent-soft); }
+  .nm { font-size: 20px; font-weight: 700; flex: 1; }
+  .pr { font-size: 18px; color: var(--ink-muted); font-weight: 600; }
+  #real { opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="1.0">
+  <div id="sk">
+    <div class="row" style="top:18px"><span class="img"></span><span class="bar" style="flex:1"></span><span class="bar" style="width:70px"></span></div>
+    <div class="row" style="top:104px"><span class="img"></span><span class="bar" style="flex:1"></span><span class="bar" style="width:70px"></span></div>
+    <div class="row" style="top:190px"><span class="img"></span><span class="bar" style="flex:1"></span><span class="bar" style="width:70px"></span></div>
+  </div>
+  <div id="real">
+    <div class="row real" style="top:18px"><span class="img"></span><span class="nm">라탄 바구니</span><span class="pr">18,000원</span></div>
+    <div class="row real" style="top:104px"><span class="img"></span><span class="nm">리넨 쿠션</span><span class="pr">24,000원</span></div>
+    <div class="row real" style="top:190px"><span class="img"></span><span class="nm">도자기 컵</span><span class="pr">12,000원</span></div>
+  </div>
+</div>
+<script>
+  tl.to("#sk", { opacity: 0.45, duration: 0.5, ease: "sine.inOut" }, 0.2);
+  tl.to("#sk", { opacity: 1, duration: 0.5, ease: "sine.inOut" }, 0.7);
+  tl.to("#sk", { opacity: 0.45, duration: 0.5, ease: "sine.inOut" }, 1.2);
+  tl.to("#sk", { opacity: 0, duration: 0.25 }, 1.8);
+  tl.to("#real", { opacity: 1, duration: 0.3 }, 1.8);
+  tl.to("#real", { opacity: 0, duration: 0.3 }, 3.5);
+  tl.to("#sk", { opacity: 1, duration: 0.3 }, 3.6);
+</script>

@@ -1,0 +1,32 @@
+<!-- 컨펌: '주문을 확정할까요?'를 묻고 돌아가기·주문 확정 중 하나를 받는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #page { left: 40px; top: 24px; width: 560px; height: 352px; overflow: hidden; }
+  #order { position: absolute; left: 28px; right: 28px; top: 28px; display: flex; align-items: center; justify-content: space-between; }
+  .line { height: 12px; border-radius: 6px; background: var(--plate); margin: 0 28px 14px; }
+  #dialog { position: absolute; left: 120px; top: 88px; width: 320px; height: 180px; border-radius: 18px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); padding: 22px; opacity: 0; }
+  .t { font-size: 21px; font-weight: 800; }
+  .acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 26px; }
+  .ghost { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 12px; box-shadow: 0 0 0 2px var(--line); font-size: 18px; font-weight: 700; }
+  #done { position: absolute; left: 28px; bottom: 26px; font-size: 18px; font-weight: 700; opacity: 0; }
+</style>
+<div id="page" class="card" data-poster="1.4">
+  <div id="order"><div><p class="label">머그컵 외 1개</p><p class="muted" style="font-size:17px">합계 21,000원</p></div><span class="btn">주문 확정</span></div>
+  <div style="height:120px"></div>
+  <div class="line" style="width:60%"></div><div class="line"></div><div class="line" style="width:80%"></div>
+  <p id="done">✓ 주문을 확정했어요</p>
+  <div id="dim" class="dim"></div>
+  <div id="dialog"><p class="t">주문을 확정할까요?</p><p class="muted" style="font-size:17px;margin-top:6px">확정하면 결제가 바로 진행돼요.</p><div class="acts"><span class="ghost">돌아가기</span><span class="btn">주문 확정</span></div></div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:380px"></div>
+<script>
+  tl.to("#cur", { x: 210, y: -310, duration: 0.5, ease }, 0.1);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.6);
+  tl.to("#dim", { opacity: 1, duration: 0.3 }, 0.75);
+  tl.fromTo("#dialog", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.35, ease }, 0.75);
+  tl.to("#cur", { x: 110, y: -116, duration: 0.6, ease }, 1.7);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 2.35);
+  tl.to(["#dialog", "#dim"], { opacity: 0, duration: 0.25 }, 2.5);
+  tl.to("#done", { opacity: 1, duration: 0.25 }, 2.6);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.0);
+  tl.to("#done", { opacity: 0, duration: 0.3 }, 3.5);
+</script>
