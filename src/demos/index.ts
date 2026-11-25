@@ -23,8 +23,19 @@ import Dialog from "./Dialog";
 import Drawer from "./Drawer";
 import Dropdown from "./Dropdown";
 import {
+  AsymmetricTiming,
   Bounce,
+  Choreography,
   CountUp,
+  CubicBezier,
+  Duration,
+  EaseInOut,
+  Interpolation,
+  Keyframes,
+  Linear,
+  ProductiveExpressiveMotion,
+  StandardEasing,
+  StepEasing,
   Crossfade,
   EaseIn,
   EaseOut,
@@ -40,7 +51,11 @@ import {
   Spring,
   Stagger,
   TypingEffect,
+  FadeThrough,
+  ScaleIn,
+  SlideIn,
 } from "./Enter";
+import { Microinteraction, Morph, MotionPath, Pulse, ReducedMotion, Spin, ViewTransition } from "./MotionMore";
 import Avatar from "./Avatar";
 import DataTable from "./DataTable";
 import FileUpload from "./FileUpload";
@@ -305,4 +320,25 @@ export const demos: Record<string, ComponentType> = {
   "page-header": PageHeader,
   "media-object": MediaObject,
   "full-bleed": FullBleed,
+  "ease-in-out": EaseInOut,
+  linear: Linear,
+  "cubic-bezier": CubicBezier,
+  "step-easing": StepEasing,
+  "standard-easing": StandardEasing,
+  duration: Duration,
+  keyframes: Keyframes,
+  interpolation: Interpolation,
+  "asymmetric-timing": AsymmetricTiming,
+  choreography: Choreography,
+  "productive-expressive-motion": ProductiveExpressiveMotion,
+  "fade-through": FadeThrough,
+  "view-transition": ViewTransition,
+  morph: Morph,
+  "motion-path": MotionPath,
+  "scale-in": ScaleIn,
+  "slide-in": SlideIn,
+  pulse: Pulse,
+  spin: Spin,
+  microinteraction: Microinteraction,
+  "reduced-motion": ReducedMotion,
 };

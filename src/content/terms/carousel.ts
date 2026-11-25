@@ -6,15 +6,17 @@ const term: Term = {
   nameEn: "Carousel",
   category: "components",
   subcategory: "content",
-  aliases: ["캐로셀", "슬라이더 배너", "이미지 슬라이드", "슬라이드 쇼", "carousel", "slideshow", "image slider", "넘기는 배너"],
+  aliases: ["캐로셀", "슬라이더 배너", "이미지 슬라이드", "슬라이드 쇼", "carousel", "slideshow", "image slider", "넘기는 배너", "auto-forwarding carousel", "자동 넘김 캐러셀"],
   tagline: "여러 장을 한 자리에서 넘겨 보는 슬라이드",
   summary: "같은 자리에서 여러 장(그림·카드)을 차례로 넘겨 보는 위젯. 이전·다음 버튼과 몇 번째인지 표시가 있고, 자동으로 넘어가면 멈춤 버튼이 꼭 있어야 한다.",
   usage: [
     "상품 사진 여러 장, 비슷한 무게의 소개 카드 몇 장을 좁은 자리에 담을 때.",
     "첫 장 뒤는 잘 안 본다 — 중요한 내용은 첫 장이나 캐러셀 밖에 둔다.",
     "자동 넘김은 읽는 중에 바뀌어 불편하다. 쓰면 멈춤 버튼과 초점·마우스가 있을 때 멈춤이 필수.",
+    "닐슨 노먼 그룹은 저절로 넘어가는 캐러셀(auto-forwarding)이 운동 기능이 불편한 사용자가 누르기 전에 내용을 치워 버리고, 천천히 읽는 사용자가 다 읽기 전에 넘어가며, 움직여서 광고로 여겨 무시당하기 쉽다고 적는다.",
   ],
   confusables: [
+    { slug: "reduced-motion", diff: "움직임 줄이기는 기기 설정에 따라 움직임을 빼거나 바꾸는 것이다. 닐슨 노먼 그룹은 캐러셀 자동 넘김이 전정 장애 사용자를 어지럽게 할 수 있다고 적는다." },
     { slug: "hero", diff: "히어로는 첫 화면의 고정된 소개 구역이고, 캐러셀은 여러 장을 넘기는 위젯이다. 히어로 안에 캐러셀을 넣기도 한다." },
     { slug: "tabs", diff: "탭은 이름이 붙은 패널을 골라 보고, 캐러셀은 순서대로 넘겨 본다." },
     { slug: "slider", diff: "슬라이더는 막대 위 손잡이를 끌어 값을 고르는 입력이다. 캐러셀을 '슬라이더'라고도 불러 헷갈리니, 넘겨 보는 위젯이면 캐러셀이라고 말한다." },
@@ -45,6 +47,7 @@ const term: Term = {
     keyboard: ["Tab 순서: 자동 넘김 버튼이 먼저, 그다음 이전·다음과 내용.", "초점이 캐러셀 안에 있으면 자동 넘김을 멈춘다(WCAG 2.2.2)."],
   },
   sources: [
+    { title: "Nielsen Norman Group — Auto-Forwarding Carousels and Accordions Annoy Users and Reduce Visibility", url: "https://www.nngroup.com/articles/auto-forwarding/" },
     { title: "WAI-ARIA APG — Carousel Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/" },
     { title: "Material Design 3 — Carousel", url: "https://m3.material.io/components/carousel/overview" },
     { title: "Nielsen Norman Group — Designing Effective Carousels", url: "https://www.nngroup.com/articles/designing-effective-carousels/" },

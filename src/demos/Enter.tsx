@@ -24,9 +24,24 @@ type Kind =
   | "scramble-text"
   | "shared-element-transition"
   | "parallax"
-  | "scroll-driven-animation";
+  | "scroll-driven-animation"
+  | "ease-in-out"
+  | "linear"
+  | "cubic-bezier"
+  | "step-easing"
+  | "standard-easing"
+  | "duration"
+  | "keyframes"
+  | "interpolation"
+  | "asymmetric-timing"
+  | "choreography"
+  | "productive-expressive-motion"
+  | "fade-through"
+  | "scale-in"
+  | "slide-in";
 // 무대 모양: 카드 3·6개 / 하단 패널 / 공이 가로지르는 길 / 흐르는 띠 / 숫자 / 써지는 글
 // / 겹친 두 화면 / 떨어지는 공 / 뒤섞이는 글 / 목록→상세 / 스크롤 상자(패럴랙스·스크롤 연동)
+// / 속성 하나가 바뀌는 글 상자(보간) / 작은 화면 한 장(안무)
 type Shape =
   | "cards"
   | "panel"
@@ -39,10 +54,12 @@ type Shape =
   | "scramble"
   | "shared"
   | "parallax"
-  | "scroll";
+  | "scroll"
+  | "interp"
+  | "screen";
 type Opt = { value: number | string; label: string };
 type Control = {
-  key: "duration" | "distance" | "gap" | "easing" | "bounce" | "rate";
+  key: "duration" | "distance" | "gap" | "easing" | "bounce" | "rate" | "mode";
   label: string;
   options: Opt[];
   /** 무대 제목 옆에 값을 보여 주는 방식(없으면 기본) */
@@ -57,6 +74,8 @@ type Values = {
   bounce: "none" | "soft" | "strong";
   /** 패럴랙스 배경이 글에 비해 움직이는 빠르기(1 = 같이) */
   rate: number;
+  /** 항목마다 다른 고르기(보간할 속성·안무 순서·키프레임 수·모션 스타일) */
+  mode: string;
 };
 
 const DURATION: Control = {
@@ -187,6 +206,183 @@ const sample = (f: (t: number) => number, n = 60) =>
 // WAAPI·CSS의 linear() 이징 — 미리 계산한 점을 직선으로 잇는다(스프링·바운스를 CSS 하나로 표현)
 const toLinear = (pts: number[]) => `linear(${pts.join(", ")})`;
 
+// 스텝 이징: CSS Easing 명세 §2.3.1의 계산(before flag 없음)을 그대로 옮겼다 — 곡선 그림용
+const stepAt = (easing: string) => {
+  const [, n = "1", pos = "end"] = easing.match(/steps\((\d+)(?:,\s*([\w-]+))?\)/) ?? [];
+  const steps = Number(n);
+  const p = pos === "start" ? "jump-start" : pos === "end" ? "jump-end" : pos;
+  const jumps = p === "jump-none" ? steps - 1 : p === "jump-both" ? steps + 1 : steps;
+  return (t: number) => {
+    let cur = Math.floor(t * steps);
+    if (p === "jump-start" || p === "jump-both") cur += 1;
+    if (t >= 0 && cur < 0) cur = 0;
+    if (t <= 1 && cur > jumps) cur = jumps;
+    return cur / jumps;
+  };
+};
+
+// cubic-bezier의 진행(y)이 0~1 밖으로 나가는 폭: 공이 길 안에 머물도록 목표 거리·출발점을 정한다
+const bezierFit = (easing: string) => {
+  const [, y1 = 0, , y2 = 1] = easing.match(/^cubic-bezier\((.+)\)$/)?.[1].split(",").map(Number) ?? [];
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i <= 100; i++) {
+    const t = i / 100;
+    const y = 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t * t * y2 + t ** 3;
+    lo = Math.min(lo, y);
+    hi = Math.max(hi, y);
+  }
+  // 목표 거리 = 길의 55% 또는 넘침까지 들어가는 비율 중 작은 쪽, 출발점 = 뒤로 가는 만큼 오른쪽으로
+  const span = Math.min(0.55, 1 / (hi - lo));
+  return { start: +(-lo * span).toFixed(3), end: +((1 - lo) * span).toFixed(3) };
+};
+
+// 같은 거리를 가는 공에 고를 수 있는 곡선 — 값은 출처 원문 그대로
+const CUSTOM_BEZIER: Control = {
+  key: "easing",
+  label: "곡선",
+  options: [
+    { value: "cubic-bezier(0.25, 0.1, 0.25, 1)", label: "(0.25, 0.1, 0.25, 1) = ease" },
+    { value: "cubic-bezier(0.465, 0.183, 0.153, 0.946)", label: "(0.465, 0.183, 0.153, 0.946) web.dev 예" },
+    { value: "cubic-bezier(0, 1.1, 0.8, 4)", label: "(0, 1.1, 0.8, 4) 1을 넘는 값 (MDN 예)" },
+    { value: "cubic-bezier(0.1, -0.6, 0.2, 0)", label: "(0.1, -0.6, 0.2, 0) 0 아래 값 (MDN 예)" },
+  ],
+};
+const STEPS: Control = {
+  key: "easing",
+  label: "계단",
+  options: [
+    { value: "steps(4, end)", label: "steps(4, end) 4칸" },
+    { value: "steps(4, jump-start)", label: "steps(4, jump-start) 시작하자마자 한 칸" },
+    { value: "steps(12, end)", label: "steps(12, end) 12칸" },
+    { value: "steps(1, end)", label: "steps(1, end) = step-end" },
+    { value: "linear", label: "linear (비교: 계단 없음)" },
+  ],
+};
+const STANDARD: Control = {
+  key: "easing",
+  label: "표준 이징",
+  options: [
+    { value: "cubic-bezier(0.4, 0, 0.2, 1)", label: "머티리얼 2 standard" },
+    { value: "cubic-bezier(0.2, 0, 0, 1)", label: "머티리얼 3 standard" },
+    { value: "cubic-bezier(0.2, 0, 0.38, 0.9)", label: "카본 standard (생산적)" },
+    { value: "cubic-bezier(0.4, 0.14, 0.3, 1)", label: "카본 standard (표현적)" },
+    { value: "ease-out", label: "CSS ease-out (비교)" },
+  ],
+};
+const DURATION_MS: Control = {
+  key: "duration",
+  label: "지속 시간",
+  options: [100, 200, 300, 500, 1000].map((v) => ({ value: v, label: `${v}ms` })),
+};
+const FRAMES: Control = {
+  key: "mode",
+  label: "키프레임",
+  options: [
+    { value: "2", label: "2개 (from·to)" },
+    { value: "3", label: "3개 (0%·50%·100%)" },
+    { value: "5", label: "5개 (25%마다)" },
+  ],
+  fmt: (v) => `키프레임 ${v.mode}개`,
+};
+// 키프레임 수별 위치(0~1)
+const FRAME_AT: Record<string, number[]> = {
+  "2": [0, 1],
+  "3": [0, 0.5, 1],
+  "5": [0, 0.25, 0.5, 0.75, 1],
+};
+const INTERP: Control = {
+  key: "mode",
+  label: "바뀌는 속성",
+  options: [
+    { value: "transform", label: "위치 (transform)" },
+    { value: "opacity", label: "투명도 (opacity)" },
+    { value: "font", label: "글꼴 (font-family)" },
+  ],
+  fmt: (v) => ({ transform: "위치", opacity: "투명도", font: "글꼴" })[v.mode] ?? v.mode,
+};
+const ENTER_MS: Control = {
+  key: "duration",
+  label: "들어올 때",
+  options: [100, 200, 300, 500].map((v) => ({ value: v, label: `${v}ms` })),
+  fmt: (v) => `들어올 때 ${v.duration}ms`,
+};
+const EXIT_MS: Control = {
+  key: "gap",
+  label: "나갈 때",
+  options: [100, 200, 300, 500].map((v) => ({ value: v, label: `${v}ms` })),
+  fmt: (v) => `나갈 때 ${v.gap}ms`,
+};
+// 열린 채 머무는 시간 — 들어오기·나가기를 나눠 보이게
+const HOLD = 700;
+const ORDER: Control = {
+  key: "mode",
+  label: "순서",
+  options: [
+    { value: "carbon", label: "카본 권장 순서" },
+    { value: "together", label: "모두 동시에" },
+    { value: "reverse", label: "거꾸로 (주요 버튼 먼저)" },
+  ],
+  fmt: (v) =>
+    ({ carbon: "카본 권장 순서", together: "모두 동시에", reverse: "거꾸로" })[v.mode] ?? v.mode,
+};
+const STEP_GAP: Control = {
+  key: "gap",
+  label: "단계 간격",
+  options: [60, 150, 400].map((v) => ({ value: v, label: `${v}ms` })),
+  fmt: (v) => `단계 간격 ${v.gap}ms`,
+};
+// 작은 화면 한 장의 요소(위에서부터)와 카본 권장 순서의 몇 번째 단계인가
+const SCREEN_ITEMS = ["머리줄", "제목·본문", "표 줄", "표 줄", "표 줄", "주요 버튼"];
+const CARBON_RANK = [0, 1, 2, 2, 2, 3];
+// 카본 원문의 생산적·표현적 표준 곡선. 시간은 이 사전이 고른 값(카본: 생산적이 표현적보다 훨씬 빠르다)
+const STYLE = {
+  productive: { easing: "cubic-bezier(0.2, 0, 0.38, 0.9)", duration: 240, label: "생산적" },
+  expressive: { easing: "cubic-bezier(0.4, 0.14, 0.3, 1)", duration: 400, label: "표현적" },
+} as const;
+const STYLE_CTL: Control = {
+  key: "mode",
+  label: "모션 스타일",
+  options: (["productive", "expressive"] as const).map((k) => ({
+    value: k,
+    label: `${STYLE[k].label} (${STYLE[k].duration}ms)`,
+  })),
+  fmt: (v) => {
+    const s = STYLE[v.mode as keyof typeof STYLE];
+    return `${s.label} · ${s.duration}ms · ${s.easing}`;
+  },
+};
+
+// 스케일 인·아웃: 출처별 시작 크기(애틀래시안 95%, 머티리얼 디자인 2 Fade 80%, web.dev 115%)와 비교용 0%, 나가기
+const SCALE_FROM: Control = {
+  key: "mode",
+  label: "시작 크기",
+  options: [
+    { value: "in-0.95", label: "95% → 100% (애틀래시안)" },
+    { value: "in-0.8", label: "80% → 100% (머티리얼 디자인 2)" },
+    { value: "in-1.15", label: "115% → 100% (web.dev)" },
+    { value: "in-0", label: "0% → 100% (비교: 과한 줌)" },
+    { value: "out-0.95", label: "나가기 100% → 95%" },
+  ],
+  fmt: (v) => {
+    const [dir, at] = v.mode.split("-");
+    return dir === "out" ? "나가기 100% → 95%" : `들어오기 ${Number(at) * 100}% → 100%`;
+  },
+};
+// 슬라이드 인: 들어오는 방향 — 감싼 영역 바깥에서 제자리로
+const SLIDE_FROM = { bottom: "translateY(110%)", left: "translateX(-110%)", right: "translateX(110%)" } as const;
+const SLIDE_LABEL = { bottom: "하단 패널", left: "왼쪽 패널", right: "오른쪽 패널" } as const;
+const SLIDE_DIR: Control = {
+  key: "mode",
+  label: "들어오는 방향",
+  options: [
+    { value: "left", label: "왼쪽에서 (드로어처럼)" },
+    { value: "right", label: "오른쪽에서 (플래그처럼)" },
+    { value: "bottom", label: "아래에서 (= 슬라이드 업)" },
+  ],
+  fmt: (v) => ({ left: "왼쪽에서", right: "오른쪽에서", bottom: "아래에서" })[v.mode] ?? v.mode,
+};
+
 const SCRAMBLED = "DESIGN 용어 사전";
 const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=?/<>";
 const randomGlyph = (ch: string) => {
@@ -217,6 +413,7 @@ const BASE: Values = {
   easing: "ease-out",
   bounce: "soft",
   rate: 0.5,
+  mode: "",
 };
 
 const CONFIG: Record<
@@ -233,13 +430,17 @@ const CONFIG: Record<
     /** 끝난 뒤 상태(페이드 아웃은 사라진 채로 남는다) */
     fill?: FillMode;
     /** 곡선 그림용 점(스프링·바운스 — linear()의 점과 같다) */
-    curve?: (v: Values) => number[];
+    curve?: (v: Values) => number[] | undefined;
     /** 기본(목록 li마다 같은 효과) 대신 직접 재생: 공유 요소·스크롤 연동 */
     custom?: (list: HTMLUListElement, v: Values) => void;
     /** 재생 시간·곡선을 값에서 따로 계산할 때(타이핑: 글자 수 × 글자 간격) */
     timing?: (v: Values) => { duration: number; easing: string };
     /** 글자·숫자 효과: 진행률(0→1, 곡선 적용)에 맞는 글 */
     render?: (p: number) => string;
+    /** 요소마다 시작 지연을 따로 계산할 때(안무: 단계 순서) — 없으면 i × gap */
+    delay?: (v: Values, i: number) => number;
+    /** 길 무대에서 곡선 대신 키프레임 위치(0~1)를 표시 */
+    marks?: (v: Values) => number[];
   }
 > = {
   "fade-up": {
@@ -490,6 +691,199 @@ const CONFIG: Record<
       glide(box);
     },
   },
+  "ease-in-out": {
+    shape: "track",
+    controls: [EASING, DURATION],
+    initial: { ...BASE, duration: 1200, easing: "ease-in-out" },
+    count: 1,
+    frames: () => [
+      { transform: "translateX(0)" },
+      { transform: "translateX(calc(100% - 28px))" },
+    ],
+    gap: () => 0,
+  },
+  linear: {
+    shape: "track",
+    controls: [EASING, DURATION],
+    initial: { ...BASE, duration: 1200, easing: "linear" },
+    count: 1,
+    frames: () => [
+      { transform: "translateX(0)" },
+      { transform: "translateX(calc(100% - 28px))" },
+    ],
+    gap: () => 0,
+  },
+  "cubic-bezier": {
+    shape: "track",
+    controls: [CUSTOM_BEZIER, DURATION],
+    initial: { ...BASE, duration: 1200, easing: "cubic-bezier(0.465, 0.183, 0.153, 0.946)" },
+    count: 1,
+    // 넘치는 곡선도 길 안에서 보이게 목표 거리를 곡선마다 줄인다(bezierFit)
+    frames: (v) => {
+      const { start, end } = bezierFit(v.easing);
+      return [
+        { transform: `translateX(calc((100% - 28px) * ${start}))` },
+        { transform: `translateX(calc((100% - 28px) * ${end}))` },
+      ];
+    },
+    gap: () => 0,
+  },
+  "step-easing": {
+    shape: "track",
+    controls: [STEPS, DURATION],
+    initial: { ...BASE, duration: 2400, easing: "steps(4, end)" },
+    count: 1,
+    frames: () => [
+      { transform: "translateX(0)" },
+      { transform: "translateX(calc(100% - 28px))" },
+    ],
+    gap: () => 0,
+    curve: (v) => (v.easing.startsWith("steps(") ? sample(stepAt(v.easing), 240) : undefined),
+  },
+  "standard-easing": {
+    shape: "track",
+    controls: [STANDARD, DURATION],
+    initial: { ...BASE, duration: 1200, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
+    count: 1,
+    frames: () => [
+      { transform: "translateX(0)" },
+      { transform: "translateX(calc(100% - 28px))" },
+    ],
+    gap: () => 0,
+  },
+  duration: {
+    shape: "track",
+    controls: [DURATION_MS],
+    initial: { ...BASE, duration: 300, easing: "ease-out" },
+    count: 1,
+    frames: () => [
+      { transform: "translateX(0)" },
+      { transform: "translateX(calc(100% - 28px))" },
+    ],
+    gap: () => 0,
+  },
+  keyframes: {
+    shape: "track",
+    controls: [FRAMES, DURATION],
+    initial: { ...BASE, duration: 2400, easing: "linear", mode: "3" },
+    count: 1,
+    // 키프레임마다 가로 위치를 정하고, 처음·끝이 아닌 홀수 번째 키프레임에서만 공을 위로 띄운다(사이 값은 브라우저가 채운다)
+    frames: (v) =>
+      FRAME_AT[v.mode].map((at, i, all) => ({
+        offset: at,
+        transform: `translate(calc((100% - 28px) * ${at}), ${i % 2 && i < all.length - 1 ? -14 : 0}px)`,
+      })),
+    gap: () => 0,
+    marks: (v) => FRAME_AT[v.mode],
+  },
+  interpolation: {
+    shape: "interp",
+    controls: [INTERP, DURATION],
+    initial: { ...BASE, duration: 2400, easing: "linear", mode: "font" },
+    count: 1,
+    frames: (v) =>
+      v.mode === "transform"
+        ? [{ transform: "translateX(0)" }, { transform: "translateX(96px)" }]
+        : v.mode === "opacity"
+          ? [{ opacity: 0.15 }, { opacity: 1 }]
+          : [{ fontFamily: "serif" }, { fontFamily: "monospace" }],
+    gap: () => 0,
+    render: (p) => `진행 ${Math.round(p * 100)}%`,
+    // 끝난 뒤에도 끝 값(옮긴 자리·바뀐 글꼴)을 남겨 처음 값과 비교하게
+    fill: "forwards",
+  },
+  "asymmetric-timing": {
+    shape: "panel",
+    controls: [ENTER_MS, EXIT_MS],
+    initial: { ...BASE, duration: 300, gap: 200 },
+    count: 1,
+    // 들어오기(ease-out) → 머묾 → 나가기(ease-in)를 한 애니메이션으로: 키프레임 위치를 시간 비율로 나눈다
+    frames: (v) => {
+      const total = v.duration + HOLD + v.gap;
+      return [
+        { offset: 0, transform: "translateY(110%)", easing: "ease-out" },
+        { offset: v.duration / total, transform: "none" },
+        { offset: (v.duration + HOLD) / total, transform: "none", easing: "ease-in" },
+        { offset: 1, transform: "translateY(110%)" },
+      ];
+    },
+    gap: () => 0,
+    timing: (v) => ({ duration: v.duration + HOLD + v.gap, easing: "linear" }),
+    // 나간 채로 남는다(끝나자마자 다시 나타나지 않게). '다시 재생'으로 또 들어온다
+    fill: "forwards",
+  },
+  choreography: {
+    shape: "screen",
+    controls: [ORDER, STEP_GAP],
+    initial: { ...BASE, duration: 300, gap: 150, mode: "carbon" },
+    count: SCREEN_ITEMS.length,
+    frames: () => [
+      { opacity: 0, transform: "translateY(8px)" },
+      { opacity: 1, transform: "none" },
+    ],
+    gap: () => 0,
+    // 단계 × 간격, 같은 단계의 표 줄끼리는 20ms씩(카본 원문의 표 내용 스태거 값)
+    delay: (v, i) => {
+      const rank = v.mode === "together" ? 0 : v.mode === "reverse" ? 3 - CARBON_RANK[i] : CARBON_RANK[i];
+      const row = SCREEN_ITEMS[i] === "표 줄" ? SCREEN_ITEMS.indexOf("표 줄") : i;
+      return rank * v.gap + (v.mode === "together" ? 0 : (i - row) * 20);
+    },
+  },
+  "productive-expressive-motion": {
+    shape: "track",
+    controls: [STYLE_CTL],
+    initial: { ...BASE, mode: "productive" },
+    count: 1,
+    frames: () => [
+      { transform: "translateX(0)" },
+      { transform: "translateX(calc(100% - 28px))" },
+    ],
+    gap: () => 0,
+    timing: (v) => {
+      const s = STYLE[v.mode as keyof typeof STYLE];
+      return { duration: s.duration, easing: s.easing };
+    },
+  },
+  // 페이드 스루: 크로스페이드와 같은 무대에서 '다 사라진 뒤'가 처음 값. 들어오는 쪽은 92%→100%(머티리얼 디자인 2 원문)
+  "fade-through": {
+    shape: "stack",
+    controls: [OVERLAP, DURATION],
+    initial: { ...BASE, duration: 600, gap: 1, easing: "linear" },
+    count: 2,
+    frames: (_, i) =>
+      i === 0
+        ? [{ opacity: 1 }, { opacity: 0 }]
+        : [
+            { opacity: 0, transform: "scale(0.92)" },
+            { opacity: 1, transform: "none" },
+          ],
+    gap: (v) => v.gap * v.duration,
+  },
+  "scale-in": {
+    controls: [SCALE_FROM, DURATION],
+    initial: { ...BASE, duration: 300, mode: "in-0.95" },
+    count: 3,
+    frames: (v) => {
+      const [dir, at] = v.mode.split("-");
+      const small = { opacity: 0, transform: `scale(${at})` };
+      const full = { opacity: 1, transform: "none" };
+      return dir === "out" ? [full, small] : [small, full];
+    },
+    gap: () => 0,
+    // 나가기는 사라진 채로 남는다(들어오기는 끝 값이 원래 모습과 같다)
+    fill: "both",
+  },
+  "slide-in": {
+    shape: "panel",
+    controls: [SLIDE_DIR, DURATION],
+    initial: { ...BASE, duration: 600, mode: "left" },
+    count: 1,
+    frames: (v) => [
+      { transform: SLIDE_FROM[v.mode as keyof typeof SLIDE_FROM] },
+      { transform: "none" },
+    ],
+    gap: () => 0,
+  },
 };
 
 // 스크롤 진행에 애니메이션을 묶는다. 지원하면 CSS 스크롤 타임라인(ScrollTimeline·ViewTimeline),
@@ -575,13 +969,25 @@ const describe = (kind: Kind, v: Values) =>
 
 // 곡선 그림: 가로 = 시간, 세로 = 진행. 스프링처럼 목표(1)를 넘는 곡선도 보이게 위아래 여유를 둔다.
 function Curve({ easing, points }: { easing: string; points?: number[] }) {
-  const [x1, y1, x2, y2] = BEZIER[easing] ?? BEZIER.linear;
+  // 키워드 또는 cubic-bezier(x1, y1, x2, y2) 값에서 조절점을 읽는다
+  const [x1, y1, x2, y2] =
+    BEZIER[easing] ??
+    (easing.match(/^cubic-bezier\((.+)\)$/)?.[1].split(",").map(Number) as
+      | [number, number, number, number]
+      | undefined) ??
+    BEZIER.linear;
+  // 스프링·바운스 점, 0~1을 벗어나는 조절점이면 위아래 여유를 둔다. 계단(스텝)은 0~1 안이라 네모만.
+  const tall = points ? !easing.startsWith("steps(") : [y1, y2].some((y) => y > 1 || y < 0);
+  const handles = !points && easing.startsWith("cubic-bezier(");
+  // 조절점까지 들어가게 세로 범위를 넓힌다(0~1이면 네모 그대로)
+  const top = Math.min(0, 100 - Math.max(y1, y2) * 100);
+  const bottom = Math.max(100, 100 - Math.min(y1, y2) * 100);
   return (
     <>
       <svg
         aria-hidden="true"
-        viewBox={points ? "-4 -64 108 172" : "-4 -4 108 108"}
-        className={`mx-auto mt-3 w-20 text-ink-muted ${points ? "h-28" : "h-20"}`}
+        viewBox={points && tall ? "-4 -64 108 172" : points ? "-4 -4 108 108" : `-4 ${top - 4} 108 ${bottom - top + 8}`}
+        className={`mx-auto mt-3 w-20 text-ink-muted ${tall ? "h-28" : "h-20"}`}
       >
         <rect
           x="0"
@@ -603,16 +1009,29 @@ function Curve({ easing, points }: { easing: string; points?: number[] }) {
             strokeLinejoin="round"
           />
         ) : (
-          <path
-            d={`M0 100 C${x1 * 100} ${100 - y1 * 100} ${x2 * 100} ${100 - y2 * 100} 100 0`}
-            fill="none"
-            className="stroke-accent"
-            strokeWidth="4"
-          />
+          <>
+            {handles && (
+              // 조절점 두 개(P1·P2)와 끝점을 잇는 손잡이
+              <g stroke="currentColor" strokeWidth="2" fill="currentColor">
+                <line x1="0" y1="100" x2={x1 * 100} y2={100 - y1 * 100} />
+                <line x1="100" y1="0" x2={x2 * 100} y2={100 - y2 * 100} />
+                <circle cx={x1 * 100} cy={100 - y1 * 100} r="5" />
+                <circle cx={x2 * 100} cy={100 - y2 * 100} r="5" />
+              </g>
+            )}
+            <path
+              d={`M0 100 C${x1 * 100} ${100 - y1 * 100} ${x2 * 100} ${100 - y2 * 100} 100 0`}
+              fill="none"
+              className="stroke-accent"
+              strokeWidth="4"
+            />
+          </>
         )}
       </svg>
       <p className="text-center text-xs text-ink-muted">
-        가로: 시간 · 세로: 진행{points ? " (네모 위 = 목표를 지나침)" : ""}
+        가로: 시간 · 세로: 진행
+        {tall ? " (네모 밖 = 목표를 지나치거나 뒤로 감)" : ""}
+        {handles ? " · 점 = 조절점" : ""}
       </p>
     </>
   );
@@ -621,14 +1040,19 @@ function Curve({ easing, points }: { easing: string; points?: number[] }) {
 function Stage({
   kind,
   values,
+  panelLabel = "하단 패널",
   easing,
   points,
+  marks,
   listRef,
 }: {
   kind: Kind;
   values: string;
   easing: string;
   points?: number[];
+  marks?: number[];
+  /** 패널 무대의 이름(슬라이드 인은 들어오는 방향에 따라) */
+  panelLabel?: string;
   listRef: (el: HTMLUListElement | null) => void;
 }) {
   const c = CONFIG[kind];
@@ -638,32 +1062,105 @@ function Stage({
       <figcaption className="text-sm font-medium text-ink-muted tabular-nums">
         {values}
       </figcaption>
-      {shape === "panel" ? (
+      {shape === "interp" ? (
+        // 같은 글 상자에서 고른 속성 하나만 처음 값 → 끝 값으로 바뀐다
+        <div className="mt-2 overflow-hidden rounded-xl bg-surface p-4">
+          <ul ref={listRef}>
+            <li className="w-fit rounded-lg bg-plate px-3 py-2">
+              <span className="block text-2xl font-bold">Aa 가나</span>
+              {/* 바뀌는 진행률은 숨기고, 화면 낭독기에는 설명만 */}
+              <span aria-hidden="true" data-text className="text-sm text-ink-muted tabular-nums">
+                진행 100%
+              </span>
+              <span className="sr-only">처음 값에서 끝 값으로 바뀌는 글 상자</span>
+            </li>
+          </ul>
+        </div>
+      ) : shape === "screen" ? (
+        // 작은 화면 한 장: 요소마다 고른 순서대로 들어온다
+        <div className="mt-2 rounded-xl bg-surface p-3">
+          <ul ref={listRef} className="space-y-2">
+            {SCREEN_ITEMS.map((t, i) => (
+              <li
+                key={i}
+                className={
+                  t === "머리줄"
+                    ? "rounded-lg bg-plate px-3 py-2 text-sm font-semibold"
+                    : t === "주요 버튼"
+                      ? "w-fit rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink"
+                      : t === "표 줄"
+                        ? "rounded-lg border border-line px-3 py-1.5 text-sm"
+                        : "px-1"
+                }
+              >
+                {t === "제목·본문" ? (
+                  <>
+                    <p className="font-bold">이번 달 주문</p>
+                    <p className="text-sm text-ink-muted">지난달보다 12건 늘었어요.</p>
+                  </>
+                ) : t === "표 줄" ? (
+                  `주문 ${i - 1}번 · 배송 중`
+                ) : t === "머리줄" ? (
+                  "가게 관리"
+                ) : (
+                  "주문 내보내기"
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : shape === "panel" ? (
         // 감싼 영역이 넘치는 부분을 잘라 '아래에서 밀려 올라오는' 모양이 된다
         <div className="mt-2 flex h-40 items-end overflow-hidden rounded-xl bg-surface">
           <ul ref={listRef} className="w-full">
             <li className="mx-3 rounded-t-xl border border-b-0 border-line bg-plate px-4 pt-3 pb-6">
-              <div className="mx-auto h-1.5 w-10 rounded-full bg-line" />
-              <p className="mt-3 font-semibold">하단 패널</p>
+              {panelLabel === "하단 패널" && <div className="mx-auto h-1.5 w-10 rounded-full bg-line" />}
+              <p data-panel-label className="mt-3 font-semibold">{panelLabel}</p>
             </li>
           </ul>
         </div>
       ) : shape === "track" ? (
         // 공이 같은 거리를 같은 시간에 가로지른다 — 곡선에 따라 빨라지고 느려지는 곳만 다르다
         <div className="mt-2 rounded-xl bg-surface p-3">
-          <ul ref={listRef} className="relative h-7 rounded-full bg-plate">
-            {kind === "spring" && (
-              // 목표 자리 — 스프링은 여기를 지나쳤다가 돌아와 멈춘다
+          <ul ref={listRef} className="relative h-7 overflow-hidden rounded-full bg-plate">
+            {(kind === "spring" || kind === "cubic-bezier") && (
+              // 목표 자리 — 스프링·넘치는 곡선은 여기를 지나쳤다가 돌아와 멈춘다
               <span
                 aria-hidden="true"
-                className="absolute inset-y-0 left-[calc(55%+13px)] w-0.5 bg-ink-muted"
+                data-target
+                style={{
+                  left:
+                    kind === "cubic-bezier"
+                      ? `calc((100% - 28px) * ${bezierFit(easing).end} + 13px)`
+                      : "calc(55% + 13px)",
+                }}
+                className="absolute inset-y-0 w-0.5 bg-ink-muted"
               />
             )}
             <li className="h-7">
               <div className="size-7 rounded-full bg-accent" />
             </li>
           </ul>
-          <Curve easing={easing} points={points} />
+          {marks ? (
+            <>
+              {/* 키프레임 자리: 공이 이 점들을 차례로 지난다 */}
+              <div aria-hidden="true" className="relative mt-2 h-3">
+                {marks.map((at) => (
+                  <span
+                    key={at}
+                    data-mark
+                    style={{ left: `calc((100% - 28px) * ${at} + 10px)` }}
+                    className="absolute top-0 size-2 rotate-45 bg-ink-muted"
+                  />
+                ))}
+              </div>
+              <p className="mt-1 text-center text-xs text-ink-muted">
+                ◆ = 키프레임 {marks.map((m) => `${m * 100}%`).join(" · ")}
+              </p>
+            </>
+          ) : (
+            <Curve easing={easing} points={points} />
+          )}
         </div>
       ) : shape === "drop" ? (
         // 공이 위에서 바닥(목표)으로 떨어진다 — 바운스는 바닥을 넘지 않고 튀어 오른다
@@ -879,7 +1376,7 @@ function Enter({ kind }: { kind: Kind }) {
       el.getAnimations().forEach((a) => a.cancel());
       const anim = el.animate(c.frames(val, i), {
         ...timingOf(kind, val),
-        delay: i * c.gap(val),
+        delay: c.delay?.(val, i) ?? i * c.gap(val),
         iterations: c.iterations ?? 1,
         fill: c.fill ?? "backwards",
       });
@@ -924,7 +1421,7 @@ function Enter({ kind }: { kind: Kind }) {
     <div>
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
         {c.controls.map((ctl) => (
-          <div key={ctl.key}>
+          <div key={ctl.key} className="max-w-full">
             <label
               htmlFor={`${id}-${ctl.key}`}
               className="block text-sm font-bold text-ink-muted"
@@ -939,14 +1436,14 @@ function Enter({ kind }: { kind: Kind }) {
                 const next = {
                   ...v,
                   [ctl.key]:
-                    ctl.key === "easing" || ctl.key === "bounce"
+                    ctl.key === "easing" || ctl.key === "bounce" || ctl.key === "mode"
                       ? raw
                       : Number(raw),
                 } as Values;
                 setV(next);
                 replay(next); // 고르는 즉시 한 번 재생
               }}
-              className="mt-1 h-10 rounded-xl border border-line bg-surface px-3 text-sm font-semibold"
+              className="mt-1 h-10 max-w-full rounded-xl border border-line bg-surface px-3 text-sm font-semibold"
             >
               {ctl.options.map((o) => (
                 <option key={o.value} value={String(o.value)}>
@@ -975,8 +1472,10 @@ function Enter({ kind }: { kind: Kind }) {
         <Stage
           kind={kind}
           values={describe(kind, v)}
-          easing={v.easing}
+          easing={timingOf(kind, v).easing}
           points={c.curve?.(v)}
+          marks={c.marks?.(v)}
+          panelLabel={kind === "slide-in" ? SLIDE_LABEL[v.mode as keyof typeof SLIDE_LABEL] : undefined}
           listRef={(el) => void (mine.current = el)}
         />
       </div>
@@ -1005,3 +1504,19 @@ export const Parallax = () => <Enter kind="parallax" />;
 export const ScrollDrivenAnimation = () => (
   <Enter kind="scroll-driven-animation" />
 );
+export const EaseInOut = () => <Enter kind="ease-in-out" />;
+export const Linear = () => <Enter kind="linear" />;
+export const CubicBezier = () => <Enter kind="cubic-bezier" />;
+export const StepEasing = () => <Enter kind="step-easing" />;
+export const StandardEasing = () => <Enter kind="standard-easing" />;
+export const Duration = () => <Enter kind="duration" />;
+export const Keyframes = () => <Enter kind="keyframes" />;
+export const Interpolation = () => <Enter kind="interpolation" />;
+export const AsymmetricTiming = () => <Enter kind="asymmetric-timing" />;
+export const Choreography = () => <Enter kind="choreography" />;
+export const ProductiveExpressiveMotion = () => (
+  <Enter kind="productive-expressive-motion" />
+);
+export const FadeThrough = () => <Enter kind="fade-through" />;
+export const ScaleIn = () => <Enter kind="scale-in" />;
+export const SlideIn = () => <Enter kind="slide-in" />;

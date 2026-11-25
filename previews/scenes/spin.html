@@ -1,0 +1,14 @@
+<!-- 스핀: 버튼 안 아이콘이 같은 빠르기(linear)로 계속 돈다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 170px; top: 120px; width: 300px; height: 160px; display: flex; align-items: center; justify-content: center; }
+  #b { display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 28px; border-radius: 16px; background: var(--accent); color: var(--accent-ink); font-size: 24px; font-weight: 800; }
+  #ic { position: relative; width: 32px; height: 32px; }
+  #ic i { position: absolute; inset: 0; border-radius: 50%; border: 5px solid currentColor; opacity: 0.3; }
+  #arc { position: absolute; inset: 0; border-radius: 50%; border: 5px solid transparent; border-top-color: currentColor; }
+</style>
+<div id="box" class="card" data-poster="1.0">
+  <span id="b"><span id="ic"><i></i><span id="arc"></span></span>저장 중…</span>
+</div>
+<script>
+  tl.fromTo("#arc", { rotation: 0 }, { rotation: 1440, duration: 4, ease: "none" }, 0);
+</script>

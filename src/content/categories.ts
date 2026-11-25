@@ -41,6 +41,10 @@ export const categories: Category[] = [
       { slug: "transition", nameKo: "화면 전환", nameEn: "Transitions" },
       // 시간이 아니라 스크롤 위치에 묶인 움직임(패럴랙스·스크롤 연동)
       { slug: "scroll", nameKo: "스크롤 효과", nameEn: "Scroll effects" },
+      // 효과의 모양이 아니라 시간·짜임·스타일을 정하는 개념(지속 시간·키프레임·안무 등)
+      { slug: "principles", nameKo: "모션 원칙·시간", nameEn: "Motion principles & timing" },
+      // 화면에 있는 요소가 상태를 알리거나 주의를 끄는 반복·반응 움직임(펄스·스핀·마이크로인터랙션)
+      { slug: "feedback-motion", nameKo: "피드백 움직임", nameEn: "Feedback motion" },
     ],
   },
   {

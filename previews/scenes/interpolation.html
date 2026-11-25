@@ -1,0 +1,26 @@
+<!-- 보간: 처음·끝 사이 값을 채운다. 위치는 매끄럽게, 글꼴(font-family)은 중간 값이 없어 50%에서 한 번에 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 40px; top: 40px; width: 560px; height: 320px; padding: 24px; }
+  .tag { position: absolute; left: 24px; font-size: 18px; font-weight: 800; }
+  .pill { position: absolute; left: 24px; padding: 8px 16px; border-radius: 12px; background: var(--plate); font-size: 30px; font-weight: 800; }
+  #bar { position: absolute; left: 24px; right: 24px; top: 286px; height: 8px; border-radius: 4px; background: var(--plate); }
+  #fill { width: 100%; height: 100%; border-radius: 4px; background: var(--accent); transform-origin: left; }
+</style>
+<div id="box" class="card" data-poster="1.4">
+  <p class="tag" style="top:22px">위치 — 사이 값을 매끄럽게</p>
+  <p id="a" class="pill" style="top:56px">Aa 가나</p>
+  <p class="tag" style="top:146px">글꼴 — 중간 값 없음, 50%에서 바뀜</p>
+  <p id="b" class="pill" style="top:180px; font-family: serif">Aa 가나</p>
+  <div id="bar"><div id="fill"></div></div>
+</div>
+<script>
+  tl.set("#fill", { scaleX: 0 }, 0);
+  tl.to("#a", { x: 300, duration: 2.4, ease: "none" }, 0.3);
+  tl.to("#fill", { scaleX: 1, duration: 2.4, ease: "none" }, 0.3);
+  tl.set("#b", { fontFamily: "monospace" }, 1.5);
+  tl.to(["#a", "#b", "#fill"], { opacity: 0, duration: 0.3 }, 3.3);
+  tl.set("#a", { x: 0 }, 3.65);
+  tl.set("#b", { fontFamily: "serif" }, 3.65);
+  tl.set("#fill", { scaleX: 0 }, 3.65);
+  tl.to(["#a", "#b", "#fill"], { opacity: 1, duration: 0.2 }, 3.7);
+</script>

@@ -87,20 +87,20 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await search.fill("없는말없는말");
   await expect(page.getByText("에 맞는 용어가 없어요")).toBeVisible();
   await page.getByRole("button", { name: "검색 지우기" }).click();
-  await expect(cards).toHaveCount(217);
+  await expect(cards).toHaveCount(238);
 });
 
 test("큰 분류로 거르기", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "분류" });
-  await nav.getByRole("link", { name: /^모션/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(17);
-  await expect(nav.getByRole("link", { name: /^모션/ })).toHaveAttribute(
+  await nav.getByRole("link", { name: /^모션\s*\d/ }).click();
+  await expect(page.locator("a[data-term]")).toHaveCount(38);
+  await expect(nav.getByRole("link", { name: /^모션\s*\d/ })).toHaveAttribute(
     "aria-current",
     "true",
   );
   await nav.getByRole("link", { name: /^전체/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(217);
+  await expect(page.locator("a[data-term]")).toHaveCount(238);
 });
 
 test("키보드만으로 열고 조작 UI를 쓴다", async ({ page }) => {
@@ -594,7 +594,7 @@ test("미트볼 메뉴: 케밥과 같은 메뉴 버튼 동작이고 서로 연�
 test("모든 항목에 이름만 있는 헷갈리는 용어가 없다", async ({ request }) => {
   const txt = await (await request.get("/llms.txt")).text();
   const slugs = [...txt.matchAll(/\/md\/([a-z-]+)\.md/g)].map((m) => m[1]);
-  expect(slugs.length).toBe(217);
+  expect(slugs.length).toBe(238);
 });
 
 test("슬라이더·스테퍼: 키보드로 값을 바꾸고 끝값에서 멈춘다", async ({
@@ -1955,10 +1955,10 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(nav(page).getByRole("link", { name: /^UX 원리/ })).toHaveAttribute("aria-current", "true");
 
     await page.goto("/?c=nope&s=input");
-    await expect(cards(page)).toHaveCount(217);
+    await expect(cards(page)).toHaveCount(238);
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
     await page.goto("/?c=motion&s=input"); // 다른 큰 분류의 작은 분류는 무시하고 큰 분류만
-    await expect(cards(page)).toHaveCount(17);
+    await expect(cards(page)).toHaveCount(38);
   });
 
   test("상세 창을 열고 닫아도 거르기와 검색어가 남고 카드로 초점이 돌아온다", async ({ page }) => {
@@ -1981,8 +1981,8 @@ test.describe("분류 탐색기 (T-06)", () => {
     await page.getByRole("searchbox", { name: "용어 검색" }).fill("토글");
     await expect(page).toHaveURL("/?q=%ED%86%A0%EA%B8%80");
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveText("전체 5");
-    await expect(nav(page).getByRole("link", { name: /^모션/ })).toHaveText("모션 0");
-    await nav(page).getByRole("link", { name: /^모션/ }).click();
+    await expect(nav(page).getByRole("link", { name: /^모션\s*\d/ })).toHaveText("모션 0");
+    await nav(page).getByRole("link", { name: /^모션\s*\d/ }).click();
     await expect(page).toHaveURL("/?c=motion&q=%ED%86%A0%EA%B8%80");
     await expect(page.getByText("모션에서 ‘토글’에 맞는 용어가 없어요")).toBeVisible();
     await expect(page.getByText("다른 분류에서 5개를 찾았어요.")).toBeVisible();
@@ -3427,4 +3427,424 @@ test("390 폭: 구역·배치 조작 UI를 펼쳐도 가로로 넘치지 않는�
   await tryIt(page).getByRole("checkbox", { name: "다른 점만 보기" }).check();
   await inside();
   expect(await overflow()).toBeLessThanOrEqual(0);
+});
+
+// T-09 묶음 1: 이징·모션 원칙 11개
+const mp = (slug: string) => `/motion/${slug}`;
+// 무대 안 요소들의 마지막 애니메이션 정보
+const stageAnims = (page: Page) =>
+  page
+    .locator("[data-stage] li")
+    .evaluateAll((lis) =>
+      lis.map((li) => {
+        const a = li.getAnimations().at(-1);
+        const t = a?.effect?.getTiming();
+        const k = (a?.effect as KeyframeEffect | undefined)?.getKeyframes() ?? [];
+        return { duration: t?.duration, delay: t?.delay, easing: t?.easing, fill: t?.fill, offsets: k.map((f) => +(f.computedOffset ?? 0).toFixed(3)), frames: k };
+      }),
+    );
+
+test("모션으로 거르면 38개, 새 작은 분류 '모션 원칙·시간'과 이징 묶음에 새 항목이 들어간다", async ({ page }) => {
+  await page.goto("/?c=motion");
+  await expect(page.locator("a[data-term]")).toHaveCount(38);
+  await expectGroup(page, "duration", "모션 원칙·시간");
+  await expectGroup(page, "choreography", "모션 원칙·시간");
+  await expectGroup(page, "linear", "이징");
+  await expectGroup(page, "step-easing", "이징");
+  // 분류 탐색기(내비게이터)에 새 작은 분류가 개수와 함께 나타난다
+  const sub = page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: /^모션 원칙·시간\s*7$/ });
+  await sub.click();
+  await expect(page).toHaveURL("/?c=motion&s=principles");
+  await expect(page.locator("a[data-term]")).toHaveCount(7);
+});
+
+test.describe("T-09 묶음 1 놀이터: 고른 값이 실제 애니메이션에 반영된다", () => {
+  test("이즈 인 아웃·리니어: 키워드 곡선 그대로 재생된다", async ({ page }) => {
+    await page.goto(mp("ease-in-out"));
+    expect((await stageAnims(page))[0].easing).toBe("ease-in-out");
+    await page.goto(mp("linear"));
+    expect((await stageAnims(page))[0].easing).toBe("linear");
+    await page.getByRole("combobox", { name: "속도" }).selectOption("600");
+    expect((await stageAnims(page))[0].duration).toBe(600);
+  });
+
+  test("큐빅 베지어: 고른 숫자 네 개가 그대로 쓰이고 조절점 두 개가 그려진다", async ({ page }) => {
+    await page.goto(mp("cubic-bezier"));
+    await page.getByRole("combobox", { name: "곡선" }).selectOption("cubic-bezier(0, 1.1, 0.8, 4)");
+    expect((await stageAnims(page))[0].easing).toBe("cubic-bezier(0, 1.1, 0.8, 4)");
+    await expect(page.locator("[data-stage] svg circle")).toHaveCount(2);
+    await expect(page.locator("[data-stage]")).toContainText("조절점");
+  });
+
+  test("스텝 이징: 칸 수·건너뛰는 때를 고르면 steps()로 재생되고 계단이 그려진다", async ({ page }) => {
+    await page.goto(mp("step-easing"));
+    await page.getByRole("combobox", { name: "계단" }).selectOption("steps(12, end)");
+    expect((await stageAnims(page))[0].easing).toMatch(/^steps\(12/);
+    await page.getByRole("combobox", { name: "계단" }).selectOption("steps(4, jump-start)");
+    expect((await stageAnims(page))[0].easing).toBe("steps(4, jump-start)");
+    await expect(page.locator("[data-stage] svg polyline")).toHaveCount(1);
+  });
+
+  test("표준 이징: 체계를 고르면 그 체계 원문 값으로 재생된다", async ({ page }) => {
+    await page.goto(mp("standard-easing"));
+    expect((await stageAnims(page))[0].easing).toBe("cubic-bezier(0.4, 0, 0.2, 1)");
+    await page.getByRole("combobox", { name: "표준 이징" }).selectOption("cubic-bezier(0.2, 0, 0, 1)");
+    expect((await stageAnims(page))[0].easing).toBe("cubic-bezier(0.2, 0, 0, 1)");
+  });
+
+  test("지속 시간: 고른 ms로 재생되고 곡선은 ease-out 그대로", async ({ page }) => {
+    await page.goto(mp("duration"));
+    await page.getByRole("combobox", { name: "지속 시간" }).selectOption("1000");
+    expect(await stageAnims(page)).toMatchObject([{ duration: 1000, easing: "ease-out" }]);
+  });
+
+  test("키프레임: 개수를 고르면 그만큼의 키프레임·표시(◆)가 생긴다", async ({ page }) => {
+    await page.goto(mp("keyframes"));
+    await page.getByRole("combobox", { name: "키프레임" }).selectOption("5");
+    expect((await stageAnims(page))[0].offsets).toEqual([0, 0.25, 0.5, 0.75, 1]);
+    await expect(page.locator("[data-stage] [data-mark]")).toHaveCount(5);
+    await page.getByRole("combobox", { name: "키프레임" }).selectOption("2");
+    expect((await stageAnims(page))[0].offsets).toEqual([0, 1]);
+  });
+
+  test("보간: 고른 속성만 바뀌고, 끝나면 진행 100%, 진행 글은 화면 낭독기에서 숨긴다", async ({ page }) => {
+    await page.goto(mp("interpolation"));
+    await page.getByRole("combobox", { name: "속도" }).selectOption("150");
+    const [font] = await stageAnims(page);
+    expect(font.frames.map((f) => f.fontFamily)).toEqual(["serif", "monospace"]);
+    await page.getByRole("combobox", { name: "바뀌는 속성" }).selectOption("opacity");
+    expect((await stageAnims(page))[0].frames.map((f) => f.opacity)).toEqual(["0.15", "1"]);
+    const text = page.locator("[data-stage] [data-text]");
+    await expect(text).toHaveText("진행 100%");
+    await expect(text).toHaveAttribute("aria-hidden", "true");
+  });
+
+  test("비대칭 타이밍: 들어올 때·나갈 때를 따로 고르면 한 애니메이션 안의 구간 길이가 바뀐다", async ({ page }) => {
+    await page.goto(mp("asymmetric-timing"));
+    await page.getByRole("combobox", { name: "들어올 때" }).selectOption("100");
+    await page.getByRole("combobox", { name: "나갈 때" }).selectOption("500");
+    const [a] = await stageAnims(page);
+    expect(a.duration).toBe(1300); // 100 + 머묾 700 + 500
+    expect(a.offsets).toEqual([0, +(100 / 1300).toFixed(3), +(800 / 1300).toFixed(3), 1]);
+    expect(a.frames.map((f) => f.easing)).toEqual(["ease-out", "linear", "ease-in", "linear"]);
+    await expect(page.locator("[data-stage]")).toContainText("들어올 때 100ms · 나갈 때 500ms");
+  });
+
+  test("모션 안무: 순서를 고르면 요소마다 단계 × 간격(+표 줄 20ms)만큼 늦게 들어온다", async ({ page }) => {
+    await page.goto(mp("choreography"));
+    const delays = async () => (await stageAnims(page)).map((m) => m.delay);
+    expect(await delays()).toEqual([0, 150, 300, 320, 340, 450]);
+    await page.getByRole("combobox", { name: "순서" }).selectOption("together");
+    expect(await delays()).toEqual([0, 0, 0, 0, 0, 0]);
+    await page.getByRole("combobox", { name: "순서" }).selectOption("reverse");
+    await page.getByRole("combobox", { name: "단계 간격" }).selectOption("60");
+    expect(await delays()).toEqual([180, 120, 60, 80, 100, 0]);
+  });
+
+  test("생산적·표현적 모션: 스타일을 고르면 카본 곡선과 시간이 함께 바뀐다", async ({ page }) => {
+    await page.goto(mp("productive-expressive-motion"));
+    expect(await stageAnims(page)).toMatchObject([{ duration: 240, easing: "cubic-bezier(0.2, 0, 0.38, 0.9)" }]);
+    await page.getByRole("combobox", { name: "모션 스타일" }).selectOption("expressive");
+    expect(await stageAnims(page)).toMatchObject([{ duration: 400, easing: "cubic-bezier(0.4, 0.14, 0.3, 1)" }]);
+  });
+
+  test("움직임 줄이기 설정: 새 놀이터도 자동 재생하지 않고, 누르면 보여 준다", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(mp("choreography"));
+    expect((await stageAnims(page)).every((m) => m.duration === undefined)).toBe(true);
+    await page.getByRole("button", { name: "다시 재생" }).click();
+    expect((await stageAnims(page))[0].duration).toBe(300);
+  });
+});
+
+test("T-09 묶음 1: 새 연결이 양쪽 상세에 보인다", async ({ page }) => {
+  await page.goto(mp("ease-in-out"));
+  await related(page, "이즈 인");
+  await page.goto(mp("ease-in"));
+  await related(page, "이즈 인 아웃");
+  await page.goto(mp("stagger"));
+  await related(page, "모션 안무(시퀀싱)");
+  await page.goto("/ux-principles/doherty-threshold");
+  await related(page, "지속 시간");
+  await page.goto(mp("keyframes"));
+  await related(page, "보간");
+});
+
+test("390 폭: 이징·모션 원칙 놀이터는 가장 긴 선택지를 골라도 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  for (const slug of ["ease-in-out", "linear", "cubic-bezier", "step-easing", "standard-easing", "duration", "keyframes", "interpolation", "asymmetric-timing", "choreography", "productive-expressive-motion"]) {
+    await page.goto(mp(slug));
+    expect(await overflow(), slug).toBeLessThanOrEqual(0);
+  }
+  await page.goto(mp("choreography"));
+  await page.getByRole("combobox", { name: "순서" }).selectOption("carbon");
+  await page.goto(mp("cubic-bezier"));
+  await page.getByRole("combobox", { name: "곡선" }).selectOption("cubic-bezier(0.1, -0.6, 0.2, 0)");
+  expect(await overflow()).toBeLessThanOrEqual(0);
+});
+
+// T-09 묶음 2: 전환·등장·피드백·접근성 11개
+test("새 작은 분류 '피드백 움직임'이 탐색기에 개수와 함께 나타나고, 새 항목이 제 묶음에 들어간다", async ({ page }) => {
+  await page.goto("/?c=motion");
+  await expectGroup(page, "fade-through", "화면 전환");
+  await expectGroup(page, "view-transition", "화면 전환");
+  await expectGroup(page, "scale-in", "등장·퇴장");
+  await expectGroup(page, "slide-in", "등장·퇴장");
+  await expectGroup(page, "reduced-motion", "모션 원칙·시간");
+  await expectGroup(page, "pulse", "피드백 움직임");
+  const sub = page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: /^피드백 움직임\s*3$/ });
+  await sub.click();
+  await expect(page).toHaveURL("/?c=motion&s=feedback-motion");
+  await expect(page.locator("a[data-term]")).toHaveCount(3);
+});
+
+test.describe("T-09 묶음 2 놀이터", () => {
+  test("페이드 스루: 처음엔 이전 화면이 다 사라진 뒤 새 화면이 92%에서 커지고, '동시에'를 고르면 크로스페이드가 된다", async ({ page }) => {
+    await page.goto(mp("fade-through"));
+    const [old, next] = await stageAnims(page);
+    expect([old.delay, next.delay]).toEqual([0, 600]);
+    expect(next.frames[0]).toMatchObject({ opacity: "0", transform: "scale(0.92)" });
+    await page.getByRole("combobox", { name: "새 화면 시작" }).selectOption("0");
+    expect((await stageAnims(page)).map((a) => a.delay)).toEqual([0, 0]);
+  });
+
+  test("스케일 인·아웃: 고른 시작 크기로 커지고, 나가기는 100%→95%로 사라진 채 남는다", async ({ page }) => {
+    await page.goto(mp("scale-in"));
+    expect((await stageAnims(page))[0].frames[0]).toMatchObject({ opacity: "0", transform: "scale(0.95)" });
+    await page.getByRole("combobox", { name: "시작 크기" }).selectOption("in-0.8");
+    expect((await stageAnims(page))[0].frames[0].transform).toBe("scale(0.8)");
+    await page.getByRole("combobox", { name: "시작 크기" }).selectOption("out-0.95");
+    const [a] = await stageAnims(page);
+    expect(a.frames.map((f) => f.opacity)).toEqual(["1", "0"]);
+    expect(a.fill).toBe("both");
+  });
+
+  test("슬라이드 인: 고른 방향의 바깥에서 들어온다", async ({ page }) => {
+    await page.goto(mp("slide-in"));
+    expect((await stageAnims(page))[0].frames[0].transform).toBe("translateX(-110%)");
+    await expect(page.locator("[data-panel-label]")).toHaveText("왼쪽 패널");
+    await page.getByRole("combobox", { name: "들어오는 방향" }).selectOption("right");
+    expect((await stageAnims(page))[0].frames[0].transform).toBe("translateX(110%)");
+    await expect(page.locator("[data-panel-label]")).toHaveText("오른쪽 패널");
+    await page.getByRole("combobox", { name: "들어오는 방향" }).selectOption("bottom");
+    expect((await stageAnims(page))[0].frames[0].transform).toBe("translateY(110%)");
+    await expect(page.locator("[data-panel-label]")).toHaveText("하단 패널");
+  });
+
+  test("뷰 전환: 지원하면 document.startViewTransition으로 바꾸고 항목마다 이름을 준다", async ({ page }) => {
+    await page.addInitScript(() => {
+      const orig = Document.prototype.startViewTransition;
+      (window as unknown as { vtCalls: number }).vtCalls = 0;
+      Document.prototype.startViewTransition = function (this: Document, ...args: Parameters<typeof orig>) {
+        (window as unknown as { vtCalls: number }).vtCalls++;
+        return orig.apply(this, args);
+      } as typeof orig;
+    });
+    await page.goto(mp("view-transition"));
+    await expect(page.locator("[data-support]")).toContainText("지원해요");
+    await page.getByRole("button", { name: "격자" }).click();
+    await expect(page.locator("[data-stage] ul")).toHaveAttribute("data-layout", "grid");
+    await expect(page.getByRole("button", { name: "격자" })).toHaveAttribute("aria-pressed", "true");
+    expect(await page.evaluate(() => (window as unknown as { vtCalls: number }).vtCalls)).toBe(1);
+    const names = await page.locator("[data-stage] li").evaluateAll((lis) => lis.map((li) => getComputedStyle(li).viewTransitionName));
+    expect(new Set(names).size).toBe(3);
+    // 전환 시간은 이 체험의 이름에만 — 페이지 전체(*)·root에는 걸지 않는다
+    const css = await page.locator("[data-stage]").locator("xpath=..").locator("style").textContent();
+    expect(css).not.toContain("(*)");
+    expect(css).not.toContain("root");
+    expect(await page.locator("[data-stage] ul").evaluate((ul) => getComputedStyle(ul).viewTransitionName)).not.toBe("none");
+    await page.getByRole("combobox", { name: "옮겨 갈 요소" }).selectOption("plain");
+    expect(await page.locator("[data-stage] li").first().evaluate((li) => getComputedStyle(li).viewTransitionName)).toBe("none");
+  });
+
+  test("뷰 전환: 지원하지 않는 브라우저에서는 그렇다고 밝히고 즉시 바뀐다", async ({ page }) => {
+    await page.addInitScript(() => {
+      delete (Document.prototype as Partial<Document>).startViewTransition;
+    });
+    await page.goto(mp("view-transition"));
+    await expect(page.locator("[data-support]")).toContainText("즉시 바뀝니다");
+    await page.getByRole("button", { name: "격자" }).click();
+    await expect(page.locator("[data-stage] ul")).toHaveAttribute("data-layout", "grid");
+  });
+
+  test("모핑: 메뉴 버튼이 X로 바뀌며(aria-expanded) 고른 시간만큼 이어지고, 즉시 교체를 고르면 전환이 없다", async ({ page }) => {
+    await page.goto(mp("morph"));
+    const menu = page.getByRole("button", { name: "메뉴" });
+    await menu.click();
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    const bar = page.locator("[data-bar]").first();
+    expect(await bar.evaluate((el) => getComputedStyle(el).transitionDuration)).toContain("0.3s");
+    await page.getByRole("combobox", { name: "바꾸는 방식" }).selectOption("swap");
+    expect(await bar.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe("none");
+    const follow = page.getByRole("button", { name: "팔로우" });
+    await follow.click();
+    await expect(page.getByRole("button", { name: "팔로잉" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("모션 경로: 고른 길(offset-path)을 따라 offset-distance 0%→100%로, 이징은 따로 바뀐다", async ({ page }) => {
+    await page.goto(mp("motion-path"));
+    const ball = page.locator("[data-ball]");
+    const anim = () =>
+      ball.evaluate((el) => {
+        const a = el.getAnimations().at(-1)!;
+        return { easing: a.effect?.getTiming().easing, frames: (a.effect as KeyframeEffect).getKeyframes().map((f) => f.offsetDistance), path: getComputedStyle(el).offsetPath };
+      });
+    expect(await anim()).toMatchObject({ easing: "ease-in-out", frames: ["0%", "100%"] });
+    await page.getByRole("combobox", { name: "경로" }).selectOption("line");
+    expect((await anim()).path).toContain("L 226 14");
+    await page.getByRole("combobox", { name: "이징" }).selectOption("linear");
+    expect((await anim()).easing).toBe("linear");
+  });
+
+  const loopAnims = (page: Page, sel: string) =>
+    page.locator(sel).evaluateAll((els) => els.flatMap((el) => el.getAnimations()).map((a) => ({ state: a.playState, iterations: a.effect?.getTiming().iterations, easing: a.effect?.getTiming().easing, duration: a.effect?.getTiming().duration })));
+
+  test("펄스·스핀: 저절로 계속 움직이고 '멈춤'으로 멈추며, 고른 값이 반영된다", async ({ page }) => {
+    await page.goto(mp("pulse"));
+    expect(await loopAnims(page, "[data-pulse]")).toMatchObject([{ state: "running", iterations: Infinity, duration: 2000 }]);
+    await page.getByRole("button", { name: "멈춤" }).click();
+    expect((await loopAnims(page, "[data-pulse]"))[0].state).toBe("paused");
+    await page.getByRole("combobox", { name: "모양" }).selectOption("ping");
+    expect(await loopAnims(page, "[data-pulse]")).toMatchObject([{ state: "running", easing: "cubic-bezier(0, 0, 0.2, 1)" }]);
+
+    await page.goto(mp("spin"));
+    expect(await loopAnims(page, "[data-stage] svg")).toMatchObject([{ state: "running", iterations: Infinity, easing: "linear", duration: 1000 }]);
+    await page.getByRole("combobox", { name: "곡선" }).selectOption("ease-in-out");
+    expect((await loopAnims(page, "[data-stage] svg"))[0].easing).toBe("ease-in-out");
+    await page.getByRole("button", { name: "멈춤" }).click();
+    expect((await loopAnims(page, "[data-stage] svg"))[0].state).toBe("paused");
+  });
+
+  test("펄스·스핀: 움직임 줄이기 설정이면 저절로 움직이지 않고, '움직이기'를 누르면 움직인다", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const [slug, sel] of [["pulse", "[data-pulse]"], ["spin", "[data-stage] svg"]]) {
+      await page.goto(mp(slug));
+      await expect(page.getByText("저절로 움직이지 않아요")).toBeVisible();
+      expect(await loopAnims(page, sel)).toEqual([]);
+      await page.getByRole("button", { name: "움직이기" }).click();
+      expect((await loopAnims(page, sel))[0].state).toBe("running");
+    }
+  });
+
+  test("마이크로인터랙션: 누르면 상태가 바뀌고(aria-pressed·aria-checked) 고른 반응 시간으로 피드백한다", async ({ page }) => {
+    await page.goto(mp("microinteraction"));
+    const like = page.getByRole("button", { name: "좋아요" });
+    await page.getByRole("combobox", { name: "반응 시간" }).selectOption("1000");
+    await like.click();
+    await expect(like).toHaveAttribute("aria-pressed", "true");
+    await expect(like).toContainText("13");
+    expect(await like.locator("svg").evaluate((el) => el.getAnimations()[0]?.effect?.getTiming().duration)).toBe(1000);
+    const sw = page.getByRole("switch", { name: "알림 받기" });
+    await sw.click();
+    await expect(sw).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByText("트리거: 스위치 누름")).toBeVisible();
+  });
+
+  test("움직임 줄이기: 기기 설정은 읽기만 하고, 체험 안 스위치로 줄이면 카드는 투명도만·띠는 멈춘다", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(mp("reduced-motion"));
+    await expect(page.locator("[data-os]")).toContainText("꺼짐");
+    const sw = page.getByRole("switch", { name: "이 체험 안에서 움직임 줄이기" });
+    await expect(sw).toHaveAttribute("aria-checked", "false");
+    expect(await loopAnims(page, "[data-strip]")).toMatchObject([{ state: "running", iterations: Infinity }]);
+    await page.getByRole("button", { name: "멈춤" }).click();
+    expect(await loopAnims(page, "[data-strip]")).toEqual([]);
+    await sw.click();
+    await expect(sw).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("button", { name: "다시 재생" }).click();
+    const card = await page.locator("[data-card]").evaluate((el) => {
+      const a = el.getAnimations()[0];
+      return { duration: a.effect?.getTiming().duration, frames: (a.effect as KeyframeEffect).getKeyframes().map((f) => f.transform ?? null) };
+    });
+    expect(card).toEqual({ duration: 200, frames: [null, null] });
+    await expect(page.locator("[data-os]")).toContainText("꺼짐");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(mp("reduced-motion"));
+    await expect(page.locator("[data-os]")).toContainText("켜짐");
+    await expect(page.getByRole("switch", { name: "이 체험 안에서 움직임 줄이기" })).toHaveAttribute("aria-checked", "true");
+    expect(await loopAnims(page, "[data-strip]")).toEqual([]);
+  });
+});
+
+test("T-09 묶음 2: 새 연결이 양쪽 상세에 보인다", async ({ page }) => {
+  const pairs: [string, string][] = [
+    [mp("fade-through"), "크로스페이드"],
+    [mp("crossfade"), "페이드 스루(최상위 전환)"],
+    [mp("shared-element-transition"), "뷰 전환"],
+    ["/components/toggle", "모핑"],
+    ["/components/toggle", "마이크로인터랙션"],
+    ["/components/modal", "스케일 인·아웃(확대 등장)"],
+    ["/components/skeleton", "펄스"],
+    ["/components/spinner", "스핀(회전)"],
+    ["/components/carousel", "움직임 줄이기"],
+    [mp("reduced-motion"), "패럴랙스"],
+  ];
+  for (const [path, name] of pairs) {
+    await page.goto(path);
+    await related(page, name);
+  }
+});
+
+test("390 폭: 전환·등장·피드백·접근성 놀이터는 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  for (const slug of ["fade-through", "view-transition", "morph", "motion-path", "scale-in", "slide-in", "pulse", "spin", "microinteraction", "reduced-motion"]) {
+    await page.goto(mp(slug));
+    expect(await overflow(), slug).toBeLessThanOrEqual(0);
+  }
+  await page.goto(mp("scale-in"));
+  await page.getByRole("combobox", { name: "시작 크기" }).selectOption("in-0");
+  expect(await overflow()).toBeLessThanOrEqual(0);
+});
+
+
+test("T-09 묶음 1 검증 반영: 키프레임 2개면 처음·끝 모두 바닥, 넘치는 곡선도 공이 길 안에 머문다", async ({ page }) => {
+  await page.goto(mp("keyframes"));
+  await page.getByRole("combobox", { name: "키프레임" }).selectOption("2");
+  expect((await stageAnims(page))[0].frames.map((f) => String(f.transform).trim().endsWith("0px)"))).toEqual([true, true]);
+  await page.getByRole("combobox", { name: "키프레임" }).selectOption("3");
+  expect((await stageAnims(page))[0].frames.map((f) => String(f.transform).includes("-14px"))).toEqual([false, true, false]);
+
+  await page.goto(mp("cubic-bezier"));
+  // 재생 중 여러 시점에서 공이 길(ul) 안에 있는지 잰다
+  for (const curve of ["cubic-bezier(0, 1.1, 0.8, 4)", "cubic-bezier(0.1, -0.6, 0.2, 0)"]) {
+    await page.getByRole("combobox", { name: "곡선" }).selectOption(curve);
+    const outside = await page.locator("[data-stage] ul").evaluate((ul) => {
+      const li = ul.querySelector("li")!;
+      const a = li.getAnimations()[0];
+      const track = ul.getBoundingClientRect();
+      let worst = 0;
+      for (let i = 0; i <= 50; i++) {
+        a.currentTime = (Number(a.effect!.getTiming().duration) * i) / 50;
+        const ball = li.firstElementChild!.getBoundingClientRect();
+        worst = Math.max(worst, track.left - ball.left, ball.right - track.right);
+      }
+      return worst;
+    });
+    expect(outside, curve).toBeLessThanOrEqual(1);
+  }
+});
+
+test("390 폭: 길 무대 놀이터는 재생 중에도 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const cases: [string, string, string][] = [
+    ["cubic-bezier", "곡선", "cubic-bezier(0, 1.1, 0.8, 4)"],
+    ["cubic-bezier", "곡선", "cubic-bezier(0.1, -0.6, 0.2, 0)"],
+    ["spring", "튕김 정도", "strong"],
+    ["ease-in-out", "속도", "1200"],
+    ["keyframes", "키프레임", "5"],
+    ["standard-easing", "속도", "1200"],
+  ];
+  for (const [slug, label, pick] of cases) {
+    await page.goto(mp(slug));
+    await page.getByRole("combobox", { name: label }).selectOption(pick); // 고르면 바로 재생된다
+    let worst = -Infinity;
+    for (let i = 0; i < 12; i++) {
+      worst = Math.max(worst, await page.evaluate(() => document.documentElement.scrollWidth - innerWidth));
+      await page.waitForTimeout(80);
+    }
+    expect(worst, slug).toBeLessThanOrEqual(0);
+  }
 });

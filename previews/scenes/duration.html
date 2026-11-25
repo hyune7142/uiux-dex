@@ -1,0 +1,23 @@
+<!-- 지속 시간: 같은 거리·같은 곡선(ease-out)에서 시간만 다르게 — 150ms·300ms·1000ms. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 40px; top: 40px; width: 560px; height: 320px; padding: 24px; }
+  .lane { position: absolute; left: 24px; right: 24px; height: 56px; border-radius: 28px; background: var(--plate); }
+  .ball { position: absolute; left: 6px; top: 6px; width: 44px; height: 44px; border-radius: 50%; }
+  .tag { position: absolute; left: 24px; font-size: 18px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="0.6">
+  <p class="tag" style="top:24px">150ms</p>
+  <div class="lane" style="top:56px"><div id="a" class="ball" style="background:var(--accent)"></div></div>
+  <p class="tag" style="top:124px">300ms</p>
+  <div class="lane" style="top:156px"><div id="b" class="ball" style="background:var(--accent)"></div></div>
+  <p class="tag" style="top:224px">1000ms</p>
+  <div class="lane" style="top:256px"><div id="c" class="ball" style="background:var(--accent)"></div></div>
+</div>
+<script>
+  tl.to("#a", { x: 456, duration: 0.15, ease: "power2.out" }, 0.3);
+  tl.to("#b", { x: 456, duration: 0.3, ease: "power2.out" }, 0.3);
+  tl.to("#c", { x: 456, duration: 1.0, ease: "power2.out" }, 0.3);
+  tl.to(["#a", "#b", "#c"], { opacity: 0, duration: 0.3 }, 3.3);
+  tl.set(["#a", "#b", "#c"], { x: 0 }, 3.65);
+  tl.to(["#a", "#b", "#c"], { opacity: 1, duration: 0.2 }, 3.7);
+</script>

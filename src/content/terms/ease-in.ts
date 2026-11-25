@@ -6,17 +6,19 @@ const term: Term = {
   nameEn: "Ease in",
   category: "motion",
   subcategory: "easing",
-  aliases: ["이즈인", "ease in", "ease-in", "easeIn", "가속 곡선", "accelerate", "천천히 시작", "점점 빨라지는 움직임", "cubic-bezier(0.42, 0, 1, 1)"],
+  aliases: ["이즈인", "ease in", "ease-in", "easeIn", "가속 곡선", "accelerate", "천천히 시작", "점점 빨라지는 움직임", "cubic-bezier(0.42, 0, 1, 1)", "exit easing"],
   tagline: "천천히 출발해 점점 빨라지며 끝나는 속도 곡선",
   summary:
     "움직임이 천천히 출발해 점점 빨라지다가 가장 빠른 순간에 끝나는 속도 곡선(이징). CSS 키워드 ease-in은 cubic-bezier(0.42, 0, 1, 1)이다. 이름의 '인(in)'은 '들어온다'가 아니라 '시작 부분(in)을 부드럽게'라는 뜻이라, 등장보다 화면 밖으로 나가는 퇴장에 어울린다.",
   usage: [
     "화면 밖으로 나가며 사라지는 퇴장 — 지운 카드가 빠져나갈 때, 닫히는 패널.",
     "들어오는 요소에 쓰면 처음이 굼뜨게 느껴진다. 등장·누름 반응은 이즈 아웃.",
-    "양 끝을 모두 부드럽게 하는 ease-in-out은 화면 안에서 자리를 옮길 때 쓴다(이 사전에는 따로 항목이 없다).",
+    "카본은 화면에서 요소를 없앨 때(모달·토스트 닫기) exit easing을 쓴다 — 나가며 빨라져 떠남이 영구적임을 암시한다. 생산적 cubic-bezier(0.2, 0, 1, 0.9), 표현적 cubic-bezier(0.4, 0.14, 1, 1).",
+    "양 끝을 모두 부드럽게 하려면 이즈 인 아웃(ease-in-out).",
   ],
   confusables: [
     { slug: "ease-out", diff: "이즈 아웃은 빠르게 출발해 천천히 멈춘다(등장용). 이즈 인은 천천히 출발해 빠르게 끝난다(퇴장용)." },
+    { slug: "ease-in-out", diff: "이즈 인 아웃은 끝에서 다시 느려져 부드럽게 멈춘다. 이즈 인은 빨라진 채 툭 끝난다." },
     { slug: "fade-in", diff: "페이드 인은 '무엇이' 움직이나(투명도로 나타나기)를 말하는 효과 이름이고, 이즈 인은 '어떤 속도로'를 말하는 곡선이다. 이름에 '인'이 같이 들어 헷갈린다." },
     { slug: "fade-out", diff: "페이드 아웃은 사라지는 효과 이름이고, 이즈 인은 그때 흔히 쓰는 속도 곡선(점점 빨라지며 빠짐)이다." },
   ],
@@ -43,6 +45,7 @@ const term: Term = {
     { title: "MDN — <easing-function>", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/easing-function" },
     { title: "W3C — CSS Easing Functions Level 1", url: "https://www.w3.org/TR/css-easing-1/" },
     { title: "Nielsen Norman Group — Executing UX Animations: Duration and Motion Characteristics", url: "https://www.nngroup.com/articles/animation-duration/" },
+    { title: "Carbon Design System — Motion overview (easing)", url: "https://carbondesignsystem.com/building-blocks/foundations/motion/overview/" },
     { title: "Material Design 3 — Easing and duration", url: "https://m3.material.io/styles/motion/easing-and-duration/applying-easing-and-duration" },
   ],
 };

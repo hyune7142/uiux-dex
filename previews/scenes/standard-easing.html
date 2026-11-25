@@ -1,0 +1,29 @@
+<!-- 표준 이징: 체계마다 값이 다르다 — 머티리얼 2 standard와 카본 standard(생산적)를 같은 시간·거리로. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 40px; top: 40px; width: 560px; height: 320px; padding: 24px; }
+  .lane { position: absolute; left: 24px; right: 24px; height: 56px; border-radius: 28px; background: var(--plate); }
+  .ball { position: absolute; left: 6px; top: 6px; width: 44px; height: 44px; border-radius: 50%; }
+  .tag { position: absolute; left: 24px; font-size: 18px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="0.9">
+  <p class="tag" style="top:18px">머티리얼 2 standard (0.4, 0, 0.2, 1)</p>
+  <div class="lane" style="top:50px"><div id="a" class="ball" style="background:var(--accent)"></div></div>
+  <p class="tag" style="top:118px">카본 standard 생산적 (0.2, 0, 0.38, 0.9)</p>
+  <div class="lane" style="top:150px"><div id="c" class="ball" style="background:var(--accent)"></div></div>
+  <p class="tag muted" style="top:218px">비교: CSS ease-out (0, 0, 0.58, 1)</p>
+  <div class="lane" style="top:250px"><div id="b" class="ball" style="background:var(--ink-muted)"></div></div>
+</div>
+<script>
+  // cubic-bezier(x1, y1, x2, y2)를 GSAP 이징 함수로(가로 x로 시간 위치를 찾아 세로 y를 돌려준다)
+  const bez = (x1, y1, x2, y2) => (t) => {
+    let lo = 0, hi = 1, u = t;
+    for (let i = 0; i < 30; i++) { u = (lo + hi) / 2; const x = 3 * (1 - u) ** 2 * u * x1 + 3 * (1 - u) * u * u * x2 + u ** 3; if (x < t) lo = u; else hi = u; }
+    return 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u * u * y2 + u ** 3;
+  };
+  tl.to("#a", { x: 456, duration: 1.6, ease: bez(0.4, 0, 0.2, 1) }, 0.3);
+  tl.to("#c", { x: 456, duration: 1.6, ease: bez(0.2, 0, 0.38, 0.9) }, 0.3);
+  tl.to("#b", { x: 456, duration: 1.6, ease: bez(0, 0, 0.58, 1) }, 0.3);
+  tl.to(["#a", "#b", "#c"], { opacity: 0, duration: 0.3 }, 3.3);
+  tl.set(["#a", "#b", "#c"], { x: 0 }, 3.65);
+  tl.to(["#a", "#b", "#c"], { opacity: 1, duration: 0.2 }, 3.7);
+</script>

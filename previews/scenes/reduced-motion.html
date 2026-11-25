@@ -1,0 +1,18 @@
+<!-- 움직임 줄이기: 같은 카드 등장이 보통일 때는 옆에서 커지며 들어오고, 줄이기면 제자리에서 투명도만 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 40px; width: 520px; height: 320px; }
+  .col { position: absolute; top: 24px; width: 230px; height: 272px; border-radius: 14px; background: var(--plate); overflow: hidden; padding: 16px; }
+  .h { font-size: 18px; font-weight: 800; }
+  .c { position: absolute; left: 16px; top: 110px; width: 198px; height: 90px; border-radius: 12px; background: var(--accent-soft); box-shadow: 0 0 0 1px var(--line); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div class="col" style="left:20px"><p class="h">보통</p><p class="muted" style="font-size:15px">이동 + 확대</p><div id="a" class="c">새 카드</div></div>
+  <div class="col" style="left:270px"><p class="h">움직임 줄이기</p><p class="muted" style="font-size:15px">투명도만</p><div id="b" class="c">새 카드</div></div>
+</div>
+<script>
+  tl.set("#a", { x: -120, scale: 0.8 }, 0);
+  tl.to("#a", { opacity: 1, x: 0, scale: 1, duration: 0.8, ease }, 0.5);
+  tl.to("#b", { opacity: 1, duration: 0.3, ease: "none" }, 0.5);
+  tl.to(["#a", "#b"], { opacity: 0, duration: 0.3 }, 3.3);
+  tl.set("#a", { x: -120, scale: 0.8 }, 3.65);
+</script>

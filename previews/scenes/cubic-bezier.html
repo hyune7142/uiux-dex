@@ -1,0 +1,31 @@
+<!-- 큐빅 베지어: 조절점 두 개로 만든 곡선(web.dev 예 0.465, 0.183, 0.153, 0.946)과 1을 넘는 곡선. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 40px; top: 30px; width: 560px; height: 340px; padding: 24px; }
+  .lane { position: absolute; left: 24px; right: 24px; height: 56px; border-radius: 28px; background: var(--plate); }
+  .ball { position: absolute; left: 6px; top: 6px; width: 44px; height: 44px; border-radius: 50%; }
+  .tag { position: absolute; left: 24px; font-size: 18px; font-weight: 800; }
+  .lane { right: 150px; }
+  #goal { position: absolute; left: 280px; top: -10px; width: 4px; height: 76px; border-radius: 2px; background: var(--ink-muted); }
+  .curve { position: absolute; right: 24px; width: 96px; height: 96px; }
+</style>
+<div id="box" class="card" data-poster="1.2">
+  <p class="tag" style="top:20px">cubic-bezier(0.465, 0.183, 0.153, 0.946)</p>
+  <div class="lane" style="top:70px"><div id="a" class="ball" style="background:var(--accent)"></div></div>
+  <svg class="curve" style="top:56px" viewBox="-8 -8 116 116"><rect width="100" height="100" fill="none" stroke="var(--line)" stroke-width="3"/><g stroke="var(--ink-muted)" stroke-width="3" fill="var(--ink-muted)"><line x1="0" y1="100" x2="46.5" y2="81.7"/><line x1="100" y1="0" x2="15.3" y2="5.4"/><circle cx="46.5" cy="81.7" r="6"/><circle cx="15.3" cy="5.4" r="6"/></g><path d="M0 100 C46.5 81.7 15.3 5.4 100 0" fill="none" stroke="var(--accent)" stroke-width="7"/></svg>
+  <p class="tag muted" style="top:186px">cubic-bezier(0.34, 1.56, 0.64, 1) — 목표를 넘었다 돌아옴</p>
+  <div class="lane" style="top:226px"><div id="goal"></div><div id="b" class="ball" style="background:var(--accent)"></div></div>
+</div>
+<script>
+  // cubic-bezier(x1, y1, x2, y2)를 GSAP 이징 함수로(가로 x로 시간 위치를 찾아 세로 y를 돌려준다)
+  const bez = (x1, y1, x2, y2) => (t) => {
+    let lo = 0, hi = 1, u = t;
+    for (let i = 0; i < 30; i++) { u = (lo + hi) / 2; const x = 3 * (1 - u) ** 2 * u * x1 + 3 * (1 - u) * u * u * x2 + u ** 3; if (x < t) lo = u; else hi = u; }
+    return 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u * u * y2 + u ** 3;
+  };
+  // 공 중심이 목표선에 닿는 자리까지 254px
+  tl.to("#a", { x: 254, duration: 1.6, ease: bez(0.465, 0.183, 0.153, 0.946) }, 0.3);
+  tl.to("#b", { x: 254, duration: 1.6, ease: bez(0.34, 1.56, 0.64, 1) }, 0.3);
+  tl.to(["#a", "#b"], { opacity: 0, duration: 0.3 }, 3.3);
+  tl.set(["#a", "#b"], { x: 0 }, 3.65);
+  tl.to(["#a", "#b"], { opacity: 1, duration: 0.2 }, 3.7);
+</script>

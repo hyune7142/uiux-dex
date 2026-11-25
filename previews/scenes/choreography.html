@@ -1,0 +1,29 @@
+<!-- 모션 안무: 카본 권장 순서 — 머리줄 → 제목·본문 → 표 줄(20ms 스태거) → 주요 버튼. 영상에서는 단계 간격을 0.35초로 늘려 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 100px; top: 24px; width: 440px; height: 352px; padding: 20px; }
+  .el { opacity: 0; }
+  #head { height: 40px; border-radius: 10px; background: var(--plate); padding: 8px 14px; font-size: 18px; font-weight: 700; }
+  #title { margin-top: 16px; font-size: 22px; font-weight: 800; }
+  #body { margin-top: 4px; font-size: 16px; color: var(--ink-muted); }
+  .row { margin-top: 10px; height: 36px; border-radius: 10px; box-shadow: 0 0 0 2px var(--line) inset; padding: 7px 14px; font-size: 16px; }
+  #cta { margin-top: 16px; width: fit-content; }
+  .num { position: absolute; right: 20px; font-size: 15px; font-weight: 800; color: var(--accent); opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <div id="head" class="el">가게 관리</div>
+  <p id="title" class="el">이번 달 주문</p>
+  <p id="body" class="el">지난달보다 12건 늘었어요.</p>
+  <div class="row el r">주문 1번 · 배송 중</div>
+  <div class="row el r">주문 2번 · 배송 중</div>
+  <div class="row el r">주문 3번 · 배송 중</div>
+  <div id="cta" class="btn el">주문 내보내기</div>
+</div>
+<script>
+  const up = { opacity: 1, y: 0, duration: 0.3, ease };
+  tl.set(".el", { y: 8 }, 0);
+  tl.to("#head", up, 0.3);
+  tl.to(["#title", "#body"], up, 0.65);
+  tl.to(".r", { ...up, stagger: 0.02 }, 1.0);
+  tl.to("#cta", up, 1.35);
+  tl.to(".el", { opacity: 0, duration: 0.3 }, 3.5);
+</script>

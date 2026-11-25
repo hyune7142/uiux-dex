@@ -34,7 +34,7 @@ describe("검색", () => {
   it("다른 항목과 겹치는 말은 둘 다 찾는다", () => {
     expect(find("dialog")).toContain("modal");
     expect(find("alertdialog").sort()).toEqual(["alert", "confirm"]); // 위험한 컨펌도 알럿 대화 상자로 만든다
-    expect(find("알림").sort()).toEqual(["added-to-cart", "alert", "badge", "banner", "callout", "cookie-banner", "notification-center", "permission-priming", "snackbar", "toast"]); // 콜아웃의 "알림 상자", 알림 센터, 쿠키 동의 배너의 별칭 "쿠키 알림", 담기 확인의 "장바구니 담김 알림", 권한 사전 안내의 "알림 허용 안내"
+    expect(find("알림").sort()).toEqual(["added-to-cart", "alert", "badge", "banner", "callout", "cookie-banner", "notification-center", "permission-priming", "productive-expressive-motion", "snackbar", "toast"]); // 콜아웃의 "알림 상자", 알림 센터, 쿠키 동의 배너의 별칭 "쿠키 알림", 담기 확인의 "장바구니 담김 알림", 권한 사전 안내의 "알림 허용 안내", 생산적·표현적 모션 요약의 "시스템 알림"(카본: 표현적 모션을 쓰는 곳)
   });
 
   it("옮긴 별칭은 새 항목에서 찾는다 (T-07)", () => {
@@ -47,6 +47,25 @@ describe("검색", () => {
     expect(getTerm("accordion")!.aliases).not.toContain("collapsible");
     expect(find("첨부 파일")).toEqual(["attachment"]); // 묶음 3: 붙은 파일 표시는 첨부 파일로, 파일 업로드에는 '파일 첨부'(동작)만 남김
     expect(getTerm("file-upload")!.aliases).not.toContain("첨부 파일");
+  });
+
+  it("디자인 시스템의 다른 이름으로 이징 항목을 찾는다 (T-09 묶음 1)", () => {
+    expect(find("exit easing")).toEqual(["ease-in"]); // 카본: 나가며 빨라지는 곡선
+    expect(find("entrance easing")).toEqual(["ease-out"]); // 카본: 들어오는 곡선(값이 감속형)
+    expect(find("sequencing")).toEqual(["choreography"]); // 머티리얼 2 안무의 시퀀싱
+    expect(find("FastOutSlowInInterpolator")).toEqual(["standard-easing"]); // 머티리얼 2 안드로이드 이름
+  });
+
+  it("옮긴 별칭과 새 별칭으로 항목을 찾는다 (T-09 묶음 2)", () => {
+    expect(find("fade through").sort()).toEqual(["crossfade", "fade-through"]); // 별칭은 옮겼고, 크로스페이드 요약이 차이를 설명하며 이름을 말한다
+    expect(getTerm("crossfade")!.aliases).not.toContain("fade through");
+    expect(find("container transform")).toEqual(["shared-element-transition"]); // 관제탑 판단으로 항목을 빼고 별칭을 되돌림(머티리얼 이름)
+    expect(find("startViewTransition")).toEqual(["view-transition"]);
+    expect(getTerm("shared-element-transition")!.aliases).not.toContain("view transition");
+    expect(find("appear-above")).toEqual(["fade-up"]); // 폴라리스 토큰 이름
+    expect(find("appear-below")).toEqual([]); // 반대 방향이라 넣지 않음
+    expect(find("auto-forwarding")).toEqual(["carousel"]); // 닐슨 노먼 그룹
+    expect(find("animate-spin")).toEqual(["spin"]); // 테일윈드 CSS
   });
 
   it("디자인 시스템·연구 글의 다른 이름으로 기존 항목을 찾는다 (T-08 묶음 3)", () => {

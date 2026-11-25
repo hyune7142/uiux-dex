@@ -14,6 +14,7 @@ const term: Term = {
     "떨어지는 물체·장바구니에 담긴 상품 아이콘·축하 표시처럼 '바닥에 닿음'이 뜻을 가질 때.",
     "보통 UI 전환(창 열기·메뉴)에는 쓰지 않는다 — 다 튈 때까지 기다리게 되고 가벼워 보인다. 손맛은 스프링이 낫다.",
     "튕김 2~3번, 300~600ms 안쪽. 반복 재생은 하지 않고 움직임 줄이기 설정이면 바로 제자리에.",
+    "같은 이름의 다른 모양: 애플 SF Symbols의 Bounce는 기호를 탄성 있게 잠깐 키웠다(위 또는 아래로) 처음 상태로 돌려놓는 효과로, 기본은 한 번 재생하며 동작이 일어났거나 해야 함을 알리는 데 쓴다. 쇼피파이 폴라리스의 모션 토큰에도 'bounce'라는 이름의 키프레임이 있다(토큰 원본 코드에서 이름만 확인).",
   ],
   confusables: [
     { slug: "spring", diff: "스프링은 목표를 지나쳤다가 되돌아오며 출렁이고, 바운스는 바닥에 부딪혀 목표를 넘지 않고 튀어 오른다." },
@@ -39,6 +40,8 @@ const term: Term = {
     keyboard: ["키 조작은 없다."],
   },
   sources: [
+    { title: "Apple Human Interface Guidelines — SF Symbols (Animations: Bounce)", url: "https://developer.apple.com/design/human-interface-guidelines/sf-symbols" },
+    { title: "Shopify Polaris — motion tokens (source)", url: "https://github.com/Shopify/polaris/blob/main/polaris-tokens/src/themes/base/motion.ts" },
     { title: "MDN — linear() easing function", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/easing-function/linear" },
     { title: "Easing Functions Cheat Sheet (easeOutBounce)", url: "https://easings.net/" },
     { title: "WCAG 2.2 — Understanding 2.3.3 Animation from Interactions", url: "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html" },

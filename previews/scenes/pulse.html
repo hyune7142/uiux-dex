@@ -1,0 +1,16 @@
+<!-- 펄스: 스켈레톤 틀의 투명도가 1 → 0.5 → 1로 천천히 오르내린다(진행 중). data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 120px; top: 70px; width: 400px; height: 260px; padding: 26px; }
+  #sk .row { display: flex; gap: 16px; margin-bottom: 22px; }
+  .av { width: 64px; height: 64px; border-radius: 14px; background: var(--plate); }
+  .ln { height: 16px; border-radius: 8px; background: var(--plate); margin: 8px 0 14px; }
+</style>
+<div id="box" class="card" data-poster="1.0">
+  <div id="sk">
+    <div class="row"><div class="av"></div><div style="flex:1"><div class="ln" style="width:80%"></div><div class="ln" style="width:55%"></div></div></div>
+    <div class="row"><div class="av"></div><div style="flex:1"><div class="ln" style="width:70%"></div><div class="ln" style="width:45%"></div></div></div>
+  </div>
+</div>
+<script>
+  tl.to("#sk", { opacity: 0.5, duration: 1, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0);
+</script>

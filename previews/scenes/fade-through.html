@@ -1,0 +1,28 @@
+<!-- 페이드 스루: 이전 화면이 다 사라진 뒤에 새 화면이 92%→100%로 커지며 나타난다(겹치는 순간 없음). data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 30px; width: 340px; height: 340px; overflow: hidden; }
+  .scr { position: absolute; left: 20px; top: 20px; width: 300px; height: 220px; border-radius: 14px; padding: 18px; }
+  #a { background: var(--plate); }
+  #b { background: var(--accent-soft); opacity: 0; }
+  .t { font-size: 24px; font-weight: 800; }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; border-top: 1px solid var(--line); display: flex; justify-content: space-around; align-items: center; }
+  .tab { width: 64px; height: 30px; border-radius: 15px; background: var(--plate); }
+  #t2 { background: var(--plate); }
+</style>
+<div id="box" class="card" data-poster="1.25">
+  <div id="a" class="scr"><p class="t">홈</p></div>
+  <div id="b" class="scr"><p class="t">검색</p></div>
+  <div class="bar"><div id="t1" class="tab" style="background:var(--accent)"></div><div id="t2" class="tab"></div><div class="tab"></div></div>
+</div>
+<script>
+  tl.set("#b", { scale: 0.92 }, 0);
+  tl.to("#t1", { backgroundColor: "var(--plate)", duration: 0.15 }, 0.8);
+  tl.to("#t2", { backgroundColor: "var(--accent)", duration: 0.15 }, 0.8);
+  // 먼저 다 사라지고 → 그다음 나타난다
+  tl.to("#a", { opacity: 0, duration: 0.35, ease: "none" }, 0.85);
+  tl.to("#b", { opacity: 1, scale: 1, duration: 0.7, ease: "power2.out" }, 1.2);
+  tl.to("#b", { opacity: 0, duration: 0.3 }, 3.3);
+  tl.to("#a", { opacity: 1, duration: 0.3 }, 3.6);
+  tl.to("#t2", { backgroundColor: "var(--plate)", duration: 0.15 }, 3.3);
+  tl.to("#t1", { backgroundColor: "var(--accent)", duration: 0.15 }, 3.3);
+</script>

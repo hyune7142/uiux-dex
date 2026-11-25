@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Fade up",
   category: "motion",
   subcategory: "enter-exit",
-  aliases: ["페이드업", "페이드 인 업", "fade up", "fade-up", "fade in up", "fadeInUp", "아래서 올라오며 나타나기", "스크롤 등장"],
+  aliases: ["페이드업", "페이드 인 업", "fade up", "fade-up", "fade in up", "fadeInUp", "아래서 올라오며 나타나기", "스크롤 등장", "appear-above"],
   tagline: "투명에서 보이며 살짝 올라오는 등장",
   summary:
     "요소가 투명한 상태에서 보이게 되면서(페이드) 살짝 아래에서 제자리로 올라오는(업) 등장 효과. 구역이 스크롤로 화면에 들어올 때나 목록이 처음 나타날 때 쓴다.",
@@ -14,6 +14,7 @@ const term: Term = {
     "스크롤로 새 구역이 화면에 들어올 때 한 번.",
     "목록 항목을 짧은 시간차로 차례로 보여 줄 때(스태거와 함께).",
     "움직임은 작게(8~24px), 짧게(200~500ms), 감속 곡선(ease-out)으로. 크고 느릴수록 기다리게 만든다.",
+    "쇼피파이 폴라리스의 모션 토큰에 'appear-above'라는 이름의 키프레임이 있다(토큰 원본 코드에서 이름만 확인).",
   ],
   confusables: [
     { slug: "fade-in", diff: "페이드 인은 제자리에서 투명도만 바뀐다. 페이드 업은 투명도와 함께 위로 조금 움직인다." },
@@ -42,6 +43,7 @@ const term: Term = {
     keyboard: ["키 조작은 없다. 등장이 끝나기 전에도 링크·버튼에 초점이 가고 누를 수 있어야 한다."],
   },
   sources: [
+    { title: "Shopify Polaris — motion tokens (source)", url: "https://github.com/Shopify/polaris/blob/main/polaris-tokens/src/themes/base/motion.ts" },
     { title: "MDN — prefers-reduced-motion", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion" },
     { title: "WCAG 2.2 — Understanding 2.3.3 Animation from Interactions", url: "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html" },
     { title: "Material Design 3 — Easing and duration", url: "https://m3.material.io/styles/motion/easing-and-duration" },

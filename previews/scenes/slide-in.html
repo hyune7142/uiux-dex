@@ -1,0 +1,21 @@
+<!-- 슬라이드 인: 패널이 왼쪽 바깥에서 밀려 들어오고, 닫을 때 들어온 쪽으로 나간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #frame { left: 100px; top: 30px; width: 440px; height: 340px; overflow: hidden; }
+  .line { height: 14px; border-radius: 7px; background: var(--plate); margin: 0 26px 16px 26px; }
+  #panel { position: absolute; left: 0; top: 0; bottom: 0; width: 230px; background: var(--plate); box-shadow: 0 0 0 1px var(--line); padding: 24px; }
+  .item { height: 16px; border-radius: 8px; background: var(--surface); margin-top: 18px; }
+  #arrow { position: absolute; right: 40px; top: 150px; font-size: 34px; font-weight: 800; color: var(--accent); opacity: 0; }
+</style>
+<div id="frame" class="card" data-poster="1.4">
+  <div style="height:40px"></div>
+  <div class="line" style="width:60%"></div><div class="line"></div><div class="line" style="width:75%"></div><div class="line"></div>
+  <span id="arrow">→</span>
+  <div id="panel"><p class="label">메뉴</p><div class="item"></div><div class="item" style="width:70%"></div><div class="item" style="width:85%"></div></div>
+</div>
+<script>
+  tl.set("#panel", { x: -240 }, 0);
+  tl.to("#arrow", { opacity: 1, duration: 0.2 }, 0.3);
+  tl.to("#panel", { x: 0, duration: 0.55, ease }, 0.5);
+  tl.to("#arrow", { opacity: 0, duration: 0.2 }, 1.0);
+  tl.to("#panel", { x: -240, duration: 0.4, ease: "power2.in" }, 3.2);
+</script>

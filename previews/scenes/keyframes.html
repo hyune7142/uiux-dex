@@ -1,0 +1,21 @@
+<!-- 키프레임: 0%·50%·100% 세 지점을 정하면 사이는 브라우저가 채운다. 50%에서는 공이 위로 뜬다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 40px; top: 60px; width: 560px; height: 280px; padding: 24px; }
+  .lane { position: absolute; left: 24px; right: 24px; height: 56px; border-radius: 28px; background: var(--plate); }
+  .ball { position: absolute; left: 6px; top: 6px; width: 44px; height: 44px; border-radius: 50%; }
+  .tag { position: absolute; left: 24px; font-size: 18px; font-weight: 800; }
+  .mark { position: absolute; top: 210px; width: 16px; height: 16px; background: var(--ink-muted); transform: rotate(45deg); }
+  .pct { position: absolute; top: 236px; width: 60px; margin-left: -22px; text-align: center; font-size: 16px; font-weight: 700; color: var(--ink-muted); }
+</style>
+<div id="box" class="card" data-poster="1.5">
+  <p class="tag" style="top:24px">@keyframes — 0% · 50% · 100%</p>
+  <div class="lane" style="top:130px"><div id="a" class="ball" style="background:var(--accent)"></div></div>
+  <i class="mark" style="left:52px"></i><i class="mark" style="left:280px"></i><i class="mark" style="left:508px"></i>
+  <p class="pct" style="left:52px">0%</p><p class="pct" style="left:280px">50%</p><p class="pct" style="left:508px">100%</p>
+</div>
+<script>
+  tl.to("#a", { keyframes: [{ x: 228, y: -56, duration: 1.2 }, { x: 456, y: 0, duration: 1.2 }], ease: "none" }, 0.3);
+  tl.to("#a", { opacity: 0, duration: 0.3 }, 3.3);
+  tl.set("#a", { x: 0, y: 0 }, 3.65);
+  tl.to("#a", { opacity: 1, duration: 0.2 }, 3.7);
+</script>

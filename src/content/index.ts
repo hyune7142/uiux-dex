@@ -218,6 +218,27 @@ import testimonials from "./terms/testimonials";
 import pageHeader from "./terms/page-header";
 import mediaObject from "./terms/media-object";
 import fullBleed from "./terms/full-bleed";
+import easeInOut from "./terms/ease-in-out";
+import linear from "./terms/linear";
+import cubicBezier from "./terms/cubic-bezier";
+import stepEasing from "./terms/step-easing";
+import standardEasing from "./terms/standard-easing";
+import duration from "./terms/duration";
+import keyframes from "./terms/keyframes";
+import interpolation from "./terms/interpolation";
+import asymmetricTiming from "./terms/asymmetric-timing";
+import choreography from "./terms/choreography";
+import productiveExpressiveMotion from "./terms/productive-expressive-motion";
+import fadeThrough from "./terms/fade-through";
+import viewTransition from "./terms/view-transition";
+import morph from "./terms/morph";
+import motionPath from "./terms/motion-path";
+import scaleIn from "./terms/scale-in";
+import slideIn from "./terms/slide-in";
+import pulse from "./terms/pulse";
+import spin from "./terms/spin";
+import microinteraction from "./terms/microinteraction";
+import reducedMotion from "./terms/reduced-motion";
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
   toggle,
@@ -437,6 +458,27 @@ const raw: Term[] = [
   pageHeader,
   mediaObject,
   fullBleed,
+  easeInOut,
+  linear,
+  cubicBezier,
+  stepEasing,
+  standardEasing,
+  duration,
+  keyframes,
+  interpolation,
+  asymmetricTiming,
+  choreography,
+  productiveExpressiveMotion,
+  fadeThrough,
+  viewTransition,
+  morph,
+  motionPath,
+  scaleIn,
+  slideIn,
+  pulse,
+  spin,
+  microinteraction,
+  reducedMotion,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

@@ -1,0 +1,18 @@
+<!-- 모핑: 세 줄 아이콘이 X로 이어져 바뀐다(위·아래 줄은 돌고 가운데 줄은 사라짐). data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 170px; top: 70px; width: 300px; height: 260px; }
+  #btn { position: absolute; left: 100px; top: 50px; width: 100px; height: 100px; border-radius: 22px; box-shadow: 0 0 0 2px var(--line); }
+  .bar { position: absolute; left: 25px; width: 50px; height: 7px; border-radius: 4px; background: var(--ink); }
+  #lab { position: absolute; left: 0; right: 0; top: 180px; text-align: center; font-size: 20px; font-weight: 700; color: var(--ink-muted); }
+</style>
+<div id="box" class="card" data-poster="1.4">
+  <div id="btn"><div id="b1" class="bar" style="top:30px"></div><div id="b2" class="bar" style="top:47px"></div><div id="b3" class="bar" style="top:64px"></div></div>
+  <p id="lab">메뉴 닫힘 → 열림</p>
+</div>
+<script>
+  tl.to("#b1", { y: 17, rotation: 45, duration: 0.45, ease: "power2.inOut" }, 0.8);
+  tl.to("#b3", { y: -17, rotation: -45, duration: 0.45, ease: "power2.inOut" }, 0.8);
+  tl.to("#b2", { opacity: 0, duration: 0.3 }, 0.8);
+  tl.to(["#b1", "#b3"], { y: 0, rotation: 0, duration: 0.45, ease: "power2.inOut" }, 2.8);
+  tl.to("#b2", { opacity: 1, duration: 0.3 }, 2.95);
+</script>

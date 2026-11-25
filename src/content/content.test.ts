@@ -10,7 +10,7 @@ const checkbox = getTerm("checkbox")!;
 
 describe("항목 데이터 검증", () => {
   it("모든 항목이 스키마를 통과한다", () => {
-    expect(terms.length).toBe(217);
+    expect(terms.length).toBe(238);
     expect(validate([valid])).toHaveLength(1);
   });
 

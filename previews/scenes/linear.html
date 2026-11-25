@@ -1,0 +1,23 @@
+<!-- 리니어: 처음부터 끝까지 같은 빠르기. 아래 줄은 비교용 ease-out, 오른쪽 위 고리는 같은 빠르기로 도는 예. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 40px; top: 40px; width: 560px; height: 320px; padding: 24px; }
+  .lane { position: absolute; left: 24px; right: 24px; height: 56px; border-radius: 28px; background: var(--plate); }
+  .ball { position: absolute; left: 6px; top: 6px; width: 44px; height: 44px; border-radius: 50%; }
+  .tag { position: absolute; left: 24px; font-size: 18px; font-weight: 800; }
+  #ring { position: absolute; right: 30px; top: 22px; width: 52px; height: 52px; border-radius: 50%; border: 7px solid var(--plate); border-top-color: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="1.0">
+  <p class="tag" style="top:24px">linear (같은 빠르기)</p>
+  <div id="ring"></div>
+  <div class="lane" style="top:96px"><div id="a" class="ball" style="background:var(--accent)"></div></div>
+  <p class="tag muted" style="top:184px">비교: ease-out</p>
+  <div class="lane" style="top:220px"><div id="b" class="ball" style="background:var(--ink-muted)"></div></div>
+</div>
+<script>
+  tl.to("#a", { x: 456, duration: 1.6, ease: "none" }, 0.3);
+  tl.to("#b", { x: 456, duration: 1.6, ease: "power2.out" }, 0.3);
+  tl.to("#ring", { rotation: 1440, duration: 4, ease: "none" }, 0);
+  tl.to(["#a", "#b"], { opacity: 0, duration: 0.3 }, 3.3);
+  tl.set(["#a", "#b"], { x: 0 }, 3.65);
+  tl.to(["#a", "#b"], { opacity: 1, duration: 0.2 }, 3.7);
+</script>

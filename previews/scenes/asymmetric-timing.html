@@ -1,0 +1,21 @@
+<!-- 비대칭 타이밍: 패널이 들어올 때 300ms(ease-out), 나갈 때 200ms(ease-in). data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 120px; top: 30px; width: 400px; height: 340px; overflow: hidden; }
+  #sheet { position: absolute; left: 20px; right: 20px; bottom: 0; height: 170px; padding: 20px; border-radius: 18px 18px 0 0; background: var(--plate); }
+  .grip { width: 44px; height: 6px; border-radius: 3px; background: var(--line); margin: 0 auto 16px; }
+  #inT, #outT { position: absolute; left: 24px; top: 24px; font-size: 22px; font-weight: 800; opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="1.0">
+  <p id="inT">들어올 때 300ms</p>
+  <p id="outT">나갈 때 200ms</p>
+  <div id="sheet"><div class="grip"></div><p class="label">하단 패널</p></div>
+</div>
+<script>
+  tl.set("#sheet", { yPercent: 110 }, 0);
+  tl.to("#inT", { opacity: 1, duration: 0.15 }, 0.3);
+  tl.to("#sheet", { yPercent: 0, duration: 0.3, ease: "power2.out" }, 0.5);
+  tl.to("#inT", { opacity: 0, duration: 0.15 }, 1.9);
+  tl.to("#outT", { opacity: 1, duration: 0.15 }, 1.9);
+  tl.to("#sheet", { yPercent: 110, duration: 0.2, ease: "power2.in" }, 2.2);
+  tl.to("#outT", { opacity: 0, duration: 0.2 }, 3.5);
+</script>

@@ -1,0 +1,29 @@
+<!-- 모션 경로: 같은 시작·끝 점이라도 길이 직선이냐 호냐에 따라 지나가는 모양이 다르다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 70px; top: 40px; width: 500px; height: 320px; }
+  svg { position: absolute; left: 0; top: 0; }
+  .dot { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; }
+  .tag { position: absolute; font-size: 18px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="1.3">
+  <svg width="500" height="320" viewBox="0 0 500 320">
+    <path d="M 60 270 L 440 70" fill="none" stroke="var(--ink-muted)" stroke-width="3" stroke-dasharray="8 8" />
+    <path d="M 60 270 Q 250 -60 440 70" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="8 8" />
+  </svg>
+  <p class="tag muted" style="left:290px;top:200px">직선</p>
+  <p class="tag" style="left:200px;top:30px;color:var(--accent)">호(arc)</p>
+  <div id="line" class="dot" style="background:var(--ink-muted);left:60px;top:270px"></div>
+  <div id="arc" class="dot" style="background:var(--accent);left:60px;top:270px"></div>
+</div>
+<script>
+  // 2차 베지어 위의 점: (1-t)²P0 + 2(1-t)tP1 + t²P2
+  const st = { t: 0 };
+  const place = () => {
+    const t = st.t, u = 1 - t;
+    // 시작점(60, 270)에서 얼마나 옮겼는지를 transform으로
+    gsap.set("#arc", { x: 2 * u * t * 190 + t * t * 380, y: 2 * u * t * -330 + t * t * -200 });
+    gsap.set("#line", { x: 380 * t, y: -200 * t });
+  };
+  tl.to(st, { t: 1, duration: 1.6, ease: "power1.inOut", onUpdate: place }, 0.4);
+  tl.to(st, { t: 0, duration: 0.6, ease: "power1.inOut", onUpdate: place }, 3.2);
+</script>

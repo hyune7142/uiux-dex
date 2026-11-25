@@ -6,16 +6,17 @@ const term: Term = {
   nameEn: "Shared element transition",
   category: "motion",
   subcategory: "transition",
-  aliases: ["공유 요소 트랜지션", "공유 요소 애니메이션", "히어로 전환", "매직 무브", "모프 전환", "shared element transition", "shared element", "view transition", "View Transitions", "hero animation", "magic move", "container transform", "컨테이너 변형"],
+  aliases: ["공유 요소 트랜지션", "공유 요소 애니메이션", "히어로 전환", "매직 무브", "모프 전환", "shared element transition", "shared element", "hero animation", "magic move", "container transform", "컨테이너 변형"],
   tagline: "같은 요소가 자리를 옮기며 두 화면을 이어 줌",
   summary:
-    "목록의 작은 사진을 누르면 그 사진이 그대로 커지며 상세 화면의 큰 사진 자리로 옮겨 가듯, 두 화면에 함께 있는 요소가 위치·크기를 바꾸며 화면 전환을 잇는 효과. 사용자가 '방금 누른 그것'을 놓치지 않는다. 웹에서는 View Transitions API로 요소에 같은 view-transition-name을 주면 브라우저가 두 상태의 자리를 재서 옮겨 주고(같은 문서 전환은 2025년 10월 파이어폭스 144부터 주요 브라우저 모두 지원), 직접 만들 때는 처음 자리를 재서 거꾸로 되돌려 놓고 풀어 주는 FLIP 방식을 쓴다. 머티리얼 디자인 3의 '컨테이너 변형'은 카드 같은 그릇 전체가 다음 화면으로 커지는 같은 계열이고, 이 사전의 카드 → 상세 창도 그 방식이다.",
+    "목록의 작은 사진을 누르면 그 사진이 그대로 커지며 상세 화면의 큰 사진 자리로 옮겨 가듯, 두 화면에 함께 있는 요소가 위치·크기를 바꾸며 화면 전환을 잇는 효과. 사용자가 '방금 누른 그것'을 놓치지 않는다. 웹에서는 View Transitions API로 요소에 같은 view-transition-name을 주면 브라우저가 두 상태의 자리를 재서 옮겨 주고(같은 문서 전환은 2025년 10월 파이어폭스 144부터 주요 브라우저 모두 지원), 직접 만들 때는 처음 자리를 재서 거꾸로 되돌려 놓고 풀어 주는 FLIP 방식을 쓴다. 카드 같은 그릇 전체가 다음 화면으로 커지는 같은 계열을 머티리얼 디자인은 '컨테이너 변형(container transform)'이라 부르고, 이 사전의 카드 → 상세 창도 그 방식이다.",
   usage: [
     "목록 → 상세(사진·카드·앨범 표지), 작은 플레이어 → 전체 화면 플레이어처럼 같은 것이 두 화면에 다 있을 때.",
     "옮겨 가는 요소는 하나(많아야 둘)만. 나머지는 크로스페이드로 조용히 바꾼다.",
     "300~500ms, 감속 곡선. 움직임 줄이기 설정이면 크로스페이드나 즉시 바뀜으로 대신한다.",
   ],
   confusables: [
+    { slug: "view-transition", diff: "뷰 전환은 브라우저 API(도구)이고, 공유 요소 전환은 그 도구에서 요소에 view-transition-name을 줘 만드는 효과 하나다." },
     { slug: "crossfade", diff: "크로스페이드는 같은 자리에서 투명도만 바뀐다. 공유 요소 전환은 그 요소가 자리·크기를 옮긴다 — View Transitions에서 이름 붙인 요소만 옮겨 가고 나머지는 크로스페이드다." },
     { slug: "list-detail", diff: "마스터-디테일은 목록과 상세를 한 화면에 나란히 두는 배치다. 공유 요소 전환은 목록에서 상세로 '넘어갈 때' 고른 항목이 옮겨 가는 움직임이다." },
   ],
