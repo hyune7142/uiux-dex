@@ -1,0 +1,21 @@
+<!-- 회상보다 재인: 빈칸에 떠올려 적기보다 보기에서 고르기가 쉽다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .card { top: 50px; width: 270px; height: 230px; }
+  #a { left: 35px; } #b { left: 335px; }
+  .h { position: absolute; left: 20px; top: 18px; font-size: 18px; font-weight: 800; }
+  .q { position: absolute; left: 20px; right: 20px; top: 54px; font-size: 16px; color: var(--ink-muted); }
+  .in { position: absolute; left: 20px; right: 20px; top: 110px; height: 44px; border: 2px solid var(--line); border-radius: 10px; font-size: 20px; padding: 6px 12px; color: var(--ink-muted); }
+  .op { position: absolute; width: 108px; height: 38px; border-radius: 9px; background: var(--plate); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
+  #pick { background: var(--accent); color: var(--accent-ink); opacity: 0; }
+  #cap { position: absolute; left: 0; right: 0; top: 318px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="a" class="card" data-poster="2.4"><div class="h">떠올리기(회상)</div><div class="q">가운데 줄 긋는 서식은?</div><div class="in" id="txt">음… ?</div></div>
+<div id="b" class="card"><div class="h">고르기(재인)</div><div class="q">가운데 줄 긋는 서식은?</div>
+  <div class="op" style="left:20px;top:100px">굵게</div><div class="op" style="left:140px;top:100px">밑줄</div>
+  <div class="op" style="left:20px;top:150px">기울임</div><div class="op" style="left:140px;top:150px">취소선</div>
+  <div class="op" id="pick" style="left:140px;top:150px">취소선 ✓</div></div>
+<div id="cap">떠올리게 말고 <span style="color:var(--accent)">보고 고르게</span></div>
+<script>
+  tl.to("#pick", { opacity: 1, duration: 0.3 }, 1.2);
+  tl.to("#pick", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

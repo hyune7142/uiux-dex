@@ -1,0 +1,21 @@
+<!-- 작업 기억: 숫자가 가려지면 머리로 붙들고 더해야 하고, 보이면 화면이 외부 기억이 된다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .card { top: 60px; width: 260px; height: 200px; }
+  #a { left: 40px; } #b { left: 340px; }
+  .h { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font-size: 18px; font-weight: 700; color: var(--ink-muted); }
+  .n { position: absolute; left: 0; right: 0; top: 78px; text-align: center; font-size: 38px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .s { position: absolute; left: 0; right: 0; top: 144px; text-align: center; font-size: 20px; font-weight: 800; }
+  #a .s { color: var(--ink-muted); } #b .s { color: var(--accent); opacity: 0; }
+  #q { opacity: 0; }
+  #cap { position: absolute; left: 0; right: 0; top: 314px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="a" class="card" data-poster="2.4"><div class="h">머리로만</div><div class="n" id="an">353 + 489</div><div class="n" id="q">??? + ???</div><div class="s" id="as">받아올림까지 붙들기…</div></div>
+<div id="b" class="card"><div class="h">계속 보이게</div><div class="n">353 + 489</div><div class="s" id="bs">= 842</div></div>
+<div id="cap">화면이 <span style="color:var(--accent)">외부 기억</span>이 되면 짐이 준다</div>
+<script>
+  tl.to("#an", { opacity: 0, duration: 0.3 }, 1.0);
+  tl.to("#q", { opacity: 1, duration: 0.3 }, 1.1);
+  tl.to("#bs", { opacity: 1, duration: 0.3 }, 1.6);
+  tl.to(["#q", "#bs"], { opacity: 0, duration: 0.3 }, 3.5);
+  tl.to("#an", { opacity: 1, duration: 0.3 }, 3.6);
+</script>

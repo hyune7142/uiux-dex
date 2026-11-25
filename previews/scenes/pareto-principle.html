@@ -1,0 +1,24 @@
+<!-- 파레토 법칙: 큰 순서로 놓은 막대에서 앞 세 개가 대부분을 차지한다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 70px; top: 30px; width: 500px; height: 270px; }
+  .bar { position: absolute; bottom: 30px; width: 36px; border-radius: 5px 5px 0 0; background: var(--line); transform-origin: bottom; }
+  .bar.top { background: var(--accent); }
+  #cum { position: absolute; left: 24px; right: 24px; top: 18px; font-size: 20px; font-weight: 800; text-align: right; opacity: 0; }
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+  #cap b { color: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="2.4"><div id="cum">앞 3개 = 82%</div></div>
+<div id="cap">결과의 대부분은 <b>일부</b>에서 나온다</div>
+<script>
+  const v = [420, 260, 140, 60, 40, 30, 20, 15, 10, 5];
+  const box = document.getElementById("box");
+  v.forEach((n, i) => {
+    const b = document.createElement("div");
+    b.className = "bar" + (i < 3 ? " top" : "");
+    b.style.left = 30 + i * 46 + "px"; b.style.height = (n / 420) * 190 + "px";
+    box.appendChild(b);
+  });
+  tl.from("#box .bar", { scaleY: 0, duration: 0.4, stagger: 0.06, ease }, 0.2);
+  tl.to("#cum", { opacity: 1, duration: 0.3 }, 1.4);
+  tl.to("#cum", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

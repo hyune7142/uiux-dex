@@ -1,0 +1,21 @@
+<!-- 오컴의 면도날: 요소 여섯 개에서 필요 없는 넷이 흐려지고 둘이 남는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 24px; width: 340px; height: 290px; padding: 16px; }
+  .p { height: 34px; margin-bottom: 9px; border-radius: 9px; font-size: 15px; line-height: 34px; padding-left: 12px; background: var(--plate); color: var(--ink-muted); }
+  .p.need { background: var(--accent-soft); color: var(--ink); font-weight: 700; }
+  .p.save { background: var(--accent); color: var(--accent-ink); font-weight: 800; text-align: center; padding: 0; }
+  #cap { position: absolute; left: 0; right: 0; top: 336px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="2.6">
+  <div class="p x">장식 배너</div>
+  <div class="p need">이메일 알림 스위치</div>
+  <div class="p x">같은 기능 체크</div>
+  <div class="p x">긴 도움말</div>
+  <div class="p x">광고 카드</div>
+  <div class="p save">저장</div>
+</div>
+<div id="cap">기능을 해치지 않는 선에서 덜어 낸다</div>
+<script>
+  tl.to("#box .x", { opacity: 0.12, scaleX: 0.92, duration: 0.35, stagger: 0.25, ease }, 0.8);
+  tl.to("#box .x", { opacity: 1, scaleX: 1, duration: 0.3 }, 3.6);
+</script>

@@ -1,0 +1,33 @@
+<!-- 게슈탈트 원리: 같은 점 12개에 간격 → 모양 → 바탕 단서만 바꾸면 묶음이 달라 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 40px; width: 520px; height: 250px; }
+  .d { position: absolute; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); }
+  .r { position: absolute; top: 74px; width: 108px; height: 108px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 35%, var(--surface)); opacity: 0; }
+  .t { position: absolute; left: 0; right: 0; top: 206px; text-align: center; font-size: 19px; font-weight: 800; opacity: 0; }
+  #cap { position: absolute; left: 0; right: 0; top: 322px; text-align: center; font-size: 21px; font-weight: 800; }
+  #cap b { color: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="1.4">
+  <div class="r" style="left:85px"></div><div class="r" style="left:206px"></div><div class="r" style="left:327px"></div>
+  <div id="dots"></div>
+  <div class="t" id="t1">간격</div><div class="t" id="t2">바탕</div>
+</div>
+<div id="cap">같은 점, 단서만 바꾸면 <b>묶음</b>이 달라진다</div>
+<script>
+  const dots = document.getElementById("dots");
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) {
+    const d = document.createElement("div");
+    d.className = "d c" + c; d.style.left = 101 + c * 56 + "px"; d.style.top = 90 + r * 48 + "px";
+    dots.appendChild(d);
+  }
+  // 간격: 두 칸마다 틈을 벌린다
+  tl.to(".c0,.c1", { x: -26, duration: 0.5, ease }, 0.6);
+  tl.to(".c4,.c5", { x: 26, duration: 0.5, ease }, 0.6);
+  tl.to("#t1", { opacity: 1, duration: 0.3 }, 0.7);
+  tl.to(".c0,.c1,.c4,.c5", { x: 0, duration: 0.5, ease }, 2.0);
+  tl.to("#t1", { opacity: 0, duration: 0.2 }, 2.0);
+  // 바탕: 두 칸씩 같은 바탕 안
+  tl.to(".r", { opacity: 1, duration: 0.4 }, 2.3);
+  tl.to("#t2", { opacity: 1, duration: 0.3 }, 2.3);
+  tl.to([".r", "#t2"], { opacity: 0, duration: 0.3 }, 3.6);
+</script>

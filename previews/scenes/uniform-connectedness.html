@@ -1,0 +1,19 @@
+<!-- 연결성: 모양이 달라도 선으로 이은 둘씩 한 묶음으로 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 40px; width: 520px; height: 250px; }
+  .d { position: absolute; top: 110px; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); }
+  .s { border-radius: 5px; }
+  .l { position: absolute; top: 124px; height: 5px; width: 40px; background: var(--ink); transform-origin: left; }
+  #cap { position: absolute; left: 0; right: 0; top: 322px; text-align: center; font-size: 21px; font-weight: 800; }
+  #cap b { color: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="1.8">
+  <div class="l" style="left:172px"></div><div class="l" style="left:316px"></div>
+  <div class="d" style="left:68px"></div><div class="d" style="left:140px"></div><div class="d s" style="left:212px"></div>
+  <div class="d s" style="left:284px"></div><div class="d" style="left:356px"></div><div class="d" style="left:428px"></div>
+</div>
+<div id="cap"><b>선으로 이어진 것</b>끼리 더 관련 있어 보인다</div>
+<script>
+  tl.fromTo(".l", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease }, 0.8);
+  tl.to(".l", { scaleX: 0, duration: 0.4 }, 3.4);
+</script>

@@ -1,0 +1,21 @@
+<!-- 부정성 편향: 좋은 일 넷 사이의 나쁜 일 하나가 가장 크게 남는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 26px; width: 420px; height: 270px; padding: 18px 22px; }
+  .e { font-size: 18px; margin-bottom: 12px; font-weight: 600; transform-origin: left center; }
+  .e.bad { font-weight: 800; }
+  #cap { position: absolute; left: 0; right: 0; top: 326px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="2.4">
+  <div class="e g">👍 하루 만에 도착</div>
+  <div class="e g">👍 꼼꼼한 포장</div>
+  <div class="e bad">👎 답장이 하루 늦음</div>
+  <div class="e g">👍 쿠폰 자동 적용</div>
+  <div class="e g">👍 크기가 딱 맞음</div>
+</div>
+<div id="cap">나쁜 일 하나가 좋은 일 넷보다 무겁게 남는다</div>
+<script>
+  tl.to("#box .g", { opacity: 0.3, duration: 0.4 }, 1.0);
+  tl.to("#box .bad", { scale: 1.25, duration: 0.4, ease }, 1.0);
+  tl.to("#box .g", { opacity: 1, duration: 0.3 }, 3.6);
+  tl.to("#box .bad", { scale: 1, duration: 0.3 }, 3.6);
+</script>

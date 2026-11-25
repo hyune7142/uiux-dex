@@ -1,0 +1,19 @@
+<!-- 점화 효과: 빵 문장을 읽고 나면 '버_'에서 버터가 먼저 떠오른다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 70px; top: 40px; width: 500px; height: 240px; }
+  #s { position: absolute; left: 0; right: 0; top: 40px; text-align: center; font-size: 22px; font-weight: 700; }
+  #f { position: absolute; left: 0; right: 0; top: 110px; text-align: center; font-size: 40px; font-weight: 800; opacity: 0; }
+  #f b { color: var(--accent); }
+  #cap { position: absolute; left: 0; right: 0; top: 320px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="2.4"><div id="s">"갓 구운 빵 냄새가 퍼졌다"</div><div id="f">버<span id="u">_</span><b id="t" style="opacity:0">터</b></div></div>
+<div id="cap">먼저 본 것이 다음 반응을 기울인다</div>
+<script>
+  tl.to("#s", { opacity: 0.35, duration: 0.3 }, 1.0);
+  tl.to("#f", { opacity: 1, duration: 0.3 }, 1.1);
+  tl.to("#u", { opacity: 0, duration: 0.01 }, 1.8);
+  tl.to("#t", { opacity: 1, duration: 0.3 }, 1.8);
+  tl.to(["#f", "#t"], { opacity: 0, duration: 0.3 }, 3.5);
+  tl.to("#u", { opacity: 1, duration: 0.01 }, 3.8);
+  tl.to("#s", { opacity: 1, duration: 0.3 }, 3.6);
+</script>

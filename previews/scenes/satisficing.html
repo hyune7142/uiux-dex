@@ -1,0 +1,26 @@
+<!-- 만족화: 목록을 내려가다 조건에 맞는 첫 숙소에서 멈춘다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 130px; top: 20px; width: 380px; height: 290px; padding: 14px; }
+  .r { height: 38px; margin-bottom: 6px; border-radius: 9px; box-shadow: inset 0 0 0 2px var(--line); display: flex; justify-content: space-between; align-items: center; padding: 0 12px; font-size: 16px; }
+  .r span { color: var(--ink-muted); }
+  .r.hit { box-shadow: inset 0 0 0 3px var(--accent); font-weight: 800; }
+  #cur { position: absolute; left: 112px; top: 42px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+  #cap b { color: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="2.4">
+  <div class="r">바람채 호텔 <span>72,000원 ★4.6</span></div>
+  <div class="r">골목 게스트하우스 <span>38,000원 ★3.7</span></div>
+  <div class="r">역앞 비즈니스 <span>55,000원 ★4.2</span></div>
+  <div class="r" id="hit">숲속 민박 <span>46,000원 ★4.1</span></div>
+  <div class="r">강변 스테이 <span>49,000원 ★4.4</span></div>
+  <div class="r">정원 하우스 <span>50,000원 ★4.8</span></div>
+</div>
+<div id="cur"></div>
+<div id="cap">최선이 아니라 <b>'이만하면 됐다'</b>에서 멈춘다</div>
+<script>
+  tl.to("#cur", { y: 132, duration: 1.2, ease: "none" }, 0.2);
+  tl.set("#hit", { className: "r hit" }, 1.4);
+  tl.set("#hit", { className: "r" }, 3.6);
+  tl.to("#cur", { y: 0, duration: 0.3 }, 3.6);
+</script>

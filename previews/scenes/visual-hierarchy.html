@@ -1,0 +1,25 @@
+<!-- 시각적 위계: 같은 내용이 평평한 화면에서 크기·대비·묶음이 있는 화면으로 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 24px; width: 340px; height: 284px; }
+  .v { position: absolute; left: 24px; right: 24px; top: 20px; }
+  .v p { margin-bottom: 8px; }
+  .b { display: inline-flex; align-items: center; justify-content: center; width: 138px; height: 40px; border-radius: 10px; border: 1.5px solid var(--line); font-size: 16px; font-weight: 600; margin-right: 6px; }
+  #flat p, #flat .b { font-size: 16px; font-weight: 500; }
+  #rank { opacity: 0; }
+  #rank .t1 { font-size: 30px; font-weight: 800; }
+  #rank .t2 { font-size: 22px; font-weight: 700; }
+  #rank .t3 { font-size: 14px; color: var(--ink-muted); margin: 10px 0 22px; }
+  #rank .pri { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="2.6">
+  <div class="v" id="flat"><p>겨울 니트 머플러</p><p>29,000원</p><p>울 70% 혼방, 길이 180cm</p><span class="b">구매하기</span><span class="b">찜하기</span></div>
+  <div class="v" id="rank"><p class="t1">겨울 니트 머플러</p><p class="t2">29,000원</p><p class="t3">울 70% 혼방, 길이 180cm</p><span class="b pri">구매하기</span><span class="b">찜하기</span></div>
+</div>
+<div id="cap">크기·대비·묶음으로 읽는 순서를 정한다</div>
+<script>
+  tl.to("#flat", { opacity: 0, duration: 0.4 }, 1.2);
+  tl.to("#rank", { opacity: 1, duration: 0.4 }, 1.4);
+  tl.to("#rank", { opacity: 0, duration: 0.3 }, 3.5);
+  tl.to("#flat", { opacity: 1, duration: 0.3 }, 3.6);
+</script>

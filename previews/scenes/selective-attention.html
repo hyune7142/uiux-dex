@@ -1,0 +1,25 @@
+<!-- 선택적 주의: 가격을 찾는 동안 가격만 또렷하고 다른 표시는 흐려진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 30px; width: 540px; height: 270px; }
+  .it { position: absolute; width: 150px; height: 96px; border-radius: 12px; background: var(--plate); padding: 12px 14px; }
+  .nm { font-size: 18px; font-weight: 700; }
+  .pr { font-size: 20px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tg { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--ink-muted); border: 1.5px solid var(--ink-muted); border-radius: 5px; padding: 0 5px; }
+  #cap { position: absolute; left: 0; right: 0; top: 326px; text-align: center; font-size: 21px; font-weight: 800; }
+  #cap b { color: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="2.4"><div id="g"></div></div>
+<div id="cap">목표(<b>가장 싼 것</b>)와 상관없는 표시는 걸러진다</div>
+<script>
+  const g = document.getElementById("g");
+  [["텀블러", "12,500원", 1], ["우산", "8,900원", 0], ["양말", "6,900원", 1], ["머그잔", "15,800원", 0], ["수첩", "9,900원", 1], ["손수건", "11,200원", 0]].forEach(([n, p, f], i) => {
+    const d = document.createElement("div");
+    d.className = "it"; d.style.left = 22 + (i % 3) * 170 + "px"; d.style.top = 22 + Math.floor(i / 3) * 120 + "px";
+    d.innerHTML = `<div class="nm x">${n}</div><div class="pr">${p}</div>${f ? '<span class="tg x">오늘 출발</span>' : ""}`;
+    g.appendChild(d);
+  });
+  tl.to(".x", { opacity: 0.15, duration: 0.5 }, 1.0);
+  tl.to(".pr", { color: "var(--accent)", duration: 0.4 }, 1.0);
+  tl.to(".x", { opacity: 1, duration: 0.4 }, 3.4);
+  tl.to(".pr", { color: "var(--ink)", duration: 0.4 }, 3.4);
+</script>

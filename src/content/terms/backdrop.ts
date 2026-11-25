@@ -21,6 +21,7 @@ const term: Term = {
     { slug: "dialog", diff: "다이얼로그는 묻거나 알리는 창이다. showModal()로 연 모달 다이얼로그 뒤에는 ::backdrop이 생기고, show()로 연 모달리스 다이얼로그에는 생기지 않는다(MDN)." },
     { slug: "bottom-sheet", diff: "바텀시트는 아래에서 올라오는 판이다. 뒤를 막는 모달 바텀시트일 때 그 뒤 나머지 화면을 덮는 막이 백드롭이다." },
     { slug: "drawer", diff: "드로어는 옆에서 나오는 메뉴 판이다. 드로어가 열릴 때 본문 위에 깔리는 어두운 막이 백드롭이다." },
+    { slug: "figure-ground", diff: "전경-배경은 보는 것을 앞과 뒤로 가르는 지각 원리다. 백드롭이 뒤를 어둡게·흐리게 덮어 창을 전경으로 떠오르게 하는 것이 그 예다(The Decision Lab)." },
   ],
   prompts: {
     ko: "'메모 삭제' 모달 뒤에 백드롭(스크림)을 깔아 줘. <dialog>를 showModal()로 열고 dialog::backdrop에 반투명 검정(45%)을 줘서 뒤 화면을 덮고, 막을 누르거나 Esc를 누르면 창이 닫히고 여는 버튼으로 초점이 돌아가게.",

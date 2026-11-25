@@ -239,6 +239,41 @@ import pulse from "./terms/pulse";
 import spin from "./terms/spin";
 import microinteraction from "./terms/microinteraction";
 import reducedMotion from "./terms/reduced-motion";
+import gestaltPrinciples from "./terms/gestalt-principles";
+import proximity from "./terms/proximity";
+import similarity from "./terms/similarity";
+import commonRegion from "./terms/common-region";
+import uniformConnectedness from "./terms/uniform-connectedness";
+import pragnanz from "./terms/pragnanz";
+import closure from "./terms/closure";
+import figureGround from "./terms/figure-ground";
+import continuity from "./terms/continuity";
+import commonFate from "./terms/common-fate";
+import symmetry from "./terms/symmetry";
+import cognitiveLoad from "./terms/cognitive-load";
+import workingMemory from "./terms/working-memory";
+import selectiveAttention from "./terms/selective-attention";
+import bannerBlindness from "./terms/banner-blindness";
+import changeBlindness from "./terms/change-blindness";
+import inattentionalBlindness from "./terms/inattentional-blindness";
+import preattentiveAttributes from "./terms/preattentive-attributes";
+import visualHierarchy from "./terms/visual-hierarchy";
+import recognitionOverRecall from "./terms/recognition-over-recall";
+import serialPositionEffect from "./terms/serial-position-effect";
+import priming from "./terms/priming";
+import mentalModel from "./terms/mental-model";
+import teslersLaw from "./terms/teslers-law";
+import occamsRazor from "./terms/occams-razor";
+import paretoPrinciple from "./terms/pareto-principle";
+import haloEffect from "./terms/halo-effect";
+import endowmentEffect from "./terms/endowment-effect";
+import ikeaEffect from "./terms/ikea-effect";
+import negativityBias from "./terms/negativity-bias";
+import availabilityHeuristic from "./terms/availability-heuristic";
+import satisficing from "./terms/satisficing";
+import reciprocityPrinciple from "./terms/reciprocity-principle";
+import authorityPrinciple from "./terms/authority-principle";
+import commitmentConsistency from "./terms/commitment-consistency";
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
   toggle,
@@ -479,6 +514,41 @@ const raw: Term[] = [
   spin,
   microinteraction,
   reducedMotion,
+  gestaltPrinciples,
+  proximity,
+  similarity,
+  commonRegion,
+  uniformConnectedness,
+  pragnanz,
+  closure,
+  figureGround,
+  continuity,
+  commonFate,
+  symmetry,
+  cognitiveLoad,
+  workingMemory,
+  selectiveAttention,
+  bannerBlindness,
+  changeBlindness,
+  inattentionalBlindness,
+  preattentiveAttributes,
+  visualHierarchy,
+  recognitionOverRecall,
+  serialPositionEffect,
+  priming,
+  mentalModel,
+  teslersLaw,
+  occamsRazor,
+  paretoPrinciple,
+  haloEffect,
+  endowmentEffect,
+  ikeaEffect,
+  negativityBias,
+  availabilityHeuristic,
+  satisficing,
+  reciprocityPrinciple,
+  authorityPrinciple,
+  commitmentConsistency,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

@@ -22,6 +22,7 @@ const term: Term = {
     { slug: "floating-action-button", diff: "플로팅 버튼은 이동이 아니라 '새로 만들기' 같은 동작 하나를 하고, 하단 탭바는 앱 구역 사이를 이동한다." },
     { slug: "navigation-bar", diff: "머티리얼 3은 하단 탭바를 'navigation bar'라 불러 이름이 겹친다. iOS의 내비게이션 바는 화면 위 제목·뒤로 가기 줄(상단 앱 바)이다." },
     { slug: "side-navigation", diff: "넓은 화면에서는 같은 구역을 아래 탭 대신 왼쪽 레일·사이드 내비게이션으로 옮긴다." },
+    { slug: "serial-position-effect", diff: "계열 위치 효과는 줄의 처음과 끝 항목이 더 잘 기억된다는 원리이고, 하단 탭 바는 그런 줄로 놓인 이동 버튼이다. Laws of UX는 핵심 행동을 내비게이션의 맨 왼쪽·오른쪽에 두라고 쓴다." },
   ],
   prompts: {
     ko: "휴대폰 폭에서 화면 아래에 하단 탭바를 고정해 줘. '홈·검색·주문·내 정보' 4개, 아이콘 + 글자, 지금 페이지는 파란색과 aria-current=\"page\". <nav aria-label=\"주요 메뉴\"> 안의 링크로 만들고, 아래 안전 영역(env(safe-area-inset-bottom))만큼 여백을 줘.",

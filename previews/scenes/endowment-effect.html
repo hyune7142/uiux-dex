@@ -1,0 +1,18 @@
+<!-- 소유 효과: 같은 머그잔인데 살 때 값보다 내 것이 된 뒤 팔 때 값이 높다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #mug { position: absolute; left: 270px; top: 40px; font-size: 80px; }
+  .v { position: absolute; top: 170px; width: 220px; height: 110px; text-align: center; padding-top: 16px; }
+  #buy { left: 90px; } #sell { left: 330px; opacity: 0; }
+  .k { font-size: 17px; color: var(--ink-muted); font-weight: 700; }
+  .n { font-size: 32px; font-weight: 800; margin-top: 6px; }
+  #sell .n { color: var(--accent); }
+  #cap { position: absolute; left: 0; right: 0; top: 320px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="mug">☕</div>
+<div id="buy" class="v card" data-poster="2.4"><div class="k">살 때 낼 값</div><div class="n">4,000원</div></div>
+<div id="sell" class="v card"><div class="k">내 것일 때 받을 값</div><div class="n">8,000원</div></div>
+<div id="cap">내 것이 되면 더 값지게 느낀다</div>
+<script>
+  tl.to("#sell", { opacity: 1, duration: 0.35 }, 1.2);
+  tl.to("#sell", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

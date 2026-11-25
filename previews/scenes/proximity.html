@@ -1,0 +1,20 @@
+<!-- 근접성: 고르게 놓인 점 사이 가운데 틈만 벌리면 두 묶음으로 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 40px; width: 520px; height: 250px; }
+  .d { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); }
+  #cap { position: absolute; left: 0; right: 0; top: 322px; text-align: center; font-size: 21px; font-weight: 800; }
+  #cap b { color: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="1.6"><div id="dots"></div></div>
+<div id="cap"><b>가까운 것끼리</b> 한 묶음으로 보인다</div>
+<script>
+  const dots = document.getElementById("dots");
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+    const d = document.createElement("div");
+    d.className = "d " + (c < 2 ? "L" : "R"); d.style.left = 165 + c * 52 + "px"; d.style.top = 55 + r * 52 + "px";
+    dots.appendChild(d);
+  }
+  tl.to(".L", { x: -40, duration: 0.6, ease }, 0.6);
+  tl.to(".R", { x: 40, duration: 0.6, ease }, 0.6);
+  tl.to([".L", ".R"], { x: 0, duration: 0.5, ease }, 3.2);
+</script>

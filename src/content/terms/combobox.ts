@@ -21,6 +21,7 @@ const term: Term = {
     { slug: "search-field", diff: "검색창은 친 낱말을 그대로 제출해 결과를 받는다. 치는 동안 추천 목록에서 고르게 하면 콤보박스 패턴이 된다." },
     { slug: "command-palette", diff: "커맨드 팔레트는 콤보박스를 모달 창에 담아, 고르면 값이 들어가는 대신 명령이 바로 실행되게 한 것이다." },
     { slug: "listbox", diff: "리스트박스는 칠 칸 없이 늘 펼쳐진 목록에서 고른다. 콤보박스는 입력칸에 친 글자로 그 리스트박스를 거른다." },
+    { slug: "recognition-over-recall", diff: "회상보다 재인은 떠올리게 하지 말고 보고 고르게 하라는 원칙이고, 콤보박스의 제안 목록이 그 예다 — 검색 제안은 검색어 만들기를 회상에서 재인으로 일부 바꾼다(NN/g)." },
   ],
   prompts: {
     ko: "도시 입력칸을 콤보박스로 만들어 줘. 글자를 치면 아래에 맞는 도시가 걸러져 나오고(최대 8개), ↑/↓로 옮겨 Enter로 고르면 입력칸이 채워지게. WAI-ARIA 콤보박스 패턴으로 input에 role=\"combobox\", aria-expanded, aria-controls, aria-activedescendant, 목록은 role=\"listbox\"·\"option\". 결과 수는 화면 낭독기에 알려 줘.",

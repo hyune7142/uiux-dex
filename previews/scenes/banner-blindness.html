@@ -1,0 +1,23 @@
+<!-- 배너 맹시: 광고처럼 꾸민 안내는 건너뛰고, 본문 흐름의 안내는 읽힌다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 24px; width: 520px; height: 280px; }
+  #ad { position: absolute; left: 20px; right: 20px; top: 18px; height: 52px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: 19px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .ln { position: absolute; left: 20px; height: 16px; border-radius: 8px; background: var(--plate); }
+  #note { position: absolute; left: 20px; top: 96px; font-size: 18px; font-weight: 600; opacity: 0; }
+  .x { position: absolute; font-size: 22px; font-weight: 900; color: var(--ink-muted); opacity: 0; }
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="2.6">
+  <div id="ad">★ 배송 지연 안내 ★</div>
+  <div id="note">배송이 2일 늦어져요 — 11월 30일 도착</div>
+  <div class="ln" style="top:140px;width:420px"></div><div class="ln" style="top:170px;width:380px"></div><div class="ln" style="top:200px;width:440px"></div><div class="ln" style="top:230px;width:300px"></div>
+  <div class="x" id="x1" style="right:30px;top:30px">건너뜀</div>
+</div>
+<div id="cap">광고처럼 보이면 진짜 안내도 건너뛴다</div>
+<script>
+  tl.to("#x1", { opacity: 1, duration: 0.3 }, 0.6);
+  tl.to("#ad", { opacity: 0.25, duration: 0.4 }, 0.8);
+  tl.to("#note", { opacity: 1, duration: 0.4 }, 1.8);
+  tl.to(["#note", "#x1"], { opacity: 0, duration: 0.3 }, 3.5);
+  tl.to("#ad", { opacity: 1, duration: 0.3 }, 3.6);
+</script>

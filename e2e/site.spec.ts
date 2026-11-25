@@ -87,7 +87,7 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await search.fill("없는말없는말");
   await expect(page.getByText("에 맞는 용어가 없어요")).toBeVisible();
   await page.getByRole("button", { name: "검색 지우기" }).click();
-  await expect(cards).toHaveCount(238);
+  await expect(cards).toHaveCount(273);
 });
 
 test("큰 분류로 거르기", async ({ page }) => {
@@ -100,7 +100,7 @@ test("큰 분류로 거르기", async ({ page }) => {
     "true",
   );
   await nav.getByRole("link", { name: /^전체/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(238);
+  await expect(page.locator("a[data-term]")).toHaveCount(273);
 });
 
 test("키보드만으로 열고 조작 UI를 쓴다", async ({ page }) => {
@@ -594,7 +594,7 @@ test("미트볼 메뉴: 케밥과 같은 메뉴 버튼 동작이고 서로 연�
 test("모든 항목에 이름만 있는 헷갈리는 용어가 없다", async ({ request }) => {
   const txt = await (await request.get("/llms.txt")).text();
   const slugs = [...txt.matchAll(/\/md\/([a-z-]+)\.md/g)].map((m) => m[1]);
-  expect(slugs.length).toBe(238);
+  expect(slugs.length).toBe(273);
 });
 
 test("슬라이더·스테퍼: 키보드로 값을 바꾸고 끝값에서 멈춘다", async ({
@@ -1039,15 +1039,24 @@ test("코치마크: 다음에 초점, Esc는 안내만 닫고 시작 버튼으�
   await expect(page).toHaveURL(/\/components\/coachmark$/); // 상세 창은 그대로
 });
 
-test("UX 원리로 거르면 17개가 작은 분류(인지 편향·UX 법칙·기억·지각)로 나온다", async ({
+test("UX 원리로 거르면 52개가 작은 분류(인지 편향·UX 법칙·기억·지각·게슈탈트 원리·주의·인지)로 나온다", async ({
   page,
 }) => {
   await page.goto("/");
   await page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: /^UX 원리/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(17);
+  await expect(page.locator("a[data-term]")).toHaveCount(52);
   await expectGroup(page, "loss-aversion", "인지 편향");
   await expectGroup(page, "fitts-law", "UX 법칙");
   await expectGroup(page, "peak-end-rule", "기억·지각");
+  await expectGroup(page, "proximity", "게슈탈트 원리");
+  await expectGroup(page, "gestalt-principles", "게슈탈트 원리");
+  await expectGroup(page, "cognitive-load", "주의·인지");
+  await expectGroup(page, "visual-hierarchy", "주의·인지");
+  await expectGroup(page, "serial-position-effect", "기억·지각");
+  await expectGroup(page, "teslers-law", "UX 법칙");
+  await expectGroup(page, "pareto-principle", "UX 법칙");
+  await expectGroup(page, "halo-effect", "인지 편향");
+  await expectGroup(page, "commitment-consistency", "인지 편향");
 });
 
 test("힉의 법칙: 보기 수를 고르고 찾을 과일을 누르면 그 보기 수의 시간이 남는다", async ({
@@ -1944,18 +1953,18 @@ test.describe("분류 탐색기 (T-06)", () => {
 
     await nav(page).getByRole("link", { name: /^UX 원리/ }).click();
     await expect(page).toHaveURL("/?c=ux-principles");
-    await expect(cards(page)).toHaveCount(17);
+    await expect(cards(page)).toHaveCount(52);
     await page.goBack();
     await expect(page).toHaveURL("/?c=motion&s=easing");
     await expect(cards(page)).toHaveCount(n);
     await page.goForward();
-    await expect(cards(page)).toHaveCount(17);
+    await expect(cards(page)).toHaveCount(52);
     await page.reload();
-    await expect(cards(page)).toHaveCount(17);
+    await expect(cards(page)).toHaveCount(52);
     await expect(nav(page).getByRole("link", { name: /^UX 원리/ })).toHaveAttribute("aria-current", "true");
 
     await page.goto("/?c=nope&s=input");
-    await expect(cards(page)).toHaveCount(238);
+    await expect(cards(page)).toHaveCount(273);
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
     await page.goto("/?c=motion&s=input"); // 다른 큰 분류의 작은 분류는 무시하고 큰 분류만
     await expect(cards(page)).toHaveCount(38);
@@ -3847,4 +3856,596 @@ test("390 폭: 길 무대 놀이터는 재생 중에도 가로로 넘치지 않�
     }
     expect(worst, slug).toBeLessThanOrEqual(0);
   }
+});
+
+// T-10 묶음 1: 게슈탈트 원리 11개 — 단서를 바꾸면 묶음이 달라지고, 그 결과를 글(role=status)로도 알린다
+const gp = (slug: string) => `/ux-principles/${slug}`;
+/** 알약 라디오(입력은 sr-only)는 라벨을 눌러 고른다 */
+const pick = async (page: Page, name: string) => {
+  await tryIt(page).locator("label").filter({ has: page.getByRole("radio", { name, exact: true }) }).click();
+  await expect(tryIt(page).getByRole("radio", { name, exact: true })).toBeChecked();
+};
+
+test("게슈탈트 원리: 같은 점에 간격·모양·바탕·선 단서를 바꾸면 묶음 설명이 바뀐다", async ({ page }) => {
+  await page.goto(gp("gestalt-principles"));
+  await said(page, "한 덩어리");
+  await pick(page, "간격");
+  await said(page, "근접성: 두 칸마다 틈을 넓혀");
+  await pick(page, "바탕");
+  await said(page, "공통 영역");
+  await pick(page, "선");
+  await said(page, "연결성");
+});
+
+test("근접성: 가운데 틈만 넓히면 두 묶음, 줄 사이를 넓히면 세 묶음 — 모양을 섞어도 간격이 이긴다", async ({ page }) => {
+  await page.goto(gp("proximity"));
+  const dots = tryIt(page).locator("[data-stage] .rounded-full");
+  const xOf = async (i: number) => (await dots.nth(i).boundingBox())!.x;
+  await pick(page, "가운데 세로 틈");
+  await said(page, "왼쪽 6개·오른쪽 6개 두 묶음");
+  // 1·2번째 점 사이보다 2·3번째 점 사이가 넓다
+  expect((await xOf(2)) - (await xOf(1))).toBeGreaterThan((await xOf(1)) - (await xOf(0)) + 20);
+  await expect(tryIt(page).getByText("묶음 사이 간격 42px")).toBeVisible();
+  await tryIt(page).getByRole("checkbox", { name: "모양(원·네모) 섞기" }).check();
+  await said(page, "근접성은 모양의 유사성을 이길 수 있어요");
+  await pick(page, "줄 사이 넓게");
+  await said(page, "가로 4개씩 세 묶음");
+});
+
+test("유사성: 간격이 같아도 모양을 번갈아 바꾸면 세로줄, 색을 바꾸면 가로줄로 묶인다", async ({ page }) => {
+  await page.goto(gp("similarity"));
+  await pick(page, "모양");
+  await said(page, "세로 4줄");
+  await pick(page, "색");
+  await said(page, "떨어져 있는 1·3번째 줄도 같은 무리");
+});
+
+test("공통 영역: 점 거리는 그대로인데 테두리가 가장 가까운 두 점을 가른다", async ({ page }) => {
+  await page.goto(gp("common-region"));
+  const dots = tryIt(page).locator("[data-stage] .rounded-full");
+  const xs = () => dots.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().x)));
+  const before = await xs();
+  await said(page, "가운데 두 점이 가장 가까워");
+  await pick(page, "테두리");
+  await said(page, "공통 영역은 근접성을 이길 수 있어요");
+  expect(await xs()).toEqual(before);
+  await pick(page, "바탕색");
+  await said(page, "바탕색이 가운데 두 점을 갈라");
+});
+
+test("연결성: 선이 없으면 같은 모양끼리, 다른 모양끼리 이으면 이은 둘씩 묶인다", async ({ page }) => {
+  await page.goto(gp("uniform-connectedness"));
+  await said(page, "유사성");
+  await pick(page, "다른 모양끼리 잇기");
+  await said(page, "연결성은 작은 차이를 뒤집을 만큼 강해요");
+});
+
+test("단순성(프래그넌츠): 같은 선을 원 둘 / 조각 셋으로 읽는 두 해석", async ({ page }) => {
+  await page.goto(gp("pragnanz"));
+  await said(page, "원 두 개가 겹쳤다고");
+  await expect(tryIt(page).locator("[data-stage] circle")).toHaveCount(2);
+  await pick(page, "조각으로 나눠 보기");
+  await expect(tryIt(page).locator("[data-stage] path")).toHaveCount(3);
+  await said(page, "더 복잡한 해석");
+});
+
+test("폐쇄성: 빈틈이 너무 크면 메우기 어렵고, 캐러셀의 다음 카드는 걸쳐 보여야 더 있다는 신호가 된다", async ({ page }) => {
+  await page.goto(gp("closure"));
+  await pick(page, "아주 많이");
+  await said(page, "빈칸을 메우기 어렵다");
+  await said(page, "40% 정도 걸쳐 보여");
+  await pick(page, "안 보이게");
+  await said(page, "완결 착각");
+  await pick(page, "끝만 살짝");
+  await said(page, "너무 작아 놓치기 쉬워요");
+});
+
+test("전경-배경: 창을 열면 제목에 초점, 뒤 화면은 막히고, Esc로 닫으면 연 버튼으로 돌아온다", async ({ page }) => {
+  await page.goto(gp("figure-ground"));
+  const open = tryIt(page).getByRole("button", { name: "주문하기" });
+  await open.click();
+  await expect(tryIt(page).getByRole("heading", { name: "주문을 확정할까요? (체험)" })).toBeFocused();
+  await said(page, "뒤를 어둡게 덮어");
+  await page.keyboard.press("Tab");
+  await expect(tryIt(page).getByRole("button", { name: "닫기" })).toBeFocused();
+  expect(await open.evaluate((e) => e.closest("[inert]") !== null)).toBe(true); // 뒤 화면은 inert로 막힌다
+  await pick(page, "그대로");
+  await said(page, "무엇이 앞인지 덜 또렷해요");
+  await pick(page, "흐리게");
+  await said(page, "뒤를 흐리게 해");
+  await tryIt(page).getByRole("heading", { name: "주문을 확정할까요? (체험)" }).focus();
+  await page.keyboard.press("Escape");
+  await expect(tryIt(page).getByRole("button", { name: "주문하기" })).toBeFocused();
+});
+
+test("연속성: 엇갈린 점을 두 직선/꺾쇠 둘로 칠해 보고, 메뉴 줄이 들쭉날쭉하면 선이 끊긴다", async ({ page }) => {
+  await page.goto(gp("continuity"));
+  await said(page, "매끄럽게 이어지는 두 직선");
+  await pick(page, "꺾쇠 둘로");
+  await said(page, "길이 갑자기 꺾여");
+  await pick(page, "들쭉날쭉");
+  await said(page, "이어지는 선이 끊겼어요");
+});
+
+test("공동 운명: 움직이기를 누르면 고른 점 4개만 같이 움직이고 멈춤으로 멈춘다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(gp("common-fate"));
+  const moving = () => tryIt(page).locator("[data-mover]").evaluateAll((els) => els.filter((e) => e.getAnimations().some((a) => a.playState === "running")).length);
+  expect(await moving()).toBe(0); // 저절로 움직이지 않는다
+  await tryIt(page).getByRole("button", { name: "움직이기" }).click();
+  await expect.poll(moving).toBe(4);
+  await said(page, "2·4·5·7번 점이 같이 오르내려");
+  await pick(page, "1~4번");
+  await said(page, "1~4번 점이 같이");
+  await tryIt(page).getByRole("button", { name: "멈춤" }).click();
+  await expect.poll(moving).toBe(0);
+});
+
+test("공동 운명: 움직임 줄이기 설정이면 멈춘 화살표 그림으로 먼저 보여 준다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(gp("common-fate"));
+  await expect(tryIt(page).getByRole("radio", { name: "화살표(멈춘 그림)" })).toBeChecked();
+  await expect(tryIt(page).getByRole("button", { name: "움직이기" })).toHaveCount(0);
+  await said(page, "움직이지 않아도 화살표 같은 단서로");
+});
+
+test("대칭성: 가운데 축 대칭과 한쪽으로 쏠린 배치를 비교한다", async ({ page }) => {
+  await page.goto(gp("symmetry"));
+  await said(page, "거울처럼 같아");
+  await tryIt(page).getByRole("checkbox", { name: "가운데 축 보이기" }).check();
+  await pick(page, "한쪽으로 쏠림");
+  await said(page, "한쪽으로 기울어 보여요");
+});
+
+test("390 폭: 게슈탈트 조작 UI를 펼쳐도 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const inside = async () => {
+    const r = (await tryIt(page).boundingBox())!;
+    const widest = await tryIt(page).evaluate((s) => [...s.querySelectorAll("*")].filter((e) => !e.parentElement?.closest("[data-peek]")).map((e) => [e.getBoundingClientRect().right, e.outerHTML.slice(0, 80)] as const).sort((a, b) => b[0] - a[0])[0]);
+    expect(widest[0], widest[1]).toBeLessThanOrEqual(r.x + r.width + 1);
+  };
+  // 폐쇄성의 캐러셀 모형은 뒤 카드가 일부러 잘리므로(data-peek) 그 안은 빼고 잰다
+  const cases: [string, string[]][] = [
+    ["gestalt-principles", ["간격", "모양", "바탕", "선"]],
+    ["proximity", ["가운데 세로 틈", "줄 사이 넓게"]],
+    ["similarity", ["색", "모양", "크기"]],
+    ["common-region", ["테두리", "바탕색"]],
+    ["uniform-connectedness", ["다른 모양끼리 잇기"]],
+    ["pragnanz", ["조각으로 나눠 보기"]],
+    ["closure", ["아주 많이", "안 보이게", "끝만 살짝"]],
+    ["figure-ground", ["흐리게"]],
+    ["continuity", ["꺾쇠 둘로", "들쭉날쭉"]],
+    ["common-fate", ["1~4번", "화살표(멈춘 그림)"]],
+    ["symmetry", ["한쪽으로 쏠림"]],
+  ];
+  for (const [slug, picks] of cases) {
+    await page.goto(gp(slug));
+    expect(await overflow(), slug).toBeLessThanOrEqual(0);
+    await inside();
+    for (const name of picks) {
+      await pick(page, name);
+      expect(await overflow(), `${slug} ${name}`).toBeLessThanOrEqual(0);
+      await inside();
+    }
+  }
+  await page.goto(gp("figure-ground"));
+  await tryIt(page).getByRole("button", { name: "주문하기" }).click();
+  await inside();
+});
+
+// T-10 묶음 2: 주의·인지와 기억 12개 — 체험 결과를 글(role=status)로도 알린다
+const btnIn = (page: Page, name: string | RegExp) => tryIt(page).getByRole("button", { name });
+
+test("인지 부하: 복잡한 화면과 단순한 화면에서 배송비를 찾은 시간을 나란히 남긴다", async ({ page }) => {
+  await page.goto(gp("cognitive-load"));
+  await btnIn(page, "시작").click();
+  await btnIn(page, /할인/).click();
+  await said(page, "'할인'가 아니에요");
+  await btnIn(page, /배송비/).click();
+  await said(page, "복잡한 화면에서");
+  await pick(page, "단순하게");
+  await btnIn(page, "시작").click();
+  await expect(btnIn(page, /HOT/)).toHaveCount(0); // 단순한 화면엔 딱지가 없다
+  await btnIn(page, /^배송비/).click();
+  await said(page, "단순한 화면에서");
+  await expect(tryIt(page).getByRole("definition")).toHaveCount(2);
+});
+
+test("작업 기억: 3초 뒤 숫자를 가리고, 계속 보이게 하면 그대로 남는다", async ({ page }) => {
+  await page.clock.install();
+  await page.goto(gp("working-memory"));
+  await btnIn(page, "문제 받기").click();
+  const problem = tryIt(page).locator("form p").first();
+  const [a, b] = (await problem.innerText()).split("+").map((x) => Number(x.trim()));
+  await page.clock.runFor(3100);
+  await expect(problem).toHaveText("??? + ???");
+  await tryIt(page).getByLabel("두 수의 합 (머릿속으로 계산)").fill(String(a + b));
+  await btnIn(page, "확인").click();
+  await said(page, "맞았어요");
+  await pick(page, "계속 보이게");
+  await btnIn(page, "문제 받기").click();
+  await page.clock.runFor(5000);
+  await expect(tryIt(page).locator("form p").first()).not.toHaveText("??? + ???");
+});
+
+test("선택적 주의: 가장 싼 상품을 고른 뒤 '오늘 출발' 개수를 물어 정답과 비교한다", async ({ page }) => {
+  await page.goto(gp("selective-attention"));
+  await btnIn(page, "시작").click();
+  const n = await btnIn(page, /오늘 출발/).count();
+  await btnIn(page, /6,900원/).click();
+  await pick(page, `${n}개`);
+  await btnIn(page, "확인").click();
+  await said(page, `정답은 ${n}개 — 맞혔어요`);
+});
+
+test("배너 맹시: 광고처럼 꾸민 안내·광고 자리는 건너뛰기 쉽고, 본문 흐름의 본문 모양은 읽힌다", async ({ page }) => {
+  await page.goto(gp("banner-blindness"));
+  await said(page, "광고처럼 꾸민 안내는");
+  await pick(page, "본문처럼");
+  await said(page, "맨 위 띠는 전통적인 광고 자리");
+  await pick(page, "오른쪽 단");
+  await said(page, "함께 무시되기 쉬워요");
+  await pick(page, "본문 흐름");
+  await said(page, "지나치기 어려워요");
+});
+
+test("변화 맹시: 빈 화면을 사이에 두고 두 장면이 번갈아 보이고, 바뀐 칸을 누르면 시간을 남기고 멈춘다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
+  await page.goto(gp("change-blindness"));
+  await btnIn(page, "시작").click();
+  const stage = tryIt(page).locator("[data-scene]");
+  await expect(stage).toHaveAttribute("data-scene", "a");
+  await page.clock.runFor(1260);
+  await expect(stage).toHaveAttribute("data-scene", "blank");
+  await page.clock.runFor(300);
+  await expect(stage).toHaveAttribute("data-scene", "b");
+  const target = tryIt(page).locator("[data-changed]");
+  const other = tryIt(page).locator("[data-scene] button:not([data-changed])").first();
+  await other.click();
+  await said(page, "그대로예요");
+  await target.click();
+  await said(page, /찾았어요! .* 빈 화면을 사이에 두고/);
+  await expect(btnIn(page, "멈춤")).toHaveCount(0);
+  // 1.25초에 빈 화면 한 번 — 1초에 3번 넘게 깜빡이지 않는다(WCAG 2.3.1)
+  await pick(page, "빼기");
+  await btnIn(page, "시작").click();
+  await page.clock.runFor(1050);
+  await expect(stage).toHaveAttribute("data-scene", "b");
+  await btnIn(page, "멈춤").click();
+  await page.clock.runFor(3000);
+  await expect(stage).toHaveAttribute("data-scene", "b");
+});
+
+test("변화 맹시: 움직임 줄이기 설정이면 저절로 번갈아 보이지 않고 '장면 바꾸기'로 넘긴다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await page.goto(gp("change-blindness"));
+  await btnIn(page, "시작").click();
+  const stage = tryIt(page).locator("[data-scene]");
+  await page.clock.runFor(3000);
+  await expect(stage).toHaveAttribute("data-scene", "a");
+  await expect(btnIn(page, "멈춤")).toHaveCount(0);
+  await btnIn(page, "장면 바꾸기").click();
+  await page.clock.runFor(300);
+  await expect(stage).toHaveAttribute("data-scene", "b");
+});
+
+test("무주의 맹시: 세는 동안 잠깐 '고릴라'가 나타나고, 끝나면 두 가지를 묻고 알려 준다", async ({ page }) => {
+  await page.clock.install();
+  await page.goto(gp("inattentional-blindness"));
+  await btnIn(page, "6초 세기 시작").click();
+  const n = await tryIt(page).getByRole("listitem").filter({ hasText: "ㄱ" }).count();
+  await expect(tryIt(page).locator("[data-extra]")).toHaveCount(0);
+  await page.clock.runFor(2100);
+  await expect(tryIt(page).locator("[data-extra]")).toBeVisible();
+  await page.clock.runFor(4000);
+  await pick(page, `${n}개`);
+  await pick(page, "아니요");
+  await btnIn(page, "확인").click();
+  await said(page, `'ㄱ'은 ${n}개였어요(맞혔어요)`);
+  await said(page, "무주의 맹시");
+});
+
+test("전주의 시각 속성: 색·모양이 다른 칸과 숫자만 다른 칸을 찾은 시간을 남긴다", async ({ page }) => {
+  await page.goto(gp("preattentive-attributes"));
+  await btnIn(page, "시작").click();
+  await expect(btnIn(page, /삼각형$/)).toHaveCount(1);
+  await btnIn(page, /삼각형$/).click();
+  await said(page, "색·모양이 다른 칸");
+  await pick(page, "숫자만");
+  await btnIn(page, "시작").click();
+  const task = await tryIt(page).getByText(/을\(를\) 찾아 누르세요/).innerText();
+  await tryIt(page).getByRole("button", { name: task.match(/\d+/)![0], exact: true }).click();
+  await said(page, "숫자를 읽어 찾은 칸");
+});
+
+test("시각적 위계: 평평한 화면과 위계 있는 화면을 흐리게 보기로 비교한다", async ({ page }) => {
+  await page.goto(gp("visual-hierarchy"));
+  await said(page, "어디부터 볼지 정해지지 않아요");
+  await tryIt(page).getByRole("checkbox", { name: "흐리게 보기 (NN/g 점검법)" }).check();
+  expect(await tryIt(page).locator("[data-stage] > div").evaluate((e) => getComputedStyle(e).filter)).toContain("blur");
+  await pick(page, "위계 있게");
+  await said(page, "의도한 위계대로");
+});
+
+test("회상보다 재인: 떠올려 적기 뒤 보기에서 고르기로 넘어가 두 결과를 나란히 보여 준다", async ({ page }) => {
+  await page.goto(gp("recognition-over-recall"));
+  await btnIn(page, "시작").click();
+  await tryIt(page).getByLabel("글자 가운데에 줄을 긋는 서식의 이름은?").fill("취소선");
+  await page.keyboard.press("Enter");
+  await expect(tryIt(page).getByRole("group", { name: /위로 올려 쓰는 서식/ })).toBeVisible();
+  await btnIn(page, "위 첨자").click();
+  await said(page, /떠올리기 맞음 · .*고르기 맞음/);
+});
+
+test("계열 위치 효과: 낱말 9개를 차례로 보고, 처음과 끝만 적으면 위치별로 알려 준다", async ({ page }) => {
+  await page.clock.install();
+  await page.goto(gp("serial-position-effect"));
+  await btnIn(page, "낱말 9개 보기").click();
+  const words: string[] = [];
+  const shown = tryIt(page).locator("p[aria-live]");
+  for (let k = 0; k < 9; k++) {
+    await page.clock.runFor(k === 0 ? 10 : 1200);
+    words.push((await shown.innerText()).replace(/^\d+번째:\s*/, "").trim());
+  }
+  await page.clock.runFor(1300);
+  await tryIt(page).getByLabel("기억나는 낱말을 순서 상관없이 띄어 적으세요").fill(`${words[0]} ${words[8]}`);
+  await btnIn(page, "확인").click();
+  await said(page, "처음 3개 중 1개, 가운데 3개 중 0개, 끝 3개 중 1개를 기억했어요");
+});
+
+test("점화 효과: 문장을 읽고 '버_' 낱말을 고르면 어떤 문장이었는지와 함께 알려 준다", async ({ page }) => {
+  await page.goto(gp("priming"));
+  await btnIn(page, "시작").click();
+  await btnIn(page, "읽었어요").click();
+  await btnIn(page, "버터").click();
+  await said(page, /방금 읽은 건 '(빵|정류장)' 문장이었어요/);
+  await btnIn(page, "다른 문장으로 다시").click();
+  await btnIn(page, "읽었어요").click();
+  await btnIn(page, "버스").click();
+  await expect(tryIt(page).getByText(/기록: .* · /)).toBeVisible(); // 두 문장을 번갈아 기록
+});
+
+test("멘탈 모델: 사진 보기를 기록에 안 넣으면 뒤로가 목록까지, 넣으면 사진만 닫힌다", async ({ page }) => {
+  await page.goto(gp("mental-model"));
+  const open = async () => {
+    await btnIn(page, "겨울 니트 머플러 →").click();
+    await btnIn(page, "사진 크게 보기").click();
+    await said(page, "사진 보기가 열렸어요");
+  };
+  await open();
+  await btnIn(page, "← 뒤로").click();
+  await said(page, "상품 목록까지 돌아가 버렸어요");
+  await pick(page, "한 단계 넣음");
+  await open();
+  await btnIn(page, "← 뒤로").click();
+  await said(page, "기대대로 사진 보기만 닫히고");
+  await btnIn(page, "사진 크게 보기").click();
+  await page.keyboard.press("Escape");
+  await said(page, "사진 보기를 닫았어요");
+});
+
+test("390 폭: 주의·인지와 기억 조작 UI를 펼쳐도 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const inside = async (label: string) => {
+    const r = (await tryIt(page).boundingBox())!;
+    const widest = await tryIt(page).evaluate((s) => [...s.querySelectorAll("*")].map((e) => [e.getBoundingClientRect().right, e.outerHTML.slice(0, 80)] as const).sort((a, b) => b[0] - a[0])[0]);
+    expect(widest[0], `${label} ${widest[1]}`).toBeLessThanOrEqual(r.x + r.width + 1);
+    expect(await overflow(), label).toBeLessThanOrEqual(0);
+  };
+  const cases: [string, string[]][] = [
+    ["cognitive-load", ["시작"]],
+    ["working-memory", ["문제 받기"]],
+    ["selective-attention", ["시작"]],
+    ["change-blindness", ["시작"]],
+    ["inattentional-blindness", ["6초 세기 시작"]],
+    ["preattentive-attributes", ["시작"]],
+    ["recognition-over-recall", ["시작"]],
+    ["serial-position-effect", ["낱말 9개 보기"]],
+    ["priming", ["시작", "읽었어요"]],
+    ["mental-model", ["겨울 니트 머플러 →", "사진 크게 보기"]],
+  ];
+  for (const [slug, clicks] of cases) {
+    await page.goto(gp(slug));
+    await inside(slug);
+    for (const name of clicks) {
+      await btnIn(page, name).click();
+      await inside(`${slug} ${name}`);
+    }
+  }
+  for (const [slug, picks] of [["banner-blindness", ["오른쪽 단", "본문처럼", "본문 흐름"]], ["visual-hierarchy", ["위계 있게"]], ["cognitive-load", ["단순하게"]]] as const) {
+    await page.goto(gp(slug));
+    for (const name of picks) {
+      await pick(page, name);
+      await inside(`${slug} ${name}`);
+    }
+  }
+  await page.goto(gp("cognitive-load"));
+  await btnIn(page, "시작").click();
+  await inside("cognitive-load busy");
+});
+
+// T-10 묶음 3: UX 법칙(테슬러·오컴·파레토)과 편향·설득 12개 — 결과는 role=status 글로도 알린다
+/** 1~5 점수를 매기고 다음으로(TwoRounds) */
+const rate = async (page: Page, n: string, next: string) => {
+  await pick(page, n);
+  await btnIn(page, next).click();
+};
+
+test("테슬러의 법칙: 사용자가 떠안으면 형식 오류까지 직접, 시스템이 떠안으면 주소 찾기·하이픈 자동으로 덜 친다", async ({ page }) => {
+  await page.goto(gp("teslers-law"));
+  const t = tryIt(page);
+  await t.getByLabel("우편번호").fill("12345");
+  await t.getByLabel("주소", { exact: true }).fill("체험시 예시구 연습로 12");
+  await t.getByLabel("상세 주소").fill("3층");
+  await t.getByLabel("연락처").fill("01012345678");
+  await btnIn(page, "배송지 저장").click();
+  await said(page, "010-0000-0000 형식");
+  await t.getByLabel("연락처").fill("010-1234-5678");
+  await btnIn(page, "배송지 저장").click();
+  await said(page, /사용자가 떠안은 경우: .*직접 친 글자 34자/);
+  await pick(page, "시스템이 떠안음");
+  await btnIn(page, "주소 찾기").click();
+  await btnIn(page, "(12345) 체험시 예시구 연습로 12").click();
+  await expect(t.getByLabel("상세 주소")).toBeFocused();
+  await page.keyboard.type("3층");
+  await t.getByLabel("연락처").fill("01012345678");
+  await expect(t.getByLabel("연락처")).toHaveValue("010-1234-5678");
+  await btnIn(page, "배송지 저장").click();
+  await said(page, /시스템이 떠안은 경우: .*직접 친 글자 13자/);
+  await expect(t.getByRole("definition").filter({ hasText: "직접 친 글자" })).toHaveCount(2);
+});
+
+test("오컴의 면도날: 필요 없는 요소를 빼면 '끝난' 상태, 필요한 요소를 빼면 지나친 단순화", async ({ page }) => {
+  await page.goto(gp("occams-razor"));
+  const t = tryIt(page);
+  for (const name of ["장식 배너 '알림을 똑똑하게!'", "'이메일로 댓글 받기' 체크 (같은 기능)", "알림 도움말 긴 문단"]) await t.getByRole("checkbox", { name }).uncheck();
+  await said(page, "요소 6개 → 3개. 과제는 그대로");
+  await t.getByRole("checkbox", { name: "프리미엄 광고 카드" }).uncheck();
+  await said(page, "더 덜어 낼 것이 없어요");
+  await t.getByRole("checkbox", { name: "저장 버튼" }).uncheck();
+  await said(page, "지나친 단순화");
+});
+
+test("파레토 법칙: 많이 쓴 순 앞 3개가 82%, 가나다순으로 바꾸면 쏠림이 안 보인다", async ({ page }) => {
+  await page.goto(gp("pareto-principle"));
+  await said(page, "많이 쓴 순으로 앞 2개 기능이 사용 횟수의 68%");
+  await tryIt(page).getByLabel("앞에서 몇 개까지").selectOption("3");
+  await said(page, "앞 3개 기능이 사용 횟수의 82%를 차지해요 (기능 30%)");
+  await pick(page, "가나다순");
+  await said(page, "가나다 순으로 앞 3개");
+  await expect(tryIt(page).locator("tr[data-top]")).toHaveCount(3);
+});
+
+test("후광 효과: 글이 같은 두 카드의 고객센터 점수를 나란히 보여 준다", async ({ page }) => {
+  await page.goto(gp("halo-effect"));
+  await rate(page, "2", "다음");
+  await rate(page, "4", "결과 보기");
+  await expect(tryIt(page).getByText("두 카드의 글은 똑같고")).toBeVisible();
+  await expect(tryIt(page).getByText("사람마다 다를 수 있고")).toBeVisible();
+});
+
+test("소유 효과: 살 때 값과 내 것일 때 받을 값을 비교한다", async ({ page }) => {
+  await page.goto(gp("endowment-effect"));
+  await pick(page, "4,000원");
+  await btnIn(page, "정했어요").click();
+  await expect(tryIt(page).getByText("이제 당신 것이에요")).toBeVisible();
+  await pick(page, "8,000원");
+  await btnIn(page, "정했어요").click();
+  await said(page, "팔 때 값이 살 때 값의 2배예요");
+});
+
+test("이케아 효과: 직접 꾸민 표지는 '다 만들었어요' 뒤에야 점수를 매긴다", async ({ page }) => {
+  await page.goto(gp("ikea-effect"));
+  await rate(page, "3", "다음");
+  await expect(tryIt(page).getByRole("radiogroup", { name: /마음에 드나요/ })).toHaveCount(0);
+  await expect(tryIt(page).getByRole("group", { name: /마음에 드나요/ })).toHaveCount(0);
+  await pick(page, "진한 채움");
+  await pick(page, "달");
+  await btnIn(page, "다 만들었어요").click();
+  await rate(page, "5", "결과 보기");
+  await expect(tryIt(page).getByText("공정한 실험이 아니에요")).toBeVisible();
+});
+
+test("부정성 편향: 읽은 다섯 가지 중 떠오르는 하나와 다시 이용할 마음을 묻고 알려 준다", async ({ page }) => {
+  await page.goto(gp("negativity-bias"));
+  await btnIn(page, "다 읽었어요").click();
+  await pick(page, "고객센터 답장이 하루 늦었어요");
+  await pick(page, "3");
+  await btnIn(page, "결과 보기").click();
+  await said(page, "(나쁜 일) · 다시 이용할 마음 3점. 다섯 가지 중 넷이 좋은 일");
+});
+
+test("가용성 어림법: 명단을 가린 뒤 어느 쪽이 많았는지 묻고 실제 개수를 알려 준다", async ({ page }) => {
+  await page.goto(gp("availability-heuristic"));
+  await expect(tryIt(page).getByRole("listitem")).toHaveCount(10);
+  await btnIn(page, "다 봤어요").click();
+  await expect(tryIt(page).getByText("유관순")).toHaveCount(0);
+  await pick(page, "여자 이름");
+  await btnIn(page, "확인").click();
+  await said(page, "실제로는 남자 이름 6개, 여자 이름 4개였어요");
+});
+
+test("만족화: 조건에 맞는 첫 숙소에서 멈추면 만족화라고 알려 주고, 정렬을 바꾸면 맨 위가 바뀐다", async ({ page }) => {
+  await page.goto(gp("satisficing"));
+  await btnIn(page, /바람채 호텔/).click();
+  await said(page, "조건에 안 맞아요");
+  await btnIn(page, /숲속 민박/).click();
+  await said(page, "조건을 채운 첫 숙소에서 멈췄어요");
+  await btnIn(page, /정원 하우스/).click();
+  await said(page, "더 살펴봤어요");
+  await pick(page, "평점순");
+  await expect(tryIt(page).getByRole("listitem").first()).toContainText("정원 하우스");
+});
+
+test("상호성 원리: 먼저 가입 요구와 먼저 가치 주기 화면을 차례로 매기고 연구의 두 결과를 함께 알려 준다", async ({ page }) => {
+  await page.goto(gp("reciprocity-principle"));
+  await expect(tryIt(page).getByText("가입해야 레시피를 볼 수 있어요")).toBeVisible();
+  await expect(tryIt(page).getByRole("textbox")).toHaveCount(0); // 입력은 받지 않는다
+  await rate(page, "2", "다음");
+  await expect(tryIt(page).getByText("10분 김치볶음밥")).toBeVisible();
+  await rate(page, "4", "결과 보기");
+  await expect(tryIt(page).getByText(/제출할 가능성은 먼저 요구한 쪽이 더 높았어요/)).toBeVisible();
+});
+
+test("권위 원리: 같은 추천 글에 다른 분야 직함만 붙인 두 장을 비교한다", async ({ page }) => {
+  await page.goto(gp("authority-principle"));
+  await rate(page, "3", "다음");
+  await expect(tryIt(page).getByText("의학 박사", { exact: true })).toBeVisible();
+  await rate(page, "4", "결과 보기");
+  await expect(tryIt(page).getByText(/다른 분야\(의학\)의 직함만/)).toBeVisible();
+});
+
+test("일관성 원리: 한 문항에 답하면 진행 막대와 함께 이어 답하기를 묻는다", async ({ page }) => {
+  await page.goto(gp("commitment-consistency"));
+  await rate(page, "2", "다음");
+  await pick(page, "가끔");
+  await expect(tryIt(page).getByRole("progressbar", { name: "설문 진행" })).toHaveAttribute("aria-valuetext", "20문항 중 1문항 답함");
+  await rate(page, "4", "결과 보기");
+  await expect(tryIt(page).getByText(/23andMe/)).toBeVisible();
+});
+
+test("390 폭: UX 법칙과 편향·설득 조작 UI를 펼쳐도 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const inside = async (label: string) => {
+    const r = (await tryIt(page).boundingBox())!;
+    const widest = await tryIt(page).evaluate((s) => [...s.querySelectorAll("*")].map((e) => [e.getBoundingClientRect().right, e.outerHTML.slice(0, 80)] as const).sort((a, b) => b[0] - a[0])[0]);
+    expect(widest[0], `${label} ${widest[1]}`).toBeLessThanOrEqual(r.x + r.width + 1);
+    expect(await overflow(), label).toBeLessThanOrEqual(0);
+  };
+  const cases: [string, string[]][] = [
+    ["teslers-law", []],
+    ["occams-razor", []],
+    ["pareto-principle", []],
+    ["halo-effect", []],
+    ["endowment-effect", []],
+    ["negativity-bias", ["다 읽었어요"]],
+    ["availability-heuristic", ["다 봤어요"]],
+    ["satisficing", ["바람채 호텔"]],
+    ["reciprocity-principle", []],
+    ["authority-principle", []],
+  ];
+  for (const [slug, clicks] of cases) {
+    await page.goto(gp(slug));
+    await inside(slug);
+    for (const name of clicks) {
+      await btnIn(page, new RegExp(name)).click();
+      await inside(`${slug} ${name}`);
+    }
+  }
+  await page.goto(gp("teslers-law"));
+  await pick(page, "시스템이 떠안음");
+  await btnIn(page, "주소 찾기").click();
+  await inside("teslers-law 주소 찾기");
+  for (const slug of ["halo-effect", "reciprocity-principle", "authority-principle", "commitment-consistency", "ikea-effect"]) {
+    await page.goto(gp(slug));
+    await rate(page, "3", "다음");
+    await inside(`${slug} 2번째`);
+  }
+  await pick(page, "테두리");
+  await inside("ikea-effect 꾸미기");
 });

@@ -1,0 +1,22 @@
+<!-- 권위 원리: 같은 추천 글에 직함이 붙자 믿음 점수가 오른다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 90px; top: 34px; width: 460px; height: 220px; padding: 22px; }
+  .q { font-size: 20px; font-weight: 700; line-height: 1.5; }
+  #by { margin-top: 16px; font-size: 17px; color: var(--ink-muted); display: flex; gap: 8px; align-items: center; }
+  #badge { background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 800; border-radius: 6px; padding: 2px 8px; opacity: 0; }
+  #sc { position: absolute; right: 22px; bottom: 18px; font-size: 18px; font-weight: 800; }
+  #sc b { color: var(--accent); }
+  #cap { position: absolute; left: 0; right: 0; top: 310px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="2.6">
+  <div class="q">"이 비밀번호 관리 앱을 3년째 쓰고 있어요."</div>
+  <div id="by"><span id="badge">의학 박사</span>— 김○○</div>
+  <div id="sc">믿음 <b id="n">3</b>점</div>
+</div>
+<div id="cap">권위 있어 보이면 더 따른다 — 다른 분야여도</div>
+<script>
+  tl.to("#badge", { opacity: 1, duration: 0.3 }, 1.0);
+  tl.set("#n", { textContent: "4" }, 1.5);
+  tl.set("#n", { textContent: "3" }, 3.6);
+  tl.to("#badge", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

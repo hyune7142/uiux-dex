@@ -1,0 +1,25 @@
+<!-- 일관성 원리: 한 문항에 답한 뒤 '계속 답하기'와 진행 막대가 이어진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 30px; width: 420px; height: 250px; padding: 22px; }
+  .t { font-size: 19px; font-weight: 800; }
+  .opts { display: flex; gap: 8px; margin-top: 14px; }
+  .o { flex: 1; height: 38px; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--line); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .o.sel { box-shadow: inset 0 0 0 3px var(--accent); font-weight: 800; }
+  #more { margin-top: 18px; opacity: 0; }
+  .bar { margin-top: 10px; height: 10px; border-radius: 5px; background: var(--plate); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 5%; background: var(--accent); }
+  .m { font-size: 17px; font-weight: 700; }
+  #cap { position: absolute; left: 0; right: 0; top: 316px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="2.4">
+  <div class="t">한 문항만: 얼마나 자주 보나요?</div>
+  <div class="opts"><div class="o">처음</div><div class="o" id="pick">가끔</div><div class="o">자주</div></div>
+  <div id="more"><div class="m">고마워요! 몇 문항 더 답해 볼까요?</div><div class="bar"><i></i></div></div>
+</div>
+<div id="cap">작은 약속이 다음 행동으로 이어진다</div>
+<script>
+  tl.set("#pick", { className: "o sel" }, 0.8);
+  tl.set("#pick", { className: "o" }, 3.6);
+  tl.to("#more", { opacity: 1, duration: 0.3 }, 1.2);
+  tl.to("#more", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

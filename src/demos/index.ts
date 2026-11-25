@@ -100,6 +100,9 @@ import { BackToTop, DashboardLayout, EmptyState, Onboarding, SplashScreen } from
 import { CategoryPage, ConfirmationScreen, DetailScreen, ErrorPage, LandingPage, ListScreen, LoginScreen, ReviewScreen, SearchResults, SettingsScreen, ShoppingCart } from "./ScreenTypes";
 import { AddedToCart, CheckoutFlow, FilterPanel, GuestCheckout, LoadMore, PermissionPriming, ProgressiveDisclosure, PullToRefresh, TaskListScreen, Undo, Wizard } from "./FlowPatterns";
 import { AestheticUsabilityEffect, PeakEndRule, VonRestorffEffect, ZeigarnikEffect } from "./Memory";
+import { AuthorityPrinciple, AvailabilityHeuristic, CommitmentConsistency, EndowmentEffect, HaloEffect, IkeaEffect, NegativityBias, OccamsRazor, ParetoPrinciple, ReciprocityPrinciple, Satisficing, TeslersLaw } from "./LawsBiases";
+import { BannerBlindness, ChangeBlindness, CognitiveLoad, InattentionalBlindness, MentalModel, PreattentiveAttributes, Priming, RecognitionOverRecall, SelectiveAttention, SerialPositionEffect, VisualHierarchy, WorkingMemory } from "./Attention";
+import { Closure, CommonFate, CommonRegion, Continuity, FigureGround, GestaltPrinciples, Pragnanz, Proximity, Similarity, Symmetry, UniformConnectedness } from "./Gestalt";
 
 // 항목 slug → 조작 UI. 새 항목은 여기에 한 줄 추가한다.
 export const demos: Record<string, ComponentType> = {
@@ -341,4 +344,39 @@ export const demos: Record<string, ComponentType> = {
   spin: Spin,
   microinteraction: Microinteraction,
   "reduced-motion": ReducedMotion,
+  "gestalt-principles": GestaltPrinciples,
+  proximity: Proximity,
+  similarity: Similarity,
+  "common-region": CommonRegion,
+  "uniform-connectedness": UniformConnectedness,
+  pragnanz: Pragnanz,
+  closure: Closure,
+  "figure-ground": FigureGround,
+  continuity: Continuity,
+  "common-fate": CommonFate,
+  symmetry: Symmetry,
+  "cognitive-load": CognitiveLoad,
+  "working-memory": WorkingMemory,
+  "selective-attention": SelectiveAttention,
+  "banner-blindness": BannerBlindness,
+  "change-blindness": ChangeBlindness,
+  "inattentional-blindness": InattentionalBlindness,
+  "preattentive-attributes": PreattentiveAttributes,
+  "visual-hierarchy": VisualHierarchy,
+  "recognition-over-recall": RecognitionOverRecall,
+  "serial-position-effect": SerialPositionEffect,
+  priming: Priming,
+  "mental-model": MentalModel,
+  "teslers-law": TeslersLaw,
+  "occams-razor": OccamsRazor,
+  "pareto-principle": ParetoPrinciple,
+  "halo-effect": HaloEffect,
+  "endowment-effect": EndowmentEffect,
+  "ikea-effect": IkeaEffect,
+  "negativity-bias": NegativityBias,
+  "availability-heuristic": AvailabilityHeuristic,
+  satisficing: Satisficing,
+  "reciprocity-principle": ReciprocityPrinciple,
+  "authority-principle": AuthorityPrinciple,
+  "commitment-consistency": CommitmentConsistency,
 };

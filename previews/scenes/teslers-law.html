@@ -1,0 +1,27 @@
+<!-- 테슬러의 법칙: 사용자가 칸 넷을 채우던 폼이 '주소 찾기' 한 번 + 칸 둘로 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .col { position: absolute; top: 30px; width: 268px; height: 280px; padding: 18px; }
+  #l { left: 40px; } #r { left: 332px; }
+  .h { font-size: 18px; font-weight: 800; color: var(--ink-muted); }
+  .in { margin-top: 10px; height: 34px; border-radius: 9px; box-shadow: inset 0 0 0 2px var(--line); font-size: 15px; line-height: 34px; padding-left: 10px; color: var(--ink-muted); }
+  .in.me { box-shadow: inset 0 0 0 2px var(--accent); color: var(--ink); }
+  .auto { background: var(--accent-soft); box-shadow: none; color: var(--ink); opacity: 0; }
+  .find { margin-top: 10px; height: 34px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  #cap { position: absolute; left: 0; right: 0; top: 336px; text-align: center; font-size: 21px; font-weight: 800; }
+  #cap b { color: var(--accent); }
+</style>
+<div id="l" class="col card" data-poster="2.4">
+  <div class="h">사용자가 떠안음</div>
+  <div class="in me">우편번호</div><div class="in me">주소</div><div class="in me">상세 주소</div><div class="in me">010-0000-0000</div>
+</div>
+<div id="r" class="col card">
+  <div class="h">시스템이 떠안음</div>
+  <div class="find">주소 찾기</div>
+  <div class="in auto">(12345) 연습로 12</div>
+  <div class="in me">상세 주소</div><div class="in me">숫자만</div>
+</div>
+<div id="cap">복잡성은 그대로, <b>누가 떠안느냐</b>만 다르다</div>
+<script>
+  tl.to("#r .auto", { opacity: 1, duration: 0.3 }, 1.1);
+  tl.to("#r .auto", { opacity: 0, duration: 0.3 }, 3.5);
+</script>

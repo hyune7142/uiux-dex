@@ -1,0 +1,26 @@
+<!-- 후광 효과: 글이 같은 두 카드인데 다듬은 쪽의 '고객센터' 점수가 높다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .col { position: absolute; top: 30px; width: 268px; height: 220px; padding: 18px; }
+  #l { left: 40px; background: var(--plate); box-shadow: 0 0 0 2px var(--ink-muted); border-radius: 3px; } #r { left: 332px; }
+  .t { font-size: 19px; font-weight: 800; }
+  .li { font-size: 16px; margin-top: 8px; }
+  .s { position: absolute; left: 18px; right: 18px; bottom: 16px; font-size: 16px; font-weight: 700; opacity: 0; }
+  .s b { color: var(--accent); }
+  #cap { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="l" class="col card" data-poster="2.4">
+  <div class="t" style="margin-left:18px;font-size:15px">무선 이어폰</div>
+  <div class="li" style="margin-left:40px">8시간</div><div class="li" style="margin-left:6px;font-size:20px">5g</div>
+  <div class="s">고객센터 친절? <b>2점</b></div>
+</div>
+<div id="r" class="col card">
+  <div class="t">🎧 무선 이어폰</div>
+  <div class="li">8시간</div><div class="li">5g</div>
+  <div class="s">고객센터 친절? <b>4점</b></div>
+</div>
+<div id="cap">한 가지 인상이 상관없는 면까지 물들인다</div>
+<script>
+  tl.to("#l .s", { opacity: 1, duration: 0.3 }, 0.8);
+  tl.to("#r .s", { opacity: 1, duration: 0.3 }, 1.4);
+  tl.to(".s", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

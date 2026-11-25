@@ -1,0 +1,24 @@
+<!-- 이케아 효과: 직접 꾸민 표지에 별점이 더 붙는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .cv { position: absolute; top: 50px; width: 200px; height: 150px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 18px; font-weight: 800; }
+  #a { left: 100px; background: var(--accent); color: var(--accent-ink); }
+  #b { left: 340px; background: var(--accent-soft); color: var(--ink); }
+  .ic { font-size: 40px; }
+  .k { position: absolute; top: 214px; width: 200px; text-align: center; font-size: 16px; font-weight: 700; color: var(--ink-muted); }
+  .stars { position: absolute; top: 248px; width: 200px; display: flex; gap: 6px; justify-content: center; }
+  .stars i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line); }
+  .stars i.f { background: var(--accent); box-shadow: none; opacity: 0; }
+  #cap { position: absolute; left: 0; right: 0; top: 320px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="a" class="cv" data-poster="2.6"><span class="ic">⭐</span>별빛 메모장</div>
+<div id="b" class="cv"><span class="ic" id="ic">🌱</span>오늘 메모</div>
+<div class="k" style="left:100px">미리 만든 표지</div><div class="k" style="left:340px">직접 꾸민 표지</div>
+<div class="stars" id="s1" style="left:100px"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div>
+<div class="stars" id="s2" style="left:340px"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
+<div id="cap">직접 만든 것을 더 값지게 본다</div>
+<script>
+  tl.from("#b", { scale: 0.8, opacity: 0.4, duration: 0.4, ease }, 0.3);
+  tl.to("#s1 .f", { opacity: 1, duration: 0.12, stagger: 0.1 }, 1.0);
+  tl.to("#s2 .f", { opacity: 1, duration: 0.12, stagger: 0.1 }, 1.5);
+  tl.to(".stars .f", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

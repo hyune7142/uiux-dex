@@ -87,6 +87,28 @@ describe("검색", () => {
     expect(find("plan matrix")).toEqual(["pricing-table"]);
   });
 
+  it("주의·인지와 기억 항목을 별칭으로 찾고, 겹치는 이름은 둘 다 찾는다 (T-10 묶음 2)", () => {
+    expect(find("초두 효과")).toEqual(["serial-position-effect"]);
+    expect(find("recency effect")).toEqual(["serial-position-effect"]);
+    expect(find("프라이밍").sort()).toEqual(["permission-priming", "priming"]); // 권한 사전 안내(퍼미션 프라이밍)와 이름만 겹친다 — 서로 연결
+    expect(find("배너 맹시")).toEqual(["banner-blindness"]);
+    expect(find("recognition rather than recall")).toEqual(["recognition-over-recall"]);
+    expect(find("작업 기억")).toContain("working-memory");
+  });
+
+  it("UX 법칙과 편향·설득 항목을 별칭으로 찾는다 (T-10 묶음 3)", () => {
+    expect(find("복잡성 보존의 법칙")).toEqual(["teslers-law"]);
+    expect(find("Ockham's razor")).toEqual(["occams-razor"]);
+    expect(find("80/20 rule")).toEqual(["pareto-principle"]);
+    expect(find("halo error")).toEqual(["halo-effect"]);
+    expect(find("이케아 효과")).toEqual(["ikea-effect"]);
+    expect(find("availability bias")).toEqual(["availability-heuristic"]);
+    expect(find("satisficer")).toEqual(["satisficing"]);
+    expect(find("authority bias")).toEqual(["authority-principle"]);
+    expect(find("commitment and consistency")).toEqual(["commitment-consistency"]); // 한글 이름은 상호성 원리 요약(여섯 원리 목록)에도 나온다
+    expect(find("소유 효과")).toEqual(["endowment-effect"]);
+  });
+
   it("없는 말은 결과가 없다", () => {
     expect(find("캐러셀슬라이더없음")).toEqual([]);
   });

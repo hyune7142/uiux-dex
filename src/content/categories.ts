@@ -52,12 +52,16 @@ export const categories: Category[] = [
     nameKo: "UX 원리",
     nameEn: "UX Principles",
     subcategories: [
-      // 판단·선택이 한쪽으로 치우치는 현상(앵커링·손실 회피·디폴트·희소성·사회적 증거 등)
+      // 판단·선택이 한쪽으로 치우치는 현상(앵커링·손실 회피·디폴트·희소성·사회적 증거·후광·설득 원리 등)
       { slug: "cognitive-bias", nameKo: "인지 편향", nameEn: "Cognitive bias" },
-      // 시간·크기·개수처럼 설계 수치로 바로 옮겨 쓰는 경험칙(힉·피츠·밀러·도허티·제이콥)
+      // 설계에 바로 옮겨 쓰는 경험칙(힉·피츠·밀러·도허티·제이콥·테슬러·오컴·파레토)
       { slug: "ux-law", nameKo: "UX 법칙", nameEn: "UX laws" },
       // 경험을 어떻게 기억하고 지각하느냐(피크엔드·폰 레스토프·자이가르닉·심미적 사용성)
       { slug: "memory-perception", nameKo: "기억·지각", nameEn: "Memory & perception" },
+      // 낱낱이 아니라 묶음·전체로 보는 지각 원리(근접성·유사성·공통 영역·연결성 등)
+      { slug: "gestalt", nameKo: "게슈탈트 원리", nameEn: "Gestalt principles" },
+      // 무엇에 주의를 쏟고 무엇을 놓치느냐, 머리에 얼마나 짐을 지우느냐(인지 부하·작업 기억·변화 맹시·시각적 위계 등)
+      { slug: "attention", nameKo: "주의·인지", nameEn: "Attention & cognition" },
     ],
   },
 ];

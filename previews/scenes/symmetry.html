@@ -1,0 +1,20 @@
+<!-- 대칭성: 가운데 축에 맞춘 거울 같은 배치가 한 묶음·균형으로 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 40px; width: 520px; height: 250px; }
+  #axis { position: absolute; left: 259px; top: 20px; height: 210px; border-left: 3px dashed var(--accent); transform-origin: top; }
+  #t { position: absolute; left: 0; right: 0; top: 40px; text-align: center; font-size: 34px; font-weight: 900; }
+  #s { position: absolute; left: 120px; top: 100px; width: 280px; height: 44px; border-radius: 22px; border: 3px solid var(--ink-muted); }
+  .b { position: absolute; top: 168px; width: 110px; height: 42px; border-radius: 12px; background: var(--plate); font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  #cap { position: absolute; left: 0; right: 0; top: 322px; text-align: center; font-size: 21px; font-weight: 800; }
+  #cap b { color: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div id="t">찾기</div><div id="s"></div>
+  <div class="b" style="left:144px">검색</div><div class="b" style="left:266px">추천</div>
+  <div id="axis"></div>
+</div>
+<div id="cap"><b>대칭</b>으로 놓인 것은 한 묶음, 균형으로 보인다</div>
+<script>
+  tl.fromTo("#axis", { scaleY: 0 }, { scaleY: 1, duration: 0.6, ease }, 0.6);
+  tl.to("#axis", { opacity: 0, duration: 0.4 }, 3.4);
+</script>

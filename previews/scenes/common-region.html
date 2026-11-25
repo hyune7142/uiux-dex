@@ -1,0 +1,17 @@
+<!-- 공통 영역: 가장 가까운 가운데 두 점도 테두리가 가르면 바깥 점과 짝지어 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 40px; width: 520px; height: 250px; }
+  .d { position: absolute; top: 110px; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); }
+  .r { position: absolute; top: 92px; height: 68px; border-radius: 16px; border: 3px solid var(--ink-muted); opacity: 0; }
+  #cap { position: absolute; left: 0; right: 0; top: 322px; text-align: center; font-size: 21px; font-weight: 800; }
+  #cap b { color: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div class="r" style="left:118px;width:142px"></div><div class="r" style="left:270px;width:142px"></div>
+  <div class="d" style="left:136px"></div><div class="d" style="left:210px"></div><div class="d" style="left:288px"></div><div class="d" style="left:362px"></div>
+</div>
+<div id="cap"><b>같은 테두리 안</b>이면 한 묶음이다</div>
+<script>
+  tl.to(".r", { opacity: 1, duration: 0.5 }, 0.8);
+  tl.to(".r", { opacity: 0, duration: 0.4 }, 3.4);
+</script>

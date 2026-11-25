@@ -1,0 +1,31 @@
+<!-- 변화 맹시: 빈 화면을 사이에 두고 번갈아 보이면 바뀐 칸(메모→메뉴)을 찾기 어렵다. 깜빡임은 1초에 1번 이하. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 90px; top: 30px; width: 460px; height: 270px; }
+  .t { position: absolute; width: 96px; height: 58px; border-radius: 10px; background: var(--plate); display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; }
+  #blank { position: absolute; inset: 0; border-radius: inherit; background: var(--surface); opacity: 0; }
+  #ring { position: absolute; width: 106px; height: 68px; border: 4px solid var(--accent); border-radius: 13px; opacity: 0; }
+  #cap { position: absolute; left: 0; right: 0; top: 326px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="3.3"><div id="g"></div><div id="blank"></div><div id="ring"></div></div>
+<div id="cap">사이에 빈 화면이 끼면 바뀐 곳이 안 보인다</div>
+<script>
+  const words = ["홈", "검색", "메일", "사진", "지도", "음악", "날씨", "달력", "시계", "메모", "설정", "카메라"];
+  const g = document.getElementById("g");
+  words.forEach((w, i) => {
+    const d = document.createElement("div");
+    d.className = "t"; d.style.left = 22 + (i % 4) * 106 + "px"; d.style.top = 26 + Math.floor(i / 4) * 76 + "px";
+    d.innerHTML = i === 9 ? '<span id="wa">메모</span><span id="wb" style="position:absolute;opacity:0">메뉴</span>' : w;
+    g.appendChild(d);
+  });
+  const ring = document.getElementById("ring");
+  ring.style.left = 22 + 1 * 106 - 5 + "px"; ring.style.top = 26 + 2 * 76 - 5 + "px";
+  const swap = (t, toB) => { tl.to("#wa", { opacity: toB ? 0 : 1, duration: 0.01 }, t); tl.to("#wb", { opacity: toB ? 1 : 0, duration: 0.01 }, t); };
+  for (const [t, toB] of [[0.8, true], [1.9, false]]) {
+    tl.to("#blank", { opacity: 1, duration: 0.01 }, t);
+    swap(t + 0.12, toB);
+    tl.to("#blank", { opacity: 0, duration: 0.01 }, t + 0.25);
+  }
+  swap(3.0, true);
+  tl.to("#ring", { opacity: 1, duration: 0.3 }, 3.0);
+  tl.to("#ring", { opacity: 0, duration: 0.3 }, 3.7);
+</script>

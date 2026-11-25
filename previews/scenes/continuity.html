@@ -1,0 +1,27 @@
+<!-- 연속성: 엇갈린 점들을 꺾쇠 둘이 아니라 매끄러운 두 직선으로 이어 본다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 60px; top: 40px; width: 520px; height: 250px; }
+  svg { position: absolute; left: 110px; top: 20px; width: 300px; height: 180px; }
+  circle { fill: var(--ink); }
+  #cap { position: absolute; left: 0; right: 0; top: 322px; text-align: center; font-size: 21px; font-weight: 800; }
+  #cap b { color: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="2.4"><svg viewBox="0 0 200 120" id="sv"></svg></div>
+<div id="cap">눈은 <b>매끄러운 선</b>을 따라 이어서 본다</div>
+<script>
+  const sv = document.getElementById("sv");
+  for (let x = 20; x <= 180; x += 20) {
+    for (const [cls, y] of [["A", 20 + (x - 20) / 2], ["B", 100 - (x - 20) / 2]]) {
+      if (cls === "B" && x === 100) continue;
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 6);
+      if (x !== 100) c.setAttribute("class", cls);
+      c.dataset.x = x;
+      sv.appendChild(c);
+    }
+  }
+  // 선 A를 왼쪽부터 차례로 칠해 길을 따라간다
+  const a = [...sv.querySelectorAll(".A")].sort((p, q) => p.dataset.x - q.dataset.x);
+  a.forEach((c, i) => tl.to(c, { fill: "var(--accent)", duration: 0.15 }, 0.6 + i * 0.12));
+  tl.to(".A", { fill: "var(--ink)", duration: 0.3 }, 3.4);
+</script>

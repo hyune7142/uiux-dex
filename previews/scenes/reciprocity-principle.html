@@ -1,0 +1,26 @@
+<!-- 상호성 원리: 가입 벽 대신 레시피를 먼저 주고 나서 가입을 권한다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .col { position: absolute; top: 30px; width: 268px; height: 270px; padding: 18px; }
+  #l { left: 40px; } #r { left: 332px; }
+  .h { font-size: 16px; font-weight: 800; color: var(--ink-muted); }
+  .t { font-size: 19px; font-weight: 800; margin-top: 10px; }
+  .in { margin-top: 10px; height: 32px; border-radius: 8px; background: var(--plate); }
+  .li { font-size: 15px; margin-top: 6px; }
+  .go { position: absolute; left: 18px; right: 18px; bottom: 18px; height: 38px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  #r .go { opacity: 0; }
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="l" class="col card" data-poster="2.4">
+  <div class="h">먼저 요구</div><div class="t">가입해야 볼 수 있어요</div><div class="in"></div><div class="in"></div>
+  <div class="go">가입하기</div>
+</div>
+<div id="r" class="col card">
+  <div class="h">먼저 주기</div><div class="t">10분 김치볶음밥</div>
+  <div class="li">1. 김치·대파 썰기</div><div class="li">2. 볶기</div><div class="li">3. 밥 넣기</div>
+  <div class="go">저장하려면 가입</div>
+</div>
+<div id="cap">먼저 받으면 갚고 싶어진다</div>
+<script>
+  tl.to("#r .go", { opacity: 1, duration: 0.3 }, 1.4);
+  tl.to("#r .go", { opacity: 0, duration: 0.3 }, 3.6);
+</script>
