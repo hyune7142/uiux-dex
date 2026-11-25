@@ -20,6 +20,7 @@ const term: Term = {
     { slug: "footer", diff: "푸터는 페이지 맨 아래 정보 구역이다. 그 구역이 contentinfo 랜드마크(저작권·개인정보·접근성 안내 같은 공통 정보)가 되며, APG는 페이지에 하나까지 둘 수 있다고 한다(Each page may have one contentinfo landmark)." },
     { slug: "skip-link", diff: "건너뛰기 링크는 Tab 초점에서 나타나 본문으로 바로 보내는 보이는 링크다. 랜드마크는 그 목적지가 될 수 있는 구역 표시다(APG). MDN은 랜드마크가 다른 방식으로 드러나지 않으므로 페이지 안 탐색을 대신하지 말라고 한다." },
     { slug: "sidebar-layout", diff: "사이드바 레이아웃은 메뉴 띠와 본문을 나란히 두는 배치(어디에 보이나)다. 랜드마크는 그 메뉴 띠를 navigation, 본문을 main으로 표시하는 역할(무엇인가)이다 — 이 사전의 설명." },
+    { slug: "pour", diff: "POUR는 접근성 네 원칙 전체이고, 랜드마크 영역은 그 아래 길 찾기·올바른 마크업 요구를 돕는 마크업 하나다." },
   ],
   prompts: {
     ko: "페이지에 랜드마크를 붙여 줘. <body> 바로 아래 <header>(로고 + 사이트 검색 <search>), <nav aria-label=\"주 메뉴\">, <main>, <aside aria-labelledby>(관련 글 제목), <footer>. 보이는 내용은 모두 이 안에 넣고, <nav>가 둘이면 '주 메뉴'·'이 페이지 목차'처럼 이름을 다르게 하되 이름에 '내비게이션' 낱말은 넣지 마. 맨 앞에 '본문 바로가기' 링크도 둬.",

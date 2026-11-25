@@ -9,8 +9,8 @@ import { themeScript } from "@/lib/theme";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "UI · UX Glossary — UI · UX 용어 사전",
-    template: "%s — UI · UX Glossary",
+    default: "UI · UX Dex — UI · UX 용어 사전",
+    template: "%s — UI · UX Dex",
   },
   description:
     "프론트엔드 개발자와 디자이너가 같은 말로 이야기하도록, 웹 UI 요소의 이름·뜻·쓰임을 직접 만져 보며 확인하는 UI · UX 용어 사전.",
@@ -29,7 +29,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
           <header className="border-b border-line bg-surface">
             <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
               <Link href="/" className="rounded-lg text-lg font-bold tracking-tight">
-                UI · UX Glossary
+                UI · UX Dex
               </Link>
               <ThemeToggle />
             </div>

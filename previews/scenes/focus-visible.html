@@ -1,0 +1,21 @@
+<!-- 초점 표시: Tab으로 옮길 때 윤곽이 있으면 어디인지 보이고, 지우면 사라진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .c { left: 60px; width: 520px; height: 96px; padding: 14px 18px; }
+  #a { top: 40px; } #b { top: 160px; }
+  .t { font-size: 15px; font-weight: 800; color: var(--ink-muted); }
+  .bs { display: flex; gap: 12px; margin-top: 8px; }
+  .k { height: 40px; padding: 0 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; font-size: 17px; font-weight: 700; }
+  .ring { outline: 3px solid var(--accent); outline-offset: 3px; }
+  #cap { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-size: 20px; font-weight: 800; }
+</style>
+<div id="a" class="card c" data-poster="1.2"><div class="t">초점 표시 있음</div><div class="bs"><div class="k" id="a1">굵게</div><div class="k" id="a2">기울임</div><div class="k" id="a3">밑줄</div></div></div>
+<div id="b" class="card c"><div class="t">outline: none</div><div class="bs"><div class="k">굵게</div><div class="k">기울임</div><div class="k">밑줄</div></div></div>
+<div id="cap">Tab ⇥ 지금 어디에 있는지 보여야 한다</div>
+<script>
+  tl.set("#a1", { className: "k ring" }, 0.4);
+  tl.set("#a1", { className: "k" }, 1.4);
+  tl.set("#a2", { className: "k ring" }, 1.4);
+  tl.set("#a2", { className: "k" }, 2.4);
+  tl.set("#a3", { className: "k ring" }, 2.4);
+  tl.set("#a3", { className: "k" }, 3.6);
+</script>

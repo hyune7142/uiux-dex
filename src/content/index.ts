@@ -274,6 +274,16 @@ import satisficing from "./terms/satisficing";
 import reciprocityPrinciple from "./terms/reciprocity-principle";
 import authorityPrinciple from "./terms/authority-principle";
 import commitmentConsistency from "./terms/commitment-consistency";
+import usabilityHeuristics from "./terms/usability-heuristics";
+import affordance from "./terms/affordance";
+import signifier from "./terms/signifier";
+import discoverability from "./terms/discoverability";
+import slipsAndMistakes from "./terms/slips-and-mistakes";
+import pour from "./terms/pour";
+import targetSize from "./terms/target-size";
+import colorContrast from "./terms/color-contrast";
+import useOfColor from "./terms/use-of-color";
+import focusVisible from "./terms/focus-visible";
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
   toggle,
@@ -549,6 +559,16 @@ const raw: Term[] = [
   reciprocityPrinciple,
   authorityPrinciple,
   commitmentConsistency,
+  usabilityHeuristics,
+  affordance,
+  signifier,
+  discoverability,
+  slipsAndMistakes,
+  pour,
+  targetSize,
+  colorContrast,
+  useOfColor,
+  focusVisible,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

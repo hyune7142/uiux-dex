@@ -63,7 +63,7 @@ export function llmsTxt(origin: string) {
     })
     .filter(Boolean)
     .join("\n");
-  return `# UI · UX Glossary (UI · UX 용어 사전)
+  return `# UI · UX Dex (UI · UX 용어 사전)
 
 > 웹 UI 요소의 정확한 이름(한글·영문), 용도, 헷갈리는 비슷한 용어, AI에게 구현을 시킬 때 쓰는 문장, 핵심 접근성 구조를 모은 사전. 각 항목은 아래 마크다운 주소에서 읽을 수 있다.
 

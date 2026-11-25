@@ -1,0 +1,25 @@
+<!-- 닐슨의 10가지 사용성 휴리스틱: 화면을 10가지 경험칙으로 훑으며 어긴 곳에 번호를 단다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 40px; top: 24px; width: 330px; height: 280px; padding: 18px; }
+  .row { height: 44px; margin-bottom: 12px; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--line); display: flex; align-items: center; padding: 0 14px; font-size: 17px; }
+  .tag { position: absolute; left: 392px; width: 220px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-size: 17px; font-weight: 800; display: flex; align-items: center; padding: 0 14px; opacity: 0; }
+  .tag b { color: var(--accent); margin-right: 8px; }
+  #t1 { top: 42px; } #t2 { top: 98px; } #t3 { top: 154px; }
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="2.6">
+  <div class="row">업로드 중… (표시 없음)</div>
+  <div class="row">ERR_0x13</div>
+  <div class="row">삭제 — 되돌리기 없음</div>
+  <div class="row muted">저장 / 보관 섞어 씀</div>
+</div>
+<div class="tag" id="t1"><b>1</b>시스템 상태 가시성</div>
+<div class="tag" id="t2"><b>9</b>오류 복구 돕기</div>
+<div class="tag" id="t3"><b>3</b>사용자 통제와 자유</div>
+<div id="cap">10가지 경험칙으로 화면을 점검한다</div>
+<script>
+  tl.to("#t1", { opacity: 1, x: -8, duration: 0.3, ease }, 0.4);
+  tl.to("#t2", { opacity: 1, x: -8, duration: 0.3, ease }, 1.1);
+  tl.to("#t3", { opacity: 1, x: -8, duration: 0.3, ease }, 1.8);
+  tl.to(["#t1", "#t2", "#t3"], { opacity: 0, duration: 0.25 }, 3.6);
+</script>

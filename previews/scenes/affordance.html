@@ -1,0 +1,22 @@
+<!-- 어포던스: 같은 문도 손잡이에 손이 닿는 사람에게만 '열기'를 허용한다(관계). data-poster = 정지 그림 시각(초) -->
+<style>
+  #door { left: 250px; top: 30px; width: 140px; height: 250px; border-radius: 10px; }
+  .knob { position: absolute; left: 108px; top: 120px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
+  .who { position: absolute; top: 120px; font-size: 18px; font-weight: 800; text-align: center; width: 160px; }
+  #adult { left: 50px; } #kid { left: 430px; }
+  .bar { position: absolute; width: 14px; border-radius: 7px; background: var(--ink); opacity: 0.5; }
+  #ab { left: 123px; top: 160px; height: 120px; } #kb { left: 503px; top: 210px; height: 70px; }
+  .ok { position: absolute; top: 300px; width: 200px; text-align: center; font-size: 18px; font-weight: 800; opacity: 0; }
+  #okA { left: 30px; color: var(--accent); } #okK { left: 410px; color: var(--ink-muted); }
+  #cap { position: absolute; left: 0; right: 0; top: 350px; text-align: center; font-size: 20px; font-weight: 800; }
+</style>
+<div id="door" class="card" data-poster="2.2"><div class="knob"></div></div>
+<div class="who" id="adult">어른</div><div class="who" id="kid">아기</div>
+<div class="bar" id="ab"></div><div class="bar" id="kb"></div>
+<div class="ok" id="okA">손이 닿음 → 열 수 있음</div><div class="ok" id="okK">안 닿음 → 열 수 없음</div>
+<div id="cap">어포던스는 사물이 아니라 사물과 사람의 관계</div>
+<script>
+  tl.to("#okA", { opacity: 1, duration: 0.3 }, 0.6);
+  tl.to("#okK", { opacity: 1, duration: 0.3 }, 1.4);
+  tl.to(["#okA", "#okK"], { opacity: 0, duration: 0.25 }, 3.6);
+</script>

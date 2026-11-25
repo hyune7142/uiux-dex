@@ -87,7 +87,7 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await search.fill("없는말없는말");
   await expect(page.getByText("에 맞는 용어가 없어요")).toBeVisible();
   await page.getByRole("button", { name: "검색 지우기" }).click();
-  await expect(cards).toHaveCount(273);
+  await expect(cards).toHaveCount(283);
 });
 
 test("큰 분류로 거르기", async ({ page }) => {
@@ -100,7 +100,7 @@ test("큰 분류로 거르기", async ({ page }) => {
     "true",
   );
   await nav.getByRole("link", { name: /^전체/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(273);
+  await expect(page.locator("a[data-term]")).toHaveCount(283);
 });
 
 test("키보드만으로 열고 조작 UI를 쓴다", async ({ page }) => {
@@ -594,7 +594,7 @@ test("미트볼 메뉴: 케밥과 같은 메뉴 버튼 동작이고 서로 연�
 test("모든 항목에 이름만 있는 헷갈리는 용어가 없다", async ({ request }) => {
   const txt = await (await request.get("/llms.txt")).text();
   const slugs = [...txt.matchAll(/\/md\/([a-z-]+)\.md/g)].map((m) => m[1]);
-  expect(slugs.length).toBe(273);
+  expect(slugs.length).toBe(283);
 });
 
 test("슬라이더·스테퍼: 키보드로 값을 바꾸고 끝값에서 멈춘다", async ({
@@ -1039,12 +1039,12 @@ test("코치마크: 다음에 초점, Esc는 안내만 닫고 시작 버튼으�
   await expect(page).toHaveURL(/\/components\/coachmark$/); // 상세 창은 그대로
 });
 
-test("UX 원리로 거르면 52개가 작은 분류(인지 편향·UX 법칙·기억·지각·게슈탈트 원리·주의·인지)로 나온다", async ({
+test("UX 원리로 거르면 62개가 작은 분류(인지 편향·UX 법칙·기억·지각·게슈탈트 원리·주의·인지·상호작용 원리·접근성 원리)로 나온다", async ({
   page,
 }) => {
   await page.goto("/");
   await page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: /^UX 원리/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(52);
+  await expect(page.locator("a[data-term]")).toHaveCount(62);
   await expectGroup(page, "loss-aversion", "인지 편향");
   await expectGroup(page, "fitts-law", "UX 법칙");
   await expectGroup(page, "peak-end-rule", "기억·지각");
@@ -1057,6 +1057,10 @@ test("UX 원리로 거르면 52개가 작은 분류(인지 편향·UX 법칙·�
   await expectGroup(page, "pareto-principle", "UX 법칙");
   await expectGroup(page, "halo-effect", "인지 편향");
   await expectGroup(page, "commitment-consistency", "인지 편향");
+  await expectGroup(page, "usability-heuristics", "상호작용 원리");
+  await expectGroup(page, "slips-and-mistakes", "상호작용 원리");
+  await expectGroup(page, "pour", "접근성 원리");
+  await expectGroup(page, "focus-visible", "접근성 원리");
 });
 
 test("힉의 법칙: 보기 수를 고르고 찾을 과일을 누르면 그 보기 수의 시간이 남는다", async ({
@@ -1953,18 +1957,18 @@ test.describe("분류 탐색기 (T-06)", () => {
 
     await nav(page).getByRole("link", { name: /^UX 원리/ }).click();
     await expect(page).toHaveURL("/?c=ux-principles");
-    await expect(cards(page)).toHaveCount(52);
+    await expect(cards(page)).toHaveCount(62);
     await page.goBack();
     await expect(page).toHaveURL("/?c=motion&s=easing");
     await expect(cards(page)).toHaveCount(n);
     await page.goForward();
-    await expect(cards(page)).toHaveCount(52);
+    await expect(cards(page)).toHaveCount(62);
     await page.reload();
-    await expect(cards(page)).toHaveCount(52);
+    await expect(cards(page)).toHaveCount(62);
     await expect(nav(page).getByRole("link", { name: /^UX 원리/ })).toHaveAttribute("aria-current", "true");
 
     await page.goto("/?c=nope&s=input");
-    await expect(cards(page)).toHaveCount(273);
+    await expect(cards(page)).toHaveCount(283);
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
     await page.goto("/?c=motion&s=input"); // 다른 큰 분류의 작은 분류는 무시하고 큰 분류만
     await expect(cards(page)).toHaveCount(38);
@@ -4448,4 +4452,204 @@ test("390 폭: UX 법칙과 편향·설득 조작 UI를 펼쳐도 가로로 넘�
   }
   await pick(page, "테두리");
   await inside("ikea-effect 꾸미기");
+});
+
+// T-10 묶음 4: 상호작용 원리·접근성 원리 10개 — 결과는 role=status 글로도 알린다
+/** 여러 알약 묶음 중 legend로 고른 묶음 안의 보기를 누른다 */
+const pickIn = async (page: Page, legend: string | RegExp, name: string) => {
+  const g = tryIt(page).getByRole("group", { name: legend });
+  await g.locator("label").filter({ has: page.getByRole("radio", { name, exact: true }) }).click();
+  await expect(g.getByRole("radio", { name, exact: true })).toBeChecked();
+};
+
+test("닐슨의 휴리스틱: 문제마다 어긴 원칙을 고르고 채점한다", async ({ page }) => {
+  await page.goto(gp("usability-heuristics"));
+  const t = tryIt(page);
+  for (const [i, v] of [[1, "1"], [2, "9"], [3, "5"], [4, "4"]] as const) await t.getByLabel(`문제 ${i}이 어긴 휴리스틱`).selectOption(v);
+  await btnIn(page, "채점하기").click();
+  await said(page, "4개 중 4개가 NN/g 정의와 맞아요");
+  await t.getByLabel("문제 2이 어긴 휴리스틱").selectOption("1");
+  await btnIn(page, "채점하기").click();
+  await said(page, "4개 중 3개");
+  await expect(t.getByText("✗ 다시 보세요")).toHaveCount(1);
+});
+
+test("어포던스: 지각되는·숨은·거짓 어포던스를 눌러 보고, 거짓 어포던스는 Tab으로도 닿지 않는다", async ({ page }) => {
+  await page.goto(gp("affordance"));
+  const t = tryIt(page);
+  await btnIn(page, "메모 저장").click();
+  await said(page, "지각되는 어포던스");
+  await btnIn(page, /장보기 목록/).click();
+  await said(page, "숨은 어포던스");
+  await t.getByText("자세히", { exact: true }).click();
+  await said(page, "거짓 어포던스");
+  await btnIn(page, /장보기 목록/).focus();
+  await page.keyboard.press("Tab");
+  await expect(btnIn(page, "정체 밝히기")).toBeFocused();
+  await btnIn(page, "정체 밝히기").click();
+  await expect(btnIn(page, "정체 밝히기")).toHaveAttribute("aria-pressed", "true");
+  await expect(t.getByText("숨은 어포던스", { exact: true })).toBeVisible();
+});
+
+test("시그니파이어: 단서가 강한/약한 화면에서 '예약하기'를 찾은 시간을 나란히 남긴다", async ({ page }) => {
+  await page.goto(gp("signifier"));
+  const t = tryIt(page);
+  await btnIn(page, /^시작/).click();
+  await expect(t.getByRole("group", { name: "체험용 숙소 카드" }).or(t.locator('[aria-label="체험용 숙소 카드"]'))).toBeFocused();
+  await btnIn(page, "예약하기").click();
+  await said(page, "단서가 강한 화면");
+  await pick(page, "약함");
+  await btnIn(page, /^시작/).click();
+  await btnIn(page, "예약하기").click();
+  await said(page, "단서가 약한 화면");
+  await expect(t.getByRole("definition").filter({ hasText: "초" })).toHaveCount(2);
+});
+
+test("발견 가능성: 보이는 메뉴는 한 번에, 햄버거 뒤에 숨긴 메뉴는 열고 나서야 찾는다", async ({ page }) => {
+  await page.goto(gp("discoverability"));
+  await btnIn(page, "배송 조회").click();
+  await said(page, "보이는 메뉴에서 1번");
+  await pick(page, "☰ 뒤에 숨김");
+  await expect(btnIn(page, "배송 조회")).toHaveCount(0);
+  await btnIn(page, "오늘의 특가").click();
+  await said(page, "아직 '배송 조회'가 아니에요");
+  await expect(btnIn(page, "메뉴")).toHaveAttribute("aria-expanded", "false");
+  await btnIn(page, "메뉴").click();
+  await expect(btnIn(page, "메뉴")).toHaveAttribute("aria-expanded", "true");
+  await btnIn(page, "배송 조회").click();
+  await said(page, "숨긴 메뉴에서 3번");
+});
+
+test("실수와 착오: 다섯 예를 나누고 채점한다", async ({ page }) => {
+  await page.goto(gp("slips-and-mistakes"));
+  const answers = ["실수", "실수", "착오", "착오", "실수"];
+  for (const [i, a] of answers.entries()) await pickIn(page, new RegExp(`^${i + 1}\\. `), a);
+  await btnIn(page, "채점하기").click();
+  await said(page, "5개 중 5개를 맞혔어요");
+  await pickIn(page, /^3\. /, "실수");
+  await btnIn(page, "채점하기").click();
+  await said(page, "5개 중 4개");
+});
+
+test("POUR: 원칙마다 지킨 예와 어긴 예 — 이름 없는 버튼, Tab이 건너뛰는 div, 역할 있는 스위치", async ({ page }) => {
+  await page.goto(gp("pour"));
+  const t = tryIt(page);
+  await btnIn(page, "장바구니").click();
+  await said(page, "이름을 읽어요");
+  await pick(page, "조작");
+  await expect(btnIn(page, "쿠폰 받기")).toHaveCount(1); // div는 버튼이 아니다
+  await t.getByText("쿠폰 받기").nth(1).click();
+  await said(page, "마우스로만 눌렸어요");
+  await pick(page, "견고");
+  const sw = t.getByRole("switch");
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "true");
+  await said(page, "역할(스위치)");
+});
+
+test("최소 터치 영역: 크기·간격에 따라 WCAG 2.5.8·2.5.5 판정과 잰 크기가 바뀐다", async ({ page }) => {
+  await page.goto(gp("target-size"));
+  const t = tryIt(page);
+  await expect(t.getByText("실패 (작고 붙어 있음)")).toBeVisible();
+  await t.getByLabel("버튼 사이 간격").selectOption("8");
+  await expect(t.getByText(/통과 \(간격 예외/)).toBeVisible();
+  await t.getByLabel("버튼 크기 (CSS px)").selectOption("44");
+  await expect(t.getByText("44×44 CSS px · 간격 8px")).toBeVisible();
+  await expect(t.getByRole("definition").filter({ hasText: /^통과$/ })).toHaveCount(1);
+  await btnIn(page, "기울임").click();
+  await btnIn(page, "굵게").click();
+  await said(page, "맞게 누름 1번 · 옆 버튼 잘못 누름 1번");
+});
+
+test("명도 대비: WCAG 공식대로 계산하고 반올림하지 않는다", async ({ page }) => {
+  await page.goto(gp("color-contrast"));
+  const t = tryIt(page);
+  await said(page, "대비 비율 4.54:1");
+  await t.getByLabel("예시 색 고르기").selectOption("#777777/#ffffff");
+  await said(page, "대비 비율 4.47:1");
+  await expect(t.getByText("✗ 실패 · 본문 글자 (1.4.3, 4.5:1)")).toBeVisible();
+  await expect(t.getByText(/✓ 통과 · 큰 글자/)).toBeVisible();
+  await t.getByLabel(/^글자 색/).fill("#000000");
+  await said(page, "대비 비율 21.00:1");
+  await expect(t.getByLabel("예시 색 고르기")).toHaveValue("#000000/#ffffff");
+});
+
+test("색에만 의존하지 않기: 색만 쓰면 어느 칸이 오류인지 글로 알 수 없고, 모양·글을 더하면 알린다", async ({ page }) => {
+  await page.goto(gp("use-of-color"));
+  const t = tryIt(page);
+  await expect(t.getByText("⚠ 이메일 형식이 아니에요")).toHaveCount(0);
+  await t.getByRole("checkbox", { name: /흑백으로 보기/ }).check();
+  await pick(page, "모르겠어요");
+  await said(page, "오류는 이메일 칸이었어요. 색(빨강/초록)만으로");
+  await pick(page, "색 + 모양·글");
+  await expect(t.getByText("⚠ 이메일 형식이 아니에요")).toBeVisible();
+  await pick(page, "이메일");
+  await said(page, "⚠ 모양과 글로 알 수 있어요");
+});
+
+test("초점 표시: Tab으로 옮기면 위 묶음은 윤곽이 보이고 아래 묶음은 지워져 있다", async ({ page }) => {
+  await page.goto(gp("focus-visible"));
+  const t = tryIt(page);
+  const shown = t.getByRole("toolbar", { name: "초점 표시 있음 도구" });
+  const hidden = t.getByRole("toolbar", { name: /초점 표시 지움/ });
+  await shown.getByRole("button", { name: "굵게" }).focus();
+  await page.keyboard.press("Tab");
+  const b = shown.getByRole("button", { name: "기울임" });
+  await expect(b).toBeFocused();
+  expect(await b.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe("solid");
+  await expect(t.getByText("지금 초점: 초점 표시 있음 › 기울임")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  const h = hidden.getByRole("button", { name: "굵게" });
+  await expect(h).toBeFocused();
+  expect(await h.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe("none");
+  await expect(t.getByText(/눈으로는 초점이 보이지 않아요/)).toBeVisible();
+});
+
+test("390 폭: 상호작용·접근성 원리 조작 UI를 펼쳐도 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const inside = async (label: string) => {
+    const r = (await tryIt(page).boundingBox())!;
+    const widest = await tryIt(page).evaluate((s) => [...s.querySelectorAll("*")].map((e) => [e.getBoundingClientRect().right, e.outerHTML.slice(0, 80)] as const).sort((a, b) => b[0] - a[0])[0]);
+    expect(widest[0], `${label} ${widest[1]}`).toBeLessThanOrEqual(r.x + r.width + 1);
+    expect(await overflow(), label).toBeLessThanOrEqual(0);
+  };
+  const cases: [string, string[]][] = [
+    ["usability-heuristics", ["채점하기"]],
+    ["affordance", ["정체 밝히기"]],
+    ["signifier", ["^시작"]],
+    ["discoverability", []],
+    ["slips-and-mistakes", ["채점하기"]],
+    ["pour", []],
+    ["target-size", []],
+    ["color-contrast", []],
+    ["use-of-color", []],
+    ["focus-visible", []],
+  ];
+  for (const [slug, clicks] of cases) {
+    await page.goto(gp(slug));
+    await inside(slug);
+    for (const name of clicks) {
+      await btnIn(page, new RegExp(name)).click();
+      await inside(`${slug} ${name}`);
+    }
+  }
+  await page.goto(gp("discoverability"));
+  await pick(page, "☰ 뒤에 숨김");
+  await btnIn(page, "메뉴").click();
+  await inside("discoverability 숨긴 메뉴");
+  await page.goto(gp("pour"));
+  for (const p of ["조작", "이해", "견고"]) {
+    await pick(page, p);
+    await inside(`pour ${p}`);
+  }
+  await page.goto(gp("target-size"));
+  await tryIt(page).getByLabel("버튼 크기 (CSS px)").selectOption("44");
+  await tryIt(page).getByLabel("버튼 사이 간격").selectOption("8");
+  await inside("target-size 44");
+  await page.goto(gp("use-of-color"));
+  await pick(page, "색 + 모양·글");
+  await inside("use-of-color 모양·글");
 });

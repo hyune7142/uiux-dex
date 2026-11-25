@@ -1,0 +1,19 @@
+<!-- 접근성 4원칙 POUR: 인지·조작·이해·견고 네 칸이 차례로 켜진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .p { top: 50px; width: 136px; height: 200px; padding: 14px; text-align: center; }
+  #p1 { left: 24px; } #p2 { left: 176px; } #p3 { left: 328px; } #p4 { left: 480px; }
+  .L { font-size: 56px; font-weight: 900; color: var(--accent); }
+  .k { font-size: 20px; font-weight: 800; margin-top: 6px; } .e { font-size: 14px; margin-top: 8px; }
+  #cap { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-size: 21px; font-weight: 800; }
+</style>
+<div id="p1" class="card p" data-poster="3.0"><div class="L">P</div><div class="k">인지</div><div class="e muted">대체 텍스트</div></div>
+<div id="p2" class="card p"><div class="L">O</div><div class="k">조작</div><div class="e muted">키보드로 모두</div></div>
+<div id="p3" class="card p"><div class="L">U</div><div class="k">이해</div><div class="e muted">알기 쉬운 오류</div></div>
+<div id="p4" class="card p"><div class="L">R</div><div class="k">견고</div><div class="e muted">이름·역할·값</div></div>
+<div id="cap">하나라도 어기면 누군가는 쓸 수 없다</div>
+<script>
+  tl.from("#p1", { opacity: 0.2, y: 10, duration: 0.3, ease }, 0.3);
+  tl.from("#p2", { opacity: 0.2, y: 10, duration: 0.3, ease }, 0.8);
+  tl.from("#p3", { opacity: 0.2, y: 10, duration: 0.3, ease }, 1.3);
+  tl.from("#p4", { opacity: 0.2, y: 10, duration: 0.3, ease }, 1.8);
+</script>

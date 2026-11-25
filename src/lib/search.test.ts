@@ -109,6 +109,19 @@ describe("검색", () => {
     expect(find("소유 효과")).toEqual(["endowment-effect"]);
   });
 
+  it("상호작용·접근성 원리 항목을 별칭으로 찾는다 (T-10 묶음 4)", () => {
+    expect(find("Nielsen's heuristics")).toEqual(["usability-heuristics"]);
+    expect(find("perceived affordance")).toEqual(["affordance"]);
+    expect(find("signifiers")).toEqual(["signifier"]);
+    expect(find("discoverability")).toEqual(["discoverability"]);
+    expect(find("slips and mistakes")).toEqual(["slips-and-mistakes"]);
+    expect(find("POUR")).toEqual(["pour"]);
+    expect(find("touch target size")).toEqual(["target-size"]);
+    expect(find("contrast ratio")).toEqual(["color-contrast"]);
+    expect(find("use of color")).toEqual(["use-of-color"]);
+    expect(find("focus ring")).toEqual(["focus-visible"]);
+  });
+
   it("없는 말은 결과가 없다", () => {
     expect(find("캐러셀슬라이더없음")).toEqual([]);
   });

@@ -62,6 +62,10 @@ export const categories: Category[] = [
       { slug: "gestalt", nameKo: "게슈탈트 원리", nameEn: "Gestalt principles" },
       // 무엇에 주의를 쏟고 무엇을 놓치느냐, 머리에 얼마나 짐을 지우느냐(인지 부하·작업 기억·변화 맹시·시각적 위계 등)
       { slug: "attention", nameKo: "주의·인지", nameEn: "Attention & cognition" },
+      // 무엇을 할 수 있는지 알아보고 실수 없이 다루게 하는 원리(닐슨의 휴리스틱·어포던스·시그니파이어·발견 가능성·실수와 착오)
+      { slug: "interaction", nameKo: "상호작용 원리", nameEn: "Interaction principles" },
+      // 누구나 지각·조작·이해할 수 있게 하는 원리(POUR·터치 영역·명도 대비·색에만 의존하지 않기·초점 표시)
+      { slug: "accessibility", nameKo: "접근성 원리", nameEn: "Accessibility principles" },
     ],
   },
 ];

@@ -1,0 +1,15 @@
+<!-- 명도 대비: 연한 글자는 대비 비율이 낮아 실패, 진한 글자는 통과. data-poster = 정지 그림 시각(초) -->
+<style>
+  .c { top: 40px; width: 270px; height: 220px; padding: 20px; background: #ffffff; }
+  #a { left: 30px; } #b { left: 340px; }
+  .t { font-size: 22px; font-weight: 700; } .r { margin-top: 70px; font-size: 26px; font-weight: 900; color: #1d1d1f; }
+  .v { font-size: 17px; font-weight: 800; margin-top: 4px; color: #5f5f66; }
+  #cap { position: absolute; left: 0; right: 0; top: 310px; text-align: center; font-size: 20px; font-weight: 800; }
+</style>
+<div id="a" class="card c" data-poster="2.0"><div class="t" style="color:#b0b0b0">오늘 도착해요</div><div class="r">2.16:1</div><div class="v">✗ 4.5:1 미만</div></div>
+<div id="b" class="card c"><div class="t" style="color:#595959">오늘 도착해요</div><div class="r">7.00:1</div><div class="v">✓ 4.5:1 이상</div></div>
+<div id="cap">글자 4.5:1 · 큰 글자·UI 3:1 (WCAG AA)</div>
+<script>
+  tl.from(".r", { opacity: 0, y: 8, duration: 0.3, ease, stagger: 0.5 }, 0.5);
+  tl.from(".v", { opacity: 0, duration: 0.3, stagger: 0.5 }, 0.8);
+</script>
