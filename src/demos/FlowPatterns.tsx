@@ -1,0 +1,1190 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { Seg } from "./Layouts";
+import { panel, primaryBtn, secondaryBtn } from "./ui";
+
+// 흐름 조작 UI (T-08 묶음 2). 모두 체험 영역 안의 모형이다 — 실제 결제·전송·권한 요청은 없고, 개인정보를 받지 않는다.
+const screen = "rounded-xl border border-line bg-plate p-3";
+const heading = "font-bold outline-none";
+const radioRow = "flex items-center gap-2 text-sm";
+const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
+
+function Status({ msg }: { msg: string }) {
+  return (
+    <p role="status" className="mt-2 min-h-5 text-xs text-ink-muted">
+      {msg}
+    </p>
+  );
+}
+
+/** 다음 그리기가 끝난 뒤 고른 요소로 초점을 옮긴다(조건부로 새로 그려지는 요소용). */
+function useFocusAfter() {
+  const target = useRef<(() => HTMLElement | null | undefined) | null>(null);
+  useEffect(() => {
+    const el = target.current?.();
+    target.current = null;
+    el?.focus();
+  });
+  return target;
+}
+
+function Radios<T extends string>({ name, value, onChange, options }: { name: string; value: T; onChange: (v: T) => void; options: [T, string][] }) {
+  return (
+    <div className="mt-2 space-y-1.5">
+      {options.map(([v, label]) => (
+        <label key={v} className={radioRow}>
+          <input type="radio" name={name} checked={value === v} onChange={() => onChange(v)} className="size-4 accent-accent" />
+          {label}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** 단계 목록: 끝낸 단계 ✓, 지금 단계 aria-current="step". onGo가 있으면 끝낸 단계를 눌러 돌아간다. */
+function Steps({ names, step, onGo, label }: { names: string[]; step: number; onGo?: (i: number) => void; label: string }) {
+  return (
+    <ol aria-label={label} className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+      {names.map((n, i) => (
+        <li key={n} aria-current={i === step ? "step" : undefined} className={i === step ? "font-bold text-accent" : "text-ink-muted"}>
+          {i < step && onGo ? (
+            <button type="button" className="font-semibold text-accent underline underline-offset-2" onClick={() => onGo(i)}>
+              ✓ {i + 1} {n}
+              <span className="sr-only"> (완료, 돌아가기)</span>
+            </button>
+          ) : (
+            <>
+              {i < step ? "✓ " : ""}
+              {i + 1} {n}
+              {i < step && <span className="sr-only"> (완료)</span>}
+            </>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** 위저드: 1단계 답에 따라 2단계가 바뀌고, 다음 버튼에 다음 할 일을 쓴다. 단계를 옮기면 그 질문으로 초점. */
+export function Wizard() {
+  const id = useId();
+  const [step, setStep] = useState(0);
+  const [how, setHow] = useState<"delivery" | "pickup">("delivery");
+  const [time, setTime] = useState<"am" | "pm" | "eve">("am");
+  const [store, setStore] = useState<"gangnam" | "hongdae">("gangnam");
+  const [msg, setMsg] = useState("");
+  const h = useRef<HTMLHeadingElement>(null);
+  const focusRef = useFocusAfter();
+  const second = how === "delivery" ? "받는 시간" : "매장 고르기";
+  const names = ["받는 방법", second, "확인"];
+  const howText = how === "delivery" ? "택배" : "매장 수령";
+  const secondText = how === "delivery" ? { am: "오전", pm: "오후", eve: "저녁" }[time] : { gangnam: "강남점", hongdae: "홍대점" }[store];
+  const go = (n: number) => {
+    setStep(n);
+    setMsg("");
+    focusRef.current = () => h.current;
+  };
+  const title = ["어떻게 받을까요?", how === "delivery" ? "언제 받을까요?" : "어느 매장에서 받을까요?", "고른 내용을 확인해 주세요"][step];
+
+  return (
+    <div className={`${panel} mx-auto max-w-md space-y-3`}>
+      <Steps names={names} step={step} label="신청 단계" />
+      <form
+        className={screen}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (step < 2) go(step + 1);
+          else setMsg("신청했어요 — 체험이라 아무 데도 보내지 않았어요.");
+        }}
+      >
+        <p className="text-xs text-ink-muted">배송 신청 · 질문 {step + 1}/3</p>
+        <fieldset aria-labelledby={`${id}-q`}>
+          <h4 id={`${id}-q`} ref={h} tabIndex={-1} className={`${heading} mt-1`}>
+            {title}
+          </h4>
+          {step === 0 && (
+            <Radios name={`${id}-how`} value={how} onChange={setHow} options={[["delivery", "택배"], ["pickup", "매장 수령"]]} />
+          )}
+          {step === 1 &&
+            (how === "delivery" ? (
+              <Radios name={`${id}-time`} value={time} onChange={setTime} options={[["am", "오전"], ["pm", "오후"], ["eve", "저녁"]]} />
+            ) : (
+              <Radios name={`${id}-store`} value={store} onChange={setStore} options={[["gangnam", "강남점"], ["hongdae", "홍대점"]]} />
+            ))}
+          {step === 2 && (
+            <dl className="mt-2 space-y-1 text-sm">
+              {[
+                ["받는 방법", howText, 0],
+                [second, secondText, 1],
+              ].map(([k, v, s]) => (
+                <div key={k as string} className="flex flex-wrap items-baseline gap-x-2">
+                  <dt className="text-ink-muted">{k}</dt>
+                  <dd className="font-semibold">{v}</dd>
+                  <dd>
+                    <button type="button" className="text-xs font-semibold text-accent underline underline-offset-2" onClick={() => go(s as number)}>
+                      바꾸기<span className="sr-only"> {k}</span>
+                    </button>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </fieldset>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {step > 0 && (
+            <button type="button" className={secondaryBtn} onClick={() => go(step - 1)}>
+              이전
+            </button>
+          )}
+          <button type="submit" className={primaryBtn}>
+            {step === 0 ? `다음: ${second}` : step === 1 ? "다음: 확인" : "신청하기"}
+          </button>
+        </div>
+      </form>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+const SHIP = { normal: { name: "일반 배송", fee: 3000 }, fast: { name: "빠른 배송", fee: 5000 } };
+const PAY = { card: "카드", bank: "계좌이체" };
+const ITEMS_TOTAL = 24000;
+
+/** 체크아웃 흐름: 배송 → 결제 → 검토. 지난 단계는 눌러 돌아가고, 검토에서 고치면 '검토로 돌아가기'. 주문 요약은 늘 위에. */
+export function CheckoutFlow() {
+  const id = useId();
+  const [step, setStep] = useState(0);
+  const [ship, setShip] = useState<keyof typeof SHIP>("normal");
+  const [pay, setPay] = useState<keyof typeof PAY>("card");
+  const [back, setBack] = useState(false);
+  const [msg, setMsg] = useState("");
+  const h = useRef<HTMLHeadingElement>(null);
+  const focusRef = useFocusAfter();
+  const total = ITEMS_TOTAL + SHIP[ship].fee;
+  const go = (n: number) => {
+    setBack(step === 2 && n < 2);
+    setStep(n);
+    setMsg("");
+    focusRef.current = () => h.current;
+  };
+  const next = back ? "검토로 돌아가기" : step === 0 ? "결제로 계속" : "검토로 계속";
+
+  return (
+    <div className={`${panel} mx-auto max-w-md space-y-3`}>
+      <div className={screen}>
+        <p className="text-sm font-bold">
+          모아 <span className="text-xs font-normal text-ink-muted">· 체크아웃 중에는 사이트 메뉴 없이 로고만</span>
+        </p>
+        <div className="mt-2">
+          <Steps names={["배송", "결제", "검토"]} step={step} onGo={go} label="주문 단계" />
+        </div>
+        <dl aria-label="주문 요약" className="mt-2 space-y-0.5 rounded-lg bg-surface p-2 text-xs">
+          <div className="flex justify-between">
+            <dt>상품 2개</dt>
+            <dd>{won(ITEMS_TOTAL)}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt>배송비</dt>
+            <dd>{won(SHIP[ship].fee)}</dd>
+          </div>
+          <div className="flex justify-between text-sm font-bold">
+            <dt>결제 금액</dt>
+            <dd>{won(total)}</dd>
+          </div>
+        </dl>
+        <form
+          className="mt-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (step < 2) go(back ? 2 : step + 1);
+            else setMsg(`주문했어요(${won(total)}) — 체험이라 결제하지 않았어요.`);
+          }}
+        >
+          <fieldset aria-labelledby={`${id}-h`}>
+            <h4 id={`${id}-h`} ref={h} tabIndex={-1} className={heading}>
+              {["배송 방법", "결제 방법", "주문 검토"][step]}
+            </h4>
+            {step === 0 && (
+              <Radios
+                name={`${id}-ship`}
+                value={ship}
+                onChange={setShip}
+                options={[
+                  ["normal", `일반 배송 · ${won(3000)} · 2~3일`],
+                  ["fast", `빠른 배송 · ${won(5000)} · 내일`],
+                ]}
+              />
+            )}
+            {step === 1 && (
+              <>
+                <Radios name={`${id}-pay`} value={pay} onChange={setPay} options={[["card", "카드"], ["bank", "계좌이체"]]} />
+                <p className="mt-1 text-xs text-ink-muted">체험이라 카드 번호를 받지 않아요.</p>
+              </>
+            )}
+            {step === 2 && (
+              <dl className="mt-2 space-y-1 text-sm">
+                {(
+                  [
+                    ["배송", SHIP[ship].name, 0],
+                    ["결제", PAY[pay], 1],
+                  ] as const
+                ).map(([k, v, s]) => (
+                  <div key={k} className="flex flex-wrap items-baseline gap-x-2">
+                    <dt className="text-ink-muted">{k}</dt>
+                    <dd className="font-semibold">{v}</dd>
+                    <dd>
+                      <button type="button" className="text-xs font-semibold text-accent underline underline-offset-2" onClick={() => go(s)}>
+                        고치기<span className="sr-only"> {k}</span>
+                      </button>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </fieldset>
+          <button type="submit" className={`${primaryBtn} mt-3 w-full`}>
+            {step === 2 ? `주문하기 · ${won(total)}` : next}
+          </button>
+        </form>
+      </div>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+/** 게스트 체크아웃: 비회원 주문이 맨 위 주 버튼, 계정 만들기는 주문이 끝난 뒤 선택으로. */
+export function GuestCheckout() {
+  const [view, setView] = useState<"choose" | "order" | "done">("choose");
+  const [msg, setMsg] = useState("");
+  const h = useRef<HTMLHeadingElement>(null);
+  const focusRef = useFocusAfter();
+  const go = (v: typeof view) => {
+    setView(v);
+    setMsg("");
+    focusRef.current = () => h.current;
+  };
+
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div className={screen}>
+        {view === "choose" && (
+          <>
+            <h4 ref={h} tabIndex={-1} className={heading}>
+              어떻게 주문할까요?
+            </h4>
+            <button type="button" className={`${primaryBtn} mt-2 w-full`} onClick={() => go("order")}>
+              비회원으로 주문하기
+            </button>
+            <p className="mt-1 text-xs text-ink-muted">가입하지 않아도 돼요. 계정은 주문 뒤에 원하면 만들 수 있어요.</p>
+            <p aria-hidden="true" className="my-2 text-center text-xs text-ink-muted">
+              또는
+            </p>
+            <button type="button" className={`${secondaryBtn} w-full`} onClick={() => setMsg("로그인 화면으로 가요 — 체험이라 이동하지 않아요.")}>
+              로그인하고 주문하기
+            </button>
+          </>
+        )}
+        {view === "order" && (
+          <>
+            <h4 ref={h} tabIndex={-1} className={heading}>
+              비회원 주문
+            </h4>
+            <dl className="mt-2 space-y-0.5 text-sm">
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-muted">받는 곳</dt>
+                <dd>예시 주소(체험)</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-ink-muted">결제 금액</dt>
+                <dd className="font-bold">{won(27000)}</dd>
+              </div>
+            </dl>
+            <p className="mt-1 text-xs text-ink-muted">체험이라 이름·주소·카드 번호를 받지 않아요.</p>
+            <button type="button" className={`${primaryBtn} mt-2 w-full`} onClick={() => go("done")}>
+              주문하기
+            </button>
+          </>
+        )}
+        {view === "done" && (
+          <>
+            <h4 ref={h} tabIndex={-1} className={heading}>
+              주문했어요
+            </h4>
+            <p className="mt-1 text-sm">
+              주문 번호 <strong>MOA-1024</strong>(예시)
+            </p>
+            <div className="mt-2 rounded-lg bg-surface p-2">
+              <p className="text-sm">다음엔 더 빨리 주문하도록 계정을 만들어 볼까요? 방금 주문도 계정에 담겨요.</p>
+              <button
+                type="button"
+                className={`${secondaryBtn} mt-2`}
+                onClick={() => setMsg("계정 만들기 화면으로 가요 — 방금 주문을 계정에 옮겨요. 체험이라 계정을 만들지 않았어요.")}
+              >
+                계정 만들기(선택)
+              </button>
+            </div>
+            <button type="button" className="mt-2 text-sm font-semibold text-accent underline underline-offset-2" onClick={() => go("choose")}>
+              체험 처음으로
+            </button>
+          </>
+        )}
+      </div>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+const TUMBLERS = [
+  { name: "모아 텀블러", size: "350", color: "검정", stock: true },
+  { name: "모아 텀블러", size: "500", color: "검정", stock: true },
+  { name: "모아 텀블러", size: "350", color: "흰색", stock: false },
+  { name: "모아 텀블러", size: "500", color: "흰색", stock: true },
+  { name: "모아 텀블러", size: "350", color: "파랑", stock: true },
+  { name: "모아 텀블러", size: "500", color: "파랑", stock: false },
+  { name: "캠핑 머그", size: "350", color: "검정", stock: false },
+  { name: "캠핑 머그", size: "500", color: "흰색", stock: true },
+];
+const FACETS: { legend: string; keys: [string, string][] }[] = [
+  { legend: "색", keys: [["color:검정", "검정"], ["color:흰색", "흰색"], ["color:파랑", "파랑"]] },
+  { legend: "용량", keys: [["size:350", "350ml"], ["size:500", "500ml"]] },
+  { legend: "재고", keys: [["stock", "재고 있음"]] },
+];
+const facetLabel = Object.fromEntries(FACETS.flatMap((f) => f.keys));
+
+/** 같은 분류 안은 하나라도 맞으면(또는), 분류끼리는 모두 맞아야(그리고) 남긴다. */
+export function applyFilters(items: typeof TUMBLERS, on: string[]) {
+  const pick = (p: string) => on.filter((k) => k.startsWith(p)).map((k) => k.slice(p.length));
+  const colors = pick("color:");
+  const sizes = pick("size:");
+  return items.filter(
+    (t) => (!colors.length || colors.includes(t.color)) && (!sizes.length || sizes.includes(t.size)) && (!on.includes("stock") || t.stock),
+  );
+}
+
+/** 필터 패널: 바로 적용 / '필터 적용' 버튼으로 한 번에. 적용한 필터는 칩으로, 결과 수를 알린다. */
+export function FilterPanel() {
+  const id = useId();
+  const [mode, setMode] = useState<"instant" | "batch">("instant");
+  const [open, setOpen] = useState(false);
+  const [applied, setApplied] = useState<string[]>([]);
+  const [draft, setDraft] = useState<string[]>([]);
+  const chips = useRef<HTMLUListElement>(null);
+  const toggleBtn = useRef<HTMLButtonElement>(null);
+  const focusRef = useFocusAfter();
+  const shown = applyFilters(TUMBLERS, applied);
+  const editing = mode === "batch" ? draft : applied;
+  const order = FACETS.flatMap((f) => f.keys.map(([k]) => k));
+  const sorted = (keys: string[]) => order.filter((k) => keys.includes(k));
+
+  const flip = (k: string) => {
+    const next = editing.includes(k) ? editing.filter((x) => x !== k) : [...editing, k];
+    if (mode === "batch") setDraft(next);
+    else setApplied(sorted(next));
+  };
+  const remove = (k: string, i: number) => {
+    const next = applied.filter((x) => x !== k);
+    setApplied(next);
+    setDraft(next);
+    focusRef.current = () => chips.current?.querySelectorAll("button")[Math.min(i, next.length - 1)] ?? toggleBtn.current;
+  };
+
+  return (
+    <div className={`${panel} mx-auto max-w-md space-y-3`}>
+      <Seg
+        legend="적용"
+        value={mode}
+        onChange={(m) => {
+          setMode(m);
+          setDraft(applied);
+        }}
+        options={[
+          ["instant", "바로"],
+          ["batch", "버튼으로 한 번에"],
+        ]}
+      />
+      <div className={screen}>
+        <div className="flex items-center justify-between gap-2">
+          <button
+            ref={toggleBtn}
+            type="button"
+            aria-expanded={open}
+            aria-controls={`${id}-p`}
+            className={secondaryBtn}
+            onClick={() => {
+              setOpen(!open);
+              setDraft(applied);
+            }}
+          >
+            필터{applied.length ? ` · ${applied.length}개 적용` : ""}
+          </button>
+          <p role="status" className="text-sm font-semibold">
+            결과 {shown.length}개
+          </p>
+        </div>
+        <div id={`${id}-p`} hidden={!open} className="mt-2 space-y-2 rounded-lg bg-surface p-2">
+          {FACETS.map((f) => (
+            <fieldset key={f.legend}>
+              <legend className="text-xs font-bold text-ink-muted">{f.legend}</legend>
+              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                {f.keys.map(([k, label]) => (
+                  <label key={k} className={radioRow}>
+                    <input type="checkbox" checked={editing.includes(k)} onChange={() => flip(k)} className="size-4 accent-accent" />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+          {mode === "batch" && (
+            <button type="button" className={`${primaryBtn} w-full`} onClick={() => setApplied(sorted(draft))}>
+              필터 적용
+            </button>
+          )}
+        </div>
+        {applied.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <ul ref={chips} aria-label="적용한 필터" className="flex flex-wrap gap-1.5">
+              {applied.map((k, i) => (
+                <li key={k}>
+                  <button
+                    type="button"
+                    aria-label={`${facetLabel[k]} 필터 지우기`}
+                    className="h-8 rounded-full bg-accent-soft px-3 text-xs font-semibold text-ink"
+                    onClick={() => remove(k, i)}
+                  >
+                    {facetLabel[k]} ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="text-xs font-semibold text-accent underline underline-offset-2"
+              onClick={() => {
+                setApplied([]);
+                setDraft([]);
+                focusRef.current = () => toggleBtn.current;
+              }}
+            >
+              모두 지우기
+            </button>
+          </div>
+        )}
+        <ul aria-label="텀블러 목록" className="mt-2 divide-y divide-line text-sm">
+          {shown.map((t) => (
+            <li key={t.name + t.size + t.color} className="py-1.5">
+              {t.name} {t.size}ml · {t.color}
+              {!t.stock && <span className="text-ink-muted"> · 품절</span>}
+            </li>
+          ))}
+          {!shown.length && <li className="py-1.5 text-ink-muted">맞는 상품이 없어요. 필터를 지워 보세요.</li>}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+const LM_TOTAL = 20;
+const LM_PER = 6;
+
+/** 더 보기: 눌러야 다음 묶음이 붙는다. 전체·본 수를 보이고, 다 보면 버튼을 없앤다. 새로 붙은 첫 항목으로 초점. */
+export function LoadMore() {
+  const [count, setCount] = useState(LM_PER);
+  const [loading, setLoading] = useState(false);
+  const [msg, setMsg] = useState("");
+  const list = useRef<HTMLUListElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const focusRef = useFocusAfter();
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const more = () => {
+    if (loading) return;
+    setLoading(true);
+    setMsg("불러오는 중…");
+    timer.current = setTimeout(() => {
+      const next = Math.min(LM_TOTAL, count + LM_PER);
+      setCount(next);
+      setLoading(false);
+      setMsg(`${next - count}개를 더 불러왔어요. ${next === LM_TOTAL ? `${LM_TOTAL}개를 모두 봤어요.` : `${LM_TOTAL}개 중 ${next}개.`}`);
+      focusRef.current = () => list.current?.querySelectorAll("li")[count] as HTMLElement | undefined;
+    }, 400);
+  };
+
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <ul ref={list} aria-label="상품 목록" aria-busy={loading} className="grid grid-cols-2 gap-2">
+        {Array.from({ length: count }, (_, i) => (
+          <li key={i} tabIndex={-1} className="rounded-lg bg-plate p-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <div aria-hidden="true" className="mb-1 h-8 rounded bg-accent-soft" />
+            상품 {i + 1}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-center text-sm text-ink-muted">
+        {count < LM_TOTAL ? `${LM_TOTAL}개 중 ${count}개 보는 중` : `${LM_TOTAL}개를 모두 봤어요.`}
+      </p>
+      {count < LM_TOTAL && (
+        <button type="button" className={`${secondaryBtn} mt-2 w-full`} onClick={more}>
+          {loading ? "불러오는 중…" : "더 보기"}
+        </button>
+      )}
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+/** 점진적 공개: 자주 쓰는 설정만 먼저, '고급 설정'은 펼쳐야 보인다. 바꾼 채 접으면 버튼에 바꾼 수. */
+export function ProgressiveDisclosure() {
+  const id = useId();
+  const [mode, setMode] = useState<"progressive" | "all">("progressive");
+  const [open, setOpen] = useState(false);
+  const [copies, setCopies] = useState(1);
+  const [scale, setScale] = useState("100");
+  const [duplex, setDuplex] = useState(false);
+  const [reverse, setReverse] = useState(false);
+  const [msg, setMsg] = useState("");
+  const changed = Number(scale !== "100") + Number(duplex) + Number(reverse);
+  const field = "h-10 min-w-0 rounded-xl border border-line bg-surface px-3 text-sm";
+  const advanced = (
+    <div id={`${id}-adv`} className="space-y-2 rounded-lg bg-surface p-2">
+      <label className="flex items-center justify-between gap-2 text-sm">
+        배율
+        <select value={scale} onChange={(e) => setScale(e.target.value)} className={field}>
+          <option value="100">100%</option>
+          <option value="fit">쪽에 맞추기</option>
+        </select>
+      </label>
+      <label className={radioRow}>
+        <input type="checkbox" checked={duplex} onChange={(e) => setDuplex(e.target.checked)} className="size-4 accent-accent" />
+        양면 인쇄
+      </label>
+      <label className={radioRow}>
+        <input type="checkbox" checked={reverse} onChange={(e) => setReverse(e.target.checked)} className="size-4 accent-accent" />
+        거꾸로 인쇄
+      </label>
+    </div>
+  );
+
+  return (
+    <div className={`${panel} mx-auto max-w-md space-y-3`}>
+      <Seg
+        legend="보기"
+        value={mode}
+        onChange={setMode}
+        options={[
+          ["progressive", "점진적 공개"],
+          ["all", "모두 한 화면"],
+        ]}
+      />
+      <div className={`${screen} space-y-2`}>
+        <h4 className={heading}>인쇄</h4>
+        <label className="flex items-center justify-between gap-2 text-sm">
+          매수
+          <input type="number" min={1} max={99} value={copies} onChange={(e) => setCopies(Number(e.target.value) || 1)} className={`${field} w-20`} />
+        </label>
+        <label className="flex items-center justify-between gap-2 text-sm">
+          범위
+          <select className={field} defaultValue="all">
+            <option value="all">전체</option>
+            <option value="current">지금 쪽</option>
+          </select>
+        </label>
+        {mode === "progressive" ? (
+          <>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={open ? `${id}-adv` : undefined}
+              className="text-left text-sm font-semibold text-accent underline underline-offset-2"
+              onClick={() => setOpen(!open)}
+            >
+              {open ? "▾" : "▸"} 고급 설정: 배율·양면·거꾸로
+              {!open && changed > 0 && <span className="text-ink-muted no-underline"> · 바꾼 설정 {changed}개</span>}
+            </button>
+            {open && advanced}
+          </>
+        ) : (
+          <>
+            <p className="text-xs font-bold text-ink-muted">고급 설정</p>
+            {advanced}
+          </>
+        )}
+        <button type="button" className={`${primaryBtn} w-full`} onClick={() => setMsg(`${copies}부 인쇄했어요 — 체험이라 아무것도 인쇄하지 않았어요.`)}>
+          인쇄
+        </button>
+      </div>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+const NOTES = ["장보기", "치과 예약", "책 반납", "운동"];
+type Removed = { name: string; index: number };
+
+/** 실행 취소: 지우면 바로 사라지고, 무엇을 되돌릴지 이름이 붙은 버튼·Ctrl+Z(⌘Z)로 여러 번 되돌린다. 되살린 항목을 잠깐 강조. */
+export function Undo() {
+  const [items, setItems] = useState(NOTES);
+  const [past, setPast] = useState<Removed[]>([]);
+  const [future, setFuture] = useState<Removed[]>([]);
+  const [lit, setLit] = useState("");
+  const [msg, setMsg] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+  const undoBtn = useRef<HTMLButtonElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const focusRef = useFocusAfter();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const btnAt = (i: number) => box.current?.querySelectorAll<HTMLButtonElement>("[data-del]")[i];
+
+  const remove = (index: number, redo = false) => {
+    const name = items[index];
+    const next = items.filter((_, i) => i !== index);
+    setItems(next);
+    setPast([...past, { name, index }]);
+    if (!redo) setFuture([]);
+    setLit("");
+    setMsg(redo ? `‘${name}’을(를) 다시 지웠어요.` : `‘${name}’을(를) 지웠어요. 실행 취소할 수 있어요.`);
+    focusRef.current = () => (next.length ? btnAt(Math.min(index, next.length - 1)) : undoBtn.current);
+  };
+  const undo = () => {
+    const last = past.at(-1);
+    if (!last) return;
+    const next = [...items];
+    next.splice(last.index, 0, last.name);
+    setItems(next);
+    setPast(past.slice(0, -1));
+    setFuture([...future, last]);
+    setLit(last.name);
+    setMsg(`‘${last.name}’을(를) 되살렸어요.`);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setLit(""), 1500);
+    focusRef.current = () => btnAt(last.index);
+  };
+  const redo = () => {
+    const last = future.at(-1);
+    if (!last) return;
+    setFuture(future.slice(0, -1));
+    remove(last.index, true);
+  };
+  const lastPast = past.at(-1);
+  const lastFuture = future.at(-1);
+
+  return (
+    <div
+      ref={box}
+      className={`${panel} mx-auto max-w-md space-y-3`}
+      onKeyDown={(e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") return;
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+      }}
+    >
+      <div role="toolbar" aria-label="편집" className="flex flex-wrap gap-2">
+        <button ref={undoBtn} type="button" className={secondaryBtn} disabled={!lastPast} aria-keyshortcuts="Control+Z Meta+Z" onClick={undo}>
+          ↶ 실행 취소{lastPast ? `: ‘${lastPast.name}’ 지우기` : ""}
+        </button>
+        <button type="button" className={secondaryBtn} disabled={!lastFuture} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z" onClick={redo}>
+          ↷ 다시 실행{lastFuture ? `: ‘${lastFuture.name}’ 지우기` : ""}
+        </button>
+      </div>
+      <ul aria-label="메모" className={`${screen} divide-y divide-line`}>
+        {items.map((n, i) => (
+          <li key={n} className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm ${lit === n ? "bg-accent-soft" : ""}`}>
+            {n}
+            <button data-del type="button" aria-label={`${n} 지우기`} className="h-8 rounded-lg px-2 text-xs font-semibold text-ink-muted hover:bg-surface" onClick={() => remove(i)}>
+              지우기
+            </button>
+          </li>
+        ))}
+        {!items.length && <li className="px-2 py-1.5 text-sm text-ink-muted">메모가 없어요.</li>}
+      </ul>
+      <p className="text-xs text-ink-muted">이 영역 안에서 Ctrl+Z(⌘Z)로 실행 취소, Shift를 함께 누르면 다시 실행.</p>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+const MUG_PRICE = 18000;
+
+function CartIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2" />
+      <circle cx="9" cy="19" r="1.4" />
+      <circle cx="17" cy="19" r="1.4" />
+    </svg>
+  );
+}
+
+/** 장바구니 담기 확인: 배지 수·소계가 바뀌고, 저절로 사라지지 않는 확인 영역에 담은 상품과 다음 길. 담기 버튼은 '하나 더 담기'로. */
+export function AddedToCart() {
+  const id = useId();
+  const [color, setColor] = useState<"검정" | "흰색">("검정");
+  const [count, setCount] = useState(0);
+  const [added, setAdded] = useState<"검정" | "흰색" | null>(null);
+  const [msg, setMsg] = useState("");
+  const addBtn = useRef<HTMLButtonElement>(null);
+  const h = useRef<HTMLHeadingElement>(null);
+  const focusRef = useFocusAfter();
+  const close = () => {
+    setAdded(null);
+    focusRef.current = () => addBtn.current;
+  };
+
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div className={screen}>
+        <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
+          <span className="text-sm font-bold">모아</span>
+          <a
+            href="#"
+            aria-label={`장바구니 ${count}개, ${won(count * MUG_PRICE)}`}
+            className="flex items-center gap-1.5 text-sm font-semibold"
+            onClick={(e) => {
+              e.preventDefault();
+              setMsg("장바구니 화면으로 가요 — 체험이라 이동하지 않아요.");
+            }}
+          >
+            <span className="relative">
+              <CartIcon />
+              {count > 0 && (
+                <span className="absolute -top-2 -right-2 grid size-4 place-items-center rounded-full bg-accent text-[10px] font-bold text-accent-ink">{count}</span>
+              )}
+            </span>
+            {won(count * MUG_PRICE)}
+          </a>
+        </div>
+        <div className="mt-2 flex gap-3">
+          <div aria-hidden="true" className={`size-16 shrink-0 rounded-lg border border-line ${color === "검정" ? "bg-[#26262a]" : "bg-white"}`} />
+          <div className="min-w-0">
+            <h4 className="font-bold">모아 텀블러 350ml</h4>
+            <p className="text-sm">{won(MUG_PRICE)}</p>
+            <fieldset className="mt-1">
+              <legend className="sr-only">색</legend>
+              <div className="flex gap-3">
+                {(["검정", "흰색"] as const).map((c) => (
+                  <label key={c} className={radioRow}>
+                    <input type="radio" name={`${id}-c`} checked={color === c} onChange={() => setColor(c)} className="size-4 accent-accent" />
+                    {c}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <button
+            ref={addBtn}
+            type="button"
+            className={primaryBtn}
+            onClick={() => {
+              setCount(count + 1);
+              setAdded(color);
+              setMsg(`‘모아 텀블러 350ml · ${color}’을(를) 장바구니에 담았어요. 장바구니 ${count + 1}개.`);
+              focusRef.current = () => h.current;
+            }}
+          >
+            {count ? "하나 더 담기" : "장바구니 담기"}
+          </button>
+          {count > 0 && <p className="text-xs font-semibold">장바구니에 {count}개 있어요</p>}
+        </div>
+        {added && (
+          <section
+            aria-labelledby={`${id}-ok`}
+            className="mt-3 rounded-lg border border-line bg-surface p-3"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") close();
+            }}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <h5 id={`${id}-ok`} ref={h} tabIndex={-1} className={`${heading} text-sm`}>
+                ✓ 장바구니에 담았어요
+              </h5>
+              <button type="button" aria-label="담기 확인 닫기" className="grid size-8 place-items-center rounded-lg text-ink-muted hover:bg-plate" onClick={close}>
+                ×
+              </button>
+            </div>
+            <div className="mt-1 flex items-center gap-2 text-sm">
+              <div aria-hidden="true" className={`size-10 shrink-0 rounded border border-line ${added === "검정" ? "bg-[#26262a]" : "bg-white"}`} />
+              <p className="min-w-0">
+                모아 텀블러 350ml
+                <span className="block text-xs text-ink-muted">
+                  색: {added} · 수량 1 · {won(MUG_PRICE)}
+                </span>
+              </p>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button type="button" className={secondaryBtn} onClick={() => setMsg("장바구니 화면으로 가요 — 체험이라 이동하지 않아요.")}>
+                장바구니 보기
+              </button>
+              <button type="button" className={primaryBtn} onClick={() => setMsg("주문 화면으로 가요 — 체험이라 이동하지 않아요.")}>
+                주문하기
+              </button>
+              <button type="button" className={`${secondaryBtn} col-span-2`} onClick={close}>
+                쇼핑 계속
+              </button>
+            </div>
+          </section>
+        )}
+      </div>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+const TASKS = [
+  { id: "contact", name: "연락처 적기" },
+  { id: "docs", name: "서류 고르기" },
+  { id: "receive", name: "받는 방법 고르기" },
+];
+type TaskState = "완료" | "시작 전" | "진행 중";
+
+/** 작업 목록 화면: 작업마다 상태, 앞 작업을 다 끝내야 '보내기'를 시작할 수 있다. 작업을 저장하고 돌아오면 그 링크로 초점. */
+export function TaskListScreen() {
+  const id = useId();
+  const [state, setState] = useState<Record<string, TaskState>>({ contact: "완료", docs: "시작 전", receive: "시작 전" });
+  const [view, setView] = useState<string>("list");
+  const [answer, setAnswer] = useState<"yes" | "later" | "">("");
+  const [msg, setMsg] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+  const focusRef = useFocusAfter();
+  const done = TASKS.filter((t) => state[t.id] === "완료").length;
+  const ready = done === TASKS.length;
+  const task = TASKS.find((t) => t.id === view);
+  const focusSel = (sel: string) => (focusRef.current = () => box.current?.querySelector<HTMLElement>(sel));
+  const open = (v: string) => {
+    setView(v);
+    setAnswer("");
+    setMsg("");
+    focusSel("h4");
+  };
+  const link = "text-sm font-semibold text-accent underline underline-offset-2";
+
+  return (
+    <div ref={box} className={`${panel} mx-auto max-w-md`}>
+      <div className={screen}>
+        {view === "list" && (
+          <>
+            <h4 tabIndex={-1} className={heading}>
+              주민 신청서
+            </h4>
+            <p className="mt-1 text-sm text-ink-muted">
+              4개 중 {done}개 완료
+            </p>
+            <ul aria-label="할 일" className="mt-2 divide-y divide-line rounded-lg bg-surface">
+              {TASKS.map((t) => (
+                <li key={t.id} className="flex items-center justify-between gap-2 px-2 py-2">
+                  <a
+                    href="#"
+                    data-task={t.id}
+                    aria-describedby={`${id}-${t.id}`}
+                    className={link}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      open(t.id);
+                    }}
+                  >
+                    {t.name}
+                  </a>
+                  <span id={`${id}-${t.id}`} className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${state[t.id] === "완료" ? "bg-accent-soft text-ink" : "bg-plate text-ink"}`}>
+                    {state[t.id]}
+                  </span>
+                </li>
+              ))}
+              <li className="flex items-center justify-between gap-2 px-2 py-2">
+                {ready ? (
+                  <a
+                    href="#"
+                    aria-describedby={`${id}-send`}
+                    className={link}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      open("sent");
+                    }}
+                  >
+                    신청서 보내기
+                  </a>
+                ) : (
+                  <span className="text-sm text-ink-muted">신청서 보내기</span>
+                )}
+                <span id={`${id}-send`} className={`shrink-0 text-xs ${ready ? "rounded-full bg-plate px-2 py-0.5 font-semibold text-ink" : "text-ink-muted"}`}>
+                  {ready ? "시작 전" : "시작할 수 없음"}
+                </span>
+              </li>
+            </ul>
+          </>
+        )}
+        {task && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const s: TaskState = answer === "yes" ? "완료" : "진행 중";
+              const next = { ...state, [task.id]: s };
+              setState(next);
+              setView("list");
+              const n = TASKS.filter((t) => next[t.id] === "완료").length;
+              setMsg(`‘${task.name}’을(를) ${s}(으)로 표시했어요. 4개 중 ${n}개 완료.`);
+              focusSel(`[data-task="${task.id}"]`);
+            }}
+          >
+            <h4 tabIndex={-1} className={heading}>
+              {task.name}
+            </h4>
+            <p className="mt-1 text-xs text-ink-muted">체험이라 실제로 적지 않아요. 이 작업의 질문을 다 넣었다고 쳐요.</p>
+            <fieldset className="mt-2">
+              <legend className="text-sm font-bold">이 구역을 다 했나요?</legend>
+              <div className="mt-1 space-y-1.5">
+                {(
+                  [
+                    ["yes", "예, 다 했어요"],
+                    ["later", "아니요, 나중에 할게요"],
+                  ] as const
+                ).map(([v, label]) => (
+                  <label key={v} className={radioRow}>
+                    <input type="radio" required name={`${id}-done`} checked={answer === v} onChange={() => setAnswer(v)} className="size-4 accent-accent" />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <button type="submit" className={`${primaryBtn} mt-3`}>
+              저장하고 돌아가기
+            </button>
+          </form>
+        )}
+        {view === "sent" && (
+          <>
+            <h4 tabIndex={-1} className={heading}>
+              신청서를 보냈어요
+            </h4>
+            <p className="mt-1 text-sm text-ink-muted">체험이라 아무 데도 보내지 않았어요.</p>
+            <button
+              type="button"
+              className={`${secondaryBtn} mt-2`}
+              onClick={() => {
+                setState({ contact: "완료", docs: "시작 전", receive: "시작 전" });
+                open("list");
+              }}
+            >
+              체험 처음으로
+            </button>
+          </>
+        )}
+      </div>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+const PTR_LIMIT = 60;
+const PTR_NEW = ["새 소식: 회의 시간이 바뀌었어요", "새 소식: 사진이 올라왔어요", "새 소식: 주문이 출발했어요"];
+
+/** 당겨서 새로고침: 목록 위 당김 띠를 아래로 끌어 기준선을 넘겨 놓으면 새로 불러오고, 전에 놓으면 취소. 키보드는 '새로고침' 버튼.
+ * 몸짓은 당김 띠에서만 받아(touch-action: none은 띠에만) 목록 자체의 세로 스크롤은 막지 않는다. */
+export function PullToRefresh() {
+  const [items, setItems] = useState(["팀 공지: 금요일은 일찍 마쳐요", "모아: 사진 3장이 정리됐어요", "수빈: 내일 봐요"].map((text, i) => ({ id: -i - 1, text })));
+  const [pull, setPull] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [msg, setMsg] = useState("");
+  const start = useRef<number | null>(null);
+  const fresh = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const refresh = () => {
+    if (busy) return;
+    setBusy(true);
+    setPull(48);
+    setMsg("새로고침 중…");
+    timer.current = setTimeout(() => {
+      const id = fresh.current;
+      fresh.current += 1;
+      setItems((list) => [{ id, text: PTR_NEW[id % PTR_NEW.length] }, ...list]); // 예시 글은 돌려 쓰지만 id는 늘 새로
+      setBusy(false);
+      setPull(0);
+      setMsg("새 글 1개를 불러왔어요.");
+    }, 700);
+  };
+  const label = busy ? "새로고침 중…" : pull >= PTR_LIMIT ? "놓으면 새로고침" : "당겨서 새로고침";
+
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div className={screen}>
+        <div className="flex items-center justify-between gap-2">
+          <h4 className={heading}>받은 편지</h4>
+          <button type="button" className={secondaryBtn} onClick={refresh}>
+            ↻ 새로고침
+          </button>
+        </div>
+        <div className="mt-2 overflow-hidden rounded-lg bg-surface">
+          <div
+            data-pull-area
+            aria-hidden="true"
+            className="flex h-6 cursor-grab touch-none items-center justify-center select-none active:cursor-grabbing"
+            onPointerDown={(e) => {
+              if (busy) return;
+              start.current = e.clientY;
+              setDragging(true);
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+              if (start.current === null) return;
+              setPull(Math.min(100, Math.max(0, (e.clientY - start.current) * 0.5)));
+            }}
+            onPointerUp={() => {
+              if (start.current === null) return;
+              start.current = null;
+              setDragging(false);
+              if (pull >= PTR_LIMIT) refresh();
+              else {
+                if (pull > 0) setMsg("기준선 전에 놓아서 새로고침하지 않았어요.");
+                setPull(0);
+              }
+            }}
+            onPointerCancel={() => {
+              start.current = null;
+              setDragging(false);
+              setPull(0);
+            }}
+          >
+            <span className="h-1.5 w-10 rounded-full bg-line" />
+          </div>
+          <div
+            aria-hidden="true"
+            style={{ height: pull }}
+            className={`flex items-center justify-center gap-2 overflow-hidden text-xs font-semibold text-ink-muted ${!dragging ? "transition-[height] duration-200 motion-reduce:transition-none" : ""}`}
+          >
+            <span
+              className={`inline-block size-4 rounded-full border-2 border-accent border-t-transparent ${busy ? "motion-safe:animate-spin" : ""}`}
+              style={busy ? undefined : { transform: `rotate(${pull * 3.6}deg)` }}
+            />
+            {label}
+          </div>
+          <ul aria-label="받은 편지 목록" aria-busy={busy} className="divide-y divide-line">
+            {items.map((m) => (
+              <li key={m.id} className="px-3 py-2 text-sm">
+                {m.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="mt-1 text-xs text-ink-muted">목록 위 회색 띠를 아래로 끌었다 놓아 보세요(기준선 {PTR_LIMIT}px). 목록 자체는 평소처럼 스크롤돼요. 키보드는 ‘새로고침’ 버튼.</p>
+      </div>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+/** 권한 요청 사전 안내: 기능을 쓰려 할 때 앱 화면으로 이유를 먼저, '계속'을 눌러야 시스템 권한 창(모형). 애플식은 버튼 하나, 안드로이드식은 '나중에'도. */
+export function PermissionPriming() {
+  const id = useId();
+  const [mode, setMode] = useState<"apple" | "android">("apple");
+  const [view, setView] = useState<"app" | "prime" | "system">("app");
+  const [on, setOn] = useState(false);
+  const [msg, setMsg] = useState("");
+  const feature = useRef<HTMLButtonElement>(null);
+  const h = useRef<HTMLHeadingElement>(null);
+  const focusRef = useFocusAfter();
+  const back = (text: string) => {
+    setView("app");
+    setMsg(text);
+    focusRef.current = () => feature.current;
+  };
+
+  return (
+    <div className={`${panel} mx-auto max-w-md space-y-3`}>
+      <Seg
+        legend="방식"
+        value={mode}
+        onChange={(m) => {
+          setMode(m);
+          setView("app");
+          setMsg("");
+        }}
+        options={[
+          ["apple", "애플식(버튼 하나)"],
+          ["android", "안드로이드식"],
+        ]}
+      />
+      <div className={screen}>
+        {view === "app" && (
+          <>
+            <h4 className={heading}>대화방 · 알림</h4>
+            <p className="mt-1 text-sm">
+              답장 알림: <strong>{on ? "켜짐" : "꺼짐"}</strong>
+            </p>
+            <button
+              ref={feature}
+              type="button"
+              className={`${on ? secondaryBtn : primaryBtn} mt-2`}
+              onClick={() => {
+                if (on) {
+                  setOn(false);
+                  setMsg("답장 알림을 껐어요.");
+                  return;
+                }
+                setView("prime");
+                setMsg("");
+                focusRef.current = () => h.current;
+              }}
+            >
+              {on ? "답장 알림 끄기" : "답장 알림 켜기"}
+            </button>
+          </>
+        )}
+        {view === "prime" && (
+          <section aria-labelledby={`${id}-p`}>
+            <h4 id={`${id}-p`} ref={h} tabIndex={-1} className={heading}>
+              팀이 답장하면 알려 드릴까요?
+            </h4>
+            <p className="mt-1 text-sm">알림을 허용하면 팀이 답장할 때 바로 알려 드려요.</p>
+            <p className="mt-1 text-xs text-ink-muted">다음에 기기의 알림 권한 창이 열려요.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className={primaryBtn}
+                onClick={() => {
+                  setView("system");
+                  focusRef.current = () => h.current;
+                }}
+              >
+                계속
+              </button>
+              {mode === "android" && (
+                <button type="button" className={secondaryBtn} onClick={() => back("알림 없이 계속 써요. 나중에 다시 켤 수 있어요.")}>
+                  나중에
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+        {view === "system" && (
+          <div role="dialog" aria-labelledby={`${id}-s`} className="mx-auto max-w-64 rounded-2xl border border-line bg-surface p-3 text-center shadow">
+            <p className="text-[11px] font-bold text-ink-muted">시스템 권한 창 모형 — 실제로 묻지 않아요</p>
+            <h4 id={`${id}-s`} ref={h} tabIndex={-1} className={`${heading} mt-1 text-sm`}>
+              ‘모아’에서 알림을 보내려고 해요
+            </h4>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" className={secondaryBtn} onClick={() => back("알림 없이 계속 써요. 설정에서 언제든 켤 수 있어요.")}>
+                허용 안 함
+              </button>
+              <button
+                type="button"
+                className={secondaryBtn}
+                onClick={() => {
+                  setOn(true);
+                  back("답장 알림을 켰어요 — 체험이라 실제 권한을 묻지 않았어요.");
+                }}
+              >
+                허용
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      <Status msg={msg} />
+    </div>
+  );
+}

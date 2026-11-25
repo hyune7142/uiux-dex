@@ -1,0 +1,26 @@
+<!-- 자주 묻는 질문 구역: 주제별 질문을 누르면 답이 펼쳐진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #b { position: absolute; left: 90px; top: 24px; width: 460px; padding: 18px; }
+  #s { height: 40px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--line); padding: 0 12px; display: flex; align-items: center; font-size: 16px; color: var(--ink-muted); }
+  .tp { margin-top: 12px; font-size: 16px; font-weight: 800; color: var(--ink-muted); }
+  .q { margin-top: 6px; border-radius: 10px; background: var(--plate); padding: 9px 12px; font-size: 18px; font-weight: 700; display: flex; justify-content: space-between; }
+  .a { height: 0; overflow: hidden; font-size: 16px; color: var(--ink-muted); padding: 0 12px; }
+</style>
+<div id="b" class="card" data-poster="2.2">
+  <div id="s">질문 검색</div>
+  <div class="tp">배송</div>
+  <div class="q"><span>배송은 며칠 걸리나요?</span><span id="pm">+</span></div>
+  <div class="a" id="a1">주문 다음 날부터 1~2일 걸려요.</div>
+  <div class="q"><span>배송지를 바꿀 수 있나요?</span><span>+</span></div>
+  <div class="tp">반품</div>
+  <div class="q"><span>반품은 언제까지 되나요?</span><span>+</span></div>
+</div>
+<div id="cur" class="cursor" style="left:470px;top:142px"></div>
+<script>
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.0);
+  tl.set("#a1", { height: 34, paddingTop: 8 }, 1.2);
+  tl.fromTo("#a1", { opacity: 0 }, { opacity: 1, duration: 0.3, immediateRender: false }, 1.2);
+  tl.set("#pm", { textContent: "−" }, 1.2);
+  tl.set("#a1", { height: 0, paddingTop: 0 }, 3.5);
+  tl.set("#pm", { textContent: "+" }, 3.5);
+</script>

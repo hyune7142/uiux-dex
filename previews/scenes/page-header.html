@@ -1,0 +1,22 @@
+<!-- 페이지 머리: 사이트 헤더 아래 경로 · 제목 · 동작 버튼 · 검색이 그 페이지 맨 위에 모인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #site { position: absolute; left: 40px; top: 24px; width: 560px; height: 44px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); display: flex; align-items: center; padding: 0 16px; font-size: 16px; color: var(--ink-muted); font-weight: 700; }
+  #ph { position: absolute; left: 40px; top: 84px; width: 560px; padding: 18px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 2.5px var(--accent); }
+  #bc { font-size: 16px; color: var(--accent); font-weight: 700; }
+  #tt { margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+  #tt b { font-size: 26px; }
+  .ac { display: inline-flex; height: 38px; padding: 0 14px; margin-left: 8px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--line); align-items: center; font-size: 16px; font-weight: 700; }
+  #sr { margin-top: 14px; height: 38px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--line); }
+  #body { position: absolute; left: 40px; top: 290px; width: 560px; height: 80px; border-radius: 16px; background: var(--surface); opacity: 0.6; }
+</style>
+<div id="site">사이트 헤더 (모든 페이지 공통)</div>
+<div id="ph" data-poster="2.0">
+  <div id="bc" class="p">프로젝트 › 디자인 시스템</div>
+  <div id="tt" class="p"><b>디자인 시스템 팀 소개</b><span><span class="ac">편집</span><span class="ac">공유</span></span></div>
+  <div id="sr" class="p"></div>
+</div>
+<div id="body"></div>
+<script>
+  tl.fromTo("#ph .p", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.35, ease }, 0.3);
+  tl.to("#ph .p", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

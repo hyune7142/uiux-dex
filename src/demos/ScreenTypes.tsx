@@ -1,0 +1,986 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { Seg } from "./Layouts";
+import { panel, primaryBtn, secondaryBtn } from "./ui";
+
+// 화면 유형 조작 UI (T-08 묶음 1). 모두 체험 영역 안의 작은 화면 모형이다 — 실제 로그인·결제·전송은 없고, 개인정보 대신 예시 값만 쓴다.
+const screen = "rounded-xl border border-line bg-plate p-3";
+const field = "h-10 w-full min-w-0 rounded-xl border border-line bg-surface px-3 text-sm";
+const linkCls = "text-sm font-semibold text-accent underline underline-offset-2";
+const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
+/** 마지막 글자 받침이 있으면 '을', 없으면 '를' (한글이 아니면 받침 없음으로 본다). */
+export const eulReul = (word: string) => {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  return code >= 0 && code <= 11171 && code % 28 !== 0 ? "을" : "를";
+};
+
+/** 체험 안의 링크: 실제로 다른 곳에 가지 않고 어디로 갈지 알려 준다. */
+function FakeLink({ children, onGo, className = linkCls }: { children: React.ReactNode; onGo: () => void; className?: string }) {
+  return (
+    <a
+      href="#"
+      className={className}
+      onClick={(e) => {
+        e.preventDefault();
+        onGo();
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+function Status({ msg }: { msg: string }) {
+  return (
+    <p role="status" className="mt-2 min-h-5 text-xs text-ink-muted">
+      {msg}
+    </p>
+  );
+}
+
+/** 로그인·가입 화면: 한 번에 / 단계별(아이디 먼저). 틀리면 무엇이 틀렸는지 가리지 않는 같은 문구. */
+export function LoginScreen() {
+  const id = useId();
+  const [mode, setMode] = useState<"progressive" | "single">("progressive");
+  const [result, setResult] = useState<"right" | "wrong">("right");
+  const [step, setStep] = useState(0);
+  const [remember, setRemember] = useState(false);
+  const [error, setError] = useState(false);
+  const [msg, setMsg] = useState("");
+  const pwRef = useRef<HTMLInputElement>(null);
+  const idRef = useRef<HTMLInputElement>(null);
+  const moved = useRef<"pw" | "id" | null>(null);
+  const showPw = mode === "single" || step === 1;
+
+  useEffect(() => {
+    if (moved.current === "pw") pwRef.current?.focus();
+    if (moved.current === "id") idRef.current?.focus();
+    moved.current = null;
+  }, [step]);
+
+  const reset = (m: typeof mode) => {
+    setMode(m);
+    setStep(0);
+    setError(false);
+    setMsg("");
+  };
+
+  return (
+    <div className={`${panel} mx-auto max-w-md space-y-2`}>
+      <Seg
+        legend="방식"
+        value={mode}
+        onChange={reset}
+        options={[
+          ["progressive", "단계별"],
+          ["single", "한 번에"],
+        ]}
+      />
+      <Seg
+        legend="비밀번호"
+        value={result}
+        onChange={(v) => {
+          setResult(v);
+          setError(false);
+          setMsg("");
+        }}
+        options={[
+          ["right", "맞게"],
+          ["wrong", "틀리게"],
+        ]}
+      />
+      <div className={screen}>
+        <h4 className="font-bold">모아에 로그인</h4>
+        <form
+          className="mt-2 space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!showPw) {
+              moved.current = "pw";
+              setStep(1);
+              setMsg("아이디를 확인했어요. 비밀번호를 넣어 주세요.");
+              return;
+            }
+            setError(result === "wrong");
+            setMsg(result === "wrong" ? "" : "로그인했어요 — 체험이라 아무 데도 보내지 않았어요.");
+          }}
+        >
+          {error && (
+            <p role="alert" className="rounded-lg border border-line bg-surface p-2 text-sm font-semibold">
+              ⚠ 아이디 또는 비밀번호가 맞지 않아요. 다시 해 보세요.
+            </p>
+          )}
+          {mode === "progressive" && step === 1 ? (
+            <p className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="min-w-0 truncate font-semibold">moa@example.com</span>
+              <FakeLink
+                onGo={() => {
+                  moved.current = "id";
+                  setStep(0);
+                  setError(false);
+                  setMsg("");
+                }}
+              >
+                아이디 바꾸기
+              </FakeLink>
+            </p>
+          ) : (
+            <div>
+              <label htmlFor={`${id}-id`} className="text-xs font-bold text-ink-muted">
+                아이디 (예시 값)
+              </label>
+              <input ref={idRef} id={`${id}-id`} readOnly value="moa@example.com" autoComplete="off" className={field} />
+              <label className="mt-1.5 flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-accent" />
+                아이디 저장
+              </label>
+            </div>
+          )}
+          {showPw && (
+            <div>
+              <label htmlFor={`${id}-pw`} className="text-xs font-bold text-ink-muted">
+                비밀번호 (예시 값)
+              </label>
+              <input ref={pwRef} id={`${id}-pw`} type="password" readOnly value="example1234" autoComplete="off" className={field} />
+            </div>
+          )}
+          <button type="submit" className={`${primaryBtn} w-full`}>
+            {showPw ? "로그인" : "계속"}
+          </button>
+        </form>
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+          <FakeLink onGo={() => setMsg("비밀번호 찾기 화면으로 가요 — 체험이라 이동하지 않아요.")}>비밀번호 찾기</FakeLink>
+          <FakeLink onGo={() => setMsg("계정 만들기 화면으로 가요 — 체험이라 이동하지 않아요.")}>계정 만들기</FakeLink>
+        </p>
+      </div>
+      <p className="text-xs text-ink-muted">칸은 예시 값으로 채워져 있고 고칠 수 없어요(개인정보를 받지 않아요).</p>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+/** 랜딩 페이지: 페이지 전체와 그 안의 히어로 구역을 번갈아 밝힌다. */
+export function LandingPage() {
+  const [view, setView] = useState<"page" | "hero">("page");
+  const [msg, setMsg] = useState("");
+  const dim = view === "hero" ? "opacity-40" : "";
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <Seg
+        legend="밝히기"
+        value={view}
+        onChange={setView}
+        options={[
+          ["page", "랜딩 페이지 전체"],
+          ["hero", "히어로 구역만"],
+        ]}
+      />
+      <div className={`mt-3 overflow-hidden rounded-xl bg-plate ${view === "page" ? "ring-2 ring-accent" : ""}`}>
+        <div className={`flex items-center justify-between border-b border-line bg-surface px-3 py-2 text-xs font-bold ${dim}`}>
+          <span>모아</span>
+          <FakeLink className="text-xs font-semibold text-accent" onGo={() => setMsg("로그인 화면으로 가요 — 체험이라 이동하지 않아요.")}>
+            로그인
+          </FakeLink>
+        </div>
+        <section aria-label="히어로" className={`m-2 rounded-lg bg-surface p-3 ${view === "hero" ? "ring-2 ring-accent" : ""}`}>
+          <h4 className="text-lg font-bold">사진을 한곳에 모아요</h4>
+          <p className="mt-1 text-xs text-ink-muted">가족 사진을 올리면 날짜별 앨범으로 정리해 줘요.</p>
+          <FakeLink
+            className={`${primaryBtn} mt-2 inline-flex items-center`}
+            onGo={() => setMsg("가입 화면으로 가요 — 체험이라 이동하지 않아요.")}
+          >
+            무료로 시작하기
+          </FakeLink>
+        </section>
+        <div className={dim}>
+          <p className="px-3 text-xs font-bold text-ink-muted">이렇게 써요</p>
+          <ul className="grid grid-cols-3 gap-2 p-2">
+            {["여행 앨범", "아기 성장", "가족 공유"].map((t) => (
+              <li key={t} className="rounded-lg bg-surface p-2 text-center text-[11px] font-semibold">
+                <div aria-hidden="true" className="mx-auto mb-1 h-8 rounded bg-accent-soft" />
+                {t}
+              </li>
+            ))}
+          </ul>
+          <p className="border-t border-line bg-surface px-3 py-2 text-[11px] text-ink-muted">푸터 · 이용 약관 · 문의</p>
+        </div>
+      </div>
+      <p className="mt-2 text-xs text-ink-muted">
+        {view === "page" ? "랜딩 페이지 = 머리줄부터 푸터까지 페이지 한 장 전체." : "히어로 = 그 페이지 맨 위의 구역 하나."}
+      </p>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+/** 오류 페이지: 404 / 서비스 문제 / 쓸 수 없음. 머리줄·주 메뉴는 그대로 두고 본문만 바뀐다. */
+export function ErrorPage() {
+  const [kind, setKind] = useState<"404" | "500" | "down">("404");
+  const [reopen, setReopen] = useState("");
+  const [msg, setMsg] = useState("");
+  const go = (where: string) => setMsg(`${where}(으)로 가요 — 체험이라 이동하지 않아요.`);
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <Seg
+        legend="종류"
+        value={kind}
+        onChange={(v) => {
+          setKind(v);
+          setMsg("");
+          // 다시 여는 시각: 지금 기준 내일 오전 9시(고른 순간 계산 — 고정 날짜를 쓰지 않는다)
+          const d = new Date();
+          d.setDate(d.getDate() + 1);
+          d.setHours(9, 0, 0, 0);
+          setReopen(d.toLocaleString("ko-KR", { month: "long", day: "numeric", weekday: "short", hour: "numeric" }));
+        }}
+        options={[
+          ["404", "404"],
+          ["500", "문제 발생"],
+          ["down", "점검·종료"],
+        ]}
+      />
+      <div className="mt-3 overflow-hidden rounded-xl bg-plate">
+        <nav aria-label="주 메뉴(예시)" className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-3 py-2 text-xs font-bold">
+          <span>모아</span>
+          <FakeLink className="text-xs font-semibold text-accent" onGo={() => go("홈")}>
+            홈
+          </FakeLink>
+          <FakeLink className="text-xs font-semibold text-accent" onGo={() => go("도움말")}>
+            도움말
+          </FakeLink>
+        </nav>
+        <div className="space-y-2 p-3 text-sm">
+          {kind === "404" && (
+            <>
+              <h4 className="text-lg font-bold">페이지를 찾을 수 없어요</h4>
+              <p>주소를 직접 입력했다면 맞는지 확인해 주세요.</p>
+              <p>주소를 붙여 넣었다면 주소 전체를 복사했는지 확인해 주세요.</p>
+              <p className="flex flex-wrap gap-x-4">
+                <FakeLink onGo={() => go("홈")}>홈으로</FakeLink>
+                <FakeLink onGo={() => go("문의 화면")}>문의하기</FakeLink>
+              </p>
+              <p className="text-[11px] text-ink-muted">오류 코드 404</p>
+            </>
+          )}
+          {kind === "500" && (
+            <>
+              <h4 className="text-lg font-bold">죄송합니다. 서비스에 문제가 있어요</h4>
+              <p>잠시 뒤 다시 해 주세요. 입력한 내용은 저장해 두었어요.</p>
+              <FakeLink onGo={() => go("문의 화면")}>문의하기</FakeLink>
+            </>
+          )}
+          {kind === "down" && (
+            <>
+              <h4 className="text-lg font-bold">죄송합니다. 지금은 서비스를 쓸 수 없어요</h4>
+              <p>{reopen}부터 다시 쓸 수 있어요.</p>
+              <FakeLink onGo={() => go("문의 화면")}>문의하기</FakeLink>
+            </>
+          )}
+        </div>
+      </div>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+type Prefs = { news: boolean; theme: "system" | "light" | "dark" };
+const THEMES: [Prefs["theme"], string][] = [
+  ["system", "시스템 따라가기"],
+  ["light", "라이트"],
+  ["dark", "다크"],
+];
+
+/** 설정 화면: 묶음(제목 + 설명)마다 조작, 바꾸면 저장·버리기 막대가 나타난다. */
+export function SettingsScreen() {
+  const id = useId();
+  const [saved, setSaved] = useState<Prefs>({ news: true, theme: "system" });
+  const [draft, setDraft] = useState<Prefs>(saved);
+  const [msg, setMsg] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const dirty = draft.news !== saved.news || draft.theme !== saved.theme;
+  const finish = (text: string) => {
+    setMsg(text);
+    heading.current?.focus(); // 막대와 함께 버튼이 사라지므로 초점을 제목으로
+  };
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <form
+        className={screen}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSaved(draft);
+          finish("설정을 저장했어요.");
+        }}
+      >
+        <h4 ref={heading} tabIndex={-1} className="font-bold outline-none">
+          설정
+        </h4>
+        <section aria-labelledby={`${id}-c`} className="mt-2 rounded-lg bg-surface p-3">
+          <h5 id={`${id}-c`} className="text-sm font-bold">
+            연락
+          </h5>
+          <p className="text-xs text-ink-muted">새 소식을 어떻게 받을지 정해요.</p>
+          <label className="mt-2 flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={draft.news} onChange={(e) => setDraft({ ...draft, news: e.target.checked })} className="size-4 accent-accent" />새 글 소식 받기
+          </label>
+        </section>
+        <section aria-labelledby={`${id}-d`} className="mt-2 rounded-lg bg-surface p-3">
+          <h5 id={`${id}-d`} className="text-sm font-bold">
+            표시
+          </h5>
+          <p className="text-xs text-ink-muted">화면을 밝게 볼지 어둡게 볼지 정해요.</p>
+          <fieldset className="mt-2">
+            <legend className="text-xs font-bold text-ink-muted">화면 모드</legend>
+            <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+              {THEMES.map(([v, label]) => (
+                <label key={v} className="flex items-center gap-1.5 text-sm">
+                  <input type="radio" name={`${id}-t`} checked={draft.theme === v} onChange={() => setDraft({ ...draft, theme: v })} className="size-4 accent-accent" />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </section>
+        {dirty && (
+          <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-2">
+            <p className="min-w-0 flex-1 text-xs font-semibold">저장하지 않은 변경이 있어요</p>
+            <button
+              type="button"
+              className={secondaryBtn}
+              onClick={() => {
+                setDraft(saved);
+                finish("변경을 버렸어요.");
+              }}
+            >
+              버리기
+            </button>
+            <button type="submit" className={primaryBtn}>
+              저장
+            </button>
+          </div>
+        )}
+      </form>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+const TUMBLERS = [
+  { name: "모아 텀블러 350ml", price: 18000, rating: 4.6, stock: true },
+  { name: "보온 텀블러 500ml", price: 24000, rating: 4.4, stock: true },
+  { name: "빨대 텀블러 600ml", price: 15000, rating: 4.1, stock: false },
+  { name: "미니 텀블러 250ml", price: 12000, rating: 4.7, stock: true },
+  { name: "손잡이 텀블러 450ml", price: 21000, rating: 3.9, stock: false },
+  { name: "유리 텀블러 400ml", price: 16000, rating: 4.3, stock: true },
+];
+
+/** 목록 화면: 제목 + 개수, 거르기(칩마다 개수), 보기 바꾸기(목록·카드). 항목은 상세로 가는 링크. */
+export function ListScreen() {
+  const [filter, setFilter] = useState<"all" | "stock">("all");
+  const [view, setView] = useState<"list" | "cards">("list");
+  const [msg, setMsg] = useState("");
+  const items = TUMBLERS.filter((t) => filter === "all" || t.stock);
+  const inStock = TUMBLERS.filter((t) => t.stock).length;
+  return (
+    <div className={`${panel} mx-auto max-w-md space-y-2`}>
+      <div className={screen}>
+        <h4 className="font-bold">
+          텀블러 <span className="text-sm text-ink-muted tabular-nums">{items.length}개</span>
+        </h4>
+        <div className="mt-2 space-y-2">
+          <Seg
+            legend="거르기"
+            value={filter}
+            onChange={(v) => {
+              setFilter(v);
+              setMsg(v === "all" ? `전체 ${TUMBLERS.length}개` : `재고 있음 ${inStock}개`);
+            }}
+            options={[
+              ["all", `전체 ${TUMBLERS.length}`],
+              ["stock", `재고 있음 ${inStock}`],
+            ]}
+          />
+          <Seg
+            legend="보기"
+            value={view}
+            onChange={setView}
+            options={[
+              ["list", "목록"],
+              ["cards", "카드"],
+            ]}
+          />
+        </div>
+        <ul aria-label="텀블러 목록" className={`mt-2 grid gap-2 ${view === "cards" ? "grid-cols-2" : "grid-cols-1"}`}>
+          {items.map((t, i) => (
+            <li key={t.name}>
+              <FakeLink
+                className={`flex min-w-0 gap-2 rounded-lg bg-surface p-2 text-ink ${view === "cards" ? "flex-col" : "items-center"}`}
+                onGo={() => setMsg(`‘${t.name}’ 상세 화면으로 가요 — 체험이라 이동하지 않아요.`)}
+              >
+                <span aria-hidden="true" className={`shrink-0 rounded-md bg-accent-soft ${view === "cards" ? "h-12 w-full" : "size-10"}`} style={{ opacity: 0.5 + i * 0.1 }} />
+                <span className="min-w-0 text-xs">
+                  <span className="block truncate font-bold">{t.name}</span>
+                  <span className="block tabular-nums">{won(t.price)}</span>
+                  <span className="block text-ink-muted">
+                    ★ {t.rating} · {t.stock ? "재고 있음" : "품절"}
+                  </span>
+                </span>
+              </FakeLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+const COLORS = [
+  { v: "white", label: "흰색", stock: true },
+  { v: "black", label: "검정", stock: true },
+  { v: "blue", label: "파랑", stock: false },
+];
+
+/** 상세 화면: 브레드크럼, 사진, 이름·가격·색·재고, 담기 버튼과 담겼다는 안내. */
+export function DetailScreen() {
+  const id = useId();
+  const [color, setColor] = useState("white");
+  const [count, setCount] = useState(0);
+  const [msg, setMsg] = useState("");
+  const c = COLORS.find((x) => x.v === color)!;
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div className={screen}>
+        <nav aria-label="브레드크럼">
+          <ol className="flex flex-wrap gap-1 text-xs">
+            <li>
+              <FakeLink className="text-accent underline" onGo={() => setMsg("주방 카테고리로 가요 — 체험이라 이동하지 않아요.")}>
+                주방
+              </FakeLink>{" "}
+              ›
+            </li>
+            <li>
+              <FakeLink className="text-accent underline" onGo={() => setMsg("텀블러 목록으로 가요 — 체험이라 이동하지 않아요.")}>
+                텀블러
+              </FakeLink>{" "}
+              ›
+            </li>
+            <li aria-current="page" className="text-ink-muted">
+              모아 텀블러 350ml
+            </li>
+          </ol>
+        </nav>
+        <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-[2fr_3fr]">
+          <div aria-hidden="true" className="h-24 rounded-lg bg-accent-soft sm:h-full" />
+          <div className="min-w-0 space-y-1.5">
+            <h4 className="font-bold">모아 텀블러 350ml</h4>
+            <p className="text-sm font-bold tabular-nums">{won(18000)}</p>
+            <fieldset>
+              <legend className="text-xs font-bold text-ink-muted">색</legend>
+              <div className="flex flex-wrap gap-x-3">
+                {COLORS.map((x) => (
+                  <label key={x.v} className="flex items-center gap-1 text-sm">
+                    <input type="radio" name={`${id}-c`} checked={color === x.v} onChange={() => setColor(x.v)} className="size-4 accent-accent" />
+                    {x.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <p className="text-xs">{c.stock ? "재고 있음 · 내일 도착" : "이 색은 품절이에요"}</p>
+            <button
+              type="button"
+              disabled={!c.stock}
+              onClick={() => {
+                setCount(count + 1);
+                setMsg(`‘모아 텀블러 350ml · ${c.label}’${eulReul(c.label)} 장바구니에 담았어요. 장바구니 ${count + 1}개.`);
+              }}
+              className={`${primaryBtn} w-full disabled:opacity-50`}
+            >
+              장바구니 담기
+            </button>
+          </div>
+        </div>
+        <p className="mt-2 text-xs text-ink-muted">두 겹 스테인리스라 뜨거운 음료가 오래 따뜻해요. 뚜껑은 따로 씻을 수 있어요.</p>
+      </div>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+const DOCS = [
+  { title: "모아 텀블러 350ml", scope: "goods" },
+  { title: "보온 텀블러 500ml", scope: "goods" },
+  { title: "텀블러 씻는 방법", scope: "help" },
+  { title: "머그컵 2개 묶음", scope: "goods" },
+  { title: "배송 안내", scope: "help" },
+];
+const SCOPES = [
+  ["all", "전체"],
+  ["goods", "상품"],
+  ["help", "도움말"],
+] as const;
+type Scope = (typeof SCOPES)[number][0];
+const runSearch = (q: string, scope: Scope) => DOCS.filter((d) => d.title.includes(q) && (scope === "all" || d.scope === scope));
+
+/** 검색 결과 화면: 결과 수(0개도), 범위마다 개수, 결과 없음이면 제안과 '전체에서 찾기'. */
+export function SearchResults() {
+  const id = useId();
+  const [text, setText] = useState("텀블러");
+  const [scopeInput, setScopeInput] = useState<Scope>("all");
+  const [done, setDone] = useState({ q: "텀블러", scope: "all" as Scope });
+  const [msg, setMsg] = useState("");
+  const results = runSearch(done.q, done.scope);
+  const qRef = useRef<HTMLInputElement>(null);
+  const firstHit = useRef<HTMLLIElement>(null);
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    // '전체에서 찾기' 버튼이 사라지므로 첫 결과 링크로(결과가 없으면 검색칸으로) 초점을 옮긴다
+    (firstHit.current?.querySelector("a") ?? qRef.current)?.focus();
+  }, [done]);
+  const search = (q: string, scope: Scope) => {
+    setDone({ q: q.trim(), scope });
+    setMsg("");
+  };
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div className={screen}>
+        <search>
+          <form
+            className="flex flex-wrap gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              search(text, scopeInput);
+            }}
+          >
+            <label htmlFor={`${id}-q`} className="sr-only">
+              검색어
+            </label>
+            <input ref={qRef} id={`${id}-q`} type="search" value={text} onChange={(e) => setText(e.target.value)} className={`${field} flex-1 basis-40`} />
+            <label htmlFor={`${id}-s`} className="sr-only">
+              검색 범위
+            </label>
+            <select id={`${id}-s`} value={scopeInput} onChange={(e) => setScopeInput(e.target.value as Scope)} className="h-10 rounded-xl border border-line bg-surface px-2 text-sm">
+              {SCOPES.map(([v, label]) => (
+                <option key={v} value={v}>
+                  {label} ({runSearch(done.q, v).length})
+                </option>
+              ))}
+            </select>
+            <button type="submit" className={primaryBtn}>
+              검색
+            </button>
+          </form>
+        </search>
+        <h4 className="sr-only">검색 결과</h4>
+        <p role="status" className="mt-3 text-sm font-bold [overflow-wrap:anywhere]">
+          ‘{done.q}’ {SCOPES.find((s) => s[0] === done.scope)![1]} 결과 {results.length}개
+        </p>
+        {results.length ? (
+          <ol aria-label="검색 결과" className="mt-2 space-y-1.5">
+            {results.map((d, i) => (
+              <li key={d.title} ref={i === 0 ? firstHit : undefined} className="rounded-lg bg-surface px-3 py-2 text-sm">
+                <FakeLink className="font-semibold text-accent underline" onGo={() => setMsg(`‘${d.title}’(으)로 가요 — 체험이라 이동하지 않아요.`)}>
+                  {d.title}
+                </FakeLink>
+                <span className="ml-2 text-xs text-ink-muted">{d.scope === "goods" ? "상품" : "도움말"}</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div className="mt-2 rounded-lg bg-surface p-3 text-sm">
+            <p>철자를 확인하거나 검색 범위를 넓혀 보세요.</p>
+            {done.scope !== "all" && (
+              <button
+                type="button"
+                className={`${secondaryBtn} mt-2`}
+                onClick={() => {
+                  refocus.current = true;
+                  setScopeInput("all");
+                  search(done.q, "all");
+                }}
+              >
+                전체에서 찾기
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <p className="mt-2 text-xs text-ink-muted">예: ‘텀블러’를 도움말 범위로, 또는 ‘텀블르’로 찾아 보세요.</p>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+const SUBS = [
+  { name: "텀블러", items: ["모아 텀블러 350ml", "보온 텀블러 500ml", "미니 텀블러 250ml"] },
+  { name: "냄비", items: ["편수 냄비 18cm", "양수 냄비 22cm"] },
+  { name: "접시", items: ["앞접시 4개", "큰 접시", "오목 접시", "사각 접시"] },
+  { name: "수저", items: ["수저 2벌", "어린이 수저"] },
+];
+
+/** 카테고리 화면: 하위 분류 타일 → 그 목록. '← 주방'으로 돌아오면 고른 타일로 초점. */
+export function CategoryPage() {
+  const [open, setOpen] = useState<number | null>(null);
+  const tiles = useRef<(HTMLAnchorElement | null)[]>([]);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const back = useRef<number | null>(null);
+  useEffect(() => {
+    if (open !== null) heading.current?.focus();
+    else if (back.current !== null) tiles.current[back.current]?.focus();
+  }, [open]);
+  const sub = open === null ? null : SUBS[open];
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div className={`${screen} min-h-60`}>
+        {sub ? (
+          <>
+            <button
+              type="button"
+              className="text-sm font-semibold text-accent underline underline-offset-2"
+              onClick={() => {
+                back.current = open;
+                setOpen(null);
+              }}
+            >
+              ← 주방
+            </button>
+            <h4 ref={heading} tabIndex={-1} className="mt-1 font-bold outline-none">
+              {sub.name} <span className="text-sm text-ink-muted">{sub.items.length}개</span>
+            </h4>
+            <p className="text-xs text-ink-muted">상품 목록 화면 — 여기서부터 상품을 늘어놓고 걸러 봐요.</p>
+            <ul className="mt-2 space-y-1.5">
+              {sub.items.map((t) => (
+                <li key={t} className="rounded-lg bg-surface px-3 py-2 text-sm">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <>
+            <h4 className="font-bold">주방</h4>
+            <ul aria-label="주방 하위 분류" className="mt-2 grid grid-cols-2 gap-2">
+              {SUBS.map((s, i) => (
+                <li key={s.name}>
+                  <a
+                    ref={(el) => {
+                      tiles.current[i] = el;
+                    }}
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setOpen(i);
+                    }}
+                    className="block rounded-lg bg-surface p-2 text-center text-sm font-semibold text-ink"
+                  >
+                    <span aria-hidden="true" className="mb-1 block h-10 rounded-md bg-accent-soft" />
+                    {s.name} <span className="text-xs font-normal text-ink-muted">({s.items.length})</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const CART = [
+  { id: "a", name: "모아 텀블러", opt: "흰색 · 350ml", price: 18000, qty: 1 },
+  { id: "b", name: "수저 2벌", opt: "나무", price: 9000, qty: 2 },
+];
+const FREE_FROM = 30000;
+const SHIP = 3000;
+
+/** 장바구니 화면: 수량 −/+ (0이면 빼기), 빼기, 합계·배송비·결제 금액. 빼면 초점을 다음 항목이나 제목으로. */
+export function ShoppingCart() {
+  const [items, setItems] = useState(CART);
+  const [msg, setMsg] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const rows = useRef<Record<string, HTMLButtonElement | null>>({});
+  const focusNext = useRef<string | null>(null);
+  const sum = items.reduce((a, t) => a + t.price * t.qty, 0);
+  const ship = sum === 0 || sum >= FREE_FROM ? 0 : SHIP;
+  const total = sum + ship;
+
+  useEffect(() => {
+    if (focusNext.current === null) return;
+    const target = focusNext.current === "" ? heading.current : rows.current[focusNext.current];
+    target?.focus();
+    focusNext.current = null;
+  }, [items]);
+
+  const update = (next: typeof items, what: string) => {
+    const s = next.reduce((a, t) => a + t.price * t.qty, 0);
+    const sh = s === 0 || s >= FREE_FROM ? 0 : SHIP;
+    setItems(next);
+    setMsg(`${what} 결제 금액 ${won(s + sh)}.`);
+  };
+  const remove = (i: number) => {
+    const next = items.filter((_, k) => k !== i);
+    focusNext.current = next[i]?.id ?? next[i - 1]?.id ?? "";
+    update(next, `‘${items[i].name}’${eulReul(items[i].name)} 뺐어요.`);
+  };
+  const setQty = (i: number, q: number) => {
+    if (q === 0) return remove(i);
+    update(
+      items.map((t, k) => (k === i ? { ...t, qty: q } : t)),
+      `‘${items[i].name}’ ${q}개.`,
+    );
+  };
+
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div className={screen}>
+        <h4 ref={heading} tabIndex={-1} className="font-bold outline-none">
+          장바구니 <span className="text-sm text-ink-muted tabular-nums">{items.length}개</span>
+        </h4>
+        {items.length ? (
+          <>
+            <ul aria-label="담은 상품" className="mt-2 space-y-2">
+              {items.map((t, i) => (
+                <li key={t.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-surface p-2">
+                  <span aria-hidden="true" className="size-10 shrink-0 rounded-md bg-accent-soft" />
+                  <span className="min-w-0 flex-1 basis-36 text-xs">
+                    <span className="block font-bold">{t.name}</span>
+                    <span className="block text-ink-muted">{t.opt}</span>
+                    <span className="block tabular-nums">{won(t.price * t.qty)}</span>
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <button
+                      ref={(el) => {
+                        rows.current[t.id] = el;
+                      }}
+                      type="button"
+                      aria-label={`${t.name} 수량 줄이기`}
+                      onClick={() => setQty(i, t.qty - 1)}
+                      className="size-8 rounded-lg border border-line text-sm font-bold"
+                    >
+                      −
+                    </button>
+                    <span className="w-6 text-center text-sm tabular-nums">
+                      <span className="sr-only">{t.name} 수량 </span>
+                      {t.qty}
+                    </span>
+                    <button type="button" aria-label={`${t.name} 수량 늘리기`} onClick={() => setQty(i, t.qty + 1)} className="size-8 rounded-lg border border-line text-sm font-bold">
+                      +
+                    </button>
+                    <button type="button" aria-label={`${t.name} 빼기`} onClick={() => remove(i)} className="h-8 rounded-lg px-2 text-xs font-semibold text-ink-muted hover:bg-plate">
+                      빼기
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <dl className="mt-2 space-y-0.5 rounded-lg bg-surface p-2 text-xs tabular-nums">
+              <div className="flex justify-between">
+                <dt>상품 합계</dt>
+                <dd>{won(sum)}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt>배송비 ({won(FREE_FROM)} 이상 무료)</dt>
+                <dd>{won(ship)}</dd>
+              </div>
+              <div className="flex justify-between text-sm font-bold">
+                <dt>결제 금액</dt>
+                <dd>{won(total)}</dd>
+              </div>
+            </dl>
+            <button type="button" onClick={() => setMsg("배송·결제 입력으로 넘어가요 — 체험이라 주문하지 않아요.")} className={`${primaryBtn} mt-2 w-full`}>
+              주문하기
+            </button>
+          </>
+        ) : (
+          <div className="mt-2 rounded-lg bg-surface p-3 text-sm">
+            <p>장바구니가 비었어요.</p>
+            <button type="button" className={`${secondaryBtn} mt-2`} onClick={() => update(CART, "예시 상품을 다시 담았어요.")}>
+              예시 상품 다시 담기
+            </button>
+          </div>
+        )}
+      </div>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+const QUESTIONS = [
+  { key: "delivery", q: "배송 방법", options: ["일반 배송", "빠른 배송"] },
+  { key: "time", q: "받는 시간", options: ["오전", "오후", "저녁"] },
+  { key: "wrap", q: "선물 포장", options: ["안 함", "함"] },
+] as const;
+type QKey = (typeof QUESTIONS)[number]["key"];
+
+/** 검토 화면: 답을 항목: 값으로 모아 보이고 줄마다 '바꾸기'. 고친 뒤 '계속'이면 그 줄의 바꾸기로 초점이 돌아온다. */
+export function ReviewScreen() {
+  const id = useId();
+  const [answers, setAnswers] = useState<Record<QKey, string>>({ delivery: "일반 배송", time: "오전", wrap: "안 함" });
+  const [editing, setEditing] = useState<QKey | null>(null);
+  const [pick, setPick] = useState("");
+  const [msg, setMsg] = useState("");
+  const links = useRef<Partial<Record<QKey, HTMLAnchorElement | null>>>({});
+  const editHeading = useRef<HTMLLegendElement>(null);
+  const returnTo = useRef<QKey | null>(null);
+
+  useEffect(() => {
+    if (editing) editHeading.current?.focus();
+    else if (returnTo.current) links.current[returnTo.current]?.focus();
+  }, [editing]);
+
+  const q = QUESTIONS.find((x) => x.key === editing);
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div className={screen}>
+        {q ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setAnswers({ ...answers, [q.key]: pick });
+              returnTo.current = q.key;
+              setMsg(`${q.q}을(를) ‘${pick}’(으)로 바꿨어요.`);
+              setEditing(null);
+            }}
+          >
+            <fieldset>
+              <legend ref={editHeading} tabIndex={-1} className="font-bold outline-none">
+                {q.q}을(를) 골라 주세요
+              </legend>
+              <div className="mt-2 space-y-1">
+                {q.options.map((o) => (
+                  <label key={o} className="flex items-center gap-2 text-sm">
+                    <input type="radio" name={`${id}-e`} checked={pick === o} onChange={() => setPick(o)} className="size-4 accent-accent" />
+                    {o}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <button type="submit" className={`${primaryBtn} mt-3`}>
+              계속
+            </button>
+          </form>
+        ) : (
+          <>
+            <h4 className="font-bold">보내기 전에 답을 확인해 주세요</h4>
+            <dl className="mt-2 divide-y divide-line rounded-lg bg-surface px-3 text-sm">
+              {QUESTIONS.map((x) => (
+                <div key={x.key} className="flex flex-wrap items-center gap-x-3 py-2">
+                  <dt className="w-20 shrink-0 font-semibold text-ink-muted">{x.q}</dt>
+                  <dd className="min-w-0 flex-1 basis-20">{answers[x.key]}</dd>
+                  <dd>
+                    <a
+                      ref={(el) => {
+                        links.current[x.key] = el;
+                      }}
+                      href="#"
+                      className={linkCls}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setPick(answers[x.key]);
+                        setMsg("");
+                        setEditing(x.key);
+                      }}
+                    >
+                      바꾸기<span className="sr-only"> {x.q}</span>
+                    </a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 text-xs">보내면 이 정보가 맞다고 확인하는 거예요.</p>
+            <button type="button" onClick={() => setMsg("동의하고 보냈어요 — 체험이라 아무 데도 보내지 않았어요. 실제로는 완료 화면으로 넘어가요.")} className={`${primaryBtn} mt-2`}>
+              동의하고 보내기
+            </button>
+          </>
+        )}
+      </div>
+      <Status msg={msg} />
+    </div>
+  );
+}
+
+/** 완료 화면: 보내면 완료 제목으로 초점, 접수 번호(복사), 다음에 일어날 일, 기록 저장, 의견 링크. */
+export function ConfirmationScreen() {
+  const [ref, setRef] = useState<string | null>(null);
+  const [msg, setMsg] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const sendBtn = useRef<HTMLButtonElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!moved.current) return;
+    (ref ? heading.current : sendBtn.current)?.focus();
+  }, [ref]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(ref!);
+      setMsg(`접수 번호 ${ref}을(를) 복사했어요.`);
+    } catch {
+      setMsg("복사하지 못했어요. 번호를 직접 적어 두세요.");
+    }
+  };
+
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div className={`${screen} min-h-60`}>
+        {ref ? (
+          <>
+            <div className="rounded-lg border-2 border-accent bg-surface p-3 text-center">
+              <h4 ref={heading} tabIndex={-1} className="text-lg font-bold outline-none">
+                신청이 끝났어요
+              </h4>
+              <p className="mt-1 text-sm">
+                접수 번호 <strong className="tabular-nums">{ref}</strong>
+              </p>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" className={secondaryBtn} onClick={copy}>
+                번호 복사
+              </button>
+              <button type="button" className={secondaryBtn} onClick={() => setMsg("기록을 PDF로 저장해요 — 체험이라 파일을 만들지 않아요.")}>
+                기록 저장(PDF)
+              </button>
+            </div>
+            <h5 className="mt-3 text-sm font-bold">다음에 일어날 일</h5>
+            <p className="text-sm">담당자가 신청을 확인한 뒤 결과를 문자로 보내 드려요. 궁금하면 고객센터(예시)로 연락해 주세요.</p>
+            <p className="mt-2 flex flex-wrap gap-x-4">
+              <FakeLink onGo={() => setMsg("의견 남기기 화면으로 가요 — 체험이라 이동하지 않아요.")}>이 서비스에 대한 의견 남기기</FakeLink>
+              <button
+                type="button"
+                className="text-sm font-semibold text-ink-muted underline underline-offset-2"
+                onClick={() => {
+                  moved.current = true;
+                  setMsg("");
+                  setRef(null);
+                }}
+              >
+                체험 처음으로
+              </button>
+            </p>
+          </>
+        ) : (
+          <>
+            <h4 className="font-bold">검토 화면(앞 단계)</h4>
+            <p className="mt-1 text-sm text-ink-muted">답을 확인했다면 보내 보세요. 보내면 완료 화면으로 바뀌어요.</p>
+            <button
+              ref={sendBtn}
+              type="button"
+              className={`${primaryBtn} mt-3`}
+              onClick={() => {
+                moved.current = true;
+                // 예시 접수 번호: 보낼 때마다 새로 만든다(실제 접수 아님)
+                setRef(`MOA-${Math.random().toString(36).slice(2, 8).toUpperCase()}`);
+              }}
+            >
+              동의하고 보내기
+            </button>
+          </>
+        )}
+      </div>
+      <Status msg={msg} />
+    </div>
+  );
+}

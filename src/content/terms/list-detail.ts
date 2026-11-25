@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "List-detail (master-detail) layout",
   category: "layout-patterns",
   subcategory: "arrangement",
-  aliases: ["목록-상세", "목록 상세", "리스트 디테일", "마스터 디테일", "master-detail", "master detail", "list-detail", "list detail", "split view", "메일 앱 레이아웃", "두 칸 목록"],
+  aliases: ["목록-상세", "목록 상세", "리스트 디테일", "마스터 디테일", "master-detail", "master detail", "list-detail", "list detail", "split view", "메일 앱 레이아웃", "두 칸 목록", "primary-detail"],
   tagline: "왼쪽 목록에서 고르면 오른쪽에 그 내용이 뜨는 두 칸",
   summary:
     "화면을 목록 칸과 상세 칸으로 나눠, 목록에서 항목을 고르면 옆 칸에 그 항목의 내용이 바로 뜨는 배치. 메일·메신저·연락처·파일 관리처럼 목록을 훑으며 하나씩 열어 보는 앱의 기본 구조로, 머티리얼 디자인 3은 '정석 레이아웃(canonical layouts)' 셋(목록-상세·피드·보조 창) 중 하나로 정의한다. 넓은 화면에서는 두 칸을 나란히, 좁은 화면에서는 목록과 상세 중 하나만 보이고 고르면 상세로, 뒤로 가기로 목록에 돌아온다. 애플은 같은 구조를 '스플릿 뷰'라 부르고 지금 고른 항목을 늘 강조해 두라고 한다.",
@@ -21,6 +21,7 @@ const term: Term = {
     { slug: "shared-element-transition", diff: "공유 요소 전환은 좁은 화면에서 목록 → 상세로 '넘어갈 때' 고른 항목이 상세 자리로 옮겨 가는 움직임이다. 마스터-디테일은 배치다." },
     { slug: "data-table", diff: "데이터 표는 여러 항목의 속성을 열로 비교한다. 마스터-디테일의 목록 쪽을 표로 만들기도 한다." },
     { slug: "splitter", diff: "분할 조절 막대는 목록과 상세 두 칸 사이에 두어 비율을 사용자가 바꾸게 하는 부품이다. 마스터-디테일은 그 두 칸 배치다." },
+    { slug: "detail-screen", diff: "상세 화면은 목록과 따로, 항목 하나만으로 채운 화면 한 장이다. 마스터-디테일은 목록과 상세를 한 화면에 나란히 놓는다." },
   ],
   prompts: {
     ko: "메일 화면을 마스터-디테일로 만들어 줘. 840px 이상이면 왼쪽 360px 메일 목록 | 오른쪽 본문을 나란히, 고른 메일은 목록에서 aria-current로 강조. 좁은 화면에서는 목록만 보이다가 고르면 본문만 보이고 위에 '← 목록' 버튼, 돌아오면 방금 고른 메일에 초점을 돌려줘. 아무것도 안 골랐을 땐 오른쪽에 '메일을 고르세요'.",
@@ -48,6 +49,7 @@ const term: Term = {
     { title: "Material Design 3 — Canonical layouts", url: "https://m3.material.io/foundations/layout/canonical-layouts" },
     { title: "Android Developers — Canonical layouts (List-detail)", url: "https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts" },
     { title: "Apple HIG — Split views", url: "https://developer.apple.com/design/human-interface-guidelines/split-views" },
+    { title: "PatternFly — Primary-detail (design guidelines)", url: "https://www.patternfly.org/patterns/primary-detail/design-guidelines" },
   ],
 };
 

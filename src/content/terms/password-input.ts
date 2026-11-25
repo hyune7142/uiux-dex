@@ -18,6 +18,7 @@ const term: Term = {
   confusables: [
     { slug: "text-field", diff: "텍스트 필드는 친 글자가 그대로 보인다. 비밀번호 입력은 기본으로 가리고, 보기 버튼으로 잠깐 드러낸다." },
     { slug: "otp-input", diff: "인증번호 입력은 문자로 받은 짧은 숫자를 칸마다 한 자씩 넣고 다 차면 바로 확인한다. 비밀번호는 사용자가 정한 긴 글자를 칸 하나에 가려서 넣는다." },
+    { slug: "login-screen", diff: "로그인 화면은 비밀번호 칸과 아이디 칸·비밀번호 찾기·계정 만들기 링크를 담은 화면 전체다. 비밀번호 입력은 그 안의 칸 하나다." },
   ],
   prompts: {
     ko: "로그인 폼의 비밀번호 칸을 만들어 줘. <input type=\"password\" autocomplete=\"current-password\">에 <label>, 오른쪽에 '보기' 버튼을 붙여 누르면 type=\"text\"로 바뀌고 버튼 글자가 '숨기기'가 되며, 바뀐 상태를 role=\"status\"로 알려 줘. 붙여넣기는 막지 마.",

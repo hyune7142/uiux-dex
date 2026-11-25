@@ -1,0 +1,34 @@
+<!-- 장바구니 담기 확인: 담으면 배지 수가 바뀌고, 사라지지 않는 확인 영역에 담은 상품과 다음 길이 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 100px; top: 18px; width: 440px; height: 364px; padding: 18px; }
+  #hd { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  #cart { position: relative; font-size: 16px; padding-left: 14px; }
+  #bd { position: absolute; left: -8px; top: -10px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 12px; display: flex; align-items: center; justify-content: center; opacity: 0; }
+  #pd { margin-top: 12px; display: flex; gap: 12px; align-items: center; }
+  #pd i { width: 56px; height: 56px; border-radius: 10px; background: #26262a; box-shadow: inset 0 0 0 1.5px var(--line); }
+  #pd b { font-size: 19px; }
+  #add { margin-top: 12px; }
+  #ok { margin-top: 12px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--line); padding: 12px 14px; opacity: 0; }
+  #ok b { font-size: 18px; }
+  #ok p { font-size: 15px; color: var(--ink-muted); margin-top: 4px; }
+  #ok div { margin-top: 8px; display: flex; gap: 8px; }
+  #ok div span { flex: 1; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--line); }
+  #ok div .p { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <div id="hd"><span>모아</span><span id="cart"><span id="bd">1</span>장바구니 <span id="sub">0원</span></span></div>
+  <div id="pd"><i></i><div><b>모아 텀블러 350ml</b><div class="muted">18,000원 · 검정</div></div></div>
+  <span class="btn" id="add">장바구니 담기</span>
+  <div id="ok"><b>✓ 장바구니에 담았어요</b><p>모아 텀블러 350ml · 색: 검정 · 수량 1 · 18,000원</p><div><span>장바구니 보기</span><span class="p">주문하기</span><span>쇼핑 계속</span></div></div>
+</div>
+<div id="cur" class="cursor" style="left:190px;top:178px"></div>
+<script>
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.9);
+  tl.fromTo("#bd", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 1.05);
+  tl.set("#sub", { textContent: "18,000원" }, 1.05);
+  tl.set("#add", { textContent: "하나 더 담기" }, 1.05);
+  tl.fromTo("#ok", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, ease }, 1.15);
+  tl.to("#ok, #bd", { opacity: 0, duration: 0.25 }, 3.7);
+  tl.set("#sub", { textContent: "0원" }, 3.9);
+  tl.set("#add", { textContent: "장바구니 담기" }, 3.9);
+</script>

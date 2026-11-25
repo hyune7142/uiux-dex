@@ -26,7 +26,7 @@ describe("검색", () => {
   it("초성으로 찾는다", () => {
     expect(find("ㅌㄱ")).toContain("toggle");
     // 초성은 부분 일치라 '시간 선택기'(피커)·'날짜 선택기'(데이트 피커)·'해시태그'(칩·태그 입력)·'선택 과부하'·'색상 선택기'·'기간 선택기'도 걸린다
-    expect(find("ㅅㅌㄱ").sort()).toEqual(["chip", "choice-overload", "color-picker", "date-picker", "date-range-picker", "highlight", "language-switcher", "picker", "stagger", "tag-input"]); // 언어 전환의 별칭 '언어 선택기', 하이라이트의 '(텍)스트 강(조)'
+    expect(find("ㅅㅌㄱ").sort()).toEqual(["chip", "choice-overload", "color-picker", "date-picker", "date-range-picker", "guest-checkout", "highlight", "language-switcher", "picker", "stagger", "tag-input"]); // 언어 전환의 별칭 '언어 선택기', 하이라이트의 '(텍)스트 강(조)', 게스트 체크아웃의 '게(스트 결)제'
     expect(find("ㄹㄷㅇㅂㅌ").sort()).toEqual(["radio-button", "split-button"]); // (드)롭다운 버튼 — 분할 버튼의 별칭
     expect(find("ㅂㅌㅅㅌ").sort()).toEqual(["bottom-sheet", "button-group", "scramble-text"]); // 스크램(블 텍스트)·버튼 세트(버튼 그룹) — 초성은 부분 일치
   });
@@ -34,7 +34,7 @@ describe("검색", () => {
   it("다른 항목과 겹치는 말은 둘 다 찾는다", () => {
     expect(find("dialog")).toContain("modal");
     expect(find("alertdialog").sort()).toEqual(["alert", "confirm"]); // 위험한 컨펌도 알럿 대화 상자로 만든다
-    expect(find("알림").sort()).toEqual(["alert", "badge", "banner", "callout", "cookie-banner", "notification-center", "snackbar", "toast"]); // 콜아웃의 "알림 상자", 알림 센터, 쿠키 동의 배너의 별칭 "쿠키 알림"
+    expect(find("알림").sort()).toEqual(["added-to-cart", "alert", "badge", "banner", "callout", "cookie-banner", "notification-center", "permission-priming", "snackbar", "toast"]); // 콜아웃의 "알림 상자", 알림 센터, 쿠키 동의 배너의 별칭 "쿠키 알림", 담기 확인의 "장바구니 담김 알림", 권한 사전 안내의 "알림 허용 안내"
   });
 
   it("옮긴 별칭은 새 항목에서 찾는다 (T-07)", () => {
@@ -47,6 +47,25 @@ describe("검색", () => {
     expect(getTerm("accordion")!.aliases).not.toContain("collapsible");
     expect(find("첨부 파일")).toEqual(["attachment"]); // 묶음 3: 붙은 파일 표시는 첨부 파일로, 파일 업로드에는 '파일 첨부'(동작)만 남김
     expect(getTerm("file-upload")!.aliases).not.toContain("첨부 파일");
+  });
+
+  it("디자인 시스템·연구 글의 다른 이름으로 기존 항목을 찾는다 (T-08 묶음 3)", () => {
+    expect(find("primary-detail")).toEqual(["list-detail"]); // 패턴플라이
+    expect(find("card view")).toEqual(["card-grid"]); // 패턴플라이
+    expect(find("global header")).toEqual(["header"]); // 카본
+    expect(find("blank slate")).toEqual(["empty-state"]); // 프라이머 Blankslate
+    expect(find("continuous scrolling")).toEqual(["infinite-scroll"]); // 닐슨 노먼 그룹
+    expect(find("mini footer")).toEqual(["footer"]); // 닐슨 노먼 그룹 Footers 101
+    expect(find("partially persistent header")).toEqual(["sticky-header"]);
+    expect(find("instructional overlay")).toEqual(["coachmark"]);
+    expect(find("exit-intent popup")).toEqual(["popup"]);
+    expect(find("spotlight")).toContain("coachmark"); // 애틀래시안 Spotlight
+    expect(find("no results page")).toEqual(["search-results"]); // 베이마드 'No Results' 쪽 = 검색 결과 0개 화면
+    expect(find("banner landmark")).toEqual(["landmarks"]);
+    expect(getTerm("infinite-scroll")!.aliases).not.toContain("feed"); // APG Feed(role=feed)는 별도 구조 — anatomy에서 연결
+    expect(getTerm("popup")!.aliases).not.toContain("exit popup");
+    expect(find("pancake stack")).toEqual(["sticky-footer"]);
+    expect(find("plan matrix")).toEqual(["pricing-table"]);
   });
 
   it("없는 말은 결과가 없다", () => {

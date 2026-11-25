@@ -1,0 +1,17 @@
+<!-- 스티키 푸터: 본문이 짧아도 푸터가 화면 바닥에 붙고(auto 1fr auto), 그냥 쌓으면 본문 밑에 뜬다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .ph { position: absolute; top: 30px; width: 230px; height: 340px; padding: 12px; display: grid; gap: 10px; }
+  .s { grid-template-rows: auto 1fr auto; }
+  .p { align-content: start; }
+  .b { border-radius: 10px; padding: 10px; font-size: 18px; font-weight: 700; background: var(--plate); }
+  .f { background: var(--accent); color: var(--accent-ink); }
+  .t { position: absolute; top: 4px; font-size: 16px; font-weight: 700; color: var(--ink-muted); }
+</style>
+<div class="t" style="left:90px">그냥 쌓기</div><div class="t" style="left:350px">스티키 푸터</div>
+<div class="card ph p" style="left:60px" data-poster="2.0"><div class="b">머리</div><div class="b" style="background:none">로그인해 주세요.</div><div class="b f fp">푸터</div></div>
+<div class="card ph s" style="left:350px"><div class="b">머리</div><div class="b" style="background:none">로그인해 주세요.</div><div class="b f fs">푸터</div></div>
+<script>
+  tl.fromTo(".fp, .fs", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.4, ease }, 0.4);
+  tl.fromTo(".fs", { scale: 1 }, { scale: 1.06, duration: 0.2, yoyo: true, repeat: 1 }, 1.4);
+  tl.to(".fp, .fs", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

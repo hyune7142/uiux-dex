@@ -1,0 +1,32 @@
+<!-- 작업 목록 화면: 작업마다 상태, 하나를 끝내면 '완료'로 바뀌고 진행 수가 오른다. 보내기는 앞을 다 끝내야 시작할 수 있다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 30px; width: 420px; height: 340px; padding: 22px; }
+  #box > b { font-size: 24px; }
+  #p { margin-top: 4px; font-size: 16px; color: var(--ink-muted); }
+  ul { list-style: none; margin-top: 12px; }
+  li { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); font-size: 18px; }
+  li a { color: var(--accent); font-weight: 700; text-decoration: underline; }
+  li em { font-style: normal; font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--plate); }
+  li em.d { background: var(--accent-soft); }
+  li.no span { color: var(--ink-muted); }
+  li.no em { background: none; color: var(--ink-muted); }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <b>주민 신청서</b>
+  <div id="p">4개 중 1개 완료</div>
+  <ul>
+    <li><a>연락처 적기</a><em class="d">완료</em></li>
+    <li><a>서류 고르기</a><em id="st">시작 전</em></li>
+    <li><a>받는 방법 고르기</a><em>시작 전</em></li>
+    <li class="no"><span>신청서 보내기</span><em>시작할 수 없음</em></li>
+  </ul>
+</div>
+<div id="cur" class="cursor" style="left:200px;top:202px"></div>
+<script>
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.0);
+  tl.set("#st", { textContent: "완료", className: "d" }, 1.4);
+  tl.set("#p", { textContent: "4개 중 2개 완료" }, 1.4);
+  tl.fromTo("#st", { scale: 1 }, { scale: 1.15, duration: 0.15, yoyo: true, repeat: 1 }, 1.4);
+  tl.set("#st", { textContent: "시작 전", className: "" }, 3.8);
+  tl.set("#p", { textContent: "4개 중 1개 완료" }, 3.8);
+</script>

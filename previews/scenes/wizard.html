@@ -1,0 +1,34 @@
+<!-- 위저드: 단계 목록 위에서 지금 단계가 옮겨 가고, 질문이 한 번에 하나씩 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 30px; width: 420px; height: 340px; padding: 22px; }
+  #steps { display: flex; gap: 14px; font-size: 16px; font-weight: 700; color: var(--ink-muted); }
+  #steps .on { color: var(--accent); }
+  .q { position: absolute; left: 22px; top: 76px; right: 22px; }
+  .q b { font-size: 24px; display: block; }
+  .opt { margin-top: 14px; height: 48px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--line); display: flex; align-items: center; gap: 12px; padding: 0 14px; font-size: 19px; font-weight: 600; }
+  .opt i { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ink-muted); }
+  .opt.sel i { box-shadow: inset 0 0 0 6px var(--accent); }
+  #box .btn { position: absolute; left: 22px; right: 22px; bottom: 22px; }
+  #q2 { opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="2.6">
+  <div id="steps"><span id="s1" class="on">1 받는 방법</span><span id="s2">2 매장 고르기</span><span>3 확인</span></div>
+  <div class="q" id="q1"><b>어떻게 받을까요?</b><div class="opt"><i></i>택배</div><div class="opt sel"><i></i>매장 수령</div></div>
+  <div class="q" id="q2"><b>어느 매장에서 받을까요?</b><div class="opt sel"><i></i>강남점</div><div class="opt"><i></i>홍대점</div></div>
+  <span class="btn" id="go">다음: 매장 고르기</span>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:348px"></div>
+<script>
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.2);
+  tl.to("#q1", { opacity: 0, x: -30, duration: 0.25 }, 1.4);
+  tl.fromTo("#q2", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.3, ease }, 1.6);
+  tl.set("#s1", { className: "" }, 1.5);
+  tl.set("#s1", { textContent: "✓ 1 받는 방법" }, 1.5);
+  tl.set("#s2", { className: "on" }, 1.5);
+  tl.set("#go", { textContent: "다음: 확인" }, 1.5);
+  tl.to("#q2", { opacity: 0, duration: 0.25 }, 3.6);
+  tl.set("#q1", { opacity: 1, x: 0 }, 3.85);
+  tl.set("#s1", { className: "on", textContent: "1 받는 방법" }, 3.85);
+  tl.set("#s2", { className: "" }, 3.85);
+  tl.set("#go", { textContent: "다음: 매장 고르기" }, 3.85);
+</script>

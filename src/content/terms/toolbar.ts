@@ -25,6 +25,7 @@ const term: Term = {
     { slug: "navigation-bar", diff: "내비게이션 바(상단 앱 바)는 화면 제목과 뒤로 가기가 중심이고 동작은 몇 개만 곁들인다. 툴바는 편집 도구 묶음이다." },
     { slug: "menubar", diff: "메뉴바는 메뉴 이름을 늘어놓고 누르면 명령 목록이 열린다. 툴바는 버튼이 바로 실행된다. 둘 다 Tab 한 번 + 화살표 이동이다." },
     { slug: "divider", diff: "구분선(role=\"separator\")은 툴바 안에서 버튼 무리를 나누는 세로 선 하나다. 툴바는 버튼을 담은 막대 전체다." },
+    { slug: "settings-screen", diff: "설정 화면은 자주 바꾸지 않는 선호를 모아 두는 곳이다. ui-patterns.com은 자주 쓰는 동작은 설정에 두지 말고 도구 막대로 옮기라고 한다." },
   ],
   prompts: {
     ko: "메모 편집기 위에 툴바를 만들어 줘. role=\"toolbar\" aria-label=\"글 서식\" 안에 굵게·기울임(aria-pressed 토글) | 왼쪽·가운데 정렬 | 링크 넣기 버튼, 구분선으로 묶고. WAI-ARIA 툴바 패턴처럼 Tab은 막대에 한 번만 멈추고(로빙 tabindex) ←/→·Home/End로 버튼 사이를 옮기게.",

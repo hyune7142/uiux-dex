@@ -9,6 +9,7 @@ import Confirm from "./Confirm";
 import DateInput from "./DateInput";
 import { SplitScreen, ZigzagLayout, ZPattern } from "./Layouts";
 import Picker from "./Picker";
+import { ComparisonTable, FaqSection, FullBleed, Landmarks, MediaObject, PageHeader, PricingTable, ResponsiveLayout, StickyFooter, Testimonials } from "./SectionPatterns";
 import { KebabMenu, MeatballMenu, MenuButton } from "./ActionMenu";
 import Alert from "./Alert";
 import Banner from "./Banner";
@@ -81,6 +82,8 @@ import { ButtonGroup, Cascader, CharacterCount, DatePicker, Fieldset, InlineEdit
 import { Attachment, Chart, ChatBubble, Comment, Highlight, KeyboardKey, QrCode, Quote, TreeGrid, VideoPlayer } from "./ContentMore";
 import { BackLink, Backdrop, CookieBanner, Disclosure, ErrorSummary, LanguageSwitcher, Meter, Splitter, Toggletip } from "./OverlayNav";
 import { BackToTop, DashboardLayout, EmptyState, Onboarding, SplashScreen } from "./Screens";
+import { CategoryPage, ConfirmationScreen, DetailScreen, ErrorPage, LandingPage, ListScreen, LoginScreen, ReviewScreen, SearchResults, SettingsScreen, ShoppingCart } from "./ScreenTypes";
+import { AddedToCart, CheckoutFlow, FilterPanel, GuestCheckout, LoadMore, PermissionPriming, ProgressiveDisclosure, PullToRefresh, TaskListScreen, Undo, Wizard } from "./FlowPatterns";
 import { AestheticUsabilityEffect, PeakEndRule, VonRestorffEffect, ZeigarnikEffect } from "./Memory";
 
 // 항목 slug → 조작 UI. 새 항목은 여기에 한 줄 추가한다.
@@ -270,4 +273,36 @@ export const demos: Record<string, ComponentType> = {
   comment: Comment,
   "qr-code": QrCode,
   highlight: Highlight,
+  "login-screen": LoginScreen,
+  "landing-page": LandingPage,
+  "error-page": ErrorPage,
+  "settings-screen": SettingsScreen,
+  "list-screen": ListScreen,
+  "detail-screen": DetailScreen,
+  "search-results": SearchResults,
+  "category-page": CategoryPage,
+  "shopping-cart": ShoppingCart,
+  "review-screen": ReviewScreen,
+  "confirmation-screen": ConfirmationScreen,
+  wizard: Wizard,
+  "checkout-flow": CheckoutFlow,
+  "guest-checkout": GuestCheckout,
+  "filter-panel": FilterPanel,
+  "load-more": LoadMore,
+  "progressive-disclosure": ProgressiveDisclosure,
+  undo: Undo,
+  "added-to-cart": AddedToCart,
+  "task-list-screen": TaskListScreen,
+  "pull-to-refresh": PullToRefresh,
+  "permission-priming": PermissionPriming,
+  "sticky-footer": StickyFooter,
+  "pricing-table": PricingTable,
+  "comparison-table": ComparisonTable,
+  landmarks: Landmarks,
+  "responsive-layout": ResponsiveLayout,
+  "faq-section": FaqSection,
+  testimonials: Testimonials,
+  "page-header": PageHeader,
+  "media-object": MediaObject,
+  "full-bleed": FullBleed,
 };

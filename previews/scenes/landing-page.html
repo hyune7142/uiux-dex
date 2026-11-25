@@ -1,0 +1,27 @@
+<!-- 랜딩 페이지: 머리줄 → 히어로 → 예시 → 푸터가 차례로 쌓여 페이지 한 장이 된다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #pg { left: 120px; top: 18px; width: 400px; height: 364px; overflow: hidden; }
+  #hd { height: 40px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 17px; font-weight: 800; }
+  #hd span { color: var(--accent); font-weight: 700; }
+  #hero { margin: 12px; border-radius: 14px; background: var(--plate); padding: 18px; }
+  #hero b { display: block; font-size: 26px; }
+  #hero p { margin-top: 4px; font-size: 16px; color: var(--ink-muted); }
+  #hero .btn { margin-top: 12px; height: 40px; font-size: 17px; }
+  #ex { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 12px; }
+  .e { height: 74px; border-radius: 12px; background: var(--plate); padding: 8px; font-size: 15px; font-weight: 700; }
+  .e i { display: block; height: 32px; border-radius: 8px; background: var(--accent-soft); margin-bottom: 6px; }
+  #ft { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; border-top: 1px solid var(--line); padding: 10px 16px; font-size: 15px; color: var(--ink-muted); }
+</style>
+<div id="pg" class="card" data-poster="2.2">
+  <div id="hd">모아<span>로그인</span></div>
+  <div id="hero"><b>사진을 한곳에 모아요</b><p>올리면 날짜별 앨범으로 정리해 줘요</p><span class="btn">무료로 시작하기</span></div>
+  <div id="ex"><div class="e"><i></i>여행 앨범</div><div class="e"><i></i>아기 성장</div><div class="e"><i></i>가족 공유</div></div>
+  <div id="ft">푸터 · 이용 약관 · 문의</div>
+</div>
+<script>
+  tl.fromTo("#hd", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2);
+  tl.fromTo("#hero", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease }, 0.5);
+  tl.fromTo(".e", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.12, ease }, 1.1);
+  tl.fromTo("#ft", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.7);
+  tl.to("#hd, #hero, .e, #ft", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

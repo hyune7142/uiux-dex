@@ -186,6 +186,38 @@ import comment from "./terms/comment";
 import qrCode from "./terms/qr-code";
 import highlight from "./terms/highlight";
 
+import loginScreen from "./terms/login-screen";
+import landingPage from "./terms/landing-page";
+import errorPage from "./terms/error-page";
+import settingsScreen from "./terms/settings-screen";
+import listScreen from "./terms/list-screen";
+import detailScreen from "./terms/detail-screen";
+import searchResults from "./terms/search-results";
+import categoryPage from "./terms/category-page";
+import shoppingCart from "./terms/shopping-cart";
+import reviewScreen from "./terms/review-screen";
+import confirmationScreen from "./terms/confirmation-screen";
+import wizard from "./terms/wizard";
+import checkoutFlow from "./terms/checkout-flow";
+import guestCheckout from "./terms/guest-checkout";
+import filterPanel from "./terms/filter-panel";
+import loadMore from "./terms/load-more";
+import progressiveDisclosure from "./terms/progressive-disclosure";
+import undo from "./terms/undo";
+import addedToCart from "./terms/added-to-cart";
+import taskListScreen from "./terms/task-list-screen";
+import pullToRefresh from "./terms/pull-to-refresh";
+import permissionPriming from "./terms/permission-priming";
+import stickyFooter from "./terms/sticky-footer";
+import pricingTable from "./terms/pricing-table";
+import comparisonTable from "./terms/comparison-table";
+import landmarks from "./terms/landmarks";
+import responsiveLayout from "./terms/responsive-layout";
+import faqSection from "./terms/faq-section";
+import testimonials from "./terms/testimonials";
+import pageHeader from "./terms/page-header";
+import mediaObject from "./terms/media-object";
+import fullBleed from "./terms/full-bleed";
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
   toggle,
@@ -373,6 +405,38 @@ const raw: Term[] = [
   comment,
   qrCode,
   highlight,
+  loginScreen,
+  landingPage,
+  errorPage,
+  settingsScreen,
+  listScreen,
+  detailScreen,
+  searchResults,
+  categoryPage,
+  shoppingCart,
+  reviewScreen,
+  confirmationScreen,
+  wizard,
+  checkoutFlow,
+  guestCheckout,
+  filterPanel,
+  loadMore,
+  progressiveDisclosure,
+  undo,
+  addedToCart,
+  taskListScreen,
+  pullToRefresh,
+  permissionPriming,
+  stickyFooter,
+  pricingTable,
+  comparisonTable,
+  landmarks,
+  responsiveLayout,
+  faqSection,
+  testimonials,
+  pageHeader,
+  mediaObject,
+  fullBleed,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

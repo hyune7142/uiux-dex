@@ -1,0 +1,27 @@
+<!-- 가격표: 요금제 셋을 나란히, 추천은 글자 배지, 연 결제로 바꾸면 가격만 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #row { position: absolute; left: 40px; top: 70px; width: 560px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .pl { position: relative; height: 280px; padding: 16px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+  .pick { box-shadow: 0 0 0 2.5px var(--accent); }
+  .n { font-size: 22px; font-weight: 800; } .pr { margin-top: 8px; font-size: 24px; font-weight: 800; }
+  .f { margin-top: 10px; height: 10px; border-radius: 5px; background: var(--plate); }
+  .bd { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); font-size: 14px; font-weight: 700; vertical-align: middle; }
+  .bt { position: absolute; left: 16px; right: 16px; bottom: 16px; height: 40px; border-radius: 10px; background: var(--plate); }
+  .pick .bt { background: var(--accent); }
+  #cy { position: absolute; left: 220px; top: 20px; width: 200px; height: 36px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); display: flex; font-size: 16px; font-weight: 700; }
+  #cy span { flex: 1; display: flex; align-items: center; justify-content: center; }
+  #on { position: absolute; left: 3px; top: 3px; width: 97px; height: 30px; border-radius: 8px; background: var(--accent-soft); }
+</style>
+<div id="cy" data-poster="2.4"><div id="on"></div><span style="position:relative">월 결제</span><span style="position:relative">연 결제</span></div>
+<div id="row">
+  <div class="pl"><div class="n">무료</div><div class="pr">0원</div><div class="f"></div><div class="f" style="width:70%"></div><div class="bt"></div></div>
+  <div class="pl pick"><div class="n">팀<span class="bd">추천</span></div><div class="pr" id="tp">월 9,000원</div><div class="f"></div><div class="f" style="width:70%"></div><div class="bt"></div></div>
+  <div class="pl"><div class="n">기업</div><div class="pr">문의</div><div class="f"></div><div class="f" style="width:70%"></div><div class="bt"></div></div>
+</div>
+<script>
+  tl.fromTo(".pl", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.15, ease }, 0.2);
+  tl.to("#on", { x: 97, duration: 0.3, ease }, 1.6);
+  tl.set("#tp", { textContent: "월 7,500원" }, 1.75);
+  tl.to("#on", { x: 0, duration: 0.3, ease }, 3.4);
+  tl.set("#tp", { textContent: "월 9,000원" }, 3.55);
+</script>

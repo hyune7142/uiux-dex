@@ -1,0 +1,22 @@
+<!-- 미디어 객체: 그림 칸 + 글 칸, 그림을 반대쪽으로 뒤집고 안에 하나 더 넣는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #m { position: absolute; left: 70px; top: 60px; width: 500px; padding: 20px; display: grid; grid-template-columns: 96px 1fr; grid-template-areas: "i b"; gap: 16px; }
+  #i { grid-area: i; width: 96px; height: 96px; border-radius: 14px; background: var(--accent-soft); }
+  #b { grid-area: b; }
+  .ln { height: 14px; border-radius: 7px; background: var(--plate); margin-top: 10px; }
+  #n { margin-top: 14px; display: grid; grid-template-columns: 44px 1fr; gap: 10px; opacity: 0; }
+  #n i { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); }
+</style>
+<div id="m" class="card" data-poster="1.0">
+  <div id="i"></div>
+  <div id="b"><div class="label">김하늘</div><div class="ln"></div><div class="ln" style="width:70%"></div>
+    <div id="n"><i></i><div><div class="ln" style="margin-top:6px"></div><div class="ln" style="width:60%"></div></div></div>
+  </div>
+</div>
+<script>
+  tl.to("#n", { opacity: 1, duration: 0.3, ease }, 1.4);
+  tl.set("#m", { gridTemplateColumns: "1fr 96px", gridTemplateAreas: '"b i"' }, 2.4);
+  tl.fromTo("#i", { scale: 0.9 }, { scale: 1, duration: 0.3, ease }, 2.4);
+  tl.set("#m", { gridTemplateColumns: "96px 1fr", gridTemplateAreas: '"i b"' }, 3.6);
+  tl.to("#n", { opacity: 0, duration: 0.2 }, 3.6);
+</script>

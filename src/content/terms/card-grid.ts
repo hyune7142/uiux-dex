@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Card grid",
   category: "layout-patterns",
   subcategory: "arrangement",
-  aliases: ["카드 목록", "카드 배치", "카드 레이아웃", "격자 목록", "그리드 뷰", "card grid", "card layout", "grid view", "타일 목록"],
+  aliases: ["카드 목록", "카드 배치", "카드 레이아웃", "격자 목록", "그리드 뷰", "card grid", "card layout", "grid view", "타일 목록", "card view"],
   tagline: "같은 크기 카드를 격자로 반복해 늘어놓은 목록",
   summary:
     "같은 모양·크기의 카드를 가로세로 격자로 반복해 늘어놓은 목록. 카드 하나가 항목 하나(상품·글·장소)이고, 화면 폭에 따라 한 줄의 카드 수가 저절로 바뀐다. 이 사전의 첫 화면도 카드 그리드다.",
@@ -24,6 +24,8 @@ const term: Term = {
     { slug: "data-table", diff: "데이터 표는 같은 속성을 같은 열에 맞춰 숫자를 비교하게 한다. 카드 그리드는 항목 하나를 카드 한 장에 담아 훑어보게 한다." },
     { slug: "card", diff: "카드는 대상 하나를 담은 판 한 장이다. 카드 그리드는 그 카드 여러 장을 같은 크기로 격자에 늘어놓은 배치다." },
     { slug: "image-gallery", diff: "이미지 갤러리는 한 대상의 사진들만 모아 작은 사진을 골라 크게 보게 한다. 카드 그리드는 사진·제목·가격이 있는 카드로 여러 대상 중 하나를 고르게 한다." },
+    { slug: "list-screen", diff: "목록 화면은 제목·거르기·개수·항목·페이지 나누기를 담은 화면 전체다. 카드 그리드는 그 화면에서 항목을 늘어놓는 배치 방법 중 하나다." },
+    { slug: "pricing-table", diff: "가격표는 요금제 몇 개를 나란히 놓고 값·기능을 줄 맞춰 비교해 하나를 고르게 하는 구역이다(ui-patterns.com). 카드 그리드는 같은 크기 카드를 반복해 훑어보게 한다." },
   ],
   prompts: {
     ko: "상품 목록을 카드 그리드로 만들어 줘. grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)), 간격 16px. 카드는 위에 4:3 사진, 아래 상품명·가격, 모두 같은 높이. <ul>/<li>로 만들고 상품명 링크를 카드 전체 누르기 영역으로 넓혀 줘.",
@@ -42,6 +44,7 @@ const term: Term = {
     { title: "Nielsen Norman Group — Cards: UI-Component Definition", url: "https://www.nngroup.com/articles/cards-component/" },
     { title: "Material Design 3 — Cards", url: "https://m3.material.io/components/cards/overview" },
     { title: "MDN — repeat() (auto-fill)", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/repeat" },
+    { title: "PatternFly — Card view", url: "https://www.patternfly.org/patterns/card-view" },
   ],
 };
 

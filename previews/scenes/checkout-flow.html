@@ -1,0 +1,43 @@
+<!-- 체크아웃 흐름: 배송 → 결제 → 검토로 진행 표시가 옮겨 가고, 주문 요약은 위에 늘 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 22px; width: 420px; height: 356px; padding: 20px; }
+  #logo { font-size: 18px; font-weight: 800; }
+  #steps { margin-top: 10px; display: flex; gap: 14px; font-size: 16px; font-weight: 700; color: var(--ink-muted); }
+  #steps .on { color: var(--accent); }
+  #sum { margin-top: 12px; border-radius: 12px; background: var(--plate); padding: 10px 14px; font-size: 15px; }
+  #sum div { display: flex; justify-content: space-between; }
+  #sum .t { font-size: 18px; font-weight: 800; margin-top: 2px; }
+  #title { margin-top: 16px; font-size: 22px; font-weight: 800; }
+  #body { margin-top: 8px; font-size: 17px; color: var(--ink-muted); }
+  #box .btn { position: absolute; left: 20px; right: 20px; bottom: 20px; }
+</style>
+<div id="box" class="card" data-poster="2.8">
+  <div id="logo">모아</div>
+  <div id="steps"><span id="a" class="on">1 배송</span><span id="b">2 결제</span><span id="c">3 검토</span></div>
+  <div id="sum"><div><span>상품 2개</span><span>24,000원</span></div><div><span>배송비</span><span>3,000원</span></div><div class="t"><span>결제 금액</span><span>27,000원</span></div></div>
+  <div id="title">배송 방법</div>
+  <div id="body">일반 배송 · 2~3일</div>
+  <span class="btn" id="go">결제로 계속</span>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:356px"></div>
+<script>
+  const press = (t) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, t);
+  press(0.9);
+  tl.set("#a", { className: "", textContent: "✓ 1 배송" }, 1.1);
+  tl.set("#b", { className: "on" }, 1.1);
+  tl.set("#title", { textContent: "결제 방법" }, 1.1);
+  tl.set("#body", { textContent: "카드" }, 1.1);
+  tl.set("#go", { textContent: "검토로 계속" }, 1.1);
+  press(2.0);
+  tl.set("#b", { className: "", textContent: "✓ 2 결제" }, 2.2);
+  tl.set("#c", { className: "on" }, 2.2);
+  tl.set("#title", { textContent: "주문 검토" }, 2.2);
+  tl.set("#body", { textContent: "배송 일반 · 결제 카드   고치기" }, 2.2);
+  tl.set("#go", { textContent: "주문하기 · 27,000원" }, 2.2);
+  tl.set("#a", { className: "on", textContent: "1 배송" }, 3.8);
+  tl.set("#b", { className: "", textContent: "2 결제" }, 3.8);
+  tl.set("#c", { className: "" }, 3.8);
+  tl.set("#title", { textContent: "배송 방법" }, 3.8);
+  tl.set("#body", { textContent: "일반 배송 · 2~3일" }, 3.8);
+  tl.set("#go", { textContent: "결제로 계속" }, 3.8);
+</script>

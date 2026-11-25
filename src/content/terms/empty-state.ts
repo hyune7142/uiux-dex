@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Empty state",
   category: "layout-patterns",
   subcategory: "screen-type",
-  aliases: ["빈 화면", "엠티 스테이트", "데이터 없음", "결과 없음", "내용 없음", "empty state", "empty view", "zero state", "no results", "아직 아무것도 없어요"],
+  aliases: ["빈 화면", "엠티 스테이트", "데이터 없음", "결과 없음", "내용 없음", "empty state", "empty view", "zero state", "no results", "아직 아무것도 없어요", "blank slate"],
   tagline: "보여 줄 내용이 없을 때 이유와 다음 행동을 알리는 화면",
   summary:
     "목록·대시보드·검색 결과에 보여 줄 것이 하나도 없을 때 그 자리를 비워 두지 않고 '왜 비었는지'와 '무엇을 하면 채워지는지'를 알려 주는 화면. 처음 써서 비었을 때, 검색 결과가 없을 때, 사용자가 다 지웠을 때(할 일 완료 등)가 있다. 닐슨 노먼 그룹(케이트 캐플런, 2021)의 세 지침: ① 시스템 상태를 알린다(완전히 빈 칸은 불러오는 중인지·오류인지·정말 없는지 알 수 없다), ② 이 기능이 무엇이고 어떻게 채우는지 그 자리에서 가르친다, ③ 채우는 첫 행동으로 바로 가는 버튼을 준다. 불러오기가 끝나기 전에 '없음'을 잠깐 보였다가 바꾸면 신뢰를 잃는다.",
@@ -20,6 +20,8 @@ const term: Term = {
     { slug: "spinner", diff: "스피너는 아직 기다리는 중이라는 표시다. 빈 상태는 기다림이 끝나고 결과가 0개일 때 보인다." },
     { slug: "onboarding", diff: "온보딩은 앱을 처음 열 때 따로 보여 주는 안내 흐름이다. 빈 상태는 실제 화면 안에서 비어 있는 그 자리를 안내에 쓴다 — 닐슨 노먼 그룹은 이렇게 그 자리에서 가르치는 편이 따로 보는 설명서보다 잘 기억된다고 한다." },
     { slug: "file-upload", diff: "점선 테두리의 드롭존은 비어 보여도 파일을 받는 입력 자리다. '아직 파일 없음' 빈 상태 안에 업로드 버튼을 두기도 한다." },
+    { slug: "error-page", diff: "오류 페이지는 화면 자체가 없거나(404) 서비스가 멈춰 열 수 없을 때다. 빈 상태는 화면은 열렸는데 내용이 0개일 때다." },
+    { slug: "search-results", diff: "검색 결과 화면은 결과 수·거르기·결과 목록을 담은 화면이다. 결과가 0개일 때 그 안에 빈 상태를 쓰고, 카본은 다음 행동과 제안을 주라고 한다." },
   ],
   prompts: {
     ko: "할 일 목록이 비었을 때 빈 상태 화면을 넣어 줘. 가운데에 작은 그림(장식, alt=\"\"), 제목 '아직 할 일이 없어요', 설명 '오늘 할 일을 하나 적어 보세요', 주 버튼 '할 일 추가'(누르면 입력칸에 초점). 불러오는 동안에는 빈 상태 대신 스켈레톤을 보이고, 불러오기가 끝나 0개일 때만 빈 상태를 보여 줘.",
@@ -45,6 +47,7 @@ const term: Term = {
     { title: "Carbon Design System — Empty states pattern", url: "https://carbondesignsystem.com/patterns/empty-states-pattern/" },
     { title: "Shopify Polaris — Empty state", url: "https://polaris-react.shopify.com/patterns/empty-state" },
     { title: "WCAG 2.2 — Understanding 4.1.3 Status Messages", url: "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html" },
+    { title: "Primer (GitHub) — Blankslate", url: "https://primer.style/product/components/blankslate/" },
   ],
 };
 

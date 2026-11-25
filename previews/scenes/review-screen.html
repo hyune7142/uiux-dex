@@ -1,0 +1,31 @@
+<!-- 검토 화면: 넣은 답을 항목: 값으로 모아 보이고 줄마다 '바꾸기'. 고치면 그 줄 값이 바뀌고 다시 이 화면으로 돌아온다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 100px; top: 30px; width: 440px; height: 340px; padding: 20px; }
+  #box > b { font-size: 22px; }
+  .row { margin-top: 10px; height: 50px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; font-size: 17px; }
+  .row .k { width: 96px; color: var(--ink-muted); font-weight: 700; }
+  .row .v { flex: 1; font-weight: 600; }
+  .row a { color: var(--accent); font-weight: 700; text-decoration: underline; }
+  #note { margin-top: 14px; font-size: 15px; }
+  #box .btn { margin-top: 12px; }
+  #v2 { display: none; }
+</style>
+<div id="box" class="card" data-poster="0.6">
+  <b>보내기 전에 답을 확인해 주세요</b>
+  <div class="row"><span class="k">배송 방법</span><span class="v"><span id="v1">일반 배송</span><span id="v2">빠른 배송</span></span><a>바꾸기</a></div>
+  <div class="row"><span class="k">받는 시간</span><span class="v">오전</span><a>바꾸기</a></div>
+  <div class="row"><span class="k">선물 포장</span><span class="v">안 함</span><a>바꾸기</a></div>
+  <div id="note">보내면 이 정보가 맞다고 확인하는 거예요.</div>
+  <span class="btn">동의하고 보내기</span>
+</div>
+<div id="cur" class="cursor" style="left:490px;top:110px"></div>
+<script>
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.0);
+  tl.to("#box", { opacity: 0.35, duration: 0.2 }, 1.2);
+  tl.set("#v1", { display: "none" }, 1.6);
+  tl.set("#v2", { display: "inline" }, 1.6);
+  tl.to("#box", { opacity: 1, duration: 0.25 }, 1.7);
+  tl.fromTo("#v2", { backgroundColor: "rgba(0,0,0,0)" }, { backgroundColor: "var(--accent-soft)", duration: 0.2, yoyo: true, repeat: 1 }, 1.9);
+  tl.set("#v2", { display: "none" }, 3.8);
+  tl.set("#v1", { display: "inline" }, 3.8);
+</script>

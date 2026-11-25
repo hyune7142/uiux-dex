@@ -1,0 +1,29 @@
+<!-- 실행 취소: 메모를 지우면 바로 사라지고, '실행 취소: ‘장보기’ 지우기'를 누르면 제자리에 돌아와 잠깐 강조된다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 30px; width: 420px; height: 340px; padding: 20px; }
+  #ub { height: 42px; padding: 0 14px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--line); display: inline-flex; align-items: center; font-size: 17px; font-weight: 700; color: var(--ink-muted); }
+  ul { list-style: none; margin-top: 14px; border-radius: 12px; background: var(--plate); padding: 4px 12px; }
+  li { display: flex; justify-content: space-between; padding: 11px 6px; font-size: 19px; border-top: 1px solid var(--line); border-radius: 8px; }
+  li:first-child { border-top: 0; }
+  li span { font-size: 15px; font-weight: 700; color: var(--ink-muted); }
+</style>
+<div id="box" class="card" data-poster="2.4">
+  <span id="ub">↶ 실행 취소</span>
+  <ul><li id="g">장보기<span>지우기</span></li><li>치과 예약<span>지우기</span></li><li>책 반납<span>지우기</span></li><li>운동<span>지우기</span></li></ul>
+</div>
+<div id="cur" class="cursor" style="left:484px;top:118px"></div>
+<script>
+  const press = (t) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, t);
+  press(0.8);
+  tl.to("#g", { opacity: 0, duration: 0.15 }, 0.95);
+  tl.set("#g", { display: "none" }, 1.1);
+  tl.set("#ub", { textContent: "↶ 실행 취소: ‘장보기’ 지우기", color: "var(--ink)" }, 0.95);
+  tl.to("#cur", { x: -224, y: -67, duration: 0.45, ease }, 1.3);
+  press(1.85);
+  tl.set("#g", { display: "flex" }, 2.0);
+  tl.to("#g", { opacity: 1, duration: 0.25 }, 2.0);
+  tl.set("#g", { background: "var(--accent-soft)" }, 2.0);
+  tl.set("#ub", { textContent: "↶ 실행 취소", color: "var(--ink-muted)" }, 2.0);
+  tl.set("#g", { background: "transparent" }, 3.4);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.3 }, 3.5);
+</script>

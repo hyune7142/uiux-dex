@@ -1,0 +1,23 @@
+<!-- 완료 화면: 보내면 '신청이 끝났어요'와 접수 번호, 다음에 일어날 일, 기록 저장이 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 24px; width: 420px; height: 352px; padding: 20px; }
+  #pan { border-radius: 14px; box-shadow: inset 0 0 0 3px var(--accent); padding: 20px; text-align: center; }
+  #pan b { display: block; font-size: 27px; }
+  #pan p { margin-top: 6px; font-size: 18px; }
+  #pan strong { font-size: 22px; }
+  #nx { margin-top: 16px; font-size: 18px; font-weight: 800; }
+  #nt { margin-top: 4px; font-size: 16px; line-height: 1.45; color: var(--ink-muted); }
+  #acts { margin-top: 14px; display: flex; gap: 10px; }
+  #acts span { height: 40px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--line); display: inline-flex; align-items: center; padding: 0 14px; font-size: 16px; font-weight: 700; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div id="pan"><b>신청이 끝났어요</b><p>접수 번호 <strong>MOA-7Q2K9F</strong></p></div>
+  <div class="l" id="nx">다음에 일어날 일</div>
+  <div class="l" id="nt">담당자가 신청을 확인한 뒤 결과를 문자로 보내 드려요.</div>
+  <div class="l" id="acts"><span>번호 복사</span><span>기록 저장(PDF)</span></div>
+</div>
+<script>
+  tl.fromTo("#pan", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.4, ease }, 0.3);
+  tl.fromTo(".l", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.15, ease }, 0.8);
+  tl.to("#pan, .l", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Header (site header)",
   category: "layout-patterns",
   subcategory: "section",
-  aliases: ["사이트 헤더", "상단 바", "상단 메뉴", "글로벌 내비게이션", "GNB", "header", "site header", "top bar", "navbar", "nav bar"],
+  aliases: ["사이트 헤더", "상단 바", "상단 메뉴", "글로벌 내비게이션", "GNB", "header", "site header", "top bar", "navbar", "nav bar", "global header"],
   tagline: "로고·메뉴가 있는, 모든 페이지 맨 위의 공통 띠",
   summary: "모든 페이지 맨 위에 똑같이 붙는 띠. 로고(홈으로 가기), 주요 메뉴, 검색·로그인 같은 공통 기능을 담는다.",
   usage: [
@@ -23,6 +23,8 @@ const term: Term = {
     { slug: "navigation-bar", diff: "내비게이션 바(상단 앱 바)는 앱 화면마다 제목·뒤로 가기·동작이 바뀌는 줄이다. 헤더는 웹사이트 모든 페이지에 똑같은 로고·주 메뉴 띠다." },
     { slug: "mega-menu", diff: "메가 메뉴는 헤더의 주 메뉴 하나를 눌렀을 때 아래로 펼쳐지는 큰 링크 묶음 판이다. 헤더는 그 메뉴들이 놓인 맨 위 띠 전체다." },
     { slug: "skip-link", diff: "건너뛰기 링크는 헤더보다 앞에 숨어 있다가 Tab 첫 자리에서 나타나 헤더·메뉴를 건너 본문으로 보낸다." },
+    { slug: "landmarks", diff: "랜드마크는 구역에 붙는 역할 표시다. 다른 구역 요소 안에 있지 않은 <header>가 banner 랜드마크가 된다(APG)." },
+    { slug: "page-header", diff: "페이지 머리는 페이지마다 다른 그 페이지의 제목·브레드크럼·동작 영역이다(애틀래시안). 헤더는 모든 페이지에 똑같은 사이트 머리줄이다." },
   ],
   prompts: {
     ko: "모든 페이지 맨 위에 공통 헤더를 만들어 줘. 왼쪽 로고(홈 링크), 가운데 <nav aria-label=\"주요 메뉴\"> 메뉴 3개, 오른쪽 로그인 버튼. 지금 페이지 메뉴는 aria-current=\"page\"로 표시하고, <header> 요소를 <main> 밖에 둬서 배너 영역으로 인식되게 해 줘.",
@@ -41,6 +43,7 @@ const term: Term = {
     { title: "MDN — <header>", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/header" },
     { title: "WAI-ARIA APG — Landmark Regions", url: "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/" },
     { title: "W3C WAI Tutorials — Page Regions", url: "https://www.w3.org/WAI/tutorials/page-structure/regions/" },
+    { title: "Carbon Design System — Global header", url: "https://carbondesignsystem.com/patterns/global-header" },
   ],
 };
 

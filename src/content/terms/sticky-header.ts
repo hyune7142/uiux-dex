@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Sticky header",
   category: "layout-patterns",
   subcategory: "section",
-  aliases: ["스티키 헤더", "고정 상단 바", "상단 고정", "sticky header", "fixed header", "sticky nav", "position sticky", "따라다니는 헤더"],
+  aliases: ["스티키 헤더", "고정 상단 바", "상단 고정", "sticky header", "fixed header", "sticky nav", "position sticky", "따라다니는 헤더", "partially persistent header"],
   tagline: "스크롤해도 화면 위에 붙어 따라오는 헤더",
   summary: "스크롤해도 화면 맨 위에 붙어 있는 헤더. 긴 페이지에서도 메뉴·검색에 바로 닿을 수 있지만, 화면 높이를 차지하고 초점이 간 요소를 가릴 수 있다.",
   usage: [
@@ -17,6 +17,7 @@ const term: Term = {
   confusables: [
     { slug: "header", diff: "고정 헤더는 스크롤해도 위에 붙어 있는 헤더다. 그냥 헤더는 스크롤하면 함께 올라가 사라진다." },
     { slug: "bottom-tab-bar", diff: "하단 탭바는 화면 아래에 고정된 앱 메뉴, 고정 헤더는 위에 고정된 사이트 헤더다." },
+    { slug: "sticky-footer", diff: "스티키 푸터는 이름과 달리 스크롤을 따라다니지 않는다 — 내용이 짧을 때만 화면 바닥에 닿아 있다(MDN). 고정 헤더는 스크롤해도 화면 위에 붙어 있다." },
   ],
   prompts: {
     ko: "사이트 헤더를 고정 헤더로 바꿔 줘. position: sticky; top: 0으로 스크롤해도 위에 붙게 하고, 높이는 56px, 아래 내용과 겹칠 때 구분되게 아래쪽에 얇은 선. 앵커 이동·초점이 헤더에 가려지지 않게 html에 scroll-padding-top: 56px를 줘.",

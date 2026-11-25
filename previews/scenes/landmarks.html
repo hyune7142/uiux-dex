@@ -1,0 +1,17 @@
+<!-- 랜드마크: 페이지 구역마다 banner·navigation·main·complementary·contentinfo 역할 이름이 붙는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #g { position: absolute; left: 70px; top: 30px; width: 500px; height: 340px; display: grid; grid-template-columns: 130px 1fr 130px; grid-template-rows: 60px 1fr 60px; grid-template-areas: "h h h" "n m a" "f f f"; gap: 10px; }
+  .a { position: relative; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); display: flex; align-items: center; justify-content: center; }
+  .tag { padding: 4px 10px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 800; opacity: 0; }
+</style>
+<div id="g" data-poster="2.6">
+  <div class="a" style="grid-area:h"><span class="tag">banner</span></div>
+  <div class="a" style="grid-area:n"><span class="tag">navigation</span></div>
+  <div class="a" style="grid-area:m"><span class="tag">main</span></div>
+  <div class="a" style="grid-area:a"><span class="tag" style="font-size:13px">complementary</span></div>
+  <div class="a" style="grid-area:f"><span class="tag">contentinfo</span></div>
+</div>
+<script>
+  tl.fromTo(".tag", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.3, ease }, 0.3);
+  tl.to(".tag", { opacity: 0, duration: 0.3 }, 3.6);
+</script>

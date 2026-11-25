@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Infinite scroll",
   category: "layout-patterns",
   subcategory: "flow",
-  aliases: ["무한 스크롤링", "끝없는 스크롤", "자동 더 불러오기", "infinite scroll", "infinite scrolling", "endless scroll", "continuous scroll", "피드 스크롤"],
+  aliases: ["무한 스크롤링", "끝없는 스크롤", "자동 더 불러오기", "infinite scroll", "infinite scrolling", "endless scroll", "continuous scroll", "피드 스크롤", "continuous scrolling"],
   tagline: "끝에 닿으면 다음 묶음이 저절로 이어 붙는 목록",
   summary:
     "목록 끝에 거의 닿으면 다음 묶음을 저절로 불러와 아래에 이어 붙이는 방식. 쪽을 넘길 필요 없이 계속 내려가며 훑어볼 수 있지만, 지금 위치를 잃기 쉽고 바닥글에 닿기 어렵다.",
@@ -18,6 +18,8 @@ const term: Term = {
   confusables: [
     { slug: "pagination", diff: "페이지네이션은 번호를 눌러 쪽을 바꾸고 주소가 쪽마다 다르다. 무한 스크롤은 끝에 닿으면 한 쪽 안에 계속 이어 붙는다." },
     { slug: "back-to-top", diff: "맨 위로 버튼은 무한 스크롤로 길어진 페이지에서 꼭대기로 한 번에 돌아오는 보조 버튼이다." },
+    { slug: "load-more", diff: "더 보기는 사용자가 버튼을 눌러야 다음 묶음이 붙어 바닥글에 닿을 수 있다(닐슨 노먼 그룹). 무한 스크롤은 끝에 닿으면 저절로 붙는다." },
+    { slug: "pull-to-refresh", diff: "당겨서 새로고침은 목록 맨 위에서 당겨 새 항목을 위에 불러온다. 무한 스크롤은 아래 끝에 닿으면 이어지는 항목을 붙인다." },
   ],
   prompts: {
     ko: "사진 피드를 무한 스크롤로 만들어 줘. 목록 끝의 감시 요소가 보이면(IntersectionObserver, 위로 200px 여유) 다음 12장을 불러와 붙이고, 불러오는 동안 목록에 aria-busy=\"true\"와 '불러오는 중' 표시, 다 붙이면 role=\"status\"로 '12장 더 불러왔어요'를 알려 줘. 마지막이면 '모두 봤어요'를 보여 주고 감시를 멈춰.",

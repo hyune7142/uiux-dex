@@ -18,6 +18,7 @@ const term: Term = {
   confusables: [
     { slug: "sidebar-layout", diff: "사이드바 레이아웃은 메뉴 띠 하나 + 본문의 두 칸이다. 성배 레이아웃은 헤더·푸터와 양옆 단 둘까지 갖춘 다섯 구역의 페이지 틀이다." },
     { slug: "footer", diff: "푸터는 페이지 맨 아래 구역 하나다. 성배 레이아웃은 푸터를 포함한 페이지 전체의 틀이며, 본문이 짧아도 푸터를 화면 아래에 붙이는 것이 조건이다." },
+    { slug: "sticky-footer", diff: "스티키 푸터(Pancake Stack)는 머리·본문·푸터 세 줄만으로 푸터를 화면 아래에 붙인다. 성배 레이아웃은 거기에 양옆 단을 더한 틀이다(web.dev)." },
   ],
   prompts: {
     ko: "문서 사이트를 성배 레이아웃으로 만들어 줘. CSS Grid의 grid-template-areas로 \"header header header\" \"nav main aside\" \"footer footer footer\", 양옆 단은 220px 고정, 가운데는 1fr, 전체 높이는 min-height: 100dvh로 본문이 짧아도 푸터가 아래에 붙게. 900px보다 좁으면 문서 순서(header → nav → main → aside → footer)대로 한 단으로 쌓고 nav는 접어 둬. header·nav·main·aside·footer 요소를 써.",

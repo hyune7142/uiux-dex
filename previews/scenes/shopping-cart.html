@@ -1,0 +1,34 @@
+<!-- 장바구니 화면: 수량 +를 누르면 금액과 결제 금액이 바로 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 22px; width: 420px; height: 356px; padding: 20px; }
+  #box > b { font-size: 24px; }
+  .it { margin-top: 12px; height: 70px; border-radius: 12px; background: var(--plate); display: flex; align-items: center; gap: 12px; padding: 0 12px; }
+  .it i { width: 46px; height: 46px; border-radius: 10px; background: var(--accent-soft); }
+  .it .n { flex: 1; font-size: 17px; font-weight: 700; }
+  .it .n span { display: block; font-size: 15px; font-weight: 500; color: var(--ink-muted); }
+  .q { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
+  .q em { font-style: normal; width: 30px; height: 30px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--line); display: inline-flex; align-items: center; justify-content: center; }
+  #sum { margin-top: 14px; font-size: 16px; color: var(--ink-muted); display: flex; justify-content: space-between; }
+  #tot { margin-top: 4px; font-size: 20px; font-weight: 800; display: flex; justify-content: space-between; }
+  #box .btn { margin-top: 12px; width: 100%; }
+  .v2 { display: none; }
+</style>
+<div id="box" class="card" data-poster="2">
+  <b>장바구니 2개</b>
+  <div class="it"><i></i><div class="n">모아 텀블러<span class="v1">18,000원</span><span class="v2">36,000원</span></div><div class="q"><em>−</em><b class="v1">1</b><b class="v2">2</b><em>+</em></div></div>
+  <div class="it"><i></i><div class="n">수저 2벌<span>18,000원</span></div><div class="q"><em>−</em>2<em>+</em></div></div>
+  <div id="sum"><span>배송비 (3만 원 이상 무료)</span><span>0원</span></div>
+  <div id="tot"><span>결제 금액</span><span class="v1">36,000원</span><span class="v2">54,000원</span></div>
+  <span class="btn">주문하기</span>
+</div>
+<div id="cur" class="cursor" style="left:492px;top:139px"></div>
+<script>
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.2);
+  tl.set(".v1", { display: "none" }, 1.35);
+  tl.set(".n .v2", { display: "block" }, 1.35);
+  tl.set(".q .v2, #tot .v2", { display: "inline" }, 1.35);
+  tl.fromTo("#tot", { scale: 1 }, { scale: 1.04, duration: 0.15, yoyo: true, repeat: 1, transformOrigin: "right center" }, 1.4);
+  tl.set(".v2", { display: "none" }, 3.7);
+  tl.set(".n .v1", { display: "block" }, 3.7);
+  tl.set(".q .v1, #tot .v1", { display: "inline" }, 3.7);
+</script>

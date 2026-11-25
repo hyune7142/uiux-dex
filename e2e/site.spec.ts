@@ -87,7 +87,7 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await search.fill("없는말없는말");
   await expect(page.getByText("에 맞는 용어가 없어요")).toBeVisible();
   await page.getByRole("button", { name: "검색 지우기" }).click();
-  await expect(cards).toHaveCount(185);
+  await expect(cards).toHaveCount(217);
 });
 
 test("큰 분류로 거르기", async ({ page }) => {
@@ -100,7 +100,7 @@ test("큰 분류로 거르기", async ({ page }) => {
     "true",
   );
   await nav.getByRole("link", { name: /^전체/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(185);
+  await expect(page.locator("a[data-term]")).toHaveCount(217);
 });
 
 test("키보드만으로 열고 조작 UI를 쓴다", async ({ page }) => {
@@ -594,7 +594,7 @@ test("미트볼 메뉴: 케밥과 같은 메뉴 버튼 동작이고 서로 연�
 test("모든 항목에 이름만 있는 헷갈리는 용어가 없다", async ({ request }) => {
   const txt = await (await request.get("/llms.txt")).text();
   const slugs = [...txt.matchAll(/\/md\/([a-z-]+)\.md/g)].map((m) => m[1]);
-  expect(slugs.length).toBe(185);
+  expect(slugs.length).toBe(217);
 });
 
 test("슬라이더·스테퍼: 키보드로 값을 바꾸고 끝값에서 멈춘다", async ({
@@ -1164,10 +1164,10 @@ test("만든 사람: 모든 페이지 바닥글에 GitHub 링크(새 탭)와 아
   );
 });
 
-test("레이아웃·패턴으로 거르면 24개가 나오고 새 작은 분류 '화면 유형'이 보인다", async ({ page }) => {
+test("레이아웃·패턴으로 거르면 56개가 나오고 새 작은 분류 '화면 유형'이 보인다", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: /^레이아웃·패턴/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(24);
+  await expect(page.locator("a[data-term]")).toHaveCount(56);
   await expectGroup(page, "empty-state", "화면 유형");
   await expectGroup(page, "masonry-layout", "배치");
   await expectGroup(page, "footer", "페이지 구역");
@@ -1955,7 +1955,7 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(nav(page).getByRole("link", { name: /^UX 원리/ })).toHaveAttribute("aria-current", "true");
 
     await page.goto("/?c=nope&s=input");
-    await expect(cards(page)).toHaveCount(185);
+    await expect(cards(page)).toHaveCount(217);
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
     await page.goto("/?c=motion&s=input"); // 다른 큰 분류의 작은 분류는 무시하고 큰 분류만
     await expect(cards(page)).toHaveCount(17);
@@ -2722,4 +2722,709 @@ test("390 폭: 묶음 3 조작 UI를 펼쳐도 가로로 넘치지 않는다", a
     expect(await overflow(), slug).toBeLessThanOrEqual(0);
     await inside();
   }
+});
+
+// T-08 묶음 1: 화면 유형 11개
+const lp = (slug: string) => `/layout-patterns/${slug}`;
+const said = (page: Page, text: string | RegExp) => expect(tryIt(page).getByRole("status").filter({ hasText: text })).toBeVisible();
+
+test("로그인 화면: 단계별이면 '계속' 뒤 비밀번호 칸에 초점, 틀리면 무엇이 틀렸는지 가리지 않는 같은 문구", async ({ page }) => {
+  await page.goto(lp("login-screen"));
+  const box = tryIt(page);
+  await expect(box.getByLabel("비밀번호 (예시 값)")).toHaveCount(0);
+  await box.getByLabel("아이디 (예시 값)").press("Enter");
+  await expect(box.getByLabel("비밀번호 (예시 값)")).toBeFocused();
+  await box.getByText("틀리게", { exact: true }).click();
+  await box.getByRole("button", { name: "로그인" }).click();
+  await expect(box.getByRole("alert")).toHaveText(/아이디 또는 비밀번호가 맞지 않아요/);
+  await box.getByRole("link", { name: "아이디 바꾸기" }).click();
+  await expect(box.getByLabel("아이디 (예시 값)")).toBeFocused();
+  await box.getByText("한 번에", { exact: true }).click();
+  await expect(box.getByLabel("비밀번호 (예시 값)")).toBeVisible();
+  await expect(box.getByLabel("아이디 (예시 값)")).toHaveAttribute("readonly", "");
+  await related(page, "비밀번호 입력");
+});
+
+test("랜딩 페이지: 페이지 전체와 히어로 구역을 번갈아 밝히고, 히어로와 연결된다", async ({ page }) => {
+  await page.goto(lp("landing-page"));
+  await expect(tryIt(page).getByText("랜딩 페이지 = 머리줄부터 푸터까지")).toBeVisible();
+  await tryIt(page).getByText("히어로 구역만", { exact: true }).click();
+  await expect(tryIt(page).getByText("히어로 = 그 페이지 맨 위의 구역 하나.")).toBeVisible();
+  await tryIt(page).getByRole("link", { name: "무료로 시작하기" }).click();
+  await said(page, "가입 화면으로 가요");
+  await related(page, "히어로");
+});
+
+test("오류 페이지: 404·문제 발생·점검·종료로 본문만 바뀌고, 점검·종료는 지금 기준 내일 9시를 알린다", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 25, 15)); // 11월 25일(수) 오후 3시
+  await page.goto(lp("error-page"));
+  const box = tryIt(page);
+  await expect(box.getByRole("heading", { name: "페이지를 찾을 수 없어요" })).toBeVisible();
+  await expect(box.getByRole("navigation", { name: "주 메뉴(예시)" })).toBeVisible();
+  await box.getByText("문제 발생", { exact: true }).click();
+  await expect(box.getByRole("heading", { name: "죄송합니다. 서비스에 문제가 있어요" })).toBeVisible();
+  await box.getByText("점검·종료", { exact: true }).click();
+  await expect(box.getByText(/11월 26일 \(목\) 오전 9시부터 다시 쓸 수 있어요/)).toBeVisible();
+  await expect(box.getByRole("navigation", { name: "주 메뉴(예시)" })).toBeVisible();
+  await related(page, "빈 상태");
+});
+
+test("설정 화면: 바꾸면 저장 막대가 나오고, 버리면 원래 값·저장하면 새 값으로 남으며 초점은 제목으로", async ({ page }) => {
+  await page.goto(lp("settings-screen"));
+  const box = tryIt(page);
+  const news = box.getByRole("checkbox", { name: "새 글 소식 받기" });
+  await expect(box.getByText("저장하지 않은 변경이 있어요")).toHaveCount(0);
+  await news.press("Space");
+  await expect(news).not.toBeChecked();
+  await expect(box.getByText("저장하지 않은 변경이 있어요")).toBeVisible();
+  await box.getByRole("button", { name: "버리기" }).click();
+  await expect(news).toBeChecked();
+  await expect(box.getByRole("heading", { name: "설정" })).toBeFocused();
+  await said(page, "변경을 버렸어요");
+  await box.getByRole("radio", { name: "다크" }).check();
+  await box.getByRole("button", { name: "저장" }).click();
+  await said(page, "설정을 저장했어요");
+  await expect(box.getByRole("radio", { name: "다크" })).toBeChecked();
+  await expect(box.getByText("저장하지 않은 변경이 있어요")).toHaveCount(0);
+  await related(page, "토글");
+});
+
+test("목록 화면: 거르면 개수를 알리고 목록이 줄며, 보기를 카드로 바꿔도 항목은 그대로", async ({ page }) => {
+  await page.goto(lp("list-screen"));
+  const box = tryIt(page);
+  const list = box.getByRole("list", { name: "텀블러 목록" });
+  await expect(list.getByRole("listitem")).toHaveCount(6);
+  await box.getByText("재고 있음 4", { exact: true }).click();
+  await said(page, "재고 있음 4개");
+  await expect(list.getByRole("listitem")).toHaveCount(4);
+  await box.getByText("카드", { exact: true }).click();
+  await expect(list.getByRole("listitem")).toHaveCount(4);
+  await list.getByRole("link", { name: /모아 텀블러 350ml/ }).click();
+  await said(page, "‘모아 텀블러 350ml’ 상세 화면으로 가요");
+  await related(page, "카드 그리드");
+  await related(page, "데이터 표");
+});
+
+test("상세 화면: 브레드크럼은 지금 위치를 표시하고, 품절 색이면 담기를 막고, 담으면 알린다", async ({ page }) => {
+  await page.goto(lp("detail-screen"));
+  const box = tryIt(page);
+  await expect(box.getByRole("navigation", { name: "브레드크럼" }).getByText("모아 텀블러 350ml")).toHaveAttribute("aria-current", "page");
+  const add = box.getByRole("button", { name: "장바구니 담기" });
+  await box.getByRole("radio", { name: "파랑" }).check();
+  await expect(add).toBeDisabled();
+  await box.getByRole("radio", { name: "흰색" }).press("ArrowDown");
+  await box.getByRole("radio", { name: "검정" }).check();
+  await add.click();
+  await said(page, "‘모아 텀블러 350ml · 검정’을 장바구니에 담았어요. 장바구니 1개.");
+  await expect(add).toBeFocused();
+  await related(page, "마스터-디테일");
+});
+
+test("검색 결과: Enter로 찾으면 결과 수를 알리고(0개도), 범위가 좁으면 '전체에서 찾기'로 넓힌다", async ({ page }) => {
+  await page.goto(lp("search-results"));
+  const box = tryIt(page);
+  await expect(box.getByRole("status").filter({ hasText: "결과" })).toHaveText("‘텀블러’ 전체 결과 3개");
+  await box.getByRole("combobox", { name: "검색 범위" }).selectOption("help");
+  const q = box.getByRole("searchbox", { name: "검색어" });
+  await q.fill("모아");
+  await q.press("Enter");
+  await expect(box.getByRole("status").filter({ hasText: "결과" })).toHaveText("‘모아’ 도움말 결과 0개");
+  await box.getByRole("button", { name: "전체에서 찾기" }).press("Enter");
+  await expect(box.getByRole("status").filter({ hasText: "결과" })).toHaveText("‘모아’ 전체 결과 1개");
+  await expect(box.getByRole("link", { name: "모아 텀블러 350ml" })).toBeFocused(); // 버튼이 사라져도 초점이 body로 빠지지 않는다
+  await expect(box.getByRole("list", { name: "검색 결과" }).getByRole("listitem")).toHaveCount(1);
+  await expect(box.getByRole("combobox", { name: "검색 범위" })).toHaveValue("all");
+  await related(page, "검색창");
+});
+
+test("카테고리 화면: 타일을 고르면 목록 제목으로, '← 주방'으로 돌아오면 고른 타일로 초점", async ({ page }) => {
+  await page.goto(lp("category-page"));
+  const box = tryIt(page);
+  await expect(box.getByRole("list", { name: "주방 하위 분류" }).getByRole("listitem")).toHaveCount(4);
+  await box.getByRole("link", { name: /^접시/ }).press("Enter");
+  await expect(box.getByRole("heading", { name: /^접시/ })).toBeFocused();
+  await box.getByRole("button", { name: "← 주방" }).click();
+  await expect(box.getByRole("link", { name: /^접시/ })).toBeFocused();
+  await related(page, "목록 화면");
+});
+
+test("장바구니: 수량을 바꾸면 결제 금액을 알리고, 0이 되면 빼며 초점은 다음 항목으로", async ({ page }) => {
+  await page.goto(lp("shopping-cart"));
+  const box = tryIt(page);
+  await box.getByRole("button", { name: "모아 텀블러 수량 늘리기" }).click();
+  await said(page, "‘모아 텀블러’ 2개. 결제 금액 54,000원.");
+  await box.getByRole("button", { name: "모아 텀블러 수량 줄이기" }).click();
+  await box.getByRole("button", { name: "모아 텀블러 수량 줄이기" }).click();
+  await said(page, "‘모아 텀블러’를 뺐어요. 결제 금액 21,000원."); // 9,000×2 + 배송비 3,000
+  await expect(box.getByRole("button", { name: "수저 2벌 수량 줄이기" })).toBeFocused();
+  await box.getByRole("button", { name: "수저 2벌 빼기" }).click();
+  await expect(box.getByRole("heading", { name: /장바구니/ })).toBeFocused();
+  await expect(box.getByText("장바구니가 비었어요.")).toBeVisible();
+  await related(page, "스테퍼");
+});
+
+test("검토 화면: '바꾸기'로 그 질문만 고치고 '계속'이면 돌아와 그 줄의 바꾸기에 초점", async ({ page }) => {
+  await page.goto(lp("review-screen"));
+  const box = tryIt(page);
+  await box.getByRole("link", { name: "바꾸기 받는 시간" }).click();
+  await expect(box.getByText("받는 시간을(를) 골라 주세요")).toBeFocused();
+  await box.getByRole("radio", { name: "저녁" }).check();
+  await box.getByRole("button", { name: "계속" }).click();
+  await expect(box.getByRole("link", { name: "바꾸기 받는 시간" })).toBeFocused();
+  await expect(box.getByRole("definition").filter({ hasText: "저녁" })).toBeVisible();
+  await box.getByRole("button", { name: "동의하고 보내기" }).click();
+  await said(page, "체험이라 아무 데도 보내지 않았어요");
+  await related(page, "완료 화면");
+});
+
+test("완료 화면: 보내면 완료 제목에 초점, 접수 번호를 복사하고, 처음으로 돌아가면 보내기 버튼에 초점", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(lp("confirmation-screen"));
+  const box = tryIt(page);
+  await box.getByRole("button", { name: "동의하고 보내기" }).click();
+  await expect(box.getByRole("heading", { name: "신청이 끝났어요" })).toBeFocused();
+  const ref = await box.locator("strong").textContent();
+  expect(ref).toMatch(/^MOA-[A-Z0-9]{1,6}$/);
+  await box.getByRole("button", { name: "번호 복사" }).click();
+  await said(page, `접수 번호 ${ref}을(를) 복사했어요.`);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(ref);
+  await box.getByRole("button", { name: "체험 처음으로" }).click();
+  await expect(box.getByRole("button", { name: "동의하고 보내기" })).toBeFocused();
+  await related(page, "검토 화면");
+});
+
+test("390 폭: 화면 유형 조작 UI를 펼쳐도 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const inside = async () => {
+    const r = (await tryIt(page).boundingBox())!;
+    const widest = await tryIt(page).evaluate((s) => Math.max(...[...s.querySelectorAll("*")].map((e) => e.getBoundingClientRect().right)));
+    expect(widest).toBeLessThanOrEqual(r.x + r.width + 1);
+  };
+  for (const slug of ["login-screen", "landing-page", "error-page", "settings-screen", "list-screen", "detail-screen", "search-results", "category-page", "shopping-cart", "review-screen", "confirmation-screen"]) {
+    await page.goto(lp(slug));
+    expect(await overflow(), slug).toBeLessThanOrEqual(0);
+    await inside();
+  }
+  // 펼친 상태: 설정 저장 막대, 목록 카드 보기, 오류 '점검·종료'
+  await page.goto(lp("settings-screen"));
+  await tryIt(page).getByRole("radio", { name: "다크" }).check();
+  await inside();
+  await page.goto(lp("list-screen"));
+  await tryIt(page).getByText("카드", { exact: true }).click();
+  await inside();
+  await page.goto(lp("error-page"));
+  await tryIt(page).getByText("점검·종료", { exact: true }).click();
+  await inside();
+  expect(await overflow()).toBeLessThanOrEqual(0);
+});
+
+// T-08 묶음 2: 흐름 11개
+test("위저드: 1단계 답에 따라 2단계가 바뀌고, 단계를 옮기면 질문에 초점, 이전으로 가도 답이 남는다", async ({ page }) => {
+  await page.goto(lp("wizard"));
+  const box = tryIt(page);
+  const steps = box.getByRole("list", { name: "신청 단계" });
+  await box.getByRole("radio", { name: "매장 수령" }).check();
+  await box.getByRole("button", { name: "다음: 매장 고르기" }).click();
+  await expect(box.getByRole("heading", { name: "어느 매장에서 받을까요?" })).toBeFocused();
+  await expect(steps.locator('[aria-current="step"]')).toHaveText("2 매장 고르기");
+  await box.getByRole("button", { name: "이전" }).click();
+  await expect(box.getByRole("radio", { name: "매장 수령" })).toBeChecked();
+  await box.getByRole("button", { name: "다음: 매장 고르기" }).click();
+  await box.getByRole("radio", { name: "홍대점" }).check();
+  await box.getByRole("button", { name: "다음: 확인" }).click();
+  await expect(box.getByRole("definition").filter({ hasText: "홍대점" })).toBeVisible();
+  await box.getByRole("button", { name: "신청하기" }).click();
+  await said(page, "체험이라 아무 데도 보내지 않았어요");
+  await related(page, "단계 표시기");
+  await related(page, "점진적 공개");
+});
+
+test("체크아웃 흐름: 다음 단계를 쓴 버튼으로 나아가고, 검토에서 고치면 '검토로 돌아가기', 요약 금액이 바뀐다", async ({ page }) => {
+  await page.goto(lp("checkout-flow"));
+  const box = tryIt(page);
+  const summary = box.getByRole("definition").filter({ hasText: /^27,000원$/ });
+  await expect(summary).toBeVisible();
+  await box.getByRole("button", { name: "결제로 계속" }).click();
+  await expect(box.getByRole("heading", { name: "결제 방법" })).toBeFocused();
+  await box.getByRole("button", { name: "검토로 계속" }).click();
+  await box.getByRole("button", { name: "고치기 배송" }).click();
+  await expect(box.getByRole("heading", { name: "배송 방법" })).toBeFocused();
+  await box.getByRole("radio", { name: /빠른 배송/ }).check();
+  await expect(box.getByRole("definition").filter({ hasText: /^29,000원$/ })).toBeVisible();
+  await box.getByRole("button", { name: "검토로 돌아가기" }).click();
+  await expect(box.getByRole("heading", { name: "주문 검토" })).toBeFocused();
+  await box.getByRole("button", { name: /✓ 1 배송/ }).click(); // 진행 표시의 지난 단계
+  await expect(box.getByRole("heading", { name: "배송 방법" })).toBeFocused();
+  await box.getByRole("button", { name: "검토로 돌아가기" }).click();
+  await box.getByRole("button", { name: "주문하기 · 29,000원" }).click();
+  await said(page, "체험이라 결제하지 않았어요");
+  await related(page, "장바구니 화면");
+  await related(page, "게스트 체크아웃");
+});
+
+test("게스트 체크아웃: 비회원 주문이 먼저, 주문 뒤 계정 만들기는 선택", async ({ page }) => {
+  await page.goto(lp("guest-checkout"));
+  const box = tryIt(page);
+  const buttons = box.getByRole("button");
+  await expect(buttons.first()).toHaveText("비회원으로 주문하기");
+  await box.getByRole("button", { name: "로그인하고 주문하기" }).click();
+  await said(page, "로그인 화면으로 가요");
+  await box.getByRole("button", { name: "비회원으로 주문하기" }).click();
+  await expect(box.getByRole("heading", { name: "비회원 주문" })).toBeFocused();
+  await box.getByRole("button", { name: "주문하기" }).click();
+  await expect(box.getByRole("heading", { name: "주문했어요" })).toBeFocused();
+  await box.getByRole("button", { name: "계정 만들기(선택)" }).click();
+  await said(page, "체험이라 계정을 만들지 않았어요");
+  await related(page, "로그인·가입 화면");
+});
+
+test("필터 패널: 바로 적용은 결과 수를 바로 알리고, 한 번에 방식은 '필터 적용'까지 기다리며, 칩을 지우면 초점이 다음 칩으로", async ({ page }) => {
+  await page.goto(lp("filter-panel"));
+  const box = tryIt(page);
+  const count = box.getByRole("status").filter({ hasText: "결과" });
+  const toggle = box.getByRole("button", { name: /^필터($| · )/ });
+  await expect(count).toHaveText("결과 8개");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await box.getByRole("checkbox", { name: "검정" }).check();
+  await expect(count).toHaveText("결과 3개");
+  await box.getByText("버튼으로 한 번에", { exact: true }).click();
+  await box.getByRole("checkbox", { name: "파랑" }).check();
+  await box.getByRole("checkbox", { name: "재고 있음" }).check();
+  await expect(count).toHaveText("결과 3개");
+  await box.getByRole("button", { name: "필터 적용" }).click();
+  await expect(count).toHaveText("결과 3개"); // 검정·파랑 중 재고 있음: 검정 2 + 파랑 1
+  await expect(toggle).toHaveText("필터 · 3개 적용");
+  await box.getByRole("button", { name: "검정 필터 지우기" }).click();
+  await expect(box.getByRole("button", { name: "파랑 필터 지우기" })).toBeFocused();
+  await expect(count).toHaveText("결과 1개");
+  await box.getByRole("button", { name: "모두 지우기" }).click();
+  await expect(count).toHaveText("결과 8개");
+  await expect(toggle).toBeFocused();
+  await related(page, "칩");
+});
+
+test("더 보기: 눌러야 6개씩 붙고 새 첫 항목에 초점, 다 보면 버튼이 사라진다", async ({ page }) => {
+  await page.goto(lp("load-more"));
+  const box = tryIt(page);
+  const items = box.getByRole("list", { name: "상품 목록" }).getByRole("listitem");
+  await expect(items).toHaveCount(6);
+  await expect(box.getByText("20개 중 6개 보는 중")).toBeVisible();
+  const more = box.getByRole("button", { name: "더 보기" });
+  await more.click();
+  await said(page, "6개를 더 불러왔어요. 20개 중 12개.");
+  await expect(items).toHaveCount(12);
+  await expect(items.nth(6)).toBeFocused();
+  await more.click();
+  await expect(items).toHaveCount(18);
+  await more.click();
+  await said(page, "2개를 더 불러왔어요. 20개를 모두 봤어요.");
+  await expect(box.getByRole("button", { name: "더 보기" })).toHaveCount(0);
+  await related(page, "페이지네이션");
+  await related(page, "무한 스크롤");
+});
+
+test("점진적 공개: 고급 설정은 펼쳐야 보이고, 바꾼 채 접으면 버튼에 바꾼 수가 남는다", async ({ page }) => {
+  await page.goto(lp("progressive-disclosure"));
+  const box = tryIt(page);
+  const adv = box.getByRole("button", { name: /고급 설정/ });
+  await expect(box.getByRole("checkbox", { name: "거꾸로 인쇄" })).toHaveCount(0);
+  await adv.press("Enter");
+  await expect(adv).toHaveAttribute("aria-expanded", "true");
+  await box.getByRole("checkbox", { name: "거꾸로 인쇄" }).check();
+  await adv.click();
+  await expect(adv).toContainText("바꾼 설정 1개");
+  await box.getByText("모두 한 화면", { exact: true }).click();
+  await expect(box.getByRole("checkbox", { name: "거꾸로 인쇄" })).toBeChecked();
+  await related(page, "디스클로저");
+  await related(page, "위저드");
+});
+
+test("실행 취소: 지우면 바로 사라지고, 이름 붙은 버튼과 Ctrl+Z로 여러 번 되돌리며, Shift+Ctrl+Z로 다시 실행", async ({ page }) => {
+  await page.goto(lp("undo"));
+  const box = tryIt(page);
+  const notes = box.getByRole("list", { name: "메모" }).getByRole("listitem");
+  await box.getByRole("button", { name: "장보기 지우기" }).click();
+  await expect(box.getByRole("button", { name: "치과 예약 지우기" })).toBeFocused();
+  await box.getByRole("button", { name: "치과 예약 지우기" }).press("Enter");
+  await expect(notes).toHaveCount(2);
+  await expect(box.getByRole("button", { name: /실행 취소: ‘치과 예약’ 지우기/ })).toBeVisible();
+  await page.keyboard.press("Control+z");
+  await said(page, "‘치과 예약’을(를) 되살렸어요.");
+  await expect(box.getByRole("button", { name: "치과 예약 지우기" })).toBeFocused();
+  await box.getByRole("button", { name: /실행 취소: ‘장보기’ 지우기/ }).click();
+  await expect(notes.first()).toHaveText(/장보기/);
+  await expect(box.getByRole("button", { name: "장보기 지우기" })).toBeFocused();
+  await page.keyboard.press("Control+Shift+z");
+  await said(page, "‘장보기’을(를) 다시 지웠어요.");
+  await expect(notes).toHaveCount(3);
+  await related(page, "스낵바");
+  await related(page, "컨펌");
+});
+
+test("장바구니 담기 확인: 배지·소계가 바뀌고, 사라지지 않는 확인 영역에 초점, Esc로 닫으면 '하나 더 담기'로", async ({ page }) => {
+  await page.goto(lp("added-to-cart"));
+  const box = tryIt(page);
+  await box.getByRole("radio", { name: "흰색" }).check();
+  await box.getByRole("button", { name: "장바구니 담기" }).click();
+  await expect(box.getByRole("heading", { name: "✓ 장바구니에 담았어요" })).toBeFocused();
+  await said(page, "‘모아 텀블러 350ml · 흰색’을(를) 장바구니에 담았어요. 장바구니 1개.");
+  await expect(box.getByRole("link", { name: "장바구니 1개, 18,000원" })).toBeVisible();
+  await expect(box.getByText("색: 흰색 · 수량 1 · 18,000원")).toBeVisible();
+  await page.waitForTimeout(3000); // 저절로 사라지지 않는다
+  await expect(box.getByRole("region", { name: "✓ 장바구니에 담았어요" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(box.getByRole("region", { name: "✓ 장바구니에 담았어요" })).toHaveCount(0);
+  await expect(box.getByRole("button", { name: "하나 더 담기" })).toBeFocused();
+  await expect(box.getByText("장바구니에 1개 있어요")).toBeVisible();
+  await related(page, "토스트");
+  await related(page, "배지");
+});
+
+test("작업 목록 화면: 상태를 보이고, 앞 작업을 다 끝내야 '신청서 보내기'가 링크가 되며, 저장하고 돌아오면 그 작업에 초점", async ({ page }) => {
+  await page.goto(lp("task-list-screen"));
+  const box = tryIt(page);
+  await expect(box.getByText("4개 중 1개 완료")).toBeVisible();
+  await expect(box.getByRole("link", { name: "신청서 보내기" })).toHaveCount(0);
+  await expect(box.getByText("시작할 수 없음")).toBeVisible();
+  await expect(box.getByRole("link", { name: "서류 고르기" })).toHaveAccessibleDescription("시작 전");
+  for (const name of ["서류 고르기", "받는 방법 고르기"]) {
+    await box.getByRole("link", { name }).click();
+    await expect(box.getByRole("heading", { name })).toBeFocused();
+    await box.getByRole("radio", { name: "예, 다 했어요" }).check();
+    await box.getByRole("button", { name: "저장하고 돌아가기" }).click();
+    await expect(box.getByRole("link", { name })).toBeFocused();
+  }
+  await said(page, "4개 중 3개 완료.");
+  await expect(box.getByRole("link", { name: "받는 방법 고르기" })).toHaveAccessibleDescription("완료");
+  await box.getByRole("link", { name: "신청서 보내기" }).click();
+  await expect(box.getByRole("heading", { name: "신청서를 보냈어요" })).toBeFocused();
+  await related(page, "온보딩");
+});
+
+test("당겨서 새로고침: 당김 띠를 기준선 전에 놓으면 취소, 넘겨 놓으면 새 글이 위에 붙고, 목록은 스크롤을 막지 않으며, 키보드는 새로고침 버튼", async ({ page }) => {
+  await page.goto(lp("pull-to-refresh"));
+  const box = tryIt(page);
+  const items = box.getByRole("list", { name: "받은 편지 목록" }).getByRole("listitem");
+  await expect(items).toHaveCount(3);
+  await box.locator("[data-pull-area]").evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - 100)); // 끌 자리를 화면 안에
+  const area = (await box.locator("[data-pull-area]").boundingBox())!;
+  const x = area.x + area.width / 2;
+  const y = area.y + area.height / 2;
+  // 몸짓은 당김 띠에서만 받고, 목록은 touch-action을 막지 않는다
+  await expect(box.locator("[data-pull-area]")).toHaveCSS("touch-action", "none");
+  await expect(box.getByRole("list", { name: "받은 편지 목록" })).toHaveCSS("touch-action", "auto");
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 60, { steps: 5 }); // 당긴 거리 30px
+  await page.mouse.up();
+  await said(page, "기준선 전에 놓아서 새로고침하지 않았어요.");
+  await expect(items).toHaveCount(3);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 160, { steps: 8 }); // 당긴 거리 80px
+  await page.mouse.up();
+  await said(page, "새 글 1개를 불러왔어요.");
+  await expect(items).toHaveCount(4);
+  await expect(items.first()).toHaveText("새 소식: 회의 시간이 바뀌었어요");
+  for (let i = 0; i < 3; i++) {
+    await box.getByRole("button", { name: "↻ 새로고침" }).press("Enter");
+    await expect(items).toHaveCount(5 + i);
+  }
+  await expect(items.filter({ hasText: "새 소식: 회의 시간이 바뀌었어요" })).toHaveCount(2); // 예시 글을 돌려 써도 줄이 겹쳐 사라지지 않는다
+  await related(page, "스피너");
+});
+
+test("권한 요청 사전 안내: 기능을 누르면 이유를 먼저, 애플식은 '계속' 하나, 거절해도 기능 버튼으로 돌아온다", async ({ page }) => {
+  await page.goto(lp("permission-priming"));
+  const box = tryIt(page);
+  await box.getByRole("button", { name: "답장 알림 켜기" }).click();
+  await expect(box.getByRole("heading", { name: "팀이 답장하면 알려 드릴까요?" })).toBeFocused();
+  await expect(box.getByRole("button", { name: "나중에" })).toHaveCount(0);
+  await expect(box.getByRole("button", { name: /허용/ })).toHaveCount(0); // 앱 화면 버튼에 '허용'을 쓰지 않는다
+  await box.getByRole("button", { name: "계속" }).click();
+  const sys = box.getByRole("dialog", { name: "‘모아’에서 알림을 보내려고 해요" });
+  await expect(sys.getByText("시스템 권한 창 모형 — 실제로 묻지 않아요")).toBeVisible();
+  await sys.getByRole("button", { name: "허용 안 함" }).click();
+  await said(page, "알림 없이 계속 써요");
+  await expect(box.getByRole("button", { name: "답장 알림 켜기" })).toBeFocused();
+  await box.getByText("안드로이드식", { exact: true }).click();
+  await box.getByRole("button", { name: "답장 알림 켜기" }).click();
+  await box.getByRole("button", { name: "나중에" }).click();
+  await said(page, "나중에 다시 켤 수 있어요");
+  await box.getByRole("button", { name: "답장 알림 켜기" }).click();
+  await box.getByRole("button", { name: "계속" }).click();
+  await box.getByRole("button", { name: "허용", exact: true }).click();
+  await expect(box.getByText("켜짐")).toBeVisible();
+  await related(page, "다이얼로그");
+});
+
+test("390 폭: 흐름 조작 UI를 펼쳐도 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const inside = async () => {
+    const r = (await tryIt(page).boundingBox())!;
+    const widest = await tryIt(page).evaluate((s) => Math.max(...[...s.querySelectorAll("*")].map((e) => e.getBoundingClientRect().right)));
+    expect(widest).toBeLessThanOrEqual(r.x + r.width + 1);
+  };
+  for (const slug of ["wizard", "checkout-flow", "guest-checkout", "filter-panel", "load-more", "progressive-disclosure", "undo", "added-to-cart", "task-list-screen", "pull-to-refresh", "permission-priming"]) {
+    await page.goto(lp(slug));
+    expect(await overflow(), slug).toBeLessThanOrEqual(0);
+    await inside();
+  }
+  // 펼친 상태: 필터 패널·칩, 담기 확인, 실행 취소 이름 붙은 버튼, 권한 시스템 창 모형, 검토 단계
+  await page.goto(lp("filter-panel"));
+  await tryIt(page).getByRole("button", { name: /^필터/ }).click();
+  await tryIt(page).getByText("버튼으로 한 번에", { exact: true }).click();
+  for (const n of ["검정", "흰색", "파랑", "350ml", "500ml", "재고 있음"]) await tryIt(page).getByRole("checkbox", { name: n }).check();
+  await tryIt(page).getByRole("button", { name: "필터 적용" }).click();
+  await inside();
+  await page.goto(lp("added-to-cart"));
+  await tryIt(page).getByRole("button", { name: "장바구니 담기" }).click();
+  await inside();
+  await page.goto(lp("undo"));
+  await tryIt(page).getByRole("button", { name: "치과 예약 지우기" }).click();
+  await tryIt(page).getByRole("button", { name: /실행 취소: / }).click();
+  await inside();
+  await page.goto(lp("permission-priming"));
+  await tryIt(page).getByRole("button", { name: "답장 알림 켜기" }).click();
+  await tryIt(page).getByRole("button", { name: "계속" }).click();
+  await inside();
+  await page.goto(lp("checkout-flow"));
+  await tryIt(page).getByRole("button", { name: "결제로 계속" }).click();
+  await tryIt(page).getByRole("button", { name: "검토로 계속" }).click();
+  await inside();
+  expect(await overflow()).toBeLessThanOrEqual(0);
+});
+
+test("검색 결과: 전체에서도 0개면 초점은 검색칸으로, 공백 없는 긴 검색어도 390 폭을 넘지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(lp("search-results"));
+  const box = tryIt(page);
+  const q = box.getByRole("searchbox", { name: "검색어" });
+  await box.getByRole("combobox", { name: "검색 범위" }).selectOption("goods");
+  for (const long of ["가".repeat(40), "a".repeat(300)]) {
+    await q.fill(long);
+    await q.press("Enter");
+    await expect(box.getByRole("status").filter({ hasText: "결과 0개" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const r = (await box.boundingBox())!;
+    const widest = await box.evaluate((s) => Math.max(...[...s.querySelectorAll("*")].map((e) => e.getBoundingClientRect().right)));
+    expect(widest).toBeLessThanOrEqual(r.x + r.width + 1);
+  }
+  await box.getByRole("button", { name: "전체에서 찾기" }).click();
+  await expect(q).toBeFocused();
+});
+
+// T-08 묶음 3: 구역·배치 10개
+test("스티키 푸터: 본문이 짧으면 스티키 푸터는 화면 바닥에, 그냥 쌓으면 본문 밑에 뜬다", async ({ page }) => {
+  await page.goto(lp("sticky-footer"));
+  const box = tryIt(page);
+  const screen = box.getByRole("region", { name: "화면 모형" });
+  const footer = box.getByText("푸터 · 회사 정보 · 이용 약관");
+  const gap = async () => (await screen.boundingBox())!.y + (await screen.boundingBox())!.height - ((await footer.boundingBox())!.y + (await footer.boundingBox())!.height);
+  expect(await gap()).toBeLessThan(16);
+  await box.getByText("그냥 쌓기", { exact: true }).click();
+  await said(page, "푸터가 본문 바로 밑에 떠서");
+  expect(await gap()).toBeGreaterThan(60);
+  await box.getByText("길게", { exact: true }).click();
+  await said(page, "끝까지 스크롤해야 보여요");
+  await related(page, "푸터");
+  await related(page, "고정 헤더");
+  await related(page, "성배 레이아웃");
+});
+
+test("가격표: 연 결제로 바꾸면 가격만 바뀌고 알리며, 추천은 글자, 버튼 이름에 요금제", async ({ page }) => {
+  await page.goto(lp("pricing-table"));
+  const box = tryIt(page);
+  await expect(box.getByText("추천", { exact: true })).toBeVisible();
+  await expect(box.getByText("월 9,000원", { exact: true })).toBeVisible();
+  await box.getByText("연 결제", { exact: true }).click();
+  await said(page, "연 결제로 바꿨어요");
+  await expect(box.getByText("월 7,500원", { exact: true })).toBeVisible();
+  await box.getByRole("button", { name: "팀으로 시작" }).click();
+  await said(page, "팀 요금제를 골랐어요 — 체험이라 결제하지 않아요.");
+  await related(page, "비교표");
+  await related(page, "카드 그리드");
+});
+
+test("비교표: '다른 점만 보기'는 같은 줄을 숨기고 알리며, 상품을 빼면 '모두 되돌리기'로 초점, 되돌리면 체크 상자로", async ({ page }) => {
+  await page.goto(lp("comparison-table"));
+  const box = tryIt(page);
+  const table = box.getByRole("table", { name: "무선 청소기 비교" });
+  await expect(table.getByRole("columnheader")).toHaveCount(3);
+  const diff = box.getByRole("checkbox", { name: "다른 점만 보기" });
+  await diff.check();
+  await said(page, "값이 모두 같은 줄 2개를 숨겼어요.");
+  await expect(table.getByRole("rowheader", { name: "먼지통" })).toHaveCount(0);
+  await box.getByRole("button", { name: "가벼운 모델 비교에서 빼기" }).click();
+  await said(page, "가벼운 모델을 비교에서 뺐어요. 값이 모두 같은 줄 4개를 숨겼어요.");
+  await expect(table.getByRole("columnheader")).toHaveCount(2);
+  await expect(box.getByRole("button", { name: "모두 되돌리기" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(diff).toBeFocused();
+  await expect(table.getByRole("columnheader")).toHaveCount(3);
+  await related(page, "가격표");
+  await related(page, "데이터 표");
+});
+
+test("랜드마크: 목록에서 고르면 그 구역 모형으로 초점·알림, div만이면 건너뛸 곳이 없다", async ({ page }) => {
+  await page.goto(lp("landmarks"));
+  const box = tryIt(page);
+  await box.getByRole("button", { name: "main", exact: true }).click();
+  await said(page, "main 랜드마크에 왔어요 (4/6).");
+  await expect(box.locator('[tabindex="-1"]').filter({ hasText: "본문 · 오늘의 글" })).toBeFocused();
+  await expect(box.getByRole("button", { name: "navigation 주 메뉴" })).toBeVisible();
+  await box.getByText("div만", { exact: true }).click();
+  await said(page, "랜드마크가 없어요");
+  await expect(box.getByRole("button", { name: "main", exact: true })).toHaveCount(0);
+  for (const n of ["헤더", "푸터", "건너뛰기 링크", "사이드바 레이아웃"]) await related(page, n);
+});
+
+test("반응형 레이아웃: 체험 영역 폭을 줄이면 한 단·메뉴 접힘, 메뉴 버튼으로 펼치고, 넓히면 두 단·왼쪽 메뉴", async ({ page }) => {
+  await page.goto(lp("responsive-layout"));
+  const box = tryIt(page);
+  const w = box.getByRole("slider", { name: "체험 영역 폭" });
+  await w.fill("180");
+  await said(page, "영역 폭 180px — 한 단 · 메뉴 접힘");
+  await expect(w).toHaveAttribute("aria-valuetext", "180px");
+  const menu = box.getByRole("button", { name: "메뉴" });
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(box.getByRole("list", { name: "메뉴 모형" })).toBeVisible();
+  await w.fill("320");
+  await said(page, "영역 폭 320px — 카드 두 단 · 메뉴 접힘");
+  await w.press("End");
+  await said(page, /왼쪽 메뉴 \+ 카드 두 단/);
+  await expect(box.getByRole("button", { name: "메뉴" })).toHaveCount(0);
+  await related(page, "그리드 시스템");
+  await related(page, "사이드바 레이아웃");
+});
+
+test("반응형 레이아웃 390 폭: 슬라이더 최댓값이 쓸 수 있는 폭이라 끝까지 움직여도 넘치지 않고, 움직이면 배치가 바뀐다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(lp("responsive-layout"));
+  const box = tryIt(page);
+  const w = box.getByRole("slider", { name: "체험 영역 폭" });
+  const area = box.locator("[data-area]");
+  const room = (await area.locator("..").boundingBox())!.width;
+  const max = Number(await w.getAttribute("max"));
+  expect(max).toBeLessThanOrEqual(room);
+  expect(max).toBeGreaterThan(room - 20);
+  await w.press("End");
+  await expect(w).toHaveAttribute("aria-valuetext", `${max}px`);
+  expect(Math.round((await area.boundingBox())!.width)).toBe(max);
+  await said(page, `영역 폭 ${max}px — 카드 두 단 · 메뉴 접힘`);
+  await w.press("Home");
+  await said(page, "영역 폭 160px — 한 단 · 메뉴 접힘");
+  expect(Math.round((await area.boundingBox())!.width)).toBe(160);
+});
+
+test("자주 묻는 질문: 검색하면 남은 질문 수를 알리고, 질문 버튼으로 답을 펼치며, 0개면 문의 길", async ({ page }) => {
+  await page.goto(lp("faq-section"));
+  const box = tryIt(page);
+  const q = box.getByRole("searchbox", { name: "질문 검색" });
+  await q.fill("반품");
+  await said(page, "질문 2개");
+  const btn = box.getByRole("button", { name: "반품은 언제까지 되나요?" });
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-expanded", "true");
+  await expect(box.getByText("받은 날부터 7일 안에 신청해 주세요.")).toBeVisible();
+  await q.fill("없는말");
+  await said(page, "맞는 질문이 없어요. 아래 '문의하기'로 물어봐 주세요.");
+  await related(page, "아코디언");
+  await related(page, "디스클로저");
+});
+
+test("고객 후기: 같은 크기 3개 또는 하나 크게, 인용이 길면 3~4줄을 넘었다고 알린다", async ({ page }) => {
+  await page.goto(lp("testimonials"));
+  const box = tryIt(page);
+  await expect(box.getByRole("figure")).toHaveCount(3);
+  await expect(box.getByRole("figure").first().locator("blockquote")).toBeVisible();
+  await box.getByText("하나 크게", { exact: true }).click();
+  await expect(box.getByRole("figure")).toHaveCount(1);
+  await box.getByText("길게", { exact: true }).click();
+  await said(page, "인용이 3~4줄을 넘으면 읽고 이해하기 어려워요");
+  for (const n of ["인용문", "캐러셀", "사회적 증거"]) await related(page, n);
+});
+
+test("페이지 머리: 넓으면 브레드크럼·제목·동작, 좁으면 상위 링크 하나, 링크는 이동하지 않고 알린다", async ({ page }) => {
+  await page.goto(lp("page-header"));
+  const box = tryIt(page);
+  await expect(box.getByRole("heading", { name: "디자인 시스템 팀 소개" })).toBeVisible();
+  await box.getByRole("navigation", { name: "경로" }).getByRole("link", { name: "프로젝트" }).click();
+  await said(page, "‘프로젝트’ 링크예요 — 체험이라 이동하지 않아요.");
+  await box.getByText("좁은 화면", { exact: true }).click();
+  await expect(box.getByRole("navigation", { name: "경로" })).toHaveCount(0);
+  await expect(box.getByRole("link", { name: "← 디자인 시스템" })).toBeVisible();
+  await box.getByRole("button", { name: "편집" }).click();
+  await said(page, "체험이라 아무것도 바꾸지 않아요");
+  for (const n of ["헤더", "브레드크럼", "내비게이션 바"]) await related(page, n);
+});
+
+test("미디어 객체: 그림을 오른쪽으로 옮겨도 문서 순서는 그대로, 안에 하나 더 넣고, 좁으면 쌓는다", async ({ page }) => {
+  await page.goto(lp("media-object"));
+  const box = tryIt(page);
+  await box.getByText("오른쪽", { exact: true }).click();
+  await said(page, "그림 오른쪽 · 아이콘 · 두 칸");
+  await box.getByRole("checkbox", { name: /안에 답글 넣기/ }).check();
+  await expect(box.getByText("사진 고마워요!")).toBeVisible();
+  await box.getByText("좁게", { exact: true }).click();
+  await said(page, "좁아서 위아래로 쌓음 · 안에 답글 하나");
+  for (const n of ["카드", "댓글", "목록"]) await related(page, n);
+});
+
+test("풀블리드: 사진을 풀블리드로 두면 모형 양끝까지, 본문 폭이면 가운데 래퍼 안", async ({ page }) => {
+  await page.goto(lp("full-bleed"));
+  const box = tryIt(page);
+  const frame = (await box.getByRole("group", { name: "글 화면 모형" }).boundingBox())!;
+  const photo = box.getByRole("img", { name: "장터 사진 자리(예시)" });
+  expect((await photo.boundingBox())!.width).toBeGreaterThan(frame.width - 4);
+  await box.getByText("본문 폭", { exact: true }).click();
+  await said(page, "사진 본문 폭 안");
+  expect((await photo.boundingBox())!.width).toBeLessThanOrEqual(201);
+  await related(page, "그리드 시스템");
+  await related(page, "히어로");
+});
+
+test("390 폭: 구역·배치 조작 UI를 펼쳐도 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const inside = async () => {
+    const r = (await tryIt(page).boundingBox())!;
+    const widest = await tryIt(page).evaluate((s) => Math.max(...[...s.querySelectorAll("*")].map((e) => e.getBoundingClientRect().right)));
+    expect(widest).toBeLessThanOrEqual(r.x + r.width + 1);
+  };
+  for (const slug of ["sticky-footer", "pricing-table", "comparison-table", "landmarks", "responsive-layout", "faq-section", "testimonials", "page-header", "media-object", "full-bleed"]) {
+    await page.goto(lp(slug));
+    expect(await overflow(), slug).toBeLessThanOrEqual(0);
+    await inside();
+  }
+  // 펼친 상태: 긴 제목·좁은 머리, 긴 인용 하나 크게, 답 펼친 FAQ와 공백 없는 긴 검색어, 넓힌 반응형, 안에 넣은 사진 미디어 객체
+  await page.goto(lp("page-header"));
+  await tryIt(page).getByRole("checkbox", { name: "긴 제목으로 바꾸기" }).check();
+  await inside();
+  await tryIt(page).getByText("좁은 화면", { exact: true }).click();
+  await inside();
+  await page.goto(lp("testimonials"));
+  await tryIt(page).getByText("하나 크게", { exact: true }).click();
+  await tryIt(page).getByText("길게", { exact: true }).click();
+  await inside();
+  await page.goto(lp("faq-section"));
+  await tryIt(page).getByRole("button", { name: "반품비는 누가 내나요?" }).click();
+  await inside();
+  await tryIt(page).getByRole("searchbox", { name: "질문 검색" }).fill("가".repeat(80));
+  await inside();
+  await page.goto(lp("responsive-layout"));
+  await tryIt(page).getByRole("slider", { name: "체험 영역 폭" }).press("End");
+  await inside();
+  await page.goto(lp("media-object"));
+  await tryIt(page).getByText("사진", { exact: true }).click();
+  await tryIt(page).getByRole("checkbox", { name: /안에 답글 넣기/ }).check();
+  await inside();
+  await page.goto(lp("comparison-table"));
+  await tryIt(page).getByRole("checkbox", { name: "다른 점만 보기" }).check();
+  await inside();
+  expect(await overflow()).toBeLessThanOrEqual(0);
 });

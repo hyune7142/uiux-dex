@@ -1,0 +1,26 @@
+<!-- 권한 요청 사전 안내: 앱 화면이 먼저 이유를 한 문장으로 말하고, '계속'을 눌러야 시스템 권한 창(모형)이 뜬다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 140px; top: 24px; width: 360px; height: 352px; padding: 22px; }
+  #pr b { font-size: 23px; display: block; }
+  #pr p { margin-top: 10px; font-size: 17px; line-height: 1.45; }
+  #pr .muted { font-size: 15px; }
+  #pr .btn { margin-top: 18px; width: 100%; }
+  #sys { position: absolute; left: 50px; right: 50px; top: 96px; border-radius: 18px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 12px 30px rgb(0 0 0 / 0.2); padding: 16px; text-align: center; opacity: 0; }
+  #sys b { font-size: 17px; }
+  #sys div { margin-top: 12px; display: flex; gap: 8px; }
+  #sys span { flex: 1; height: 38px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--line); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
+</style>
+<div id="box" class="card" data-poster="1">
+  <div id="pr"><b>팀이 답장하면 알려 드릴까요?</b><p>알림을 허용하면 팀이 답장할 때 바로 알려 드려요.</p><p class="muted">다음에 기기의 알림 권한 창이 열려요.</p><span class="btn">계속</span></div>
+  <div class="dim" id="dm"></div>
+  <div id="sys"><b>‘모아’에서 알림을 보내려고 해요</b><div><span>허용 안 함</span><span>허용</span></div></div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:248px"></div>
+<script>
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.4);
+  tl.to("#dm", { opacity: 1, duration: 0.25 }, 1.6);
+  tl.fromTo("#sys", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.3, ease }, 1.6);
+  tl.to("#cur", { opacity: 0, duration: 0.2 }, 1.6);
+  tl.to("#sys, #dm", { opacity: 0, duration: 0.25 }, 3.6);
+  tl.to("#cur", { opacity: 0.22, duration: 0.2 }, 3.8);
+</script>

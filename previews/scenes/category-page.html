@@ -1,0 +1,30 @@
+<!-- 카테고리 화면: '주방' 아래 하위 분류 사진 타일. 타일을 고르면 그 분류의 상품 목록으로 들어간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 130px; top: 22px; width: 380px; height: 356px; padding: 20px; overflow: hidden; }
+  #box b.h { font-size: 24px; }
+  #tiles { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .t { height: 126px; border-radius: 14px; background: var(--plate); padding: 10px; font-size: 18px; font-weight: 700; text-align: center; }
+  .t i { display: block; height: 70px; border-radius: 10px; background: var(--accent-soft); margin-bottom: 8px; }
+  .t small { font-weight: 500; color: var(--ink-muted); }
+  #list { position: absolute; inset: 20px; opacity: 0; }
+  #list span { font-size: 16px; font-weight: 700; color: var(--accent); }
+  #list .r { margin-top: 10px; height: 48px; border-radius: 12px; background: var(--plate); display: flex; align-items: center; padding: 0 14px; font-size: 17px; }
+</style>
+<div id="box" class="card" data-poster="1">
+  <div id="cat"><b class="h">주방</b>
+    <div id="tiles"><div class="t" id="t0"><i></i>텀블러 <small>(3)</small></div><div class="t"><i></i>냄비 <small>(2)</small></div><div class="t"><i></i>접시 <small>(4)</small></div><div class="t"><i></i>수저 <small>(2)</small></div></div>
+  </div>
+  <div id="list"><span>← 주방</span><div style="margin-top:6px"><b class="h">텀블러</b></div><div class="r">모아 텀블러 350ml</div><div class="r">보온 텀블러 500ml</div><div class="r">미니 텀블러 250ml</div></div>
+</div>
+<div id="cur" class="cursor" style="left:240px;top:150px"></div>
+<script>
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.5);
+  tl.to("#t0", { boxShadow: "inset 0 0 0 3px var(--accent)", duration: 0.15 }, 1.6);
+  tl.to("#cat", { opacity: 0, x: -30, duration: 0.3, ease }, 1.8);
+  tl.fromTo("#list", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.3, ease }, 1.9);
+  tl.to("#cur", { opacity: 0, duration: 0.2 }, 1.9);
+  tl.to("#list", { opacity: 0, duration: 0.25 }, 3.6);
+  tl.to("#cat", { opacity: 1, x: 0, duration: 0.25 }, 3.7);
+  tl.set("#t0", { boxShadow: "none" }, 3.7);
+  tl.set("#cur", { opacity: 0.22 }, 3.9);
+</script>

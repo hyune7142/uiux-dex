@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Coach mark",
   category: "components",
   subcategory: "overlay",
-  aliases: ["코치 마크", "코치마크", "coach mark", "coachmark", "coach marks", "사용법 안내", "기능 안내 말풍선", "온보딩 투어", "제품 투어", "product tour", "스포트라이트 안내", "처음 사용 안내"],
+  aliases: ["코치 마크", "코치마크", "coach mark", "coachmark", "coach marks", "사용법 안내", "기능 안내 말풍선", "온보딩 투어", "제품 투어", "product tour", "스포트라이트 안내", "처음 사용 안내", "instructional overlay", "spotlight"],
   tagline: "화면 위에 겹쳐 '여기를 눌러요'를 짚어 주는 사용법 안내",
   summary:
     "처음 쓰는 사람에게 화면 위에 반투명 막을 덮고 실제 버튼 하나를 밝혀 '여기서 ~해요'를 짚어 주는 사용법 안내. 여러 장을 차례로 넘기면 '제품 투어'라고도 한다. 닐슨 노먼 그룹은 사람들이 금방 닫고 잘 읽지 않으므로 짧게, 꼭 필요한 낯선 기능 하나에만 쓰라고 권한다.",
@@ -44,6 +44,7 @@ const term: Term = {
     { title: "Nielsen Norman Group — Onboarding Tutorials vs. Contextual Help", url: "https://www.nngroup.com/articles/onboarding-tutorials/" },
     { title: "Apple HIG — Onboarding", url: "https://developer.apple.com/design/human-interface-guidelines/onboarding" },
     { title: "WAI-ARIA APG — Dialog (Modal) Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/" },
+    { title: "Atlassian Design System — Spotlight (Usage)", url: "https://atlassian.design/components/spotlight/usage" },
   ],
 };
 

@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Pop-up (layer pop-up)",
   category: "components",
   subcategory: "overlay",
-  aliases: ["팝업 창", "레이어 팝업", "이벤트 팝업", "공지 팝업", "popup", "pop-up", "popup window", "오늘 하루 보지 않기"],
+  aliases: ["팝업 창", "레이어 팝업", "이벤트 팝업", "공지 팝업", "popup", "pop-up", "popup window", "오늘 하루 보지 않기", "exit-intent popup"],
   tagline: "페이지 위에 겹쳐 뜨는 공지·이벤트 창(뭉뚱그린 말)",
   summary:
     "원래는 새 브라우저 창(팝업 창)을 뜻했고, 지금 국내 웹에서는 페이지 위에 겹쳐 뜨는 공지·이벤트 창(레이어 팝업)을 주로 가리킨다. 모양과 동작이 여러 가지라 정확한 이름이 아니다.",
@@ -43,6 +43,7 @@ const term: Term = {
     { title: "MDN — Window: open() method", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/open" },
     { title: "MDN — aria-haspopup", url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-haspopup" },
     { title: "MDN — <dialog>", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog" },
+    { title: "Nielsen Norman Group — 10 Ways to Use Exit-Intent Popups to Improve UX", url: "https://www.nngroup.com/articles/exit-intent-good-ux/" },
   ],
 };
 

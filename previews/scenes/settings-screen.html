@@ -1,0 +1,33 @@
+<!-- 설정 화면: 묶음(제목 + 설명)마다 조작, 값을 바꾸면 저장·버리기 막대가 나타나고 저장하면 사라진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 130px; top: 22px; width: 380px; height: 356px; padding: 20px; }
+  #box > b { font-size: 24px; }
+  .grp { margin-top: 12px; border-radius: 14px; background: var(--plate); padding: 12px 14px; }
+  .grp b { font-size: 18px; }
+  .grp p { font-size: 15px; color: var(--ink-muted); }
+  .row { margin-top: 8px; display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; }
+  .ck { width: 22px; height: 22px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--ink-muted); }
+  #ck2 { position: absolute; width: 22px; height: 22px; border-radius: 6px; background: var(--accent); opacity: 0; }
+  .rd { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ink-muted); }
+  .rd.on { box-shadow: inset 0 0 0 6px var(--accent); }
+  #bar { position: absolute; left: 20px; right: 20px; bottom: 16px; height: 54px; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); background: var(--surface); display: flex; align-items: center; gap: 10px; padding: 0 10px 0 14px; font-size: 15px; font-weight: 700; opacity: 0; }
+  #bar .btn { height: 38px; padding: 0 14px; font-size: 16px; }
+  #bar .ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+</style>
+<div id="box" class="card" data-poster="1.8">
+  <b>설정</b>
+  <div class="grp"><b>연락</b><p>새 소식을 어떻게 받을지 정해요</p><div class="row"><span style="position:relative;display:inline-block;width:22px;height:22px"><span class="ck" style="display:block"></span><span id="ck2" style="left:0;top:0"></span></span>새 글 소식 받기</div></div>
+  <div class="grp"><b>표시</b><p>화면을 밝게 볼지 어둡게 볼지</p><div class="row"><span class="rd on"></span>시스템 <span class="rd"></span>라이트 <span class="rd"></span>다크</div></div>
+  <div id="bar"><span style="flex:1">저장하지 않은 변경이 있어요</span><span class="btn ghost">버리기</span><span class="btn">저장</span></div>
+</div>
+<div id="cur" class="cursor" style="left:172px;top:140px"></div>
+<script>
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.8);
+  tl.to("#ck2", { opacity: 1, duration: 0.15 }, 0.95);
+  tl.fromTo("#bar", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease }, 1.1);
+  tl.to("#cur", { x: 294, y: 190, duration: 0.5, ease }, 2.0);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 2.7);
+  tl.to("#bar", { opacity: 0, y: 12, duration: 0.25 }, 2.9);
+  tl.to("#ck2", { opacity: 0, duration: 0.2 }, 3.7);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.2 }, 3.7);
+</script>

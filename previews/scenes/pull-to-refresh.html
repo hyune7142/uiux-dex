@@ -1,0 +1,37 @@
+<!-- 당겨서 새로고침: 목록을 아래로 당기면 위에 표시가 드러나고, 놓으면 돌다가 새 글이 맨 위에 붙는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 20px; width: 340px; height: 360px; padding: 18px; overflow: hidden; }
+  #box > b { font-size: 22px; }
+  #area { position: relative; margin-top: 8px; height: 290px; overflow: hidden; }
+  #ind { position: absolute; left: 0; right: 0; top: 0; height: 50px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--ink-muted); opacity: 0; }
+  #sp { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--accent); border-top-color: transparent; }
+  ul { list-style: none; position: relative; background: var(--surface); }
+  li { padding: 13px 4px; border-top: 1px solid var(--line); font-size: 17px; }
+  #nw { display: none; opacity: 0; background: var(--accent-soft); border-radius: 8px; }
+</style>
+<div id="box" class="card" data-poster="1.3">
+  <b>받은 편지</b>
+  <div id="area">
+    <div id="ind"><span id="sp"></span><span id="lb">당겨서 새로고침</span></div>
+    <ul id="ls"><li id="nw">새 소식: 회의 시간이 바뀌었어요</li><li>팀 공지: 금요일은 일찍 마쳐요</li><li>모아: 사진 3장이 정리됐어요</li><li>수빈: 내일 봐요</li></ul>
+  </div>
+</div>
+<div id="cur" class="cursor" style="left:320px;top:130px"></div>
+<script>
+  tl.to("#cur", { y: 100, duration: 0.8, ease: "power1.out" }, 0.4);
+  tl.to("#ls", { y: 50, duration: 0.8, ease: "power1.out" }, 0.4);
+  tl.to("#ind", { opacity: 1, duration: 0.4 }, 0.4);
+  tl.to("#sp", { rotation: 300, duration: 0.8 }, 0.4);
+  tl.set("#lb", { textContent: "놓으면 새로고침" }, 0.95);
+  tl.to("#cur", { opacity: 0, duration: 0.2 }, 1.3);
+  tl.set("#lb", { textContent: "새로고침 중…" }, 1.3);
+  tl.to("#sp", { rotation: 1100, duration: 0.9, ease: "none" }, 1.3);
+  tl.set("#nw", { display: "block" }, 2.2);
+  tl.set("#ls", { y: 0 }, 2.2);
+  tl.to("#ind", { opacity: 0, duration: 0.2 }, 2.2);
+  tl.to("#nw", { opacity: 1, duration: 0.3, ease }, 2.2);
+  tl.to("#nw", { opacity: 0, duration: 0.2 }, 3.7);
+  tl.set("#nw", { display: "none" }, 3.9);
+  tl.set("#lb", { textContent: "당겨서 새로고침" }, 3.9);
+  tl.set("#cur", { y: 0, opacity: 0.22 }, 3.9);
+</script>
