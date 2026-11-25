@@ -1,0 +1,31 @@
+<!-- 트리 표: 이름·종류·크기 칸이 있는 표에서 '디자인' 줄을 누르면 하위 줄이 들여 펼쳐지고 아래 줄이 밀려난다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 70px; top: 40px; width: 500px; height: 320px; overflow: hidden; }
+  .r { position: absolute; left: 0; width: 500px; height: 48px; display: flex; align-items: center; font-size: 17px; border-bottom: 1px solid var(--line); }
+  .r > span { position: absolute; }
+  .c0 { left: 24px; font-weight: 700; } .c1 { left: 270px; color: var(--ink-muted); } .c2 { left: 390px; color: var(--ink-muted); }
+  #head { top: 0; font-size: 14px; color: var(--ink-muted); }
+  #head .c0 { font-weight: 600; }
+  .kid { opacity: 0; }
+  #chev { display: inline-block; width: 18px; color: var(--ink-muted); }
+  #sel { position: absolute; left: 0; top: 96px; width: 500px; height: 48px; background: var(--accent-soft); opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div class="r" id="head"><span class="c0">이름</span><span class="c1">종류</span><span class="c2">크기</span></div>
+  <div class="r" style="top:48px"><span class="c0"><span style="display:inline-block;width:18px" class="muted">▸</span>기획</span><span class="c1">폴더</span><span class="c2">2개 항목</span></div>
+  <div id="sel"></div>
+  <div class="r" style="top:96px"><span class="c0"><span id="chev">▸</span>디자인</span><span class="c1">폴더</span><span class="c2">2개 항목</span></div>
+  <div class="r kid" style="top:144px"><span class="c0" style="left:46px"><span style="display:inline-block;width:18px" class="muted">▸</span>아이콘</span><span class="c1">폴더</span><span class="c2">1개 항목</span></div>
+  <div class="r kid" style="top:192px"><span class="c0" style="left:46px"><span style="display:inline-block;width:18px"></span>시안.fig</span><span class="c1">피그마</span><span class="c2">8.4MB</span></div>
+  <div class="r" id="after" style="top:144px"><span class="c0"><span style="display:inline-block;width:18px"></span>README.md</span><span class="c1">마크다운</span><span class="c2">2KB</span></div>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { x: -260, y: -230, duration: 0.5, ease }, 0.1); tap(0.65);
+  tl.to("#sel", { opacity: 1, duration: 0.15 }, 0.7);
+  tl.to("#chev", { rotation: 90, duration: 0.2 }, 0.75); tl.to("#after", { y: 96, duration: 0.3, ease }, 0.75); tl.to(".kid", { opacity: 1, duration: 0.25, stagger: 0.06 }, 0.85);
+  tap(2.6);
+  tl.to(".kid", { opacity: 0, duration: 0.15 }, 2.7); tl.to("#after", { y: 0, duration: 0.3, ease }, 2.75); tl.to("#chev", { rotation: 0, duration: 0.2 }, 2.7);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.2); tl.to("#sel", { opacity: 0, duration: 0.2 }, 3.3);
+</script>

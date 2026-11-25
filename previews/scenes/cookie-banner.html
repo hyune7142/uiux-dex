@@ -1,0 +1,33 @@
+<!-- 쿠키 동의 배너: 페이지 맨 위 띠에서 '분석 쿠키 받기'를 누르면 확인 글로 바뀌고, '쿠키 메시지 숨기기'를 누르면 띠가 사라진다. 뒤 내용은 막지 않는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #page { left: 40px; top: 20px; width: 560px; height: 360px; overflow: hidden; }
+  #ban { position: absolute; left: 0; top: 0; width: 560px; height: 150px; background: var(--plate); padding: 18px 24px; }
+  #ban b { font-size: 19px; }
+  #ban p { margin-top: 6px; font-size: 15px; }
+  #ask .btn { position: absolute; top: 92px; height: 40px; font-size: 16px; padding: 0 14px; }
+  #ask u { position: absolute; left: 330px; top: 102px; font-size: 15px; font-weight: 700; }
+  #done { position: absolute; left: 24px; top: 18px; opacity: 0; }
+  #done p { font-size: 16px; margin: 0; }
+  #hide { position: absolute; top: 62px; height: 40px; font-size: 16px; padding: 0 14px; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  #body { position: absolute; left: 24px; top: 176px; width: 512px; }
+  .row { height: 16px; border-radius: 8px; background: var(--plate); margin-bottom: 14px; }
+</style>
+<div id="page" class="card" data-poster="0.55">
+  <div id="ban">
+    <div id="ask"><b>체험 서비스의 쿠키</b><p>서비스 개선을 위해 방문 분석 쿠키를 쓰고 싶어요.</p>
+      <span class="btn" style="left:24px">분석 쿠키 받기</span><span class="btn" style="left:174px">분석 쿠키 거절</span><u>쿠키 보기</u></div>
+    <div id="done"><p>분석 쿠키를 받았어요. 언제든 쿠키 설정을 바꿀 수 있어요.</p><span id="hide" class="btn">쿠키 메시지 숨기기</span></div>
+  </div>
+  <div id="body"><div class="row" style="width:240px;height:24px;background:var(--line)"></div><div class="row"></div><div class="row" style="width:460px"></div><div class="row" style="width:380px"></div></div>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { x: -290, y: -258, duration: 0.5, ease }, 0.1); tap(0.65);
+  tl.to("#ask", { opacity: 0, duration: 0.12 }, 0.75); tl.to("#done", { opacity: 1, duration: 0.15 }, 0.8);
+  tl.to("#cur", { x: -276, y: -270, duration: 0.4, ease }, 1.7); tap(2.2);
+  tl.to("#ban", { height: 0, padding: 0, opacity: 0, duration: 0.3, ease }, 2.3); tl.to("#body", { y: -150, duration: 0.3, ease }, 2.3);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.9);
+  tl.set("#done", { opacity: 0 }, 3.4); tl.set("#ask", { opacity: 1 }, 3.4);
+  tl.to("#ban", { height: 150, padding: "18px 24px", opacity: 1, duration: 0.3 }, 3.4); tl.to("#body", { y: 0, duration: 0.3 }, 3.4);
+</script>

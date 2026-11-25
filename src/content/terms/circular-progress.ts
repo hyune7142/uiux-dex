@@ -18,6 +18,7 @@ const term: Term = {
   confusables: [
     { slug: "spinner", diff: "스피너는 끝을 모를 때 도는 원(불확정)이다. 원형 진행 표시는 고리가 0→100%로 채워져 얼마나 남았는지 알려 준다(확정)." },
     { slug: "progress-bar", diff: "진행 막대는 같은 정보를 가로 막대로 보여 줘 폭이 넓은 자리에 맞다. 원형은 좁은 정사각형 자리(버튼·썸네일 위)에 맞다." },
+    { slug: "meter", diff: "미터는 진행률이 아니라 범위 안의 지금 값을 보인다. 둥근 계기판 모양이어도 진행이 아니면 미터다(APG 정의)." },
   ],
   prompts: {
     ko: "사진 업로드 썸네일 위에 원형 진행 표시를 얹어 줘. 지름 40px 고리가 0→100%로 시계 방향 채워지고 가운데에 '64%'. role=\"progressbar\" aria-valuemin=0 aria-valuemax=100 aria-valuenow, aria-label=\"사진 올리는 중\". 비율을 모르는 처음 1초는 도는 모양(aria-valuenow 없음)으로.",

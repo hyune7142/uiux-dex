@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Confirmation dialog",
   category: "components",
   subcategory: "overlay",
-  aliases: ["컨펌 창", "컨펌창", "확인 대화 상자", "확인 다이얼로그", "confirm", "confirm dialog", "confirmation dialog", "window.confirm", "예 아니오 창", "정말 할까요 창", "재확인 창"],
+  aliases: ["컨펌 창", "컨펌창", "확인 대화 상자", "확인 다이얼로그", "confirm", "confirm dialog", "confirmation dialog", "window.confirm", "예 아니오 창", "정말 할까요 창", "재확인 창", "popconfirm"],
   tagline: "실행하기 전에 '정말 할까요?'를 묻는 확인 창",
   summary:
     "사용자가 누른 동작을 실제로 하기 전에 '정말 ~할까요?'를 묻고, 실행·취소 두 답 중 하나를 받는 모달 다이얼로그. 다이얼로그의 한 용도다. 알리기만 하는 알럿(버튼 하나로 닫음)과 달리 할지 말지를 고르게 한다. 되돌릴 수 없는 위험한 동작이면 알럿 대화 상자(role=\"alertdialog\")로 만든다 — 그래서 '삭제 확인'은 알럿이자 컨펌이다.",
@@ -24,6 +24,7 @@ const term: Term = {
     "결제·전송·삭제처럼 되돌릴 수 없거나 비용이 큰 동작 직전에 한 번 더 확인받을 때.",
     "버튼은 '확인/취소' 대신 동작 이름('주문 확정', '돌아가기')으로 쓴다 — 읽지 않고 눌러도 무엇이 일어나는지 안다(닐슨 노먼 그룹).",
     "자주 묻으면 습관처럼 '예'를 누른다. 되돌릴 수 있는 동작은 묻지 말고 실행한 뒤 스낵바로 실행 취소를 준다.",
+    "앤트 디자인의 Popconfirm은 확인을 말풍선(bubble)으로 띄우는 작은 컨펌으로, 화면 전체를 덮는 confirm 창보다 가볍다고 설명한다(별칭 'popconfirm').",
   ],
   confusables: [
     { slug: "alert", diff: "알럿은 급한 내용을 알리는 창(버튼 하나로도 닫힘)이고, 컨펌은 실행 전에 예/아니오를 묻는다. 위험한 확인은 둘이 겹쳐 알럿 대화 상자로 만든다." },
@@ -59,6 +60,7 @@ const term: Term = {
     { title: "WAI-ARIA APG — Dialog (Modal) Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/" },
     { title: "MDN — Window: confirm() method", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/confirm" },
     { title: "MDN — Window: alert() method", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/alert" },
+    { title: "Ant Design — Popconfirm", url: "https://ant.design/components/popconfirm" },
   ],
 };
 

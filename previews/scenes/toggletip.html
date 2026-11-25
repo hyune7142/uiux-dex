@@ -1,0 +1,26 @@
+<!-- 토글팁: ⓘ에 마우스를 올리기만 하면 아무것도 뜨지 않고, 눌러야 설명 상자가 열리며, 다시 누르면 닫힌다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 120px; top: 40px; width: 400px; height: 320px; }
+  #lab { position: absolute; left: 28px; top: 34px; font-size: 18px; font-weight: 700; }
+  #i { position: absolute; left: 112px; top: 28px; width: 36px; height: 36px; border-radius: 50%; text-align: center; line-height: 36px; font-size: 22px; }
+  #fld { position: absolute; left: 28px; top: 76px; width: 140px; height: 50px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
+  #tip { left: 100px; top: 70px; width: 260px; height: 118px; padding: 16px; font-size: 16px; line-height: 24px; box-shadow: 0 0 0 1px var(--line), 0 12px 30px rgb(0 0 0 / 0.18); opacity: 0; }
+  #tip u { display: block; margin-top: 10px; color: var(--accent); font-weight: 700; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <p id="lab" class="muted">보안 코드</p>
+  <div id="i" class="muted">ⓘ</div>
+  <div id="fld"></div>
+  <div id="tip" class="card">카드 뒷면 서명란 옆<br />숫자 3자리예요.<u>다른 카드 안내</u></div>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { x: -170, y: -304, duration: 0.5, ease }, 0.1);
+  tap(1.1);
+  tl.to("#i", { backgroundColor: "var(--plate)", duration: 0.1 }, 1.15);
+  tl.fromTo("#tip", { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.2, ease }, 1.2);
+  tap(2.7);
+  tl.to("#tip", { opacity: 0, duration: 0.15 }, 2.8); tl.to("#i", { backgroundColor: "transparent", duration: 0.1 }, 2.8);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.3);
+</script>

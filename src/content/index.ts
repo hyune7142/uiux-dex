@@ -156,6 +156,35 @@ import imageGallery from "./terms/image-gallery";
 import calendar from "./terms/calendar";
 import codeBlock from "./terms/code-block";
 import kanbanBoard from "./terms/kanban-board";
+import datePicker from "./terms/date-picker";
+import cascader from "./terms/cascader";
+import transferList from "./terms/transfer-list";
+import treeSelect from "./terms/tree-select";
+import mentions from "./terms/mentions";
+import characterCount from "./terms/character-count";
+import inputGroup from "./terms/input-group";
+import fieldset from "./terms/fieldset";
+import inlineEdit from "./terms/inline-edit";
+import buttonGroup from "./terms/button-group";
+import backdrop from "./terms/backdrop";
+import toggletip from "./terms/toggletip";
+import meter from "./terms/meter";
+import errorSummary from "./terms/error-summary";
+import cookieBanner from "./terms/cookie-banner";
+import backLink from "./terms/back-link";
+import languageSwitcher from "./terms/language-switcher";
+import disclosure from "./terms/disclosure";
+import splitter from "./terms/splitter";
+import treeGrid from "./terms/tree-grid";
+import chart from "./terms/chart";
+import kbd from "./terms/kbd";
+import videoPlayer from "./terms/video-player";
+import quote from "./terms/quote";
+import attachment from "./terms/attachment";
+import chatBubble from "./terms/chat-bubble";
+import comment from "./terms/comment";
+import qrCode from "./terms/qr-code";
+import highlight from "./terms/highlight";
 
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
@@ -315,6 +344,35 @@ const raw: Term[] = [
   calendar,
   codeBlock,
   kanbanBoard,
+  datePicker,
+  cascader,
+  transferList,
+  treeSelect,
+  mentions,
+  characterCount,
+  inputGroup,
+  fieldset,
+  inlineEdit,
+  buttonGroup,
+  backdrop,
+  toggletip,
+  meter,
+  errorSummary,
+  cookieBanner,
+  backLink,
+  languageSwitcher,
+  disclosure,
+  splitter,
+  treeGrid,
+  chart,
+  kbd,
+  videoPlayer,
+  quote,
+  attachment,
+  chatBubble,
+  comment,
+  qrCode,
+  highlight,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

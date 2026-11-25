@@ -1,0 +1,36 @@
+<!-- 채팅 말풍선: 상담원 말풍선은 왼쪽 회색, 내 말풍선은 오른쪽 파랑. 보내면 내 말풍선이 아래에 붙고 '•••' 입력 중 말풍선 뒤에 답이 온다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 20px; width: 420px; height: 360px; overflow: hidden; }
+  #list { position: absolute; left: 0; top: 0; width: 420px; }
+  .b { position: absolute; max-width: 300px; padding: 9px 15px; border-radius: 20px; font-size: 16px; line-height: 23px; }
+  .them { left: 20px; background: var(--plate); border-bottom-left-radius: 6px; }
+  .me { right: 20px; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 6px; }
+  #who { position: absolute; left: 22px; top: 16px; font-size: 13px; font-weight: 700; }
+  .new { opacity: 0; }
+  #in { position: absolute; left: 20px; top: 300px; width: 290px; height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); padding: 11px 14px; font-size: 15px; }
+  #send { position: absolute; left: 320px; top: 300px; height: 44px; padding: 0 18px; font-size: 16px; }
+</style>
+<div id="box" class="card" data-poster="2.6">
+  <div id="list">
+    <p id="who" class="muted">상담원 하나</p>
+    <p class="b them" style="top:38px">무엇을 도와드릴까요?</p>
+    <p class="b me" style="top:90px">주문한 물건이 안 왔어요.</p>
+    <p class="b them" style="top:142px">주문 번호를 알려 주시겠어요?</p>
+    <p class="b me new" id="m1" style="top:194px">A-2048이에요.</p>
+    <p class="b them new" id="dots" style="top:246px; letter-spacing: 3px">•••</p>
+    <p class="b them new" id="m2" style="top:246px">확인해 볼게요.</p>
+  </div>
+  <div id="in"><span id="txt">A-2048이에요.</span></div>
+  <span id="send" class="btn">보내기</span>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  tl.to("#cur", { x: 32, y: -48, duration: 0.5, ease }, 0.1);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.7);
+  tl.set("#txt", { opacity: 0 }, 0.8);
+  tl.fromTo("#m1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease }, 0.8);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 1.1);
+  tl.to("#dots", { opacity: 1, duration: 0.2 }, 1.3); tl.to("#dots", { opacity: 0, duration: 0.1 }, 2.2);
+  tl.fromTo("#m2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease }, 2.25);
+  tl.to(["#m1", "#m2"], { opacity: 0, duration: 0.25 }, 3.6); tl.set("#txt", { opacity: 1 }, 3.7);
+</script>

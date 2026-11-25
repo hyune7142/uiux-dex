@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Toast",
   category: "components",
   subcategory: "feedback",
-  aliases: ["토스트 메시지", "토스트 알림", "toast", "toast message", "잠깐 뜨는 알림", "알림 메시지"],
+  aliases: ["토스트 메시지", "토스트 알림", "toast", "toast message", "잠깐 뜨는 알림", "알림 메시지", "flag", "notification"],
   tagline: "읽기만 하고 저절로 사라지는 짧은 알림",
   summary: "방금 한 일의 결과를 짧게 알리고 몇 초 뒤 저절로 사라지는 알림. 버튼이 없고 하던 일을 막지 않는다.",
   usage: [

@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Segmented control",
   category: "components",
   subcategory: "input",
-  aliases: ["세그먼트", "세그먼티드 컨트롤", "세그먼트 버튼", "segmented control", "segmented button", "segment", "버튼 그룹 선택"],
+  aliases: ["세그먼트", "세그먼티드 컨트롤", "세그먼트 버튼", "segmented control", "segmented button", "segment", "버튼 그룹 선택", "content switcher"],
   tagline: "붙어 있는 버튼 중 하나를 골라 보기·값을 바꾸는 막대",
   summary: "두세 개의 버튼이 한 줄로 붙어 있고 그중 하나만 골라지는 선택 막대. 고르는 즉시 정렬·보기 방식 같은 값이 바뀐다.",
   usage: [

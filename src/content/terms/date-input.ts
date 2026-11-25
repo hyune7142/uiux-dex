@@ -16,7 +16,7 @@ const term: Term = {
     "2월 30일처럼 없는 날짜, 미래의 생일 같은 오류는 어느 칸이 틀렸는지 글로 알린다.",
   ],
   confusables: [
-    { slug: "picker", diff: "피커는 달력·휠에서 보며 고르고, 날짜 입력은 숫자를 직접 친다. 먼 날짜는 날짜 입력, 가까운 날짜(예약)는 피커가 빠르다." },
+    { slug: "date-picker", diff: "데이트 피커는 달력을 열어 보며 고르고, 날짜 입력은 숫자를 직접 친다. 먼 날짜는 날짜 입력, 가까운 날짜(예약)는 데이트 피커가 빠르다." },
     { slug: "text-field", diff: "텍스트 필드는 아무 글자나 받는 칸 하나다. 날짜 입력은 연·월·일을 나눠 숫자만 받고, 실제로 있는 날짜인지 검사한다." },
     { slug: "otp-input", diff: "인증번호 입력도 칸이 나뉘지만 모두 같은 숫자 한 자리이고 한 덩어리 값이다. 날짜 입력의 칸은 연·월·일로 뜻이 다르다." },
     { slug: "time-input", diff: "시간 입력은 같은 방식(칸에 직접 치기)으로 시·분을 넣는다. 날짜 입력은 연·월·일을 넣는다." },
@@ -26,7 +26,7 @@ const term: Term = {
     ko: "회원가입 폼에 생년월일 날짜 입력을 만들어 줘. <fieldset>과 legend '생년월일', 힌트 '예: 1990 3 7', 연(4자리)·월·일 세 칸은 inputmode=\"numeric\"과 autocomplete=\"bday-year/bday-month/bday-day\". 확인을 누르면 빈 칸·없는 날짜·미래 날짜를 각각 다른 오류 문장으로 알리고 틀린 칸에 aria-invalid를 줘.",
     en: "Add a date-of-birth date input to the sign-up form: a <fieldset> with legend 'Date of birth', hint 'For example, 1990 3 7', and three fields — year (4 digits), month, day — with inputmode=\"numeric\" and autocomplete=\"bday-year/bday-month/bday-day\". On submit, report empty, impossible and future dates with distinct messages and set aria-invalid on the wrong fields.",
     wrong: [
-      { text: "생년월일 데이트 피커 붙여 줘", slug: "picker", why: "달력이 열려 몇십 년을 넘겨야 한다. 아는 날짜는 칸에 치는 날짜 입력이 빠르다." },
+      { text: "생년월일 데이트 피커 붙여 줘", slug: "date-picker", why: "달력이 열려 먼 해까지 넘겨 가야 해 번거롭다. 아는 날짜는 칸에 치는 날짜 입력이 빠르다(카본: 쉽게 기억하는 날짜는 단순 입력)." },
       { text: "생년월일 입력칸 하나 만들어 줘", slug: "text-field", why: "형식이 정해지지 않은 글자 칸이 나와 '90.3.7', '1990/03/07'이 뒤섞인다." },
     ],
   },

@@ -25,6 +25,8 @@ const term: Term = {
     { slug: "command-palette", diff: "커맨드 팔레트는 검색칸 하나와 명령 목록만 있는 가벼운 모달로, 단축키로 열고 Esc로 금세 닫는다." },
     { slug: "lightbox", diff: "라이트박스는 사진을 크게 보여 주고 사진끼리 넘기는 데 특화된 모달이다." },
     { slug: "side-sheet", diff: "사이드 시트는 가운데가 아니라 옆에 붙어 본문을 일부만 가리는 판이다. 모달은 가운데 떠서 흐름을 멈춘다." },
+    { slug: "backdrop", diff: "백드롭은 모달 뒤에 깔려 나머지 화면을 덮는 반투명 막이다. 모달은 창 자체이고, 뒤를 실제로 막는 것은 막이 아니라 showModal()이 만드는 inert다(MDN)." },
+    { slug: "cookie-banner", diff: "GOV.UK 쿠키 동의 배너는 페이지 맨 위 구역(role=\"region\")이라 뒤 내용을 막지 않는다. 모달은 뒤를 막고 먼저 답하게 한다." },
   ],
   prompts: {
     ko: "메모 삭제 버튼을 누르면 '메모를 삭제할까요?' 모달을 띄워 줘. 뒤 화면은 어둡게 막고, <dialog>를 showModal()로 열어 Esc로 닫히게, 닫히면 삭제 버튼으로 초점이 돌아가게 해 줘.",

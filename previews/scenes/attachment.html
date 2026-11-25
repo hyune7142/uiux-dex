@@ -1,0 +1,26 @@
+<!-- 첨부 파일: 메시지 칸 위 파일 카드 3장. 올리는 중 카드는 %가 차서 끝나고, 실패 카드는 ⚠ 이유 글. × 빼기를 누르면 카드가 사라지고 아래 카드가 올라온다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 90px; top: 30px; width: 460px; height: 340px; overflow: hidden; }
+  .f { position: absolute; left: 20px; width: 420px; height: 64px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
+  .ic { position: absolute; left: 12px; top: 12px; width: 40px; height: 40px; border-radius: 9px; background: var(--plate); display: grid; place-items: center; font-size: 19px; }
+  .n { position: absolute; left: 66px; top: 12px; font-size: 16px; font-weight: 700; }
+  .m { position: absolute; left: 66px; top: 36px; font-size: 13px; }
+  .x { position: absolute; right: 12px; top: 18px; width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; font-size: 20px; }
+  #f3 { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  #msg { position: absolute; left: 20px; top: 250px; width: 420px; height: 64px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); padding: 12px 14px; font-size: 15px; }
+</style>
+<div id="box" class="card" data-poster="1.2">
+  <div class="f" id="f1" style="top:20px"><span class="ic">📄</span><span class="n">견적서.pdf</span><span class="m muted">PDF · 2.4MB</span><span class="x muted">×</span></div>
+  <div class="f" id="f2" style="top:94px"><span class="ic">🖼</span><span class="n">현장 사진.jpg</span><span class="m muted" id="p">올리는 중 · 64%</span><span class="x muted">×</span></div>
+  <div class="f" id="f3" style="top:168px"><span class="ic">🖼</span><span class="n">계약서 스캔.png</span><span class="m muted">⚠ 연결이 끊겨 올리지 못했어요</span><span class="x muted">×</span></div>
+  <div id="msg" class="muted">메시지</div>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  tl.set("#p", { textContent: "올리는 중 · 76%" }, 0.4); tl.set("#p", { textContent: "올리는 중 · 88%" }, 0.8); tl.set("#p", { textContent: "JPG · 3.1MB" }, 1.2);
+  tl.to("#cur", { x: 112, y: -340 + 132, duration: 0.5, ease }, 1.5);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 2.05);
+  tl.to("#f1", { opacity: 0, duration: 0.2 }, 2.15); tl.to(["#f2", "#f3"], { y: -74, duration: 0.3, ease }, 2.3);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.9);
+  tl.to(["#f2", "#f3"], { y: 0, duration: 0.3 }, 3.5); tl.to("#f1", { opacity: 1, duration: 0.2 }, 3.6);
+</script>

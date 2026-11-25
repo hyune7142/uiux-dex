@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Spinner",
   category: "components",
   subcategory: "feedback",
-  aliases: ["로딩 스피너", "로딩 아이콘", "뱅글뱅글", "빙글빙글 도는 거", "로더", "spinner", "loading spinner", "loader", "activity indicator"],
+  aliases: ["로딩 스피너", "로딩 아이콘", "뱅글뱅글", "빙글빙글 도는 거", "로더", "spinner", "loading spinner", "loader", "activity indicator", "loading indicator", "inline loading"],
   tagline: "언제 끝날지 모를 때 빙글 도는 '처리 중' 표시",
   summary:
     "얼마나 남았는지 모르는 작업이 진행 중임을 빙글 도는 원으로 보여 주는 표시. 끝을 모르는 '불확정' 진행 표시의 대표 모양이다. 몇 초 안의 기다림에 맞고, 길어지면 얼마나 남았는지 보여 주는 진행 막대가 낫다.",

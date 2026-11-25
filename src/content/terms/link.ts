@@ -21,6 +21,8 @@ const term: Term = {
     { slug: "breadcrumb", diff: "브레드크럼은 '지금 위치까지의 경로'를 링크 여러 개로 나란히 보여 주는 길잡이다. 링크는 그 하나하나의 이동 요소다." },
     { slug: "table-of-contents", diff: "목차는 같은 페이지 구역으로 가는 링크(#id)를 제목 순서대로 모은 목록이다. 링크는 그 하나하나다." },
     { slug: "skip-link", diff: "건너뛰기 링크는 페이지 맨 앞에 숨어 있다가 Tab 초점에서만 나타나 본문으로 보내는 특별한 링크다." },
+    { slug: "back-link", diff: "뒤로 가기 링크는 링크 중 절차의 앞 쪽으로 돌아가는 것으로, 자리(<main> 앞)와 글('뒤로')이 정해져 있다(GOV.UK)." },
+    { slug: "qr-code", diff: "QR 코드는 주소를 무늬로 바꿔 다른 기기의 카메라로 읽게 한다. 링크는 지금 화면에서 눌러 이동한다." },
   ],
   prompts: {
     ko: "환불 안내 문단 안의 '배송 정책'을 링크로 만들어 줘. <a href=\"/policy/shipping\">배송 정책 보기</a>처럼 어디로 가는지 글로 말하고, 본문 색과 다르게 + 밑줄. 외부 사이트로 가는 링크는 target=\"_blank\" rel=\"noopener noreferrer\"에 '(새 탭)'을 붙여.",

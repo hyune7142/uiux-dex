@@ -1,0 +1,35 @@
+<!-- 멘션 입력: 댓글을 쓰다 @김을 치면 후보 목록이 뜨고, 고르면 '@김하나'가 글 속에 들어간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 30px; width: 420px; height: 340px; }
+  #lab { position: absolute; left: 24px; top: 20px; font-size: 15px; font-weight: 700; }
+  #area { position: absolute; left: 24px; top: 48px; width: 372px; height: 104px; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--accent); padding: 14px 16px; font-size: 19px; }
+  #area span { position: absolute; left: 16px; top: 14px; opacity: 0; white-space: nowrap; }
+  #list { position: absolute; left: 24px; top: 162px; width: 220px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); padding: 5px; opacity: 0; }
+  .o { position: relative; height: 40px; line-height: 40px; padding-left: 12px; border-radius: 8px; font-size: 17px; }
+  .o i { position: absolute; inset: 0; border-radius: 8px; background: var(--accent-soft); }
+  .o span { position: relative; }
+  .at { color: var(--accent); font-weight: 700; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <p id="lab">댓글</p>
+  <div id="area">
+    <span id="t0" style="opacity:1">회의록</span>
+    <span id="t1">회의록 확인 부탁해요</span>
+    <span id="t2">회의록 확인 부탁해요 @</span>
+    <span id="t3">회의록 확인 부탁해요 @김</span>
+    <span id="t4">회의록 확인 부탁해요 <b class="at">@김하나</b></span>
+  </div>
+  <div id="list">
+    <div class="o"><i></i><span class="at">@김하나</span></div>
+    <div class="o"><span>@김민준</span></div>
+  </div>
+</div>
+<script>
+  const swap = (from, to, at) => { tl.set(from, { opacity: 0 }, at); tl.set(to, { opacity: 1 }, at); };
+  swap("#t0", "#t1", 0.4); swap("#t1", "#t2", 0.8);
+  tl.to("#list", { opacity: 1, duration: 0.15 }, 0.85);
+  swap("#t2", "#t3", 1.2);
+  // Enter로 넣기
+  tl.to("#list", { opacity: 0, duration: 0.15 }, 2.0); swap("#t3", "#t4", 2.0);
+  tl.to("#t4", { opacity: 0, duration: 0.25 }, 3.5); tl.to("#t0", { opacity: 1, duration: 0.25 }, 3.6);
+</script>

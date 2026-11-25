@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Stepper",
   category: "components",
   subcategory: "input",
-  aliases: ["수량 선택", "수량 조절", "증감 버튼", "플러스 마이너스 버튼", "스핀 버튼", "stepper", "spin button", "spinbutton", "quantity selector", "number stepper"],
+  aliases: ["수량 선택", "수량 조절", "증감 버튼", "플러스 마이너스 버튼", "스핀 버튼", "stepper", "spin button", "spinbutton", "quantity selector", "number stepper", "number input", "InputNumber", "number field"],
   tagline: "−/+ 버튼으로 숫자를 한 단계씩 바꾸는 입력",
   summary:
     "숫자 양옆의 −·+ 버튼을 눌러 값을 한 단계씩 줄이고 늘리는 입력. 수량처럼 작은 범위의 정확한 숫자를 고를 때 쓴다. 웹 접근성 이름은 '스핀 버튼(spinbutton)'이다. 여러 단계로 나눈 가입 절차의 '1·2·3 단계 표시'도 스테퍼라고 부르니 AI에게는 어느 쪽인지 말한다.",

@@ -1,0 +1,32 @@
+<!-- 필드셋: 'legend' 제목을 단 틀이 주소 칸들을 묶고, '주문자 주소와 같아요'를 켜면 묶음 전체가 한꺼번에 꺼진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 120px; top: 24px; width: 400px; height: 352px; }
+  #chk { position: absolute; left: 24px; top: 24px; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+  #cb { position: relative; width: 22px; height: 22px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--ink-muted); }
+  #cbOn { position: absolute; inset: 0; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font-size: 16px; text-align: center; line-height: 22px; opacity: 0; }
+  #fs { position: absolute; left: 24px; top: 74px; width: 352px; height: 252px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); }
+  #lg { position: absolute; left: 14px; top: -11px; padding: 0 8px; background: var(--surface); font-size: 16px; font-weight: 700; }
+  .l { position: absolute; left: 18px; font-size: 14px; font-weight: 700; }
+  .f { position: absolute; left: 18px; width: 316px; height: 46px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div id="chk"><div id="cb"><div id="cbOn">✓</div></div>주문자 주소와 같아요</div>
+  <div id="fs">
+    <span id="lg">받는 주소</span>
+    <div id="inner">
+      <p class="l muted" style="top:28px">도로명 주소</p>
+      <div class="f" style="top:52px"></div>
+      <p class="l muted" style="top:120px">상세 주소</p>
+      <div class="f" style="top:144px"></div>
+    </div>
+  </div>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { x: -265, y: -331, duration: 0.5, ease }, 0.15); tap(0.75);
+  tl.to("#cbOn", { opacity: 1, duration: 0.12 }, 0.8);
+  tl.to(["#inner", "#lg"], { opacity: 0.4, duration: 0.25 }, 0.85);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.4);
+  tl.to("#cbOn", { opacity: 0, duration: 0.2 }, 3.3); tl.to(["#inner", "#lg"], { opacity: 1, duration: 0.25 }, 3.3);
+</script>

@@ -5,17 +5,17 @@ import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 // 입력 묶음(T-05 묶음 2)의 조작 UI. 실제 전송 없이 체험만 한다.
 
-const field = "h-11 w-full rounded-xl border border-line bg-surface px-3 text-base text-ink focus:border-accent";
-const labelCls = "block text-sm font-bold text-ink-muted";
+export const field = "h-11 w-full rounded-xl border border-line bg-surface px-3 text-base text-ink focus:border-accent";
+export const labelCls = "block text-sm font-bold text-ink-muted";
 
-const Status = ({ children }: { children: ReactNode }) => (
+export const Status = ({ children }: { children: ReactNode }) => (
   <p role="status" className="mt-3 min-h-5 text-sm text-ink-muted">
     {children}
   </p>
 );
 
 /** 상세 창 안에서 Esc가 창까지 닫지 않게 */
-const stop = (e: KeyboardEvent) => {
+export const stop = (e: KeyboardEvent) => {
   e.preventDefault();
   e.stopPropagation();
 };
@@ -370,10 +370,10 @@ export function TimeInput() {
 }
 
 const DAY = 86400000;
-const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
-const ymd = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-const md = (d: Date) => `${d.getMonth() + 1}월 ${d.getDate()}일`;
-const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+export const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+export const ymd = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+export const md = (d: Date) => `${d.getMonth() + 1}월 ${d.getDate()}일`;
+export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
 export function DateRangePicker() {
   const id = useId();
@@ -487,7 +487,7 @@ export function DateRangePicker() {
       <Status>
         {!start ? "체크인 날짜를 골라 주세요" : !end ? "체크아웃 날짜를 골라 주세요" : `${md(start)} ~ ${md(end)} · ${nights}박`}
       </Status>
-      <p className="text-xs text-ink-muted">←/→ 하루, ↑/↓ 한 주, PageUp/PageDown 한 달, Enter로 고르기</p>
+      <p className="text-xs text-ink-muted">←/→ 하루, ↑/↓ 한 주, PageUp/PageDown 한 달, Enter로 고르기 (체험은 2026년 12월 24일에서 시작)</p>
     </div>
   );
 }

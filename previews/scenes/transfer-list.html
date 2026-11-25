@@ -1,0 +1,45 @@
+<!-- 이동 목록: 왼쪽에서 두 항목을 골라 '추가 →'를 누르면 오른쪽 목록으로 옮겨진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 70px; top: 30px; width: 500px; height: 340px; }
+  .t { position: absolute; top: 22px; font-size: 14px; font-weight: 700; }
+  .list { position: absolute; top: 48px; width: 180px; height: 268px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
+  .row { position: absolute; left: 6px; right: 6px; height: 40px; line-height: 40px; padding-left: 12px; border-radius: 8px; font-size: 16px; }
+  .row i { position: absolute; inset: 0; border-radius: 8px; background: var(--accent-soft); opacity: 0; }
+  .row span { position: relative; }
+  .mv { position: absolute; left: 212px; width: 76px; height: 40px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); text-align: center; line-height: 40px; font-size: 15px; font-weight: 700; }
+  #r3, #r4 { opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <p class="t muted" style="left:24px">고를 수 있는 열</p>
+  <p class="t muted" style="left:296px">보일 열</p>
+  <div class="list" style="left:24px">
+    <div class="row" style="top:6px"><span>주문일</span></div>
+    <div id="l2" class="row" style="top:48px"><i id="s2"></i><span>고객 이름</span></div>
+    <div id="l3" class="row" style="top:90px"><i id="s3"></i><span>상품명</span></div>
+    <div id="l4" class="row" style="top:132px"><span>수량</span></div>
+  </div>
+  <div class="mv" style="top:120px">추가 →</div>
+  <div class="mv" style="top:172px">← 빼기</div>
+  <div class="list" style="left:296px">
+    <div class="row" style="top:6px"><span>주문 번호</span></div>
+    <div class="row" style="top:48px"><span>금액</span></div>
+    <div id="r3" class="row" style="top:90px"><span>고객 이름</span></div>
+    <div id="r4" class="row" style="top:132px"><span>상품명</span></div>
+  </div>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { x: -246, y: -232, duration: 0.45, ease }, 0.1); tap(0.55);
+  tl.to("#s2", { opacity: 1, duration: 0.1 }, 0.6);
+  tl.to("#cur", { y: -190, duration: 0.3, ease }, 0.8); tap(1.1);
+  tl.to("#s3", { opacity: 1, duration: 0.1 }, 1.15);
+  tl.to("#cur", { x: -100, y: -220, duration: 0.35, ease }, 1.35); tap(1.75);
+  tl.to(["#l2", "#l3"], { opacity: 0, duration: 0.2 }, 1.8);
+  tl.to(["#r3", "#r4"], { opacity: 1, duration: 0.2 }, 1.85);
+  tl.to("#l4", { y: -84, duration: 0.3, ease }, 1.9);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.45, ease: "power2.in" }, 2.9);
+  tl.set(["#s2", "#s3"], { opacity: 0 }, 3.4);
+  tl.to(["#r3", "#r4"], { opacity: 0, duration: 0.25 }, 3.4);
+  tl.to("#l4", { y: 0, duration: 0.25 }, 3.4); tl.to(["#l2", "#l3"], { opacity: 1, duration: 0.25 }, 3.5);
+</script>

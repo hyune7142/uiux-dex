@@ -1,0 +1,31 @@
+<!-- 버튼 그룹: 붙은 실행 버튼 세 개. 누르면 동작만 하고 눌린 채로 남지 않는다(토글 아님). data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 90px; top: 80px; width: 460px; height: 240px; }
+  #grp { position: absolute; left: 30px; top: 40px; display: flex; }
+  .b { position: relative; height: 54px; padding: 0 22px; line-height: 54px; font-size: 18px; font-weight: 700; box-shadow: inset 0 0 0 1px var(--line); margin-left: -1px; }
+  .b:first-child { border-radius: 14px 0 0 14px; margin-left: 0; }
+  .b:last-child { border-radius: 0 14px 14px 0; }
+  .b i { position: absolute; inset: 0; border-radius: inherit; background: var(--plate); opacity: 0; }
+  .b span { position: relative; }
+  .m { position: absolute; left: 30px; top: 130px; font-size: 17px; opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="1.4">
+  <div id="grp">
+    <div class="b"><i id="p1"></i><span>보관</span></div>
+    <div class="b"><i></i><span>읽지 않음 표시</span></div>
+    <div class="b"><i id="p3"></i><span>삭제</span></div>
+  </div>
+  <p id="m1" class="m muted">메일을 보관했어요</p>
+  <p id="m3" class="m muted">메일을 휴지통으로 옮겼어요</p>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  const press = (el, at) => { tl.to(el, { opacity: 1, duration: 0.08 }, at); tl.to(el, { opacity: 0, duration: 0.2 }, at + 0.25); };
+  tl.to("#cur", { x: -260, y: -243, duration: 0.5, ease }, 0.1); tap(0.65); press("#p1", 0.7);
+  tl.to("#m1", { opacity: 1, duration: 0.15 }, 0.75);
+  tl.to("#cur", { x: -28, duration: 0.45, ease }, 1.6); tap(2.1); press("#p3", 2.15);
+  tl.set("#m1", { opacity: 0 }, 2.2); tl.to("#m3", { opacity: 1, duration: 0.15 }, 2.2);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.45, ease: "power2.in" }, 3.0);
+  tl.to("#m3", { opacity: 0, duration: 0.25 }, 3.5);
+</script>

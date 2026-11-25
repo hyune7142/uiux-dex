@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Badge",
   category: "components",
   subcategory: "feedback",
-  aliases: ["뱃지", "배지", "badge", "알림 숫자", "숫자 배지", "빨간 점", "알림 점", "notification badge", "dot badge", "카운트 배지", "상태 배지", "상태 표시 딱지"],
+  aliases: ["뱃지", "배지", "badge", "알림 숫자", "숫자 배지", "빨간 점", "알림 점", "notification badge", "dot badge", "카운트 배지", "상태 배지", "상태 표시 딱지", "lozenge", "상태 라벨"],
   tagline: "아이콘 귀퉁이의 숫자·점처럼 상태를 알리는 작은 표시",
   summary:
     "아이콘이나 이름 귀퉁이에 붙어 읽지 않은 수('3')나 새 소식(점), 상태('배송 중')를 알리는 작은 표시. 머티리얼 디자인 3은 숫자 없는 작은 점과 숫자를 담은 큰 배지로 나눈다. 보여 주기만 하고 그 자체는 누를 수 없다.",

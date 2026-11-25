@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Text field",
   category: "components",
   subcategory: "input",
-  aliases: ["입력칸", "입력 필드", "인풋", "텍스트 입력", "글자 입력칸", "text field", "text input", "input field", "textbox"],
+  aliases: ["입력칸", "입력 필드", "인풋", "텍스트 입력", "글자 입력칸", "text field", "text input", "input field", "textbox", "email field", "url field", "money field"],
   tagline: "글자를 직접 쳐서 넣는 한 줄 입력칸",
   summary:
     "사용자가 글자를 직접 쳐서 넣는 입력칸. 칸 하나만이 아니라 위의 라벨, 칸 안의 플레이스홀더, 아래의 도움말·오류 글까지 묶어 하나의 텍스트 필드로 본다.",
@@ -16,6 +16,8 @@ const term: Term = {
     "오류는 칸 아래에 무엇이 틀렸고 어떻게 고치는지 글로 보여 주고, 칸과 aria-describedby로 잇는다.",
   ],
   confusables: [
+    { slug: "inline-edit", diff: "제자리 편집은 평소에 글로 보이다가 고칠 때만 입력칸으로 바뀐다. 텍스트 필드는 늘 칸 모양이다." },
+    { slug: "input-group", diff: "입력 덧붙임 묶음은 텍스트 필드 앞뒤에 'https://'·'원' 같은 글이나 '적용' 버튼을 붙여 한 칸처럼 묶은 것이다." },
     { slug: "label", diff: "라벨은 텍스트 필드 위의 이름 글이고, 텍스트 필드는 라벨·칸·도움말을 모두 묶은 입력 하나다." },
     { slug: "placeholder", diff: "플레이스홀더는 텍스트 필드 안의 흐린 예시 글자이고, 치면 사라진다." },
     { slug: "combobox", diff: "콤보박스는 치면 아래에 추천 목록이 열려 골라 넣는 입력칸이다. 텍스트 필드는 친 글자가 그대로 값이 된다." },

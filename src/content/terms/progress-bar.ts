@@ -25,6 +25,7 @@ const term: Term = {
     { slug: "file-upload", diff: "파일 업로드는 파일을 고르는 입력이다. 고른 파일마다 올리는 정도를 진행 막대로 보여 준다." },
     { slug: "step-indicator", diff: "단계 표시기는 단계마다 이름과 끝냄·현재 상태가 있다. 진행 막대는 이름 없이 % 만큼 찬다." },
     { slug: "circular-progress", diff: "원형 진행 표시는 같은 비율을 고리로 보여 줘 좁은 정사각형 자리에 맞다. 진행 막대는 넓은 가로 자리에 맞다." },
+    { slug: "meter", diff: "미터는 진행이 아니라 배터리·연료량처럼 정해진 범위 안의 지금 값을 보인다(role=\"meter\"). APG는 진행에는 미터 대신 progressbar를 쓰라고 한다." },
   ],
   prompts: {
     ko: "파일 업로드 진행 막대를 만들어 줘. <progress max=\"100\" value>에 라벨 '사진 업로드'를 잇고, 옆에 '45%'와 남은 시간을 글로 보여 줘. 끝나면 role=\"status\"로 '업로드 완료'를 알리고, 진행 중엔 '취소' 버튼을 둬.",

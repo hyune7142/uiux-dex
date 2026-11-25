@@ -1,0 +1,27 @@
+<!-- 언어 전환: 오른쪽 위 언어 이름(그 언어로 쓴 이름) 중 'English'를 누르면 같은 안내가 영어로 바뀌고, 지금 언어 표시가 옮겨 간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 90px; top: 50px; width: 460px; height: 300px; }
+  #nav { position: absolute; right: 28px; top: 24px; display: flex; gap: 18px; font-size: 17px; }
+  #nav span { font-weight: 700; }
+  .lk { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }
+  .cur { color: var(--ink); text-decoration: none; font-weight: 800; }
+  .doc { position: absolute; left: 28px; top: 80px; width: 404px; height: 180px; border-radius: 14px; background: var(--plate); padding: 22px; }
+  .doc b { font-size: 24px; }
+  .doc p { margin-top: 10px; font-size: 18px; line-height: 28px; }
+  #en { opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="1.4">
+  <div id="nav"><span id="nko" class="cur">한국어</span><span id="nen" class="lk">English</span><span class="lk">日本語</span></div>
+  <div id="ko" class="doc"><b>이용 안내</b><p>이 서비스는 신청서를<br />온라인으로 받아요.</p></div>
+  <div id="en" class="doc"><b>How to use</b><p>This service takes<br />applications online.</p></div>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { x: -2, y: -306, duration: 0.55, ease }, 0.1); tap(0.75);
+  tl.set("#nko", { className: "lk" }, 0.85); tl.set("#nen", { className: "cur" }, 0.85);
+  tl.to("#ko", { opacity: 0, duration: 0.15 }, 0.85); tl.to("#en", { opacity: 1, duration: 0.2 }, 0.9);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.6);
+  tl.set("#nko", { className: "cur" }, 3.3); tl.set("#nen", { className: "lk" }, 3.3);
+  tl.to("#en", { opacity: 0, duration: 0.15 }, 3.3); tl.to("#ko", { opacity: 1, duration: 0.2 }, 3.35);
+</script>

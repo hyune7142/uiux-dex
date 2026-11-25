@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "File upload",
   category: "components",
   subcategory: "input",
-  aliases: ["파일 첨부", "첨부 파일", "파일 올리기", "업로드 영역", "드롭존", "끌어다 놓기 영역", "file upload", "file input", "file uploader", "dropzone", "drop zone", "drag and drop upload", "input type=file"],
+  aliases: ["파일 첨부", "파일 올리기", "업로드 영역", "드롭존", "끌어다 놓기 영역", "file upload", "file input", "file uploader", "dropzone", "drop zone", "drag and drop upload", "input type=file"],
   tagline: "내 기기의 파일을 골라 보내는 입력",
   summary:
     "'파일 선택' 버튼으로 기기의 파일을 골라 보내는 입력. 넓은 화면에서는 파일을 끌어다 놓는 영역(드롭존)을 함께 두고, 고른 파일마다 이름·크기·올리는 진행·빼기 버튼을 보여 준다. 기본은 HTML <input type=\"file\">이라 키보드·화면 낭독기가 그대로 쓸 수 있다. 끌어다 놓기는 보조일 뿐 — 끌기를 못 하는 사람을 위해 같은 일을 누르기 하나로도 할 수 있어야 한다(WCAG 2.5.7).",
@@ -18,6 +18,7 @@ const term: Term = {
   confusables: [
     { slug: "progress-bar", diff: "진행 막대는 '얼마나 됐나'를 보여 주는 표시이고, 파일 업로드는 파일을 고르는 입력이다. 파일 업로드 안에 파일마다 진행 막대가 들어간다." },
     { slug: "empty-state", diff: "빈 상태는 내용이 없을 때 그 자리를 안내로 채운 화면이다. 점선 테두리의 드롭존은 비어 보여도 파일을 받는 입력 자리다 — '아직 파일 없음' 빈 상태 안에 업로드 버튼을 두기도 한다." },
+    { slug: "attachment", diff: "첨부 파일은 이미 붙었거나 받을 수 있는 파일 하나를 이름·크기·상태와 함께 보이는 표시다. 파일 업로드는 파일을 고르는 입력이다." },
   ],
   prompts: {
     ko: "서류 첨부용 파일 업로드를 만들어 줘. 라벨이 '파일 선택' 버튼처럼 보이는 네이티브 <input type=\"file\" multiple accept=\"image/*,.pdf\">, 둘레에 끌어다 놓기 영역(보조), 형식·5MB 한도 안내를 aria-describedby로 연결. 고른 파일마다 이름·크기·<progress> 진행·'○○ 빼기' 버튼, 너무 크면 그 파일 옆에 이유. 올리는 상태는 role=\"status\"로 알려 줘.",

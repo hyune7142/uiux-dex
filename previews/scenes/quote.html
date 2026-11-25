@@ -1,0 +1,19 @@
+<!-- 인용문: 굵은 왼쪽 선과 큰 따옴표가 있는 인용 덩어리가 나타나고, 그 아래 바깥에 출처 줄이 붙는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 80px; top: 60px; width: 480px; height: 280px; }
+  #para { position: absolute; left: 32px; top: 28px; width: 416px; }
+  .row { height: 14px; border-radius: 7px; background: var(--plate); margin-bottom: 12px; }
+  #q { position: absolute; left: 32px; top: 90px; width: 416px; padding: 6px 0 6px 20px; border-left: 5px solid var(--accent); font-size: 21px; line-height: 31px; font-weight: 700; opacity: 0; }
+  #mark { position: absolute; right: 0; top: -22px; font-size: 64px; line-height: 1; color: var(--line); }
+  #by { position: absolute; left: 57px; top: 200px; font-size: 16px; opacity: 0; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div id="para"><div class="row" style="width:380px"></div><div class="row" style="width:300px"></div></div>
+  <div id="q"><span id="mark">&ldquo;</span>버튼은 짧고 분명한 동사로 써야 사람들이 망설이지 않는다.</div>
+  <p id="by" class="muted">— 체험용 예시, <i>버튼 글쓰기 안내</i></p>
+</div>
+<script>
+  tl.fromTo("#q", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.45, ease }, 0.4);
+  tl.fromTo("#by", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease }, 0.9);
+  tl.to(["#q", "#by"], { opacity: 0, duration: 0.3 }, 3.4);
+</script>

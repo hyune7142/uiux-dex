@@ -1,0 +1,30 @@
+<!-- 차트: 요일별 걸음 수 막대가 0부터 자라고, 목요일 막대를 고르면 강조색과 함께 값 글이 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 70px; top: 30px; width: 500px; height: 340px; }
+  #t { position: absolute; left: 28px; top: 22px; font-size: 19px; font-weight: 700; }
+  #s { position: absolute; left: 28px; top: 50px; font-size: 15px; }
+  #v { position: absolute; left: 28px; top: 82px; font-size: 16px; font-weight: 700; }
+  .g { position: absolute; left: 80px; width: 392px; border-top: 1px solid var(--line); }
+  .tk { position: absolute; left: 18px; width: 54px; text-align: right; font-size: 12px; margin-top: -8px; }
+  .b { position: absolute; bottom: 52px; width: 40px; height: 0; border-radius: 6px 6px 0 0; background: var(--ink-muted); opacity: 0.55; }
+  .d { position: absolute; bottom: 26px; width: 40px; text-align: center; font-size: 13px; }
+  #b3.on { background: var(--accent); opacity: 1; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <p id="t">지난주 걸음 수</p><p id="s" class="muted">목요일이 12,400걸음으로 가장 많았어요</p>
+  <p id="v">화요일 8,400걸음</p>
+  <div class="g" style="top:118px"></div><div class="g" style="top:175px"></div><div class="g" style="top:231px"></div><div class="g" style="top:288px"></div>
+  <span class="tk muted" style="top:118px">15,000</span><span class="tk muted" style="top:175px">10,000</span><span class="tk muted" style="top:231px">5,000</span><span class="tk muted" style="top:288px">0</span>
+  <div class="b" id="b0" style="left:92px"></div><div class="b" id="b1" style="left:148px"></div><div class="b" id="b2" style="left:204px"></div><div class="b" id="b3" style="left:260px"></div><div class="b" id="b4" style="left:316px"></div><div class="b" id="b5" style="left:372px"></div><div class="b" id="b6" style="left:428px"></div>
+  <span class="d muted" style="left:92px">월</span><span class="d muted" style="left:148px">화</span><span class="d muted" style="left:204px">수</span><span class="d muted" style="left:260px">목</span><span class="d muted" style="left:316px">금</span><span class="d muted" style="left:372px">토</span><span class="d muted" style="left:428px">일</span>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  const hs = [70, 95, 80, 140, 111, 49, 63];
+  hs.forEach((h, i) => tl.to(`#b${i}`, { height: h, duration: 0.5, ease }, 0.1 + i * 0.06));
+  tl.to("#cur", { x: -70, y: -150, duration: 0.5, ease }, 0.9);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.45);
+  tl.set("#b3", { className: "b on" }, 1.5); tl.set("#v", { textContent: "목요일 12,400걸음" }, 1.5);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.1);
+  tl.set("#b3", { className: "b" }, 3.5); tl.set("#v", { textContent: "화요일 8,400걸음" }, 3.5);
+</script>

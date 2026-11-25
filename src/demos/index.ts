@@ -77,6 +77,9 @@ import Tooltip from "./Tooltip";
 import { ChoiceOverload, DefaultEffect, GoalGradientEffect, LossAversion, ScarcityEffect, SocialProof } from "./Choices";
 import { DohertyThreshold, FittsLaw, HicksLaw, JakobsLaw, MillersLaw } from "./Laws";
 import { FPattern, Footer, GridSystem, HolyGrailLayout, HorizontalScroll, ListDetail, MagazineLayout, MasonryLayout, SidebarLayout, SingleColumnForm } from "./PageLayouts";
+import { ButtonGroup, Cascader, CharacterCount, DatePicker, Fieldset, InlineEdit, InputGroup, Mentions, TransferList, TreeSelect } from "./Forms";
+import { Attachment, Chart, ChatBubble, Comment, Highlight, KeyboardKey, QrCode, Quote, TreeGrid, VideoPlayer } from "./ContentMore";
+import { BackLink, Backdrop, CookieBanner, Disclosure, ErrorSummary, LanguageSwitcher, Meter, Splitter, Toggletip } from "./OverlayNav";
 import { BackToTop, DashboardLayout, EmptyState, Onboarding, SplashScreen } from "./Screens";
 import { AestheticUsabilityEffect, PeakEndRule, VonRestorffEffect, ZeigarnikEffect } from "./Memory";
 
@@ -238,4 +241,33 @@ export const demos: Record<string, ComponentType> = {
   calendar: Calendar,
   "code-block": CodeBlock,
   "kanban-board": KanbanBoard,
+  "date-picker": DatePicker,
+  cascader: Cascader,
+  "transfer-list": TransferList,
+  "tree-select": TreeSelect,
+  mentions: Mentions,
+  "character-count": CharacterCount,
+  "input-group": InputGroup,
+  fieldset: Fieldset,
+  "inline-edit": InlineEdit,
+  "button-group": ButtonGroup,
+  backdrop: Backdrop,
+  toggletip: Toggletip,
+  meter: Meter,
+  "error-summary": ErrorSummary,
+  "cookie-banner": CookieBanner,
+  "back-link": BackLink,
+  "language-switcher": LanguageSwitcher,
+  disclosure: Disclosure,
+  splitter: Splitter,
+  "tree-grid": TreeGrid,
+  chart: Chart,
+  kbd: KeyboardKey,
+  "video-player": VideoPlayer,
+  quote: Quote,
+  attachment: Attachment,
+  "chat-bubble": ChatBubble,
+  comment: Comment,
+  "qr-code": QrCode,
+  highlight: Highlight,
 };

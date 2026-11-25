@@ -16,7 +16,7 @@ const term: Term = {
     "끝날을 시작일보다 앞에 누르면 새 시작일로 받는다. 고르는 중인지(끝날 고르는 차례) 글로 알려 준다.",
   ],
   confusables: [
-    { slug: "picker", diff: "피커(데이트 피커)는 날짜 하나를 고른다. 날짜 범위 선택은 같은 달력에서 두 번 눌러 시작과 끝, 두 값을 고른다." },
+    { slug: "date-picker", diff: "데이트 피커는 날짜 하나를 고른다. 날짜 범위 선택은 같은 달력에서 두 번 눌러 시작과 끝, 두 값을 고른다." },
     { slug: "range-slider", diff: "범위 슬라이더는 숫자 막대 위 손잡이 두 개로 구간을 고른다. 날짜 범위 선택은 달력 칸을 눌러 기간을 고른다." },
     { slug: "calendar", diff: "캘린더는 칸에 일정을 얹어 보여 주는 화면이다. 날짜 범위 선택은 달력 칸을 눌러 시작·끝 날짜 값을 입력한다." },
   ],
@@ -24,7 +24,7 @@ const term: Term = {
     ko: "숙소 예약 화면에 날짜 범위 선택을 만들어 줘. 체크인·체크아웃 칸을 누르면 달력이 열리고, 첫 번째 누른 날이 체크인, 두 번째가 체크아웃, 사이는 띠로 칠해 줘. 달력은 WAI-ARIA APG 날짜 선택 대화 상자 예제처럼 grid와 ←/→/↑/↓·PageUp/PageDown 이동, 고른 날은 aria-selected, '체크아웃 날짜를 골라 주세요' 같은 안내를 role=\"status\"로.",
     en: "Add a date range picker to the booking screen: tapping check-in/check-out opens a calendar; the first tapped day is check-in, the second check-out, days between get a highlight band. Follow the WAI-ARIA APG date picker dialog example — a grid with arrow keys and PageUp/PageDown, aria-selected on chosen days, and a role=\"status\" hint like 'Choose a check-out date'.",
     wrong: [
-      { text: "체크인 체크아웃 데이트 피커 두 개 넣어 줘", slug: "picker", why: "달력이 두 개 따로 열려 기간이 한눈에 안 보이고, 체크아웃을 앞날로 고르는 실수가 생긴다. '날짜 범위 선택' 하나로 말한다." },
+      { text: "체크인 체크아웃 데이트 피커 두 개 넣어 줘", slug: "date-picker", why: "달력이 두 개 따로 열려 기간이 한눈에 안 보이고, 체크아웃을 앞날로 고르는 실수가 생긴다. '날짜 범위 선택' 하나로 말한다." },
       { text: "기간을 슬라이더로 고르게", slug: "range-slider", why: "날짜가 막대 위 숫자처럼 늘어서 요일·주말이 안 보인다." },
     ],
   },

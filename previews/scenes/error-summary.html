@@ -1,0 +1,33 @@
+<!-- 오류 요약: 빈 칸으로 보내면 폼 위에 '문제가 있어요' 상자가 틀린 곳을 링크로 모으고, 링크를 누르면 그 칸으로 간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 120px; top: 8px; width: 400px; height: 384px; }
+  #sum { position: absolute; left: 24px; top: 20px; width: 352px; height: 104px; padding: 12px 16px; border-radius: 12px; box-shadow: inset 0 0 0 3px var(--ink); opacity: 0; }
+  #sum b { font-size: 18px; }
+  #sum u { display: block; margin-top: 6px; color: var(--accent); font-size: 16px; font-weight: 700; }
+  #form { position: absolute; left: 24px; top: 30px; width: 352px; }
+  .l { font-size: 15px; font-weight: 700; margin-top: 6px; }
+  .e { font-size: 14px; font-weight: 700; height: 0; overflow: hidden; }
+  .f { margin-top: 4px; height: 40px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
+  #send { margin-top: 12px; }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div id="sum"><b>문제가 있어요</b><u>이름을 넣어 주세요</u><u id="lk">이메일을 넣어 주세요</u></div>
+  <div id="form">
+    <p class="l muted">이름</p><p class="e">⚠ 이름을 넣어 주세요</p><div class="f"></div>
+    <p class="l muted">이메일</p><p class="e">⚠ 이메일을 넣어 주세요</p><div id="f2" class="f"></div>
+    <span id="send" class="btn">보내기</span>
+  </div>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { x: -230, y: -178, duration: 0.5, ease }, 0.1); tap(0.65);
+  tl.to("#form", { y: 110, duration: 0.3, ease }, 0.75); tl.to(".e", { height: 20, duration: 0.3, ease }, 0.75);
+  tl.to(".f", { boxShadow: "inset 0 0 0 2px var(--ink)", duration: 0.1 }, 0.75);
+  tl.to("#sum", { opacity: 1, duration: 0.2 }, 0.8);
+  tl.to("#cur", { x: -180, y: -282, duration: 0.5, ease }, 1.9); tap(2.45);
+  tl.to("#f2", { boxShadow: "inset 0 0 0 2px var(--accent)", duration: 0.1 }, 2.55);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.1);
+  tl.to("#sum", { opacity: 0, duration: 0.2 }, 3.4); tl.to("#form", { y: 0, duration: 0.3 }, 3.45); tl.to(".e", { height: 0, duration: 0.3 }, 3.45);
+  tl.to(".f", { boxShadow: "inset 0 0 0 1px var(--line)", duration: 0.1 }, 3.45);
+</script>

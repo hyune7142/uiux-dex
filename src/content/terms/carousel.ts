@@ -25,6 +25,7 @@ const term: Term = {
     { slug: "lightbox", diff: "라이트박스는 사진을 눌러야 화면 전체를 덮고 크게 뜬다. 캐러셀은 페이지 안 자리에서 옆으로 넘긴다." },
     { slug: "page-indicator", diff: "페이지 표시점은 캐러셀 아래 붙어 '몇 번째 장'인지만 알리는 작은 점들이다. 캐러셀은 넘기는 위젯 전체다." },
     { slug: "image-gallery", diff: "이미지 갤러리는 작은 사진을 모두 동시에 보여 주고 골라 보게 한다. 캐러셀은 한 자리에서 한 장씩 넘긴다." },
+    { slug: "video-player", diff: "동영상 재생기는 영상 하나를 시간 흐름에 따라 재생한다. 캐러셀은 여러 장을 차례로 넘겨 보인다." },
   ],
   prompts: {
     ko: "상품 사진 3장을 넘겨 보는 캐러셀을 만들어 줘. 이전·다음 버튼과 '1 / 3' 표시, 자동 넘김을 켜고 끄는 버튼을 넣어 줘. 감싼 요소는 aria-roledescription=\"carousel\", 각 장은 role=\"group\"과 aria-roledescription=\"slide\". 자동 넘김은 기본 꺼짐, 초점이나 마우스가 있으면 멈춰.",

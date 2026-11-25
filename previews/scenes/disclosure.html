@@ -1,0 +1,26 @@
+<!-- 디스클로저: '▸ 생년월일을 왜 묻나요?' 하나를 누르면 바로 아래로 설명이 펼쳐져 아래 글을 밀어내고, 다시 누르면 접힌다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 110px; top: 40px; width: 420px; height: 320px; overflow: hidden; }
+  #lab { position: absolute; left: 28px; top: 26px; font-size: 15px; font-weight: 700; }
+  #val { position: absolute; left: 28px; top: 50px; font-size: 19px; }
+  #sw { position: absolute; left: 28px; top: 100px; font-size: 18px; font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  #chev { display: inline-block; text-decoration: none; margin-right: 6px; }
+  #panel { position: absolute; left: 28px; top: 140px; width: 364px; padding-left: 14px; border-left: 4px solid var(--line); font-size: 16px; line-height: 25px; opacity: 0; }
+  #after { position: absolute; left: 28px; top: 150px; width: 364px; }
+  .row { height: 16px; border-radius: 8px; background: var(--plate); margin-bottom: 14px; }
+</style>
+<div id="box" class="card" data-poster="1.4">
+  <p id="lab" class="muted">생년월일</p><p id="val">1990년 5월 12일</p>
+  <p id="sw"><span id="chev">▸</span>생년월일을 왜 묻나요?</p>
+  <p id="panel">나이에 따라 받을 수 있는 지원이 달라서 확인해요. 이 신청에만 써요.</p>
+  <div id="after"><div class="row" style="width:300px"></div><div class="row"></div><div class="row" style="width:240px"></div></div>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { x: -170, y: -238, duration: 0.5, ease }, 0.1); tap(0.65);
+  tl.to("#chev", { rotation: 90, duration: 0.2 }, 0.75); tl.to("#after", { y: 66, duration: 0.3, ease }, 0.75); tl.to("#panel", { opacity: 1, duration: 0.25 }, 0.85);
+  tap(2.6);
+  tl.to("#panel", { opacity: 0, duration: 0.15 }, 2.7); tl.to("#after", { y: 0, duration: 0.3, ease }, 2.75); tl.to("#chev", { rotation: 0, duration: 0.2 }, 2.7);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.2);
+</script>

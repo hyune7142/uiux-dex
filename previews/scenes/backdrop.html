@@ -1,0 +1,30 @@
+<!-- 백드롭: '메모 삭제'를 누르면 창 뒤에 반투명 막이 깔려 나머지 화면을 덮고, 막을 누르면 창과 막이 함께 닫힌다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #page { left: 40px; top: 30px; width: 560px; height: 340px; }
+  .row { position: absolute; left: 28px; height: 16px; border-radius: 8px; background: var(--plate); }
+  #open { position: absolute; left: 28px; top: 250px; }
+  #bd { position: absolute; inset: 0; background: rgb(0 0 0 / 0.45); opacity: 0; }
+  #dlg { left: 170px; top: 130px; width: 300px; height: 116px; padding: 24px; opacity: 0; }
+  #dlg b { display: block; font-size: 21px; }
+  #dlg p { margin-top: 10px; font-size: 16px; }
+</style>
+<div id="page" class="card" data-poster="1.4">
+  <div class="row" style="top:32px;width:220px;height:24px;background:var(--line)"></div>
+  <div class="row" style="top:80px;width:480px"></div>
+  <div class="row" style="top:110px;width:440px"></div>
+  <div class="row" style="top:140px;width:460px"></div>
+  <div class="row" style="top:170px;width:300px"></div>
+  <span id="open" class="btn">메모 삭제</span>
+</div>
+<div id="bd"></div>
+<div id="dlg" class="card"><b>메모를 삭제할까요?</b><p class="muted">뒤를 덮은 막이 백드롭이에요.</p></div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { x: -290, y: -88, duration: 0.5, ease }, 0.1); tap(0.65);
+  tl.to("#bd", { opacity: 1, duration: 0.25 }, 0.75);
+  tl.fromTo("#dlg", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.25, ease }, 0.8);
+  tl.to("#cur", { x: -330, y: -330, duration: 0.6, ease }, 1.9); tap(2.6);
+  tl.to(["#dlg", "#bd"], { opacity: 0, duration: 0.2 }, 2.7);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.3);
+</script>

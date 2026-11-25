@@ -1,0 +1,27 @@
+<!-- 댓글: 아바타·작성자·시간·본문·답글/좋아요 동작이 있는 댓글 아래, '답글'을 누르면 들여쓴 자리에 새 답글이 붙는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 80px; top: 30px; width: 480px; height: 340px; overflow: hidden; }
+  .c { position: absolute; left: 24px; width: 432px; }
+  .av { position: absolute; left: 0; top: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+  .hd { position: absolute; left: 48px; top: 0; font-size: 15px; } .hd b { margin-right: 8px; }
+  .tx { position: absolute; left: 48px; top: 24px; width: 380px; font-size: 16px; line-height: 24px; }
+  .ac { position: absolute; left: 48px; font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+  .ac span { margin-right: 16px; }
+  .rep { left: 56px; width: 400px; padding-left: 14px; border-left: 2px solid var(--line); height: 80px; }
+  #new { opacity: 0; }
+  #like.on { color: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="2.4">
+  <div class="c" style="top:24px"><span class="av">도윤</span><p class="hd"><b>김도윤</b><span class="muted">2시간 전</span></p><p class="tx">버튼 문구를 '변경 사항 저장'으로 바꾸면 어떨까요?</p><p class="ac" style="top:78px"><span id="rb">답글</span><span id="like">좋아요 3</span></p></div>
+  <div class="c rep" style="top:132px"><span class="av">서연</span><p class="hd"><b>이서연</b><span class="muted">50분 전 · 수정됨</span></p><p class="tx" style="width:330px">좋아요. 설정 화면도 같이 바꿀게요.</p></div>
+  <div class="c rep" id="new" style="top:226px"><span class="av">나</span><p class="hd"><b>나</b><span class="muted">방금</span></p><p class="tx" style="width:330px">저도 찬성해요!</p></div>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
+  tl.to("#cur", { x: -138, y: -248, duration: 0.5, ease }, 0.1); tap(0.65); tl.set("#like", { className: "on", textContent: "좋아요 4" }, 0.75);
+  tl.to("#cur", { x: -188, y: -248, duration: 0.4, ease }, 1.0); tap(1.45);
+  tl.fromTo("#new", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease }, 1.6);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 2.8);
+  tl.to("#new", { opacity: 0, duration: 0.25 }, 3.5); tl.set("#like", { className: "", textContent: "좋아요 3" }, 3.6);
+</script>

@@ -1,0 +1,29 @@
+<!-- 동영상 재생기: 재생 버튼을 누르면 진행 막대가 차고, 아래에 자막이 바뀌며 나온다. 조작 막대에 재생·시간·자막(CC)·소리 단추. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 100px; top: 30px; width: 440px; height: 340px; overflow: hidden; }
+  #scr { position: absolute; left: 0; top: 0; width: 440px; height: 270px; background: var(--plate); border-radius: 18px 18px 0 0; }
+  #shape { position: absolute; left: 150px; top: 80px; width: 140px; height: 90px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+  #play { position: absolute; left: 190px; top: 105px; width: 60px; height: 60px; border-radius: 50%; background: var(--accent); }
+  #play::after { content: ""; position: absolute; left: 24px; top: 18px; border-left: 18px solid var(--accent-ink); border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  #cap { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 4px 12px; border-radius: 6px; background: rgb(0 0 0 / 0.72); color: #fff; font-size: 16px; white-space: nowrap; opacity: 0; }
+  #bar { position: absolute; left: 0; top: 270px; width: 440px; height: 70px; display: flex; align-items: center; gap: 14px; padding: 0 18px; font-size: 15px; }
+  #track { position: relative; flex: 1; height: 6px; border-radius: 3px; background: var(--plate); }
+  #fill { width: 0; height: 100%; border-radius: 3px; background: var(--accent); }
+  .cc { padding: 2px 6px; border: 2px solid var(--accent); border-radius: 5px; font-size: 13px; font-weight: 800; color: var(--accent); }
+</style>
+<div id="box" class="card" data-poster="1.6">
+  <div id="scr"><div id="shape"></div><div id="play"></div><p id="cap">손가락이 '저장' 버튼으로 가요.</p></div>
+  <div id="bar"><span id="ic">▶</span><div id="track"><div id="fill"></div></div><span id="time" class="muted">0:00</span><span class="cc">CC</span><span>🔈</span></div>
+</div>
+<div id="cur" class="cursor" style="left:420px;top:390px"></div>
+<script>
+  tl.to("#cur", { x: -100, y: -250, duration: 0.5, ease }, 0.1);
+  tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 0.65);
+  tl.to("#play", { opacity: 0, scale: 0.8, duration: 0.2 }, 0.75); tl.set("#ic", { textContent: "❚❚" }, 0.75);
+  tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 0.9);
+  tl.to("#fill", { width: "100%", duration: 3, ease: "none" }, 0.8);
+  tl.to("#cap", { opacity: 1, duration: 0.15 }, 0.85);
+  tl.set("#cap", { textContent: "'저장됐어요' 토스트가 아래에 떠요." }, 1.7); tl.set("#time", { textContent: "0:01" }, 1.6);
+  tl.to("#shape", { y: -10, duration: 0.3 }, 1.7);
+  tl.set("#cap", { textContent: "토스트가 저절로 사라져요." }, 2.9); tl.set("#time", { textContent: "0:02" }, 2.8);
+</script>

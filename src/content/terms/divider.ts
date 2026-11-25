@@ -18,6 +18,7 @@ const term: Term = {
   confusables: [
     { slug: "toolbar", diff: "툴바는 버튼을 한 줄에 묶은 막대다. 그 안에서 버튼 무리를 나누는 세로 선이 구분선(role=\"separator\")이다." },
     { slug: "list", diff: "목록은 줄들의 묶음 전체다. 구분선은 그 줄 사이에 긋는 얇은 선 하나일 뿐이다." },
+    { slug: "splitter", diff: "분할 조절 막대는 초점을 받는 separator로, 끌거나 화살표로 옮겨 두 칸 크기를 바꾼다(APG). 구분선은 움직이지 않는 선이다." },
   ],
   prompts: {
     ko: "설정 화면에서 '계정'·'알림'·'개인정보' 묶음 사이에만 구분선을 넣어 줘. 1px var(--line) 색, 위아래 16px 여백, 묶음 안 줄 사이에는 선 없이 여백만. 묶음 사이 선은 <hr>, 꾸밈 선은 CSS 테두리로.",

@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Accordion",
   category: "components",
   subcategory: "content",
-  aliases: ["아코디언 메뉴", "접었다 펴기", "펼침 목록", "FAQ 접기", "accordion", "collapsible", "expandable list", "details summary"],
+  aliases: ["아코디언 메뉴", "접었다 펴기", "펼침 목록", "FAQ 접기", "accordion", "expandable list"],
   tagline: "제목을 눌러 그 아래 내용을 펼치고 접는 목록",
   summary: "제목들이 세로로 쌓여 있고, 제목을 누르면 그 바로 아래에 내용이 펼쳐진다. 긴 내용을 접어 두고 필요한 부분만 열어 본다.",
   usage: [
@@ -17,6 +17,7 @@ const term: Term = {
   confusables: [
     { slug: "tabs", diff: "아코디언은 제목 바로 아래로 펼치고 여러 개를 함께 열 수 있다. 탭은 같은 자리에서 한 번에 하나만 보인다." },
     { slug: "tree-view", diff: "트리 뷰는 같은 모양 항목이 여러 층으로 접혀 있고, 트리 전체에 Tab 한 번 멈춘 뒤 화살표로 다닌다. 아코디언은 제목 버튼마다 Tab이 멈추고 아래 내용(글·폼)을 펼친다." },
+    { slug: "disclosure", diff: "디스클로저는 버튼 하나가 내용 하나를 펼치고 접는다. 아코디언은 그런 상호작용 제목 여러 개를 세로로 쌓은 묶음이다(APG). GOV.UK는 내용이 한 구역뿐이면 아코디언 대신 Details(디스클로저)를 쓰라고 한다." },
   ],
   prompts: {
     ko: "FAQ를 아코디언으로 만들어 줘. 질문을 누르면 그 아래에 답이 펼쳐지고 다시 누르면 접히게, 여러 개를 함께 열 수 있게. 각 질문은 제목 요소 안의 <button>으로 aria-expanded와 aria-controls를 달아 줘.",
