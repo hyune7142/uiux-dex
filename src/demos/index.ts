@@ -103,6 +103,7 @@ import { AestheticUsabilityEffect, PeakEndRule, VonRestorffEffect, ZeigarnikEffe
 import { AuthorityPrinciple, AvailabilityHeuristic, CommitmentConsistency, EndowmentEffect, HaloEffect, IkeaEffect, NegativityBias, OccamsRazor, ParetoPrinciple, ReciprocityPrinciple, Satisficing, TeslersLaw } from "./LawsBiases";
 import { BannerBlindness, ChangeBlindness, CognitiveLoad, InattentionalBlindness, MentalModel, PreattentiveAttributes, Priming, RecognitionOverRecall, SelectiveAttention, SerialPositionEffect, VisualHierarchy, WorkingMemory } from "./Attention";
 import { Affordance, ColorContrast, Discoverability, FocusVisible, Pour, Signifier, SlipsAndMistakes, TargetSize, UsabilityHeuristics, UseOfColor } from "./Interaction";
+import { Confirmshaming, DarkPattern, HardToCancel, HiddenCosts, HiddenSubscription, Nagging, Preselection, SneakIntoBasket, VisualInterference } from "./Deceptive";
 import { Closure, CommonFate, CommonRegion, Continuity, FigureGround, GestaltPrinciples, Pragnanz, Proximity, Similarity, Symmetry, UniformConnectedness } from "./Gestalt";
 
 // 항목 slug → 조작 UI. 새 항목은 여기에 한 줄 추가한다.
@@ -390,4 +391,13 @@ export const demos: Record<string, ComponentType> = {
   "color-contrast": ColorContrast,
   "use-of-color": UseOfColor,
   "focus-visible": FocusVisible,
+  "dark-pattern": DarkPattern,
+  "hard-to-cancel": HardToCancel,
+  "visual-interference": VisualInterference,
+  nagging: Nagging,
+  preselection: Preselection,
+  "hidden-costs": HiddenCosts,
+  "hidden-subscription": HiddenSubscription,
+  "sneak-into-basket": SneakIntoBasket,
+  confirmshaming: Confirmshaming,
 };

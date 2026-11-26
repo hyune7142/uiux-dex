@@ -1,0 +1,27 @@
+<!-- 다크 패턴(상위): 결제 화면 곳곳의 속임수에 이름표가 하나씩 붙는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 150px; top: 30px; width: 340px; height: 270px; padding: 18px; }
+  .t { font-size: 20px; font-weight: 800; }
+  .row { margin-top: 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .chk { width: 18px; height: 18px; border-radius: 4px; background: var(--accent); }
+  .tag { position: absolute; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: 14px; font-weight: 800; box-shadow: 0 0 0 1px var(--line); }
+  #g1 { left: 500px; top: 88px; } #g2 { left: 500px; top: 138px; } #g3 { left: 500px; top: 230px; } #g4 { left: 40px; top: 142px; }
+  .tiny { margin-top: 10px; font-size: 12px; }
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 20px; font-weight: 800; }
+</style>
+<div id="box" class="card" data-poster="3.2">
+  <div class="t">결제</div>
+  <div class="row"><span class="chk"></span>여행자 보험 +5,000원</div>
+  <div class="row muted">서비스 수수료 2,500원</div>
+  <div class="row muted">양말 세트 3,000원</div>
+  <div class="btn" style="margin-top:14px;width:100%">결제하기</div>
+  <div class="tiny muted">아니요, 저는 돈 아끼는 게 싫어요</div>
+</div>
+<div class="tag" id="g1">사전 선택</div><div class="tag" id="g2">숨은 비용</div><div class="tag" id="g3">거절 망신 주기</div><div class="tag" id="g4">몰래 담기</div>
+<div id="cap">회사에 이롭게, 사용자를 속이거나 몰아간다</div>
+<script>
+  tl.from("#g1", { opacity: 0, x: -10, duration: 0.3, ease }, 0.6);
+  tl.from("#g2", { opacity: 0, x: -10, duration: 0.3, ease }, 1.2);
+  tl.from("#g4", { opacity: 0, x: 10, duration: 0.3, ease }, 1.8);
+  tl.from("#g3", { opacity: 0, x: -10, duration: 0.3, ease }, 2.4);
+</script>

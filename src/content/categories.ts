@@ -66,6 +66,8 @@ export const categories: Category[] = [
       { slug: "interaction", nameKo: "상호작용 원리", nameEn: "Interaction principles" },
       // 누구나 지각·조작·이해할 수 있게 하는 원리(POUR·터치 영역·명도 대비·색에만 의존하지 않기·초점 표시)
       { slug: "accessibility", nameKo: "접근성 원리", nameEn: "Accessibility principles" },
+      // 사용자를 속이거나 몰아 회사에 이로운 선택을 하게 만드는 설계 — 피해야 할 것(해지 방해·사전 선택·숨은 비용·거절 망신 주기 등)
+      { slug: "deceptive-pattern", nameKo: "다크 패턴", nameEn: "Deceptive patterns" },
     ],
   },
 ];

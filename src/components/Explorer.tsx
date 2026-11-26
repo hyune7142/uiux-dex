@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useEffect, useRef, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { useDeferredValue, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import type { Category, Term } from "@/content/schema";
 import { browseHref, parseBrowse, type Browse } from "@/lib/browse";
 import { matches } from "@/lib/search";
@@ -62,6 +62,12 @@ export function Explorer({ terms, categories }: { terms: CardTerm[]; categories:
     .filter((cat) => cat.groups.length);
 
   const cat = tree.find((x) => x.slug === c);
+
+  // 넓은 화면 분류 나무: 큰 분류는 접어 두고, 고른 큰 분류는 펼친다(대장님: 길어서 찾기 어렵다).
+  // 사용자가 직접 열고 닫은 것만 기억하고, 나머지는 '고른 큰 분류인가'로 정한다.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const isOpenCat = (slug: string) => toggled[slug] ?? slug === c;
+  const toggle = (slug: string) => setToggled((t) => ({ ...t, [slug]: !isOpenCat(slug) }));
   const label = [cat?.nameKo, cat?.subs.find((x) => x.slug === s)?.nameKo].filter(Boolean).join(" › ");
 
   // 좁은 화면: 공유 주소로 들어와도 고른 칩이 가로 스크롤 밖에 숨지 않게
@@ -73,6 +79,8 @@ export function Explorer({ terms, categories }: { terms: CardTerm[]; categories:
   }, [c, s]);
 
   const pick = (to: Pick<Browse, "c" | "s">) => {
+    // 링크로 큰 분류를 고르면 예전에 접어 둔 기록을 지워 펼쳐 보인다
+    if (to.c) setToggled((t) => (to.c! in t ? Object.fromEntries(Object.entries(t).filter(([k]) => k !== to.c)) : t));
     go(browseHref({ ...to, q: query }));
     // 목록 시작을 지나 내려와 있었다면 바뀐 목록의 처음(검색 줄 바로 아래)으로 올린다
     const top = (results.current?.getBoundingClientRect().top ?? 0) - (bar.current?.offsetHeight ?? 0);
@@ -108,24 +116,52 @@ export function Explorer({ terms, categories }: { terms: CardTerm[]; categories:
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-24 sm:px-6 lg:grid lg:grid-cols-[208px_minmax(0,1fr)] lg:gap-10">
       {/* 넓은 화면: 왼쪽에 붙어 있는 분류 나무. 길면 그 안에서만 스크롤 */}
-      <nav aria-label="분류" className="sticky top-0 hidden max-h-dvh self-start overflow-y-auto py-3 lg:block">
-        <ul className="space-y-3 pb-6">
-          <li>{filterLink({ c: null, s: null }, !c, row(!c), <>전체 {num(found.length)}</>)}</li>
-          {tree.map((x) => (
-            <li key={x.slug}>
-              {filterLink({ c: x.slug, s: null }, c === x.slug && !s, row(c === x.slug && !s), <>{x.nameKo} {num(counts.get(x.slug) ?? 0)}</>)}
-              <ul className="mt-0.5 space-y-0.5">
-                {x.subs.map((sub) => {
-                  const on = c === x.slug && s === sub.slug;
-                  return (
-                    <li key={sub.slug}>
-                      {filterLink({ c: x.slug, s: sub.slug }, on, row(on, true), <>{sub.nameKo} {num(counts.get(`${x.slug}/${sub.slug}`) ?? 0)}</>)}
-                    </li>
-                  );
-                })}
-              </ul>
-            </li>
-          ))}
+      <nav aria-label="분류" className="scroll-slim sticky top-0 hidden max-h-dvh self-start overflow-y-auto py-3 pr-1 lg:block">
+        <ul className="space-y-1 pb-6">
+          <li>{filterLink({ c: null, s: null }, !c, row(!c), <span className="flex flex-1 justify-between gap-3 pl-6"><span>전체</span> {num(found.length)}</span>)}</li>
+          {/* 큰 분류 줄은 열고 닫는 단추 하나(누르면 토글), 그 분류 전체 보기는 펼친 목록의 첫 줄 */}
+          {tree.map((x) => {
+            const isOpen = isOpenCat(x.slug);
+            const n = counts.get(x.slug) ?? 0;
+            return (
+              <li key={x.slug}>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={`nav-${x.slug}`}
+                  onClick={() => toggle(x.slug)}
+                  className="flex min-h-9 w-full items-center gap-2 rounded-xl px-3 py-1.5 text-left text-sm font-semibold text-ink hover:bg-plate"
+                >
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 text-accent transition-transform motion-reduce:transition-none ${isOpen ? "rotate-90" : ""}`}>
+                    <path d="M6 3.5 10.5 8 6 12.5" />
+                  </svg>
+                  <span className="flex-1">{x.nameKo}</span>
+                  {num(n)}
+                </button>
+                <ul id={`nav-${x.slug}`} hidden={!isOpen} className="mt-0.5 mb-2 ml-3 space-y-0.5">
+                  <li>
+                    {filterLink(
+                      { c: x.slug, s: null },
+                      c === x.slug && !s,
+                      row(c === x.slug && !s, true),
+                      <>
+                        <span aria-hidden="true">전체</span>
+                        <span className="sr-only">{x.nameKo} 전체</span> {num(n)}
+                      </>,
+                    )}
+                  </li>
+                  {x.subs.map((sub) => {
+                    const on = c === x.slug && s === sub.slug;
+                    return (
+                      <li key={sub.slug}>
+                        {filterLink({ c: x.slug, s: sub.slug }, on, row(on, true), <>{sub.nameKo} {num(counts.get(`${x.slug}/${sub.slug}`) ?? 0)}</>)}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            );
+          })}
         </ul>
       </nav>
 

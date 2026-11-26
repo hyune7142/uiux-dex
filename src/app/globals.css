@@ -80,3 +80,28 @@ html {
   /* 상세 창이 스크롤을 막을 때 화면이 옆으로 밀리지 않게 */
   scrollbar-gutter: stable;
 }
+
+/* 슬림 스크롤바: 평소엔 거의 안 보이고, 영역에 마우스를 올리거나 스크롤할 때만 얇게 드러난다(분류 내비게이터) */
+.scroll-slim {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  transition: scrollbar-color 0.2s;
+}
+.scroll-slim:hover,
+.scroll-slim:focus-within {
+  scrollbar-color: color-mix(in srgb, var(--ink-muted) 45%, transparent) transparent;
+}
+.scroll-slim::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-slim::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-slim::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+.scroll-slim:hover::-webkit-scrollbar-thumb,
+.scroll-slim:focus-within::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink-muted) 45%, transparent);
+}

@@ -1,0 +1,15 @@
+<!-- 숨은 비용: 19,000원으로 부르고 결제 단계에서 24,500원 vs 처음부터 총액. data-poster = 정지 그림 시각(초) -->
+<style>
+  .c { top: 40px; width: 270px; height: 220px; padding: 18px; }
+  #a { left: 30px; } #b { left: 340px; }
+  .t { font-size: 15px; font-weight: 800; color: var(--ink-muted); }
+  .big { margin-top: 12px; font-size: 26px; font-weight: 800; }
+  .l { margin-top: 6px; font-size: 15px; }
+  #cap { position: absolute; left: 0; right: 0; top: 310px; text-align: center; font-size: 20px; font-weight: 800; }
+</style>
+<div id="a" class="card c" data-poster="3"><div class="t">⚠ 속이는 화면</div><div class="big">19,000원</div><div id="late"><div class="l muted">결제 단계: + 배송비 3,000원</div><div class="l muted">+ 서비스 수수료 2,500원</div><div class="big">= 24,500원</div></div></div>
+<div id="b" class="card c"><div class="t">✓ 정직한 화면</div><div class="big">총 24,500원</div><div class="l muted">상품 19,000 + 배송 3,000 + 수수료 2,500</div></div>
+<div id="cap">싼 값으로 부르고 결제 직전에 붙인다</div>
+<script>
+  tl.from("#late", { opacity: 0, y: 10, duration: 0.4, ease }, 1.6);
+</script>

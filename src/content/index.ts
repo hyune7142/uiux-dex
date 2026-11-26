@@ -284,6 +284,15 @@ import targetSize from "./terms/target-size";
 import colorContrast from "./terms/color-contrast";
 import useOfColor from "./terms/use-of-color";
 import focusVisible from "./terms/focus-visible";
+import darkPattern from "./terms/dark-pattern";
+import hardToCancel from "./terms/hard-to-cancel";
+import visualInterference from "./terms/visual-interference";
+import nagging from "./terms/nagging";
+import preselection from "./terms/preselection";
+import hiddenCosts from "./terms/hidden-costs";
+import hiddenSubscription from "./terms/hidden-subscription";
+import sneakIntoBasket from "./terms/sneak-into-basket";
+import confirmshaming from "./terms/confirmshaming";
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
   toggle,
@@ -569,6 +578,15 @@ const raw: Term[] = [
   colorContrast,
   useOfColor,
   focusVisible,
+  darkPattern,
+  hardToCancel,
+  visualInterference,
+  nagging,
+  preselection,
+  hiddenCosts,
+  hiddenSubscription,
+  sneakIntoBasket,
+  confirmshaming,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

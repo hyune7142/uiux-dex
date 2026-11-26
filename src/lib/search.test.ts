@@ -34,7 +34,7 @@ describe("검색", () => {
   it("다른 항목과 겹치는 말은 둘 다 찾는다", () => {
     expect(find("dialog")).toContain("modal");
     expect(find("alertdialog").sort()).toEqual(["alert", "confirm"]); // 위험한 컨펌도 알럿 대화 상자로 만든다
-    expect(find("알림").sort()).toEqual(["added-to-cart", "alert", "badge", "banner", "callout", "cookie-banner", "notification-center", "permission-priming", "productive-expressive-motion", "snackbar", "toast"]); // 콜아웃의 "알림 상자", 알림 센터, 쿠키 동의 배너의 별칭 "쿠키 알림", 담기 확인의 "장바구니 담김 알림", 권한 사전 안내의 "알림 허용 안내", 생산적·표현적 모션 요약의 "시스템 알림"(카본: 표현적 모션을 쓰는 곳)
+    expect(find("알림").sort()).toEqual(["added-to-cart", "alert", "badge", "banner", "callout", "cookie-banner", "hidden-subscription", "notification-center", "permission-priming", "productive-expressive-motion", "snackbar", "toast"]); // 숨은 구독 요약의 "메일·알림도 보내지 않아", 콜아웃의 "알림 상자", 알림 센터, 쿠키 동의 배너의 별칭 "쿠키 알림", 담기 확인의 "장바구니 담김 알림", 권한 사전 안내의 "알림 허용 안내", 생산적·표현적 모션 요약의 "시스템 알림"(카본: 표현적 모션을 쓰는 곳)
   });
 
   it("옮긴 별칭은 새 항목에서 찾는다 (T-07)", () => {
@@ -120,6 +120,20 @@ describe("검색", () => {
     expect(find("contrast ratio")).toEqual(["color-contrast"]);
     expect(find("use of color")).toEqual(["use-of-color"]);
     expect(find("focus ring")).toEqual(["focus-visible"]);
+  });
+
+  it("다크 패턴 항목을 출처의 이름으로 찾는다 (T-10 묶음 5)", () => {
+    expect(find("deceptive pattern")).toEqual(["dark-pattern"]);
+    expect(find("roach motel")).toEqual(["hard-to-cancel"]);
+    expect(find("roadblocks to cancellation")).toEqual(["hard-to-cancel"]);
+    expect(find("false hierarchy")).toEqual(["visual-interference"]);
+    expect(find("continuous prompting")).toEqual(["nagging"]);
+    expect(find("deceptive snugness")).toEqual(["preselection"]);
+    expect(find("drip pricing")).toEqual(["hidden-costs"]);
+    expect(find("forced continuity")).toEqual(["hidden-subscription"]);
+    expect(find("sneak-into-basket")).toEqual(["sneak-into-basket"]);
+    expect(find("confirmshaming")).toEqual(["confirmshaming"]);
+    expect(find("컨펌셰이밍")).toEqual(["confirmshaming"]);
   });
 
   it("없는 말은 결과가 없다", () => {
