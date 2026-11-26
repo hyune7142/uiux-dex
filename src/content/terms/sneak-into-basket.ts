@@ -37,6 +37,7 @@ const term: Term = {
   },
   sources: [
     { title: "FTC Staff Report (2022) — Bringing Dark Patterns to Light (Sneak-into-Basket, Appendix A)", url: "https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf" },
+    { title: "FTC — Bringing Dark Patterns to Light (보고서 쪽, 2022년 9월)", url: "https://www.ftc.gov/reports/bringing-dark-patterns-light" },
     { title: "Interaction Design Foundation — Sneaking Into Basket", url: "https://ixdf.org/literature/topics/sneaking-into-basket" },
     { title: "Deceptive Patterns (deceptive.design) — Sneaking", url: "https://www.deceptive.design/types/sneaking" },
     { title: "Nielsen Norman Group — Deceptive Patterns in UX (Sneaking or preselection)", url: "https://www.nngroup.com/articles/deceptive-patterns/" },

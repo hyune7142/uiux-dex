@@ -22,6 +22,7 @@ const term: Term = {
     { slug: "checkout-flow", diff: "체크아웃 흐름은 배송·결제·검토 단계 전체이고, 숨은 비용은 그 마지막 단계에서야 필수 수수료를 붙이는 것이다(FTC 예: 체크아웃 화면에서야 나타나는 '편의 수수료')." },
     { slug: "pricing-table", diff: "가격표는 요금제를 값 중심으로 비교하게 하는 구역이다. 거기에 필수 비용을 뺀 일부 금액만 적고 나중에 붙이면 숨은 비용이 된다 — FTC는 순차 공개 가격이 가격 비교를 방해한다고 쓴다." },
     { slug: "sneak-into-basket", diff: "몰래 장바구니 담기는 고르지 않은 '상품'을 넣는 것이고, 숨은 비용은 피할 수 없는 '수수료·요금'을 늦게 보여 주는 것이다. deceptive.design은 둘 다 'Sneaking'의 참고 이름으로 든다." },
+    { slug: "comparison-prevention", diff: "비교 방해는 단위·묶음을 섞어 처음부터 견주기 어렵게 하는 다크 패턴이고, 숨은 비용은 필수 수수료를 늦게 보여 주는 것이다. FTC 본문은 drip pricing(순차 공개 가격)도 가격 비교를 방해한다고 쓴다." },
   ],
   prompts: {
     ko: "상품 목록과 상세 화면의 가격을 총액으로 바꿔 줘. 꼭 내야 하는 배송비·서비스 수수료를 포함한 금액을 크게 보여 주고, 그 아래에 '상품가 + 배송비 + 수수료' 내역을 적어 줘. 결제 단계에서 새로 나타나는 필수 금액이 없게 해.",
@@ -39,6 +40,7 @@ const term: Term = {
   sources: [
     { title: "Deceptive Patterns (deceptive.design) — Hidden costs", url: "https://www.deceptive.design/types/hidden-costs" },
     { title: "FTC Staff Report (2022) — Bringing Dark Patterns to Light (Hidden Costs, Drip Pricing)", url: "https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf" },
+    { title: "FTC — Bringing Dark Patterns to Light (보고서 쪽, 2022년 9월)", url: "https://www.ftc.gov/reports/bringing-dark-patterns-light" },
     { title: "국가법령정보센터 — 전자상거래법 제21조의2 제1항 제1호", url: "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%A0%84%EC%9E%90%EC%83%81%EA%B1%B0%EB%9E%98%EB%93%B1%EC%97%90%EC%84%9C%EC%9D%98%EC%86%8C%EB%B9%84%EC%9E%90%EB%B3%B4%ED%98%B8%EC%97%90%EA%B4%80%ED%95%9C%EB%B2%95%EB%A5%A0/%EC%A0%9C21%EC%A1%B0%EC%9D%982" },
   ],
 };

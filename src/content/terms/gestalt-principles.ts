@@ -27,7 +27,7 @@ const term: Term = {
   },
   usage: [
     "원리끼리 겨루기도 한다. 근접성은 색·모양의 유사성을 이길 수 있고, 테두리(공통 영역)는 근접성·유사성을 이길 수 있다(NN/g). 여러 원리가 함께 작용할 때 무엇이 이기는지는 아직 연구할 여지가 많다(The Decision Lab).",
-    "흔한 오해 바로잡기: 게슈탈트를 아리스토텔레스의 '전체는 부분의 합보다 크다'와 같은 말로 여기기 쉽지만, IxDF는 게슈탈트에서 전체는 부분과 '다르며' 부분과 전혀 관련 없을 수도 있다고 구분한다.",
+    "전체와 부분: 코프카(Kurt Koffka)의 말은 '전체는 부분의 합과 다르다(The whole is other than the sum of the parts)'다(IxDF·The Decision Lab). IxDF는 이를 아리스토텔레스의 '전체는 부분의 합보다 크다'와 같은 말이 아니라고 구분한다 — 게슈탈트에서 전체는 부분과 다르며 부분과 전혀 관련 없을 수도 있다.",
     "한계도 함께 안다: 원리는 '왜' 묶는지가 아니라 '묶는다'는 사실을 묘사할 뿐이라는 비판, 지나치게 대칭인 화면처럼 원리를 과하게 쓰면 오히려 경험을 해친다는 지적이 있다(The Decision Lab).",
     "묶음은 눈으로 보는 것이라 화면 낭독기에는 전해지지 않는다. 보이는 묶음과 관계는 목록·fieldset·제목 같은 구조로도 똑같이 만든다(WCAG 1.3.1).",
   ],
@@ -67,6 +67,8 @@ const term: Term = {
     { title: "Nielsen Norman Group — The Gestalt Principles for User Interface Design (Video)", url: "https://www.nngroup.com/videos/the-gestalt-principles-intro/" },
     { title: "The Decision Lab — Gestalt Principles", url: "https://thedecisionlab.com/reference-guide/psychology/gestalt-principles" },
     { title: "Laws of UX — Law of Proximity (Origins: principles of grouping)", url: "https://lawsofux.com/law-of-proximity/" },
+    { title: "Nielsen Norman Group — Proximity Principle in Visual Design", url: "https://www.nngroup.com/articles/gestalt-proximity/" },
+    { title: "Nielsen Norman Group — Similarity Principle in Visual Design", url: "https://www.nngroup.com/articles/gestalt-similarity/" },
     { title: "Nielsen Norman Group — The Principle of Common Region: Containers Create Groupings", url: "https://www.nngroup.com/articles/common-region/" },
     { title: "W3C — Understanding SC 1.3.1: Info and Relationships", url: "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html" },
   ],

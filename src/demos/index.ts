@@ -104,6 +104,7 @@ import { AuthorityPrinciple, AvailabilityHeuristic, CommitmentConsistency, Endow
 import { BannerBlindness, ChangeBlindness, CognitiveLoad, InattentionalBlindness, MentalModel, PreattentiveAttributes, Priming, RecognitionOverRecall, SelectiveAttention, SerialPositionEffect, VisualHierarchy, WorkingMemory } from "./Attention";
 import { Affordance, ColorContrast, Discoverability, FocusVisible, Pour, Signifier, SlipsAndMistakes, TargetSize, UsabilityHeuristics, UseOfColor } from "./Interaction";
 import { Confirmshaming, DarkPattern, HardToCancel, HiddenCosts, HiddenSubscription, Nagging, Preselection, SneakIntoBasket, VisualInterference } from "./Deceptive";
+import { ComparisonPrevention, DisguisedAds, FakeScarcity, FakeSocialProof, FakeUrgency, ForcedAction, Sludge, TrickWording } from "./Deceptive2";
 import { Closure, CommonFate, CommonRegion, Continuity, FigureGround, GestaltPrinciples, Pragnanz, Proximity, Similarity, Symmetry, UniformConnectedness } from "./Gestalt";
 
 // 항목 slug → 조작 UI. 새 항목은 여기에 한 줄 추가한다.
@@ -400,4 +401,12 @@ export const demos: Record<string, ComponentType> = {
   "hidden-subscription": HiddenSubscription,
   "sneak-into-basket": SneakIntoBasket,
   confirmshaming: Confirmshaming,
+  "trick-wording": TrickWording,
+  "forced-action": ForcedAction,
+  "fake-urgency": FakeUrgency,
+  "fake-scarcity": FakeScarcity,
+  "fake-social-proof": FakeSocialProof,
+  "disguised-ads": DisguisedAds,
+  "comparison-prevention": ComparisonPrevention,
+  sludge: Sludge,
 };

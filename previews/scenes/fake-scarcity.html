@@ -1,0 +1,16 @@
+<!-- 가짜 희소성: 며칠이 지나도 '2개 남음' vs 실제 재고 수. data-poster = 정지 그림 시각(초) -->
+<style>
+  .c { top: 40px; width: 270px; height: 230px; padding: 18px; }
+  #a { left: 30px; } #b { left: 340px; }
+  .t { font-size: 15px; font-weight: 800; color: var(--ink-muted); }
+  #cap { position: absolute; left: 0; right: 0; top: 310px; text-align: center; font-size: 20px; font-weight: 800; }
+  .d { margin-top: 10px; font-size: 15px; opacity: 0.25; }
+  .d b { font-weight: 800; }
+</style>
+<div id="a" class="card c" data-poster="2.6"><div class="t">⚠ 속이는 화면</div><div class="d a1">1일째 · <b>2개 남음!</b></div><div class="d a1">2일째 · <b>2개 남음!</b></div><div class="d a1">3일째 · <b>2개 남음!</b></div><div class="d a1 muted">실제 재고 114개</div></div>
+<div id="b" class="card c"><div class="t">✓ 정직한 화면</div><div class="d b1">1일째 · 재고 있음 (120개)</div><div class="d b1">2일째 · 재고 있음 (117개)</div><div class="d b1">3일째 · 재고 있음 (114개)</div></div>
+<div id="cap">넉넉한데 '얼마 안 남았다'고 말한다</div>
+<script>
+  tl.to(".a1", { opacity: 1, duration: 0.2, stagger: 0.5 }, 0.4);
+  tl.to(".b1", { opacity: 1, duration: 0.2, stagger: 0.5 }, 0.4);
+</script>

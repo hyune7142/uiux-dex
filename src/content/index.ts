@@ -293,6 +293,14 @@ import hiddenCosts from "./terms/hidden-costs";
 import hiddenSubscription from "./terms/hidden-subscription";
 import sneakIntoBasket from "./terms/sneak-into-basket";
 import confirmshaming from "./terms/confirmshaming";
+import trickWording from "./terms/trick-wording";
+import forcedAction from "./terms/forced-action";
+import fakeUrgency from "./terms/fake-urgency";
+import fakeScarcity from "./terms/fake-scarcity";
+import fakeSocialProof from "./terms/fake-social-proof";
+import disguisedAds from "./terms/disguised-ads";
+import comparisonPrevention from "./terms/comparison-prevention";
+import sludge from "./terms/sludge";
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
   toggle,
@@ -587,6 +595,14 @@ const raw: Term[] = [
   hiddenSubscription,
   sneakIntoBasket,
   confirmshaming,
+  trickWording,
+  forcedAction,
+  fakeUrgency,
+  fakeScarcity,
+  fakeSocialProof,
+  disguisedAds,
+  comparisonPrevention,
+  sludge,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

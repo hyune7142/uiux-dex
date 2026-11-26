@@ -22,7 +22,7 @@ const term: Term = {
   usage: [
     "수치는 출처마다 다르다(위 표). 이 사전은 어느 하나로 단정하지 않는다 — 공통점은 '몇 개 안 된다'는 것이다. NN/g는 밀러의 7을 작업 기억이 아니라 단기 기억의 대략적 용량으로 구분하고, 작업 기억은 지각·주의·기억을 한 과제 아래 잇는 과제 중심 개념이라고 설명한다. 반면 Laws of UX는 오늘날 대부분의 이론가가 작업 기억으로 단기 기억을 대신하거나 포함한다고 쓴다.",
     "사용자가 중간에 앞 단계 정보를 잊는 것은 덜렁대서가 아니라 화면이 머리에 담을 수 있는 것보다 많이 담게 해서다(NN/g). 기억의 짐은 사용자가 아니라 시스템이 진다: 필요한 정보는 화면에서 화면으로 넘겨 보여 주고, 이미 본 것은 방문한 링크 색·브레드크럼으로 알아보게 한다(Laws of UX).",
-    "외부 기억(external memory)을 준다 — 과제 중 필요한 정보를 사용자가 직접 저장하고 꺼내 보는 도구나 UI 기능(NN/g). 비교표, 장바구니에 후보 담아 두기, 찜·목록이 그렇다. 작은 화면은 '종이'가 작아 앞 문단이 안 보이니 같은 이해에 더 오래 걸린다(NN/g).",
+    "외부 기억(external memory)을 준다 — 과제 중 필요한 정보를 사용자가 직접 저장하고 꺼내 보는 도구나 UI 기능(NN/g). 비교표, 장바구니에 후보 담아 두기가 그렇다. 즐겨찾기·위시리스트(찜)처럼 정보를 저장해 두는 도구도 떠올리지 않고 알아보게(재인) 돕는다(NN/g, 재인과 회상 글). 작은 화면은 '종이'가 작아 앞 문단이 안 보이니 같은 이해에 더 오래 걸린다(NN/g).",
     "만드는 사람의 작업 기억은 사용자보다 클 수 있다 — 팀이 쉽다고 느끼는 흐름도 실제 사용자에게는 버거울 수 있다(NN/g).",
   ],
   confusables: [
@@ -51,7 +51,9 @@ const term: Term = {
     { title: "Laws of UX — Working Memory", url: "https://lawsofux.com/working-memory/" },
     { title: "Nielsen Norman Group — Working Memory and External Memory", url: "https://www.nngroup.com/articles/working-memory-external-memory/" },
     { title: "The Decision Lab — Working Memory", url: "https://thedecisionlab.com/reference-guide/psychology/working-memory" },
+    { title: "Nielsen Norman Group — Memory Recognition and Recall in User Interfaces", url: "https://www.nngroup.com/articles/recognition-and-recall/" },
     { title: "W3C — Understanding SC 3.3.7: Redundant Entry", url: "https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html" },
+    { title: "W3C — Understanding SC 2.2.1: Timing Adjustable", url: "https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html" },
   ],
 };
 

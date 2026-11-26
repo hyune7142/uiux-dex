@@ -61,6 +61,7 @@ export function TwoRounds({
               ))}
             </dl>
             <div className="mt-3 text-sm">{summary}</div>
+            <p className="mt-2 text-xs text-ink-muted">이 사전의 체험은 두 화면을 늘 같은 차례(1 → 2)로 보여 줘서, 보는 차례도 점수에 섞여요.</p>
             <button
               type="button"
               className={`${secondaryBtn} mt-2`}

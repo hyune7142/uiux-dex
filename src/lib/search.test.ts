@@ -90,10 +90,31 @@ describe("검색", () => {
   it("주의·인지와 기억 항목을 별칭으로 찾고, 겹치는 이름은 둘 다 찾는다 (T-10 묶음 2)", () => {
     expect(find("초두 효과")).toEqual(["serial-position-effect"]);
     expect(find("recency effect")).toEqual(["serial-position-effect"]);
-    expect(find("프라이밍").sort()).toEqual(["permission-priming", "priming"]); // 권한 사전 안내(퍼미션 프라이밍)와 이름만 겹친다 — 서로 연결
+    expect(find("프라이밍").sort()).toEqual(["permission-priming", "priming"]); // 권한 사전 안내(퍼미션 프라이밍)와 같은 낱말을 쓴다 — 서로 연결
     expect(find("배너 맹시")).toEqual(["banner-blindness"]);
     expect(find("recognition rather than recall")).toEqual(["recognition-over-recall"]);
     expect(find("작업 기억")).toContain("working-memory");
+  });
+
+  it("T-10 새 항목의 이름·별칭은 다른 항목의 이름·별칭과 겹치지 않는다 (검증 반영)", () => {
+    const t10 = ["closure", "common-fate", "common-region", "continuity", "figure-ground", "gestalt-principles", "pragnanz", "proximity", "similarity", "symmetry", "uniform-connectedness", "banner-blindness", "change-blindness", "cognitive-load", "inattentional-blindness", "mental-model", "preattentive-attributes", "priming", "recognition-over-recall", "selective-attention", "serial-position-effect", "visual-hierarchy", "working-memory", "authority-principle", "availability-heuristic", "commitment-consistency", "endowment-effect", "halo-effect", "ikea-effect", "negativity-bias", "occams-razor", "pareto-principle", "reciprocity-principle", "satisficing", "teslers-law", "affordance", "color-contrast", "discoverability", "focus-visible", "pour", "signifier", "slips-and-mistakes", "target-size", "usability-heuristics", "use-of-color", "confirmshaming", "dark-pattern", "hard-to-cancel", "hidden-costs", "hidden-subscription", "nagging", "preselection", "sneak-into-basket", "visual-interference", "comparison-prevention", "disguised-ads", "fake-scarcity", "fake-social-proof", "fake-urgency", "forced-action", "sludge", "trick-wording"];
+    const names = (slug: string) => new Set([getTerm(slug)!.nameKo, getTerm(slug)!.nameEn, ...getTerm(slug)!.aliases].map(normalize));
+    for (const slug of t10) {
+      const mine = names(slug);
+      const clash = terms.filter((o) => o.slug !== slug && [...names(o.slug)].some((n) => mine.has(n))).map((o) => o.slug);
+      expect(clash, slug).toEqual([]);
+    }
+    // 출처에 없는 영문 별칭·다른 개념 별칭은 뺐다
+    expect(getTerm("teslers-law")!.aliases).not.toContain("waterbed theory");
+    expect(getTerm("commitment-consistency")!.aliases).not.toContain("commitment bias");
+    expect(getTerm("commitment-consistency")!.aliases).not.toContain("약속 편향");
+    expect(getTerm("visual-interference")!.aliases).not.toContain("hidden in plain sight");
+    expect(getTerm("confirmshaming")!.aliases).not.toContain("emotional steering");
+    expect(getTerm("social-proof")!.aliases).not.toContain("별점"); // 별점(star-rating)과 겹쳤고, 사회적 증거의 출처(NN/g)에는 star·rating이 없다
+    // 한글 검색용 별칭은 그 항목을 찾는다
+    for (const [q, slug] of [["슬립", "slips-and-mistakes"], ["미스테이크", "slips-and-mistakes"], ["색 대비", "color-contrast"], ["대비 비율", "color-contrast"], ["순차 공개 가격", "hidden-costs"], ["거절 망신 주기", "confirmshaming"], ["잘못된 위계", "visual-interference"]]) {
+      expect(find(q), q).toContain(slug);
+    }
   });
 
   it("UX 법칙과 편향·설득 항목을 별칭으로 찾는다 (T-10 묶음 3)", () => {
@@ -134,6 +155,17 @@ describe("검색", () => {
     expect(find("sneak-into-basket")).toEqual(["sneak-into-basket"]);
     expect(find("confirmshaming")).toEqual(["confirmshaming"]);
     expect(find("컨펌셰이밍")).toEqual(["confirmshaming"]);
+  });
+
+  it("다크 패턴 항목을 출처의 이름으로 찾는다 (T-10 묶음 6)", () => {
+    expect(find("trick questions")).toEqual(["trick-wording"]);
+    expect(find("forced registration")).toEqual(["forced-action"]);
+    expect(find("baseless countdown timer")).toEqual(["fake-urgency"]);
+    expect(find("false low stock message")).toEqual(["fake-scarcity"]);
+    expect(find("false activity messages")).toEqual(["fake-social-proof"]);
+    expect(find("disguised ads")).toEqual(["disguised-ads"]);
+    expect(find("price comparison prevention")).toEqual(["comparison-prevention"]);
+    expect(find("슬러지")).toEqual(["sludge"]);
   });
 
   it("없는 말은 결과가 없다", () => {

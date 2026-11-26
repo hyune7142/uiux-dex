@@ -89,7 +89,7 @@ export function TermDetail({
       )}
 
       {t.table && (
-        <div className="mt-5 overflow-x-auto rounded-xl border border-line">
+        <div tabIndex={0} role="region" aria-label={`${t.nameKo} 표`} className="mt-5 overflow-x-auto rounded-xl border border-line">
           <table className="w-full min-w-[480px] text-left text-sm">
             <thead className="bg-plate">
               <tr>

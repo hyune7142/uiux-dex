@@ -39,13 +39,15 @@ const term: Term = {
       "아이콘만 있는 버튼에는 이름(aria-label)을 준다.",
       "이 사전의 설명: 걸쳐 보이는 다음 항목은 눈에만 주는 신호다 — 몇 개가 더 있는지는 글자로도(예: '5개 중 1번째') 알린다.",
     ],
-    keyboard: ["밀기 동작만으로 넘기게 하지 말고 이전·다음 버튼을 둔다(WCAG 2.5.1 포인터 제스처 — 경로 기반 제스처의 단일 포인터 대안)."],
+    keyboard: ["밀기 동작만으로 넘기게 하지 말고 이전·다음 버튼을 둔다. 끌어서 넘기는 방식이면 단일 포인터 대안이 필요하고(WCAG 2.5.7 끌기 동작), 밀기가 경로 기반 제스처면 2.5.1 포인터 제스처도 해당한다. 키보드로 넘길 수 있어야 하는 것은 2.1.1(키보드)이다."],
   },
   sources: [
     { title: "Nielsen Norman Group — Principle of Closure in Visual Design", url: "https://www.nngroup.com/articles/principle-closure/" },
     { title: "Interaction Design Foundation — What is the Law of Closure?", url: "https://ixdf.org/literature/topics/law-of-closure" },
     { title: "The Decision Lab — Gestalt Principles", url: "https://thedecisionlab.com/reference-guide/psychology/gestalt-principles" },
     { title: "W3C — Understanding SC 2.5.1: Pointer Gestures", url: "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html" },
+    { title: "W3C — Understanding SC 2.5.7: Dragging Movements", url: "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html" },
+    { title: "W3C — Understanding SC 2.1.1: Keyboard", url: "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html" },
   ],
 };
 

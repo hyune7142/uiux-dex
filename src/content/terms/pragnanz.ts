@@ -42,6 +42,7 @@ const term: Term = {
     keyboard: ["키 조작은 없다."],
   },
   sources: [
+    { title: "Nielsen Norman Group — Principle of Closure in Visual Design", url: "https://www.nngroup.com/articles/principle-closure/" },
     { title: "Laws of UX — Law of Prägnanz", url: "https://lawsofux.com/law-of-pr%C3%A4gnanz/" },
     { title: "Interaction Design Foundation — What is the Law of Prägnanz?", url: "https://ixdf.org/literature/topics/law-of-praegnanz" },
     { title: "Interaction Design Foundation — What are the Gestalt Principles?", url: "https://ixdf.org/literature/topics/gestalt-principles" },

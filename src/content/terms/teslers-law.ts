@@ -6,14 +6,14 @@ const term: Term = {
   nameEn: "Tesler's law",
   category: "ux-principles",
   subcategory: "ux-law",
-  aliases: ["테슬러의 법칙", "테슬러 법칙", "Tesler's law", "복잡성 보존의 법칙", "law of conservation of complexity", "waterbed theory"],
+  aliases: ["테슬러의 법칙", "테슬러 법칙", "Tesler's law", "복잡성 보존의 법칙", "law of conservation of complexity"],
   tagline: "줄일 수 없는 복잡성은 시스템이나 사용자가 떠안는다",
   summary:
-    "어떤 시스템에든 더 줄일 수 없는 복잡성이 있다는 법칙. '복잡성 보존의 법칙'이라고도 한다(Laws of UX). 1980년대 중반 제록스 PARC에서 일한 래리 테슬러(Larry Tesler)가 정리했고, 댄 사퍼(Dan Saffer)의 책 『Designing for Interaction』에 실린 테슬러 인터뷰로 알려졌다. 그 복잡성은 없어지지 않으니 제품 개발과 사용자 조작 중 어디서 다룰지 — 누가 떠안을지 — 의 문제가 된다(Laws of UX·위키백과).",
+    "어떤 시스템에든 더 줄일 수 없는 복잡성이 있다는 법칙. '복잡성 보존의 법칙'이라고도 한다(Laws of UX). 1980년대 중반 제록스 PARC에서 일한 래리 테슬러(Larry Tesler)가 정리했고, 댄 사퍼(Dan Saffer)의 책 『Designing for Interaction』에 실린 테슬러 인터뷰로 알려졌다. 테슬러 본인 사이트가 옮긴 원 정의(1984년경)는 '모든 애플리케이션에는 고유한, 더 줄일 수 없는 복잡성이 있다. 남은 질문은 누가 그것을 다루느냐 — 사용자인가, 애플리케이션 개발자인가, 플랫폼 개발자인가 — 다'(Larry Tesler). 그 복잡성은 없어지지 않으니 누가 떠안을지의 문제가 된다.",
   usage: [
-    "테슬러의 주장: 엔지니어가 일주일 더 들여 복잡성을 줄이는 편이 수백만 사용자가 1분씩 더 쓰게 하는 것보다 낫다(Laws of UX). 위키백과가 옮긴 그의 말 — '엔지니어가 일주일이면 없앨 수 있었던 복잡성 때문에 백만 명이 하루 1분씩 허비한다면, 엔지니어 일을 쉽게 하려고 사용자를 벌주는 것이다.'",
+    "테슬러의 주장: 대개는 엔지니어가 일주일 더 들여 애플리케이션의 복잡성을 줄이는 편이, 그 복잡성 때문에 수백만 사용자가 1분씩 더 쓰게 하는 것보다 낫다(Laws of UX).",
     "설계에서는(Laws of UX): 피할 수 없는 복잡성은 설계·개발 단계에서 최대한 시스템이 처리해 사용자의 짐을 덜고, 사람이 늘 합리적으로 움직인다고 가정하지 않으며, 도움말(예: 툴팁)을 쓰는 자리에서 바로 볼 수 있게 둔다. NN/g 영상의 제목도 '복잡성을 옮겨 UX를 단순하게(Shift Complexity to Simplify UX)'다.",
-    "반론: 브루스 토그나치니(Bruce Tognazzini)는 사람들이 삶의 복잡성이 줄어드는 것에 저항해, 앱이 단순해지면 더 복잡한 일을 하기 시작한다고 본다(Laws of UX·위키백과).",
+    "반론: 브루스 토그나치니(Bruce Tognazzini)는 사람들이 삶의 복잡성이 줄어드는 것에 저항해, 앱이 단순해지면 더 복잡한 일을 하기 시작한다고 본다(Laws of UX).",
     "예(이 사전의 설명): 우편번호 찾기로 주소를 채우거나 전화번호의 하이픈을 알아서 넣는 것은, 사라지지 않는 복잡성(정확한 주소·형식)을 사용자 대신 시스템이 떠안는 방법이다.",
   ],
   confusables: [
@@ -42,9 +42,10 @@ const term: Term = {
   },
   sources: [
     { title: "Laws of UX — Tesler's Law", url: "https://lawsofux.com/teslers-law/" },
+    { title: "Larry Tesler — The Law of Conservation of Complexity (Original Formulation, ca. 1984)", url: "https://www.nomodes.com/larry-tesler-consulting/complexity-law" },
     { title: "Nielsen Norman Group — Tesler's Law: Shift Complexity to Simplify UX (영상)", url: "https://www.nngroup.com/videos/teslers-law/" },
-    { title: "Wikipedia — Law of conservation of complexity", url: "https://en.wikipedia.org/wiki/Law_of_conservation_of_complexity" },
     { title: "W3C — Understanding SC 1.3.5: Identify Input Purpose", url: "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html" },
+    { title: "Wikipedia — Law of conservation of complexity (보조 읽을거리)", url: "https://en.wikipedia.org/wiki/Law_of_conservation_of_complexity" },
   ],
 };
 

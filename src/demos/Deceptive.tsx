@@ -4,15 +4,15 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Live, Pick, Pills, useFocusOnChange, won } from "./ux";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
-// T-10 묶음 5: 다크 패턴 체험. 같은 과업을 '속이는 화면 vs 정직한 화면'으로 나란히 해 본다.
+// T-10 묶음 5: 다크 패턴 체험(Compare·Side는 묶음 6의 Deceptive2.tsx도 함께 쓴다). 같은 과업을 '속이는 화면 vs 정직한 화면'으로 나란히 해 본다.
 // 체험용 모형이라 결제·전송·저장은 없고, 속이는 쪽도 키보드·화면 낭독기로 끝까지 조작할 수 있게 만든다.
 
 const note = "mt-2 text-xs text-ink-muted";
 const box = "rounded-xl border border-line bg-surface p-3";
 // 속이는 화면의 '작게 낮춘' 선택: 글자는 작고 흐리지만 대비 4.5:1(ink-muted)과 높이 24px은 지킨다
-const tinyBtn = "mt-2 min-h-6 rounded text-xs text-ink-muted";
+export const tinyBtn = "mt-2 min-h-6 rounded text-xs text-ink-muted";
 
-function Compare({ task, children, foot }: { task: string; children: ReactNode; foot?: string }) {
+export function Compare({ task, children, foot }: { task: string; children: ReactNode; foot?: string }) {
   const [round, setRound] = useState(0);
   return (
     <div className={`${panel} mx-auto max-w-2xl`}>
@@ -29,7 +29,7 @@ function Compare({ task, children, foot }: { task: string; children: ReactNode; 
   );
 }
 
-function Side({ honest, children }: { honest?: boolean; children: ReactNode }) {
+export function Side({ honest, children }: { honest?: boolean; children: ReactNode }) {
   const title = honest ? "정직한 화면" : "속이는 화면";
   return (
     <section aria-label={title} className={box}>
@@ -460,7 +460,7 @@ export function HiddenCosts() {
 const MONTHLY = 9900;
 
 function TrialSide({ honest }: { honest?: boolean }) {
-  const [renew, setRenew] = useState(false);
+  const [renew, setRenew] = useState(true); // 안내문 "이후 매달 자동 결제"와 맞춘 처음 상태
   const [started, setStarted] = useState(false);
   const [msg, setMsg] = useState("");
   const ref = useFocusOnChange(started);

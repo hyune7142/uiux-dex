@@ -35,7 +35,7 @@ const term: Term = {
     ko: "이 회원 가입 화면을 POUR 네 원칙으로 점검해 줘. 원칙마다 지금 어긋난 곳(대체 텍스트·키보드 조작·오류 안내·이름/역할/값)을 WCAG 2.2 성공 기준 번호와 함께 표로 정리하고 고칠 방법을 적어 줘.",
     en: "Audit this sign-up screen against the four POUR principles. For each principle, list current failures (text alternatives, keyboard operation, error guidance, name/role/value) with WCAG 2.2 success-criterion numbers in a table, plus a fix for each.",
     wrong: [
-      { text: "자동 검사 도구가 통과하면 접근성은 끝이야", why: "WebAIM은 기술 기준만 맞추면 '가능은 하지만 매우 어렵게' 쓰는 사이트가 될 수 있다고 쓴다. 키보드·화면 낭독기로 직접 써 본다." },
+      { text: "자동 검사 도구가 통과하면 접근성은 끝이야", why: "WebAIM은 기술 기준만 맞추면 '가능은 하지만 매우 어렵게' 쓰는 사이트가 될 수 있다고 쓴다. W3C도 성공 기준을 채워도 다양한 장애가 있는 사람이 늘 쓸 수 있는 것은 아니라며 사용성 시험을 권하고, 시험에 장애가 있는 사용자를 넣으라고 한다. 키보드·화면 낭독기로 직접 써 본다." },
       { text: "POUR는 장애인용 별도 화면을 만들라는 뜻이야", why: "W3C는 같은 웹 콘텐츠가 네 원칙을 지켜 누구나 쓸 수 있게 하라고 한다. 별도 화면은 원칙에 나오지 않는다." },
     ],
   },

@@ -6,10 +6,10 @@ const term: Term = {
   nameEn: "Commitment and consistency",
   category: "ux-principles",
   subcategory: "cognitive-bias",
-  aliases: ["일관성 원리", "약속과 일관성", "commitment and consistency", "commitment & consistency", "행동 일관성", "behavioral consistency", "약속 편향", "commitment bias"],
+  aliases: ["일관성 원리", "약속과 일관성", "commitment and consistency", "commitment & consistency", "행동 일관성", "behavioral consistency"],
   tagline: "작게라도 약속하면 그에 맞게 행동하려 한다",
   summary:
-    "지난 결정·행동과 맞게 행동하려는 경향(NN/g의 '행동 일관성' 정의). 치알디니(Robert Cialdini)가 든 설득의 여섯 원리 가운데 '약속과 일관성(Commitment & consistency)'이다 — NN/g가 옮긴 그의 말로는, 한번 선택하거나 입장을 정하면 그 약속에 맞게 행동하라는 개인적·대인적 압력을 받는다. The Decision Lab은 이를 지난 행동, 특히 남들 앞에서 한 행동에 결과가 나빠도 매달리는 '약속 편향'으로 다루며, 치알디니의 일관성 원리가 그 바탕에 있다고 쓴다.",
+    "지난 결정·행동과 맞게 행동하려는 경향(NN/g의 '행동 일관성' 정의). 치알디니(Robert Cialdini)가 든 설득의 여섯 원리 가운데 '약속과 일관성(Commitment & consistency)'이다 — NN/g가 옮긴 그의 말로는, 한번 선택하거나 입장을 정하면 그 약속에 맞게 행동하라는 개인적·대인적 압력을 받는다. The Decision Lab은 이와 가까운 것으로, 지난 행동, 특히 남들 앞에서 한 행동에 결과가 나빠도 매달리는 '약속 편향'(commitment bias — 같은 글은 약속 확대 escalation of commitment라고도 부른다)을 따로 다루고, 치알디니가 설득의 여섯 원리에서 이 편향을 다룬다고 쓴다.",
   usage: [
     "UX에서(NN/g): 처음 약속은 부담이 적고(개인 정보를 내주지 않아도 됨) 쉬워야 한다. Fitbit은 첫 실행 때 운동 목표를 적게 하고 그 목표와 진행을 대시보드에 늘 보여 주며, 23andMe는 짧은 필수 설문 뒤 '계속 답하기' 링크와 남은 문항을 보여 주는 진행 막대를 둔다. Yelp는 계정 없이 후기를 쓰기 시작하게 하고 쓰는 동안 격려 문구를 보여 준다.",
     "처음부터 계정 만들기를 요구하는 것은 버튼 한 번이어도 개인 정보가 걸린 부담 큰 약속이라 역효과가 나기 쉽다(NN/g). 신뢰가 쌓이기 전에는 이메일 주소 하나도 큰 약속으로 느껴진다. '전부 아니면 전무' 설계는 대부분의 사용자에게서 아무것도 얻지 못한다.",

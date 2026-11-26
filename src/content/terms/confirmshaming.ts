@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Confirmshaming",
   category: "ux-principles",
   subcategory: "deceptive-pattern",
-  aliases: ["거절 망신 주기", "컨펌셰이밍", "컨펌 셰이밍", "confirmshaming", "confirm shaming", "manipulink", "toying with emotion", "emotional steering"],
+  aliases: ["거절 망신 주기", "컨펌셰이밍", "컨펌 셰이밍", "confirmshaming", "confirm shaming", "manipulink", "toying with emotion"],
   tagline: "거절 문구로 죄책감·수치심을 건드린다",
   summary:
     "죄책감·수치심 같은 불편한 감정을 건드려, 그러지 않았을 행동을 하게 만드는 다크 패턴(deceptive.design). 흔히 거절 버튼·링크의 문구를 사용자를 깎아내리는 말로 써서 거절하는 쪽이 나쁜 사람처럼 느끼게 한다. FTC 부록 A는 'Confirm Shaming' — 다른 보기를 나쁜 결정처럼 틀 지어 수치심으로 몰아가는 것 — 으로, NN/g는 '감정을 조종하는 설계'의 한 예로 든다.",
@@ -38,6 +38,7 @@ const term: Term = {
   sources: [
     { title: "Deceptive Patterns (deceptive.design) — Confirmshaming", url: "https://www.deceptive.design/types/confirmshaming" },
     { title: "FTC Staff Report (2022) — Bringing Dark Patterns to Light (Confirm Shaming, Appendix A)", url: "https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf" },
+    { title: "FTC — Bringing Dark Patterns to Light (보고서 쪽, 2022년 9월)", url: "https://www.ftc.gov/reports/bringing-dark-patterns-light" },
     { title: "Nielsen Norman Group — Deceptive Patterns in UX (Emotionally manipulative designs)", url: "https://www.nngroup.com/articles/deceptive-patterns/" },
     { title: "EDPB — Guidelines 03/2022 (Emotional Steering, 4.3.1)", url: "https://www.edpb.europa.eu/system/files/documents/2023-02/edpb_03-2022_guidelines_on_deceptive_design_patterns_in_social_media_platform_interfaces_v2_en_0.pdf" },
   ],

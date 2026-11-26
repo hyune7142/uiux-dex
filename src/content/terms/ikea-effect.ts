@@ -9,7 +9,7 @@ const term: Term = {
   aliases: ["이케아 효과", "IKEA effect"],
   tagline: "직접 만든 것을 더 값지게 본다",
   summary:
-    "일부라도 직접 만들거나 조립한 제품을 더 높이 평가하는 인지 편향(IxDF). 스웨덴 가구 회사 이케아에서 이름을 땄다. 노턴·모숑·애리얼리(Michael I. Norton, Daniel Mochon & Dan Ariely)가 이름 붙였다 — IxDF는 2011년 연구로, The Decision Lab은 2012년 논문 「The IKEA effect: When labor leads to love」로 적는다.",
+    "일부라도 직접 만들거나 조립한 제품을 더 높이 평가하는 인지 편향(IxDF). 스웨덴 가구 회사 이케아에서 이름을 땄다. 노턴·모숑·애리얼리(Michael I. Norton, Daniel Mochon & Dan Ariely)가 이름 붙였다 — IxDF 본문은 2011년 연구(하버드 경영대학원)로 적고, 학술지 논문은 2012년 「The IKEA effect: When labor leads to love」(Journal of Consumer Psychology)다(IxDF 참고 문헌·The Decision Lab).",
   usage: [
     "원전 실험(The Decision Lab): 참가자들이 종이접기·레고·이케아 상자를 만들게 하자, 미리 조립된 것보다 자기가 만든 것을 더 높이 쳤다. 종이접기는 전문가 작품만큼 값지다고 여기기도 했다. 다만 상자를 끝내 못 만들거나 만든 레고를 부수면 효과가 사라졌다 — 끝까지 해내야 한다.",
     "UX에서(IxDF): 앱 화면 꾸미기, 프로필 만들기처럼 사용자를 만들기·꾸미기에 참여시키면 성취감과 애착이 생긴다. 수고는 적게, 기여한 느낌은 크게 — 편집할 수 있는 견본과 예시 데이터를 준다. 꾸밀 것이 너무 많거나 일이 너무 어려우면 오히려 만족이 떨어진다(The Decision Lab).",

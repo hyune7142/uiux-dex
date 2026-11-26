@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Visual interference",
   category: "ux-principles",
   subcategory: "deceptive-pattern",
-  aliases: ["시각적 방해", "잘못된 위계", "거짓 위계", "visual interference", "false hierarchy", "misdirection", "pressured upselling", "hidden in plain sight"],
+  aliases: ["시각적 방해", "잘못된 위계", "거짓 위계", "visual interference", "false hierarchy", "misdirection", "pressured upselling"],
   tagline: "크기·색·자리로 중요한 선택을 묻는다",
   summary:
     "사용자는 정보가 분명하고 예상한 대로 보이길 기대하는데, 그것을 숨기거나 흐리거나 다른 것처럼 꾸민 다크 패턴(deceptive.design). 작고 대비 낮은 글자, 정신없이 복잡한 화면, 예상 못 한 모양·자리에 둔 중요한 정보가 그 방법이다. FTC 부록 A는 'Misdirection'(한쪽에 주의를 모아 다른 쪽에서 눈을 돌림)과 'False Hierarchy'(대비되는 눈에 띔으로 특정 선택으로 몰아감)로, EDPB는 'Hidden in plain sight'로 부른다.",
@@ -39,6 +39,7 @@ const term: Term = {
   sources: [
     { title: "Deceptive Patterns (deceptive.design) — Visual interference", url: "https://www.deceptive.design/types/visual-interference" },
     { title: "FTC Staff Report (2022) — Bringing Dark Patterns to Light (Misdirection, False Hierarchy, Appendix A)", url: "https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf" },
+    { title: "FTC — Bringing Dark Patterns to Light (보고서 쪽, 2022년 9월)", url: "https://www.ftc.gov/reports/bringing-dark-patterns-light" },
     { title: "EDPB — Guidelines 03/2022 (Hidden in plain sight, 4.3.2)", url: "https://www.edpb.europa.eu/system/files/documents/2023-02/edpb_03-2022_guidelines_on_deceptive_design_patterns_in_social_media_platform_interfaces_v2_en_0.pdf" },
     { title: "국가법령정보센터 — 전자상거래법 제21조의2 제1항 제3호", url: "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%A0%84%EC%9E%90%EC%83%81%EA%B1%B0%EB%9E%98%EB%93%B1%EC%97%90%EC%84%9C%EC%9D%98%EC%86%8C%EB%B9%84%EC%9E%90%EB%B3%B4%ED%98%B8%EC%97%90%EA%B4%80%ED%95%9C%EB%B2%95%EB%A5%A0/%EC%A0%9C21%EC%A1%B0%EC%9D%982" },
   ],

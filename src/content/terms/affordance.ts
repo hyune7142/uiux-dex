@@ -9,7 +9,7 @@ const term: Term = {
   aliases: ["어포던스", "affordance", "affordances", "perceived affordance"],
   tagline: "사물과 사용자 사이에서 가능한 행동",
   summary:
-    "사물과 사용자 사이의 관계에서 생기는 행동 가능성. 사물에 붙은 속성이 아니라 관계로 정해진다 — 손잡이에 손이 닿으면 문은 '열기'를 허용하지만, 손이 닿지 않는 아기에게는 그렇지 않다(IxDF). 같은 머그잔도 어른에게는 마실 수 있게 하지만 아기에게는 아니다(The Decision Lab). 심리학자 제임스 깁슨(James Gibson)이 만든 말이고, 도널드 노먼(Don Norman)이 1988년 『The Design of Everyday Things』로 디자인 분야에 들여오며 '사용자가 가능하다고 지각하는 행동'으로 뜻을 조금 바꿨다(IxDF·The Decision Lab).",
+    "사물과 사용자 사이의 관계에서 생기는 행동 가능성. 사물에 붙은 속성이 아니라 관계로 정해진다 — 손잡이에 손이 닿으면 문은 '열기'를 허용하지만, 손이 닿지 않는 걸음마 아이(toddler)에게는 그렇지 않다(IxDF). 같은 머그잔도 어른에게는 마실 수 있게 하지만 아기에게는 아니다(The Decision Lab). 심리학자 제임스 깁슨(James Gibson)이 만든 말이고, 도널드 노먼(Don Norman)이 1988년 『The Design of Everyday Things』로 디자인 분야에 들여오며 '사용자가 가능하다고 지각하는 행동'으로 뜻을 조금 바꿨다(IxDF·The Decision Lab).",
   table: {
     head: ["출처", "깁슨이 말을 만든 때로 든 것"],
     rows: [

@@ -588,37 +588,38 @@ export function NegativityBias() {
   );
 }
 
-/* ───────── 가용성 어림법: 유명한 이름이 섞인 명단 ───────── */
+/* ───────── 가용성 어림법: 유명한 도시가 섞인 지명 명단 ───────── */
 
-const NAMES = [
-  { n: "유관순", f: true },
-  { n: "김도현", f: false },
-  { n: "신사임당", f: true },
-  { n: "박성준", f: false },
-  { n: "이재훈", f: false },
-  { n: "김연아", f: true },
-  { n: "최민석", f: false },
-  { n: "정우진", f: false },
-  { n: "황진이", f: true },
-  { n: "한상훈", f: false },
+// 원전(트버스키·카너먼, 1973)은 유명인이 섞인 남녀 이름 명단이다. 실존 인물을 쓰지 않으려고 소재를 지명으로 바꿨다.
+const PLACES = [
+  { n: "파리", abroad: true },
+  { n: "솔밭마을", abroad: false },
+  { n: "뉴욕", abroad: true },
+  { n: "느티골", abroad: false },
+  { n: "새터말", abroad: false },
+  { n: "런던", abroad: true },
+  { n: "버들개", abroad: false },
+  { n: "윗말", abroad: false },
+  { n: "도쿄", abroad: true },
+  { n: "갈매기골", abroad: false },
 ];
-const WOMEN = NAMES.filter((x) => x.f).length;
-const MEN = NAMES.length - WOMEN;
+const ABROAD = PLACES.filter((x) => x.abroad).length;
+const HOME = PLACES.length - ABROAD;
 
 export function AvailabilityHeuristic() {
   const [step, setStep] = useState<"show" | "ask" | "done">("show");
   const [ans, setAns] = useState<"f" | "m" | "same" | null>(null);
   const box = useFocusOnChange(step);
-  const said = ans === "f" ? "여자 이름이 더 많았다" : ans === "m" ? "남자 이름이 더 많았다" : "똑같았다";
+  const said = ans === "f" ? "외국 도시가 더 많았다" : ans === "m" ? "우리나라 동네가 더 많았다" : "똑같았다";
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div ref={box} tabIndex={-1} className="outline-none">
         {step === "show" && (
           <>
-            <p className="text-sm font-bold">사람 이름 {NAMES.length}개예요. 훑어보고 &lsquo;다 봤어요&rsquo;를 누르세요.</p>
+            <p className="text-sm font-bold">지명 {PLACES.length}개예요. 외국 도시와 우리나라 동네가 섞여 있어요. 훑어보고 &lsquo;다 봤어요&rsquo;를 누르세요.</p>
             <ul className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-plate p-3 text-sm sm:grid-cols-3">
-              {NAMES.map((x) => (
+              {PLACES.map((x) => (
                 <li key={x.n}>{x.n}</li>
               ))}
             </ul>
@@ -630,11 +631,11 @@ export function AvailabilityHeuristic() {
         {step === "ask" && (
           <>
             <Pills
-              legend="명단을 다시 보지 말고 — 어느 쪽 이름이 더 많았나요?"
+              legend="명단을 다시 보지 말고 — 어느 쪽 지명이 더 많았나요?"
               value={ans}
               options={[
-                { value: "f", label: "여자 이름" },
-                { value: "m", label: "남자 이름" },
+                { value: "f", label: "외국 도시" },
+                { value: "m", label: "우리나라 동네" },
                 { value: "same", label: "같았다" },
               ]}
               onChange={setAns}
@@ -658,10 +659,10 @@ export function AvailabilityHeuristic() {
         )}
       </div>
       <Live className="mt-2 font-semibold">
-        {step === "done" && `'${said}'고 답했어요. 실제로는 남자 이름 ${MEN}개, 여자 이름 ${WOMEN}개였어요.`}
+        {step === "done" && `'${said}'고 답했어요. 실제로는 우리나라 동네 ${HOME}개, 외국 도시 ${ABROAD}개였어요.`}
       </Live>
       <p className={note}>
-        여자 이름 {WOMEN}개는 모두 널리 알려진 사람이라 더 쉽게 떠올랐을 수 있어요. 유명한 이름을 섞은 명단으로 성별 빈도를 묻는 트버스키·카너먼(1973) 실험의 짜임을 옮긴 이 사전의 체험이에요(The Decision Lab). 사람마다 다를 수 있어요.
+        외국 도시 {ABROAD}곳은 모두 널리 알려진 곳이라 더 쉽게 떠올랐을 수 있어요. 원전(트버스키·카너먼, 1973)은 유명한 사람 이름이 섞인 남녀 이름 명단을 보여 주고 어느 쪽이 많았는지 물었어요(The Decision Lab) — 이 사전의 체험은 짜임만 옮기고 소재를 지명으로 바꿨어요. 사람마다 다를 수 있어요.
       </p>
     </div>
   );
@@ -791,7 +792,7 @@ export function ReciprocityPrinciple() {
       ]}
       summary={
         <p>
-          NN/g는 무엇이든 요구하기 전에 먼저 주라고 써요. 다만 NN/g가 소개한 연구(Gamberini 외, 2007)에서는 내용을 먼저 본 쪽이 양식에 정보를 더 많이 적었지만, 양식을 제출할 가능성은 먼저 요구한 쪽이 더 높았어요 — &lsquo;먼저 주면 가입이 무조건 는다&rsquo;가 아니라 오래 가는 관계와 정직한 정보 쪽에 이로워요. 점수 차이는 사람마다 다를 수 있어요.
+          NN/g는 무엇이든 요구하기 전에 먼저 주라고 써요. 다만 NN/g가 소개한 연구(Gamberini 외, 2007)에서는 내용을 먼저 본 쪽이 양식에 정보를 더 많이 적었지만, 양식을 제출할 가능성은 먼저 요구한 쪽이 더 높았어요 — &lsquo;먼저 주면 가입이 무조건 는다&rsquo;가 아니라 오래 가는 관계와 더 많은 정보 쪽에 이로워요. 점수 차이는 사람마다 다를 수 있어요.
         </p>
       }
     />
@@ -820,7 +821,7 @@ export function AuthorityPrinciple() {
       question="이 추천을 얼마나 믿을 만하다고 느끼나요? (1 = 전혀, 5 = 아주)"
       rounds={[
         { label: "사용자 추천", body: () => <Quote by="김○○ · 앱 사용자" /> },
-        { label: "의학 박사 추천", body: () => <Quote by="김○○ · 가정의학과 전문의" title="의학 박사" /> },
+        { label: "의학 박사 추천", body: () => <Quote by="김○○ · 가정의학과" title="의학 박사" /> },
       ]}
       summary={
         <p>

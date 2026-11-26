@@ -448,7 +448,7 @@ export function TargetSize() {
         <Pick label="버튼 사이 간격" value={gap} options={[0, 8].map((v) => ({ value: v, label: `${v}px` }))} onChange={(v) => { setGap(v); reset(); }} />
       </div>
       <p className="mt-3 text-sm font-bold">{"과제: 가운데 '기울임'만 여러 번 눌러 보세요."}</p>
-      <div role="toolbar" aria-label="체험용 글자 모양 도구" className="mt-2 flex items-center rounded-xl bg-plate p-3" style={{ gap }}>
+      <div role="group" aria-label="체험용 글자 모양 도구" className="mt-2 flex items-center rounded-xl bg-plate p-3" style={{ gap }}>
         {TOOLS.map((t, i) => (
           <button
             key={t}
@@ -500,7 +500,7 @@ export function ColorContrast() {
   const r = contrastRatio(fg, bg);
   const rows: [string, number][] = [
     ["본문 글자 (1.4.3, 4.5:1)", 4.5],
-    ["큰 글자 24px·굵은 18.5px 이상 (1.4.3, 3:1)", 3],
+    ["큰 글자 약 24px·굵은 약 18.5px 이상 (1.4.3, 3:1)", 3],
     ["UI 테두리·아이콘 (1.4.11, 3:1)", 3],
   ];
   const [l1, l2] = [luminance(fg), luminance(bg)].sort((a, b) => b - a);
@@ -600,9 +600,9 @@ export function UseOfColor() {
         {guess &&
           (guess === "이메일"
             ? `맞아요 — 이메일 칸이에요.${both ? " 색이 안 보여도 ⚠ 모양과 글로 알 수 있어요." : gray ? " 흑백에서도 맞혔다면 다른 단서(위치 등)로 짐작한 거예요." : " 흑백으로 보기를 켜고 다시 보세요."}`
-            : `오류는 이메일 칸이었어요.${both ? "" : " 색(빨강/초록)만으로 알렸기 때문이에요 — 두 색은 밝기가 거의 같아 흑백에서는 구분되지 않아요."}`)}
+            : `오류는 이메일 칸이었어요.${both ? "" : " 색(빨강/초록)만으로 알렸기 때문이에요 — 두 색은 밝기가 거의 같아 흑백에서는 거의 구분되지 않아요."}`)}
       </Live>
-      <p className={note}>WCAG 1.4.1: 색을 유일한 시각 수단으로 쓰지 않는다. 체험용 빨강·초록은 밝기가 거의 같게 골랐어요(밝기 차이가 3:1 이상이면 W3C는 다른 시각 구분으로 인정해요).</p>
+      <p className={note}>WCAG 1.4.1: 색을 유일한 시각 수단으로 쓰지 않는다. 체험용 빨강·초록은 밝기가 거의 같게 골랐어요(밝기 차이가 3:1 이상이면 W3C는 다른 시각 구분으로 인정해요 — 단, 이 체험처럼 특정 색(초록=맞음/빨강=틀림)을 알아봐야 뜻이 통하는 경우는 대비와 상관없이 다른 표시가 필요해요).</p>
     </div>
   );
 }
@@ -614,7 +614,7 @@ export function FocusVisible() {
   const group = (name: string, visible: boolean) => (
     <div className={box}>
       <p className="text-xs font-bold text-ink-muted">{name}</p>
-      <div role="toolbar" aria-label={`${name} 도구`} className="mt-2 flex flex-wrap gap-2">
+      <div role="group" aria-label={`${name} 도구`} className="mt-2 flex flex-wrap gap-2">
         {TOOLS.map((t) => (
           <button
             key={t}

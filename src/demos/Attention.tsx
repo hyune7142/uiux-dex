@@ -690,7 +690,7 @@ export function RecognitionOverRecall() {
             </div>
           </fieldset>
         )}
-        {step === "done" && <p className="text-sm">보기가 주는 단서 덕분에 고르기가 떠올리기보다 쉽고 빨라요 — 메뉴가 명령어 입력보다 쉬운 이유예요(NN/g).</p>}
+        {step === "done" && <p className="text-sm">보기가 주는 단서 덕분에 고르기가 떠올리기보다 더 쉬운 편이에요 — 메뉴가 명령어 입력보다 쉬운 이유예요(NN/g).</p>}
       </div>
       <Live className="mt-2 font-semibold">{step === "done" ? `떠올리기 ${res.recall}, 고르기 ${res.recognize}.` : ""}</Live>
       <Record label="방식별 결과" items={[{ name: "떠올려 적기", value: res.recall }, { name: "보기에서 고르기", value: res.recognize }]} />

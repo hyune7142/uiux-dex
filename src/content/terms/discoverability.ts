@@ -24,7 +24,7 @@ const term: Term = {
     en: "People can't find 'Order status' in the mobile shopping app. Don't keep it only inside the hamburger menu: put the four most-used destinations (Home, Search, Cart, Order status) in a bottom tab bar with text labels, always visible, and move the rest into a 'More' tab.",
     wrong: [
       { text: "화면을 깔끔하게 모든 메뉴를 햄버거 버튼 안에 넣어 줘", slug: "hamburger-menu", why: "NN/g는 전역 내비게이션을 숨기면 쓰임이 줄고 경험이 나빠졌다고 보고한다. 자주 쓰는 곳은 보이게 둔다." },
-      { text: "찾기 쉽게 검색창 하나만 두면 돼", why: "검색은 찾아 나서는 사용자(찾기)를 돕지만, 무엇이 있는지 모르는 사용자가 마주치게 하는 발견은 돕지 못한다(NN/g의 구분)." },
+      { text: "찾기 쉽게 검색창 하나만 두면 돼", why: "검색은 찾아 나서는 사용자(찾기)를 돕는다(NN/g의 찾기·발견 구분). 무엇이 있는지 모르는 사용자가 마주치게 하는 발견은 검색창 하나로는 돕기 어렵다 — 이 사전의 설명(IxDF는 잘 보이는 검색창·자동완성도 발견을 돕는 방법의 하나로 든다)." },
     ],
   },
   anatomy: {
@@ -35,6 +35,7 @@ const term: Term = {
   sources: [
     { title: "Interaction Design Foundation — Discoverability", url: "https://ixdf.org/literature/topics/discoverability" },
     { title: "Nielsen Norman Group — Findability vs. Discoverability (Video)", url: "https://www.nngroup.com/videos/findability-vs-discoverability/" },
+    { title: "Nielsen Norman Group — Hamburger Menus and Hidden Navigation Hurt UX Metrics", url: "https://www.nngroup.com/articles/hamburger-menus/" },
     { title: "Nielsen Norman Group — Beyond the Hamburger: What Makes Navigation Discoverable on Mobile", url: "https://www.nngroup.com/articles/find-navigation-mobile-even-hamburger/" },
   ],
 };

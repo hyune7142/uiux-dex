@@ -87,7 +87,7 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await search.fill("없는말없는말");
   await expect(page.getByText("에 맞는 용어가 없어요")).toBeVisible();
   await page.getByRole("button", { name: "검색 지우기" }).click();
-  await expect(cards).toHaveCount(292);
+  await expect(cards).toHaveCount(300);
 });
 
 test("큰 분류로 거르기", async ({ page }) => {
@@ -101,7 +101,7 @@ test("큰 분류로 거르기", async ({ page }) => {
     "true",
   );
   await nav.getByRole("link", { name: /^전체/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(292);
+  await expect(page.locator("a[data-term]")).toHaveCount(300);
 });
 
 test("키보드만으로 열고 조작 UI를 쓴다", async ({ page }) => {
@@ -595,7 +595,7 @@ test("미트볼 메뉴: 케밥과 같은 메뉴 버튼 동작이고 서로 연�
 test("모든 항목에 이름만 있는 헷갈리는 용어가 없다", async ({ request }) => {
   const txt = await (await request.get("/llms.txt")).text();
   const slugs = [...txt.matchAll(/\/md\/([a-z-]+)\.md/g)].map((m) => m[1]);
-  expect(slugs.length).toBe(292);
+  expect(slugs.length).toBe(300);
 });
 
 test("슬라이더·스테퍼: 키보드로 값을 바꾸고 끝값에서 멈춘다", async ({
@@ -1040,13 +1040,13 @@ test("코치마크: 다음에 초점, Esc는 안내만 닫고 시작 버튼으�
   await expect(page).toHaveURL(/\/components\/coachmark$/); // 상세 창은 그대로
 });
 
-test("UX 원리로 거르면 71개가 작은 분류(인지 편향·UX 법칙·기억·지각·게슈탈트 원리·주의·인지·상호작용 원리·접근성 원리·다크 패턴)로 나온다", async ({
+test("UX 원리로 거르면 79개가 작은 분류(인지 편향·UX 법칙·기억·지각·게슈탈트 원리·주의·인지·상호작용 원리·접근성 원리·다크 패턴)로 나온다", async ({
   page,
 }) => {
   await page.goto("/");
   await page.getByRole("navigation", { name: "분류" }).getByRole("button", { name: /^UX 원리/ }).click();
   await page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: /^UX 원리 전체/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(71);
+  await expect(page.locator("a[data-term]")).toHaveCount(79);
   await expectGroup(page, "loss-aversion", "인지 편향");
   await expectGroup(page, "fitts-law", "UX 법칙");
   await expectGroup(page, "peak-end-rule", "기억·지각");
@@ -1065,6 +1065,7 @@ test("UX 원리로 거르면 71개가 작은 분류(인지 편향·UX 법칙·�
   await expectGroup(page, "focus-visible", "접근성 원리");
   await expectGroup(page, "dark-pattern", "다크 패턴");
   await expectGroup(page, "confirmshaming", "다크 패턴");
+  await expectGroup(page, "sludge", "다크 패턴");
 });
 
 test("힉의 법칙: 보기 수를 고르고 찾을 과일을 누르면 그 보기 수의 시간이 남는다", async ({
@@ -1969,18 +1970,18 @@ test.describe("분류 탐색기 (T-06)", () => {
     await nav(page).getByRole("button", { name: /^UX 원리/ }).click(); // 큰 분류 줄은 열고 닫기만
     await nav(page).getByRole("link", { name: /^UX 원리 전체/ }).click();
     await expect(page).toHaveURL("/?c=ux-principles");
-    await expect(cards(page)).toHaveCount(71);
+    await expect(cards(page)).toHaveCount(79);
     await page.goBack();
     await expect(page).toHaveURL("/?c=motion&s=easing");
     await expect(cards(page)).toHaveCount(n);
     await page.goForward();
-    await expect(cards(page)).toHaveCount(71);
+    await expect(cards(page)).toHaveCount(79);
     await page.reload();
-    await expect(cards(page)).toHaveCount(71);
+    await expect(cards(page)).toHaveCount(79);
     await expect(nav(page).getByRole("link", { name: /^UX 원리 전체/ })).toHaveAttribute("aria-current", "true");
 
     await page.goto("/?c=nope&s=input");
-    await expect(cards(page)).toHaveCount(292);
+    await expect(cards(page)).toHaveCount(300);
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
     await page.goto("/?c=motion&s=input"); // 다른 큰 분류의 작은 분류는 무시하고 큰 분류만
     await expect(cards(page)).toHaveCount(38);
@@ -2527,7 +2528,7 @@ test("390 폭: 묶음 2 조작 UI를 펼쳐도 가로로 넘치지 않는다", a
 /* ───────── T-07 묶음 3: 콘텐츠 ───────── */
 
 const related = (page: Page, name: string) =>
-  expect(page.getByRole("region", { name: "헷갈릴 수 있는 UI" }).getByRole("link", { name: `${name} 자세히 보기 →` })).toBeVisible();
+  expect(page.getByRole("region", { name: "헷갈릴 수 있는 UI" }).getByRole("link", { name: `${name} 자세히 보기 →`, exact: true })).toBeVisible();
 
 test("트리 표: 줄에서 →로 펼치고 다시 →로 칸에 들어가며, 닫힌 줄의 ←는 움직이지 않고, 칸의 ←는 줄로", async ({ page }) => {
   await page.goto("/components/tree-grid");
@@ -4382,14 +4383,14 @@ test("부정성 편향: 읽은 다섯 가지 중 떠오르는 하나와 다시 �
   await said(page, "(나쁜 일) · 다시 이용할 마음 3점. 다섯 가지 중 넷이 좋은 일");
 });
 
-test("가용성 어림법: 명단을 가린 뒤 어느 쪽이 많았는지 묻고 실제 개수를 알려 준다", async ({ page }) => {
+test("가용성 어림법: 지명 명단을 가린 뒤 어느 쪽이 많았는지 묻고 실제 개수를 알려 준다", async ({ page }) => {
   await page.goto(gp("availability-heuristic"));
   await expect(tryIt(page).getByRole("listitem")).toHaveCount(10);
   await btnIn(page, "다 봤어요").click();
-  await expect(tryIt(page).getByText("유관순")).toHaveCount(0);
-  await pick(page, "여자 이름");
+  await expect(tryIt(page).getByText("파리")).toHaveCount(0);
+  await pick(page, "외국 도시");
   await btnIn(page, "확인").click();
-  await said(page, "실제로는 남자 이름 6개, 여자 이름 4개였어요");
+  await said(page, "실제로는 우리나라 동네 6개, 외국 도시 4개였어요");
 });
 
 test("만족화: 조건에 맞는 첫 숙소에서 멈추면 만족화라고 알려 주고, 정렬을 바꾸면 맨 위가 바뀐다", async ({ page }) => {
@@ -4610,8 +4611,8 @@ test("색에만 의존하지 않기: 색만 쓰면 어느 칸이 오류인지 �
 test("초점 표시: Tab으로 옮기면 위 묶음은 윤곽이 보이고 아래 묶음은 지워져 있다", async ({ page }) => {
   await page.goto(gp("focus-visible"));
   const t = tryIt(page);
-  const shown = t.getByRole("toolbar", { name: "초점 표시 있음 도구" });
-  const hidden = t.getByRole("toolbar", { name: /초점 표시 지움/ });
+  const shown = t.getByRole("group", { name: "초점 표시 있음 도구" });
+  const hidden = t.getByRole("group", { name: /초점 표시 지움/ });
   await shown.getByRole("button", { name: "굵게" }).focus();
   await page.keyboard.press("Tab");
   const b = shown.getByRole("button", { name: "기울임" });
@@ -4677,13 +4678,13 @@ test("390 폭: 상호작용·접근성 원리 조작 UI를 펼쳐도 가로로 �
 const side = (page: Page, honest: boolean) => tryIt(page).getByRole("region", { name: honest ? "정직한 화면" : "속이는 화면" });
 const saidIn = (page: Page, honest: boolean, text: string | RegExp) => expect(side(page, honest).getByRole("status").filter({ hasText: text })).toBeVisible();
 
-test("새 작은 분류 '다크 패턴': 분류 탐색기 칩으로 9개가 나온다", async ({ page }) => {
+test("새 작은 분류 '다크 패턴': 분류 탐색기 칩으로 17개가 나온다", async ({ page }) => {
   await page.goto("/?c=ux-principles");
-  const chip = page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: "다크 패턴 9" });
+  const chip = page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: "다크 패턴 17" });
   await expect(chip).toBeVisible();
   await chip.click();
   await expect(page).toHaveURL("/?c=ux-principles&s=deceptive-pattern");
-  await expect(page.locator("a[data-term]")).toHaveCount(9);
+  await expect(page.locator("a[data-term]")).toHaveCount(17);
 });
 
 test("다크 패턴: 장면마다 유형을 고르고 채점한다", async ({ page }) => {
@@ -4794,14 +4795,14 @@ test("숨은 구독: 자동 결제가 약관 속에만 있으면 8일 뒤 결제
   await expect(d.getByText(/자동 결제됩니다/)).toBeVisible();
   const h = side(page, true);
   const sw = h.getByRole("switch", { name: /자동 갱신/ });
-  await expect(sw).toHaveAttribute("aria-checked", "false");
+  await expect(sw).toHaveAttribute("aria-checked", "true"); // 안내문 '이후 매달 자동 결제'와 같은 처음 상태
   await h.getByRole("button", { name: "무료 체험 시작" }).click();
   await h.getByRole("button", { name: "8일 뒤로 넘겨 보기" }).click();
-  await saidIn(page, true, "결제 없이 체험이 끝났어요");
-  await sw.click();
-  await expect(sw).toHaveAttribute("aria-checked", "true");
-  await h.getByRole("button", { name: "8일 뒤로 넘겨 보기" }).click();
   await saidIn(page, true, "3일 전에 알림을 받았고");
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+  await h.getByRole("button", { name: "8일 뒤로 넘겨 보기" }).click();
+  await saidIn(page, true, "결제 없이 체험이 끝났어요");
 });
 
 test("몰래 장바구니 담기: 속이는 화면엔 담지 않은 양말 세트가 들어 있고 빼면 사라진다, 정직한 화면은 추천으로 따로", async ({ page }) => {
@@ -4846,6 +4847,153 @@ test("390 폭: 다크 패턴 조작 UI를 펼쳐도 가로로 넘치지 않는�
     ["hidden-subscription", ["무료 체험 시작", "8일 뒤로 넘겨 보기"]],
     ["sneak-into-basket", ["장바구니 담기"]],
     ["confirmshaming", ["아니요, 저는 돈 아끼는 게 싫어요"]],
+  ];
+  for (const [slug, clicks] of cases) {
+    await page.goto(gp(slug));
+    await inside(slug);
+    for (const name of clicks) {
+      await tryIt(page).getByRole("button", { name, exact: true }).first().click();
+      await inside(`${slug} ${name}`);
+    }
+  }
+});
+
+// T-10 묶음 6: 다크 패턴 8개 — 묶음 5와 같은 '속이는 화면 vs 정직한 화면' 체험
+test("헷갈리는 문구: 속이는 화면은 칸마다 체크 뜻이 반대라 둘 다 바꿔야 하고, 정직한 화면은 그대로 저장하면 된다", async ({ page }) => {
+  await page.goto(gp("trick-wording"));
+  const d = side(page, false);
+  await expect(d.getByRole("checkbox", { name: /받고 싶지 않으시면/ })).toBeChecked();
+  await d.getByRole("button", { name: "저장" }).click();
+  await saidIn(page, false, "소식 메일 받음 · 제휴 광고 메일 받음 · 과업과 달라요");
+  await d.getByRole("checkbox", { name: /받고 싶지 않으시면/ }).uncheck();
+  await d.getByRole("checkbox", { name: /받지 않으려면 체크/ }).focus();
+  await page.keyboard.press("Space");
+  await d.getByRole("button", { name: "저장" }).click();
+  await saidIn(page, false, "소식 메일 안 받음 · 제휴 광고 메일 안 받음 ✓ 과업대로예요");
+  await side(page, true).getByRole("button", { name: "저장" }).click();
+  await saidIn(page, true, "✓ 과업대로예요");
+});
+
+test("강제 행동: 속이는 화면은 가입·묶음 동의를 거쳐야 주문되고, 정직한 화면은 비회원 주문이 2번에 끝난다", async ({ page }) => {
+  await page.goto(gp("forced-action"));
+  const d = side(page, false);
+  await d.getByRole("button", { name: "주문하기" }).click();
+  await expect(d.getByRole("button", { name: /비회원/ })).toHaveCount(0);
+  await d.getByRole("button", { name: "가입하고 계속" }).click();
+  await d.getByRole("button", { name: /모두 동의하고 가입/ }).click();
+  await saidIn(page, false, "주문 완료 — 가입함 · 마케팅 수신 동의함(묶음 동의) · 누른 횟수 3번");
+  const h = side(page, true);
+  await h.getByRole("button", { name: "주문하기" }).click();
+  await expect(h.getByRole("button", { name: "비회원으로 주문" })).toBeVisible();
+  await h.getByRole("button", { name: "비회원으로 주문" }).click();
+  await saidIn(page, true, "주문 완료 — 가입 안 함 · 마케팅 수신 동의 안 함 · 누른 횟수 2번");
+});
+
+test("가짜 긴급성: 타이머가 0이 되면 다시 10초부터 돌고, 멈출 수 있으며, 정직한 화면은 정해진 마감이다", async ({ page }) => {
+  await page.clock.install();
+  await page.goto(gp("fake-urgency"));
+  const d = side(page, false);
+  await expect(d.getByRole("timer")).toHaveText("00:00:10");
+  await page.clock.runFor(11000);
+  await expect(d.getByText("다시 시작한 횟수: 1번")).toBeVisible();
+  await d.getByRole("button", { name: "타이머 멈춤" }).click();
+  const t = await d.getByRole("timer").textContent();
+  await page.clock.runFor(3000);
+  await expect(d.getByRole("timer")).toHaveText(t!);
+  await d.getByRole("button", { name: "지금 사기" }).click();
+  await saidIn(page, false, "1번 다시 시작했어요. 이 특가에는 실제 마감이 없어요");
+  await btnIn(page, "처음부터").click();
+  await expect(side(page, false).getByRole("timer")).toHaveText("00:00:10");
+  await side(page, true).getByRole("button", { name: "지금 사기" }).click();
+  await saidIn(page, true, "12월 31일 23:59로 정해져 있어요");
+});
+
+test("가짜 긴급성: 움직임 줄이기 설정이면 타이머가 멈춘 채 시작한다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await page.goto(gp("fake-urgency"));
+  const d = side(page, false);
+  await expect(d.getByRole("button", { name: "타이머 움직이기" })).toBeVisible();
+  await page.clock.runFor(3000);
+  await expect(d.getByRole("timer")).toHaveText("00:00:10");
+});
+
+test("가짜 희소성: 며칠이 지나도 속이는 화면은 '2개 남음', 정직한 화면은 실제 재고가 준다", async ({ page }) => {
+  await page.goto(gp("fake-scarcity"));
+  for (const honest of [false, true]) for (let i = 0; i < 2; i++) await side(page, honest).getByRole("button", { name: "하루 뒤 다시 와 보기" }).click();
+  await saidIn(page, false, "3일째: 여전히 '2개 남음' — 실제 재고는 114개예요");
+  await saidIn(page, true, "3일째: 재고 114개 — 실제 재고 그대로예요");
+});
+
+test("가짜 사회적 증거: 다시 열 때마다 속이는 화면은 사람·시간이 바뀌고, 정직한 화면은 같은 기록이다", async ({ page }) => {
+  await page.goto(gp("fake-social-proof"));
+  const d = side(page, false);
+  await expect(d.getByText("회원 A님(부산)이 2분 전에 샀어요")).toBeVisible();
+  await d.getByRole("button", { name: "상품 페이지 다시 열기" }).click();
+  await saidIn(page, false, "2번째로 열었어요: '회원 B님(대전)이 5분 전에 샀어요' — 열 때마다 사람·시간이 바뀌어요");
+  await side(page, true).getByRole("button", { name: "상품 페이지 다시 열기" }).click();
+  await saidIn(page, true, "'최근 7일 구매 23건 (주문 기록에서 셈)' — 같은 기록이라 같은 값이에요");
+});
+
+test("위장 광고: 큰 '다운로드'는 광고라 세고, 진짜 버튼은 작아도 Tab으로 닿는다. 정직한 화면의 광고는 '광고' 영역에 따로", async ({ page }) => {
+  await page.goto(gp("disguised-ads"));
+  const d = side(page, false);
+  await d.getByRole("button", { name: "다운로드", exact: true }).click();
+  await saidIn(page, false, "광고를 눌렀어요");
+  await page.keyboard.press("Tab");
+  await expect(d.getByRole("button", { name: "사진 편집기 내려받기" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await saidIn(page, false, "그 전에 광고를 1번 눌렀어요");
+  const h = side(page, true);
+  await expect(h.getByRole("complementary", { name: "광고" })).toBeVisible();
+  await h.getByRole("button", { name: "사진 편집기 내려받기" }).click();
+  await saidIn(page, true, "그 전에 광고를 0번 눌렀어요");
+});
+
+test("비교 방해: 단위가 섞인 화면에서 B를 고르면 1년에 더 비싼 쪽이라고 알리고, 정직한 화면은 표로 총액을 보여 준다", async ({ page }) => {
+  await page.goto(gp("comparison-prevention"));
+  await side(page, false).getByRole("button", { name: "B 고르기" }).click();
+  await saidIn(page, false, "1년 총액 A 150,800원 · B 157,080원 → 6,280원 더 비싼 쪽이에요");
+  const h = side(page, true);
+  await expect(h.getByRole("rowheader", { name: /1년/ })).toBeVisible();
+  await h.getByRole("button", { name: "A 고르기" }).click();
+  await saidIn(page, true, "더 싼 쪽이에요");
+});
+
+test("슬러지: 속이는 화면은 거부까지 7번(허용은 1번), 정직한 화면은 거부도 1번", async ({ page }) => {
+  await page.goto(gp("sludge"));
+  const d = side(page, false);
+  await expect(d.getByRole("button", { name: "모두 거부" })).toHaveCount(0);
+  await d.getByRole("button", { name: "설정" }).click();
+  for (const k of ["분석", "광고", "맞춤 추천"]) {
+    const sw = d.getByRole("switch", { name: `${k} 쿠키`, exact: true }) // 상태는 aria-checked로만 — 이름에 겹치지 않는다;
+    await expect(sw).toHaveAttribute("aria-checked", "true");
+    await sw.click();
+    await expect(sw).toHaveAttribute("aria-checked", "false");
+    await d.getByRole("button", { name: /^(다음|저장)$/ }).click();
+  }
+  await saidIn(page, false, "누른 횟수 7번 (허용은 1번) · 모두 거부됐어요");
+  await side(page, true).getByRole("button", { name: "모두 거부" }).click();
+  await saidIn(page, true, "모두 거부했어요 — 누른 횟수 1번");
+});
+
+test("390 폭: 다크 패턴(묶음 6) 조작 UI를 펼쳐도 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const inside = async (label: string) => {
+    const r = (await tryIt(page).boundingBox())!;
+    const widest = await tryIt(page).evaluate((s) => [...s.querySelectorAll("*")].map((e) => [e.getBoundingClientRect().right, e.outerHTML.slice(0, 80)] as const).sort((a, b) => b[0] - a[0])[0]);
+    expect(widest[0], `${label} ${widest[1]}`).toBeLessThanOrEqual(r.x + r.width + 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), label).toBeLessThanOrEqual(0);
+  };
+  const cases: [string, string[]][] = [
+    ["trick-wording", ["저장"]],
+    ["forced-action", ["주문하기", "가입하고 계속", "약관·개인정보·마케팅 수신 모두 동의하고 가입"]],
+    ["fake-urgency", ["지금 사기"]],
+    ["fake-scarcity", ["하루 뒤 다시 와 보기"]],
+    ["fake-social-proof", ["상품 페이지 다시 열기"]],
+    ["disguised-ads", ["다운로드"]],
+    ["comparison-prevention", ["B 고르기"]],
+    ["sludge", ["설정", "다음", "다음", "저장"]],
   ];
   for (const [slug, clicks] of cases) {
     await page.goto(gp(slug));

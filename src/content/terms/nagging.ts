@@ -39,6 +39,7 @@ const term: Term = {
   sources: [
     { title: "Deceptive Patterns (deceptive.design) — Nagging", url: "https://www.deceptive.design/types/nagging" },
     { title: "FTC Staff Report (2022) — Bringing Dark Patterns to Light (Nagging, Appendix A)", url: "https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf" },
+    { title: "FTC — Bringing Dark Patterns to Light (보고서 쪽, 2022년 9월)", url: "https://www.ftc.gov/reports/bringing-dark-patterns-light" },
     { title: "EDPB — Guidelines 03/2022 (Continuous prompting, 4.1.1)", url: "https://www.edpb.europa.eu/system/files/documents/2023-02/edpb_03-2022_guidelines_on_deceptive_design_patterns_in_social_media_platform_interfaces_v2_en_0.pdf" },
     { title: "Nielsen Norman Group — Deceptive Patterns in UX (Nagging)", url: "https://www.nngroup.com/articles/deceptive-patterns/" },
     { title: "국가법령정보센터 — 전자상거래법 제21조의2 제1항 제5호", url: "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%A0%84%EC%9E%90%EC%83%81%EA%B1%B0%EB%9E%98%EB%93%B1%EC%97%90%EC%84%9C%EC%9D%98%EC%86%8C%EB%B9%84%EC%9E%90%EB%B3%B4%ED%98%B8%EC%97%90%EA%B4%80%ED%95%9C%EB%B2%95%EB%A5%A0/%EC%A0%9C21%EC%A1%B0%EC%9D%982" },
