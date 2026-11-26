@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { categories, terms } from "@/content";
-import { browseHref, parseBrowse } from "./browse";
+import { browseHref, isList, parseBrowse } from "./browse";
 
 const parse = (s: string) => parseBrowse(s, categories, terms);
 
@@ -23,9 +23,15 @@ describe("거르기 주소", () => {
   });
 
   it("상태를 주소로 만들고 빈 값은 뺀다", () => {
-    expect(browseHref({ c: null, s: null, q: "" })).toBe("/");
+    expect(browseHref({ c: null, s: null, q: "" })).toBe("/?c=all"); // "/"는 소개 화면
+    expect(parse("?c=all")).toEqual({ c: null, s: null, q: "" });
     expect(browseHref({ c: "components", s: "input", q: "" })).toBe("/?c=components&s=input");
     expect(browseHref({ c: null, s: "input", q: "a b" })).toBe("/?q=a+b");
+  });
+
+  it("c·s·q가 하나라도 있으면 목록, 없으면(다른 값만 있어도) 소개", () => {
+    for (const s of ["?c=all", "?c=motion", "?q=", "?q=%ED%86%A0", "?s=input", "?utm_source=x&c=nope"]) expect(isList(s), s).toBe(true);
+    for (const s of ["", "?", "?utm_source=x", "?cc=1", "?abc=1"]) expect(isList(s), s).toBe(false);
   });
 
   it("만든 주소를 다시 읽으면 같은 상태", () => {

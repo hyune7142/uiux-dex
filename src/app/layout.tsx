@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
+import { NewTabLink } from "@/components/NewTabLink";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { baseOpenGraph, SITE_DESCRIPTION } from "@/lib/seo";
 import { AUTHOR, SITE_URL } from "@/lib/site";
+import { listScript } from "@/lib/browse";
 import { themeScript } from "@/lib/theme";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "UI · UX Dex — UI · UX 용어 사전",
+    default: "UI · UX Dex — 바이브코딩·프론트엔드를 위한 UI · UX 용어 사전",
     template: "%s — UI · UX Dex",
   },
   description: SITE_DESCRIPTION,
@@ -34,6 +36,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
     <html lang="ko" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: listScript }} />
         {/* 이 사이트를 설명하는 llms.txt (llmstxt.org 권장 rel="describedby") */}
         <link rel="describedby" href="/llms.txt" />
       </head>
@@ -52,10 +55,8 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
           {children}
           <footer className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 border-t border-line px-4 py-8 text-sm text-ink-muted sm:px-6">
             <span>Made by {AUTHOR.name}</span>
-            <a
+            <NewTabLink
               href={AUTHOR.github}
-              target="_blank"
-              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-lg hover:text-ink"
             >
               {/* 깃허브 공식 마크(Octicons mark-github) */}
@@ -63,7 +64,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
                 <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
               </svg>
               GitHub
-            </a>
+            </NewTabLink>
           </footer>
         </div>
         {modal}

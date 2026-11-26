@@ -13,12 +13,19 @@ export function parseBrowse(search: string, categories: Category[], terms: Class
   return { c: cat?.slug ?? null, s: sub?.slug ?? null, q: p.get("q") ?? "" };
 }
 
-/** 상태를 주소로. 빈 값은 빼서 아무것도 없으면 "/"다. */
+/** 소개 대신 목록을 보일 주소인가: c·s·q가 하나라도 있으면(빈 값·잘못된 값이어도) 목록. 그 밖의 값(utm 등)은 소개. */
+export const LIST_RE = /[?&][csq]=/;
+export const isList = (search: string) => LIST_RE.test(search);
+
+/** <head>에서 그리기 전에 실행 — 목록 주소면 표시를 달아, 서버 HTML(소개·목록 둘 다 있음)에서 맞는 쪽만 보이게 한다. */
+export const listScript = `if(location.pathname==="/"&&${LIST_RE}.test(location.search))document.documentElement.dataset.list=""`;
+
+/** 상태를 주소로. 빈 값은 뺀다. 아무것도 없으면 전체 목록 "/?c=all"("/"는 소개 화면). */
 export function browseHref({ c, s, q }: Browse) {
   const p = new URLSearchParams();
   if (c) p.set("c", c);
   if (c && s) p.set("s", s);
   if (q) p.set("q", q);
-  const str = p.toString();
-  return str ? `/?${str}` : "/";
+  // all은 분류가 아니라 parseBrowse가 무시한다 = 거르기 없는 전체 목록
+  return `/?${p.toString() || "c=all"}`;
 }

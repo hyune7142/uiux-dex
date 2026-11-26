@@ -21,7 +21,7 @@ const expectGroup = async (page: Page, slug: string, sub: string) => {
 };
 
 test("카드 → 확대 상세 → Esc로 닫고 카드로 초점 복귀", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?c=all");
   await card(page, "toggle").click();
   await expect(page).toHaveURL("/components/toggle");
   await expect(dialog(page)).toBeVisible();
@@ -29,7 +29,7 @@ test("카드 → 확대 상세 → Esc로 닫고 카드로 초점 복귀", async
     dialog(page).getByRole("heading", { name: "토글", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/?c=all");
   await expect(dialog(page)).toHaveCount(0);
   await expect(card(page, "toggle")).toBeFocused();
 });
@@ -37,15 +37,15 @@ test("카드 → 확대 상세 → Esc로 닫고 카드로 초점 복귀", async
 test("닫기 버튼과 바깥 누르기, 브라우저 뒤로 가기로 닫힌다", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?c=all");
   await card(page, "hero").click();
   await dialog(page).getByRole("button", { name: "닫기" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/?c=all");
 
   await card(page, "hero").click();
   await expect(dialog(page)).toBeVisible();
   await page.mouse.click(5, 400);
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/?c=all");
 
   await card(page, "fade-up").click();
   await expect(dialog(page)).toBeVisible();
@@ -69,11 +69,13 @@ test("없는 항목·틀린 분류는 404", async ({ request }) => {
 });
 
 test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/"); // 소개 화면에서 바로 검색한다
   const search = page.getByRole("searchbox", { name: "용어 검색" });
   const cards = page.locator("a[data-term]");
 
   await search.fill("bottom sheet");
+  await expect(page).toHaveURL("/?q=bottom+sheet");
+  await expect(page.getByRole("heading", { name: "이렇게 쓰세요" })).toHaveCount(0);
   await expect(cards).toHaveCount(1);
   await expect(card(page, "bottom-sheet")).toBeVisible();
 
@@ -87,25 +89,43 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await search.fill("없는말없는말");
   await expect(page.getByText("에 맞는 용어가 없어요")).toBeVisible();
   await page.getByRole("button", { name: "검색 지우기" }).click();
+  await expect(page).toHaveURL("/?c=all");
   await expect(cards).toHaveCount(300);
 });
 
-test("큰 분류로 거르기", async ({ page }) => {
+test("큰 분류로 거르기: 큰 분류 줄은 펼치면서 거르고, 다시 누르면 접기만(거르기 유지)", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "분류" });
-  await nav.getByRole("button", { name: /^모션/ }).click(); // 큰 분류 줄은 열고 닫는 단추
-  await nav.getByRole("link", { name: /^모션 전체/ }).click();
+  const motion = nav.getByRole("button", { name: /^모션/ });
+  await expect(motion).toHaveAttribute("aria-expanded", "false");
+  await expect(motion).toHaveAccessibleDescription("작은 분류를 펼치고 이 분류 카드만 보여 줍니다");
+  await motion.click();
+  await expect(page).toHaveURL("/?c=motion");
   await expect(page.locator("a[data-term]")).toHaveCount(38);
-  await expect(nav.getByRole("link", { name: /^모션 전체/ })).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
+  await expect(motion).toHaveAttribute("aria-expanded", "true");
+  await expect(motion).toHaveAttribute("aria-current", "true");
+  await expect(nav.getByRole("link", { name: /^이징/ })).toBeVisible();
+  await expect(nav.getByRole("link", { name: /모션 전체/ })).toHaveCount(0); // 큰 분류 줄이 맡아 중복 줄 없음
+  await motion.click();
+  await expect(motion).toHaveAttribute("aria-expanded", "false");
+  await expect(nav.getByRole("link", { name: /^이징/ })).toHaveCount(0);
+  await expect(page).toHaveURL("/?c=motion");
+  await expect(page.locator("a[data-term]")).toHaveCount(38);
+  await expect(motion).toHaveAttribute("aria-current", "true");
+  await motion.click(); // 접힌 채 다시 누르면 펼치기만, 기록은 쌓지 않는다
+  await expect(motion).toHaveAttribute("aria-expanded", "true");
   await nav.getByRole("link", { name: /^전체/ }).click();
+  await expect(page).toHaveURL("/?c=all");
   await expect(page.locator("a[data-term]")).toHaveCount(300);
+  await page.goBack();
+  await expect(page).toHaveURL("/?c=motion");
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { name: "이렇게 쓰세요" })).toBeVisible();
 });
 
 test("키보드만으로 열고 조작 UI를 쓴다", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?c=all");
   await card(page, "toggle").focus();
   await page.keyboard.press("Enter");
   await expect(dialog(page)).toBeVisible();
@@ -141,7 +161,7 @@ test("체크박스: 하위 일부만 고르면 전체 동의가 중간 상태", 
 test("헷갈릴 수 있는 UI: 체크박스를 별개로 보여 주고 그 항목으로 이어 간다", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?c=all");
   await card(page, "toggle").click();
   const section = dialog(page).getByRole("region", {
     name: "헷갈릴 수 있는 UI",
@@ -165,7 +185,7 @@ test("헷갈릴 수 있는 UI: 체크박스를 별개로 보여 주고 그 항�
 });
 
 test("조작 UI의 바텀시트는 Esc로 그 창만 닫힌다", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?c=all");
   await card(page, "bottom-sheet").click();
   await dialog(page).getByRole("button", { name: "공유" }).click();
   const sheet = page.getByRole("dialog", { name: "공유하기" });
@@ -243,14 +263,14 @@ test("모드 전환: 시스템 설정을 따르고, 고른 모드는 새로고�
 
 test("움직임 줄이기면 영상 대신 정지 그림", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?c=all");
   await expect(page.locator("a[data-term] img").first()).toBeVisible();
   await expect(page.locator("video")).toHaveCount(0);
 });
 
 test("미리보기 영상은 화면에 보일 때만 재생", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 700 });
-  await page.goto("/");
+  await page.goto("/?c=all");
   const playing = (slug: string) =>
     page
       .locator(`a[data-term="${slug}"] video`)
@@ -261,6 +281,7 @@ test("미리보기 영상은 화면에 보일 때만 재생", async ({ page }) =
 
 for (const path of [
   "/",
+  "/?c=all",
   "/components/toggle",
   "/components/snackbar",
   "/components/carousel",
@@ -335,7 +356,7 @@ test("알럿: 취소에 초점, 바깥을 눌러도 닫히지 않고 Esc는 취�
 });
 
 test("팝오버: 버튼 아래에 열리고 Esc는 팝오버만 닫는다", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?c=all");
   await card(page, "popover").click();
   const trigger = dialog(page).getByRole("button", { name: "보기 설정" });
   const pop = page.getByRole("dialog", { name: "보기 설정" });
@@ -509,7 +530,7 @@ test("드롭다운: 고르지 않고 저장하면 오류, 고르면 저장", asy
 test("메뉴 버튼: ↓로 열고 화살표로 옮겨 실행, 상세 창 안에서 Esc는 메뉴만 닫는다", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?c=all");
   await card(page, "menu-button").click();
   const btn = dialog(page).getByRole("button", { name: "더보기" });
   await expect(async () => {
@@ -1026,7 +1047,7 @@ test("날짜 입력·피커: 없는 날짜는 틀린 칸을 알리고, 휠은 �
 test("코치마크: 다음에 초점, Esc는 안내만 닫고 시작 버튼으로 초점을 돌려준다", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?c=all");
   await card(page, "coachmark").click();
   const start = page.getByRole("button", { name: "사용법 보기" });
   await start.click();
@@ -1045,7 +1066,7 @@ test("UX 원리로 거르면 79개가 작은 분류(인지 편향·UX 법칙·�
 }) => {
   await page.goto("/");
   await page.getByRole("navigation", { name: "분류" }).getByRole("button", { name: /^UX 원리/ }).click();
-  await page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: /^UX 원리 전체/ }).click();
+  await expect(page).toHaveURL("/?c=ux-principles");
   await expect(page.locator("a[data-term]")).toHaveCount(79);
   await expectGroup(page, "loss-aversion", "인지 편향");
   await expectGroup(page, "fitts-law", "UX 법칙");
@@ -1185,7 +1206,6 @@ test("만든 사람: 모든 페이지 바닥글에 GitHub 링크(새 탭)와 아
 test("레이아웃·패턴으로 거르면 56개가 나오고 새 작은 분류 '화면 유형'이 보인다", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("navigation", { name: "분류" }).getByRole("button", { name: /^레이아웃·패턴/ }).click();
-  await page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: /^레이아웃·패턴 전체/ }).click();
   await expect(page.locator("a[data-term]")).toHaveCount(56);
   await expectGroup(page, "empty-state", "화면 유형");
   await expectGroup(page, "masonry-layout", "배치");
@@ -1906,6 +1926,7 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(nav(page).getByRole("link", { name: /^입력 \d+$/ })).toHaveCount(0);
     await compToggle.click();
     await expect(compToggle).toHaveAttribute("aria-expanded", "true");
+    await expect(page).toHaveURL("/?c=components");
     const input = nav(page).getByRole("link", { name: /^입력 \d+$/ });
     const n = await countOf(input);
     expect(n).toBeGreaterThan(0);
@@ -1913,7 +1934,7 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(page).toHaveURL("/?c=components&s=input");
     await expect(cards(page)).toHaveCount(n);
     await expect(input).toHaveAttribute("aria-current", "true");
-    await expect(nav(page).locator("[aria-current]")).toHaveCount(1);
+    await expect(nav(page).locator("[aria-current]")).toHaveCount(1); // 작은 분류를 고르면 큰 분류 줄은 표시하지 않는다
     await expect(page.getByRole("heading", { level: 2 })).toHaveText(/^컴포넌트/);
     await expect(page.getByRole("heading", { level: 3 })).toHaveText([`입력 ${n}`]);
     await expect(page.getByRole("status").filter({ hasText: "입력" })).toHaveText(`컴포넌트 › 입력 ${n}개`);
@@ -1967,8 +1988,7 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(cards(page)).toHaveCount(n);
     await expect(easing).toHaveAttribute("aria-current", "true");
 
-    await nav(page).getByRole("button", { name: /^UX 원리/ }).click(); // 큰 분류 줄은 열고 닫기만
-    await nav(page).getByRole("link", { name: /^UX 원리 전체/ }).click();
+    await nav(page).getByRole("button", { name: /^UX 원리/ }).click(); // 큰 분류 줄 = 펼치기 + 거르기
     await expect(page).toHaveURL("/?c=ux-principles");
     await expect(cards(page)).toHaveCount(79);
     await page.goBack();
@@ -1978,7 +1998,8 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(cards(page)).toHaveCount(79);
     await page.reload();
     await expect(cards(page)).toHaveCount(79);
-    await expect(nav(page).getByRole("link", { name: /^UX 원리 전체/ })).toHaveAttribute("aria-current", "true");
+    await expect(nav(page).getByRole("button", { name: /^UX 원리/ })).toHaveAttribute("aria-current", "true");
+    await expect(nav(page).getByRole("button", { name: /^UX 원리/ })).toHaveAttribute("aria-expanded", "true");
 
     await page.goto("/?c=nope&s=input");
     await expect(cards(page)).toHaveCount(300);
@@ -2009,7 +2030,6 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveText("전체 5");
     await expect(nav(page).getByRole("button", { name: /^모션/ })).toHaveText(/^모션\s*0$/);
     await nav(page).getByRole("button", { name: /^모션/ }).click();
-    await nav(page).getByRole("link", { name: /^모션 전체/ }).click();
     await expect(page).toHaveURL("/?c=motion&q=%ED%86%A0%EA%B8%80");
     await expect(page.getByText("모션에서 ‘토글’에 맞는 용어가 없어요")).toBeVisible();
     await expect(page.getByText("다른 분류에서 5개를 찾았어요.")).toBeVisible();
@@ -2031,7 +2051,12 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(compToggle).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(compToggle).toHaveAttribute("aria-expanded", "true");
-    await page.keyboard.press("Tab");
+    await expect(page).toHaveURL("/?c=components");
+    await expect(compToggle).toBeFocused();
+    await page.keyboard.press("Space"); // 이미 고른 분류는 접기만
+    await expect(compToggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page).toHaveURL("/?c=components");
+    await page.keyboard.press("Enter");
     await page.keyboard.press("Tab");
     const input = nav(page).getByRole("link", { name: /^입력/ });
     await expect(input).toBeFocused();
@@ -5003,4 +5028,142 @@ test("390 폭: 다크 패턴(묶음 6) 조작 UI를 펼쳐도 가로로 넘치�
       await inside(`${slug} ${name}`);
     }
   }
+});
+
+test.describe("첫 화면 소개 (T-12)", () => {
+  const nav = (page: Page) => page.getByRole("navigation", { name: "분류" });
+  const cards = (page: Page) => page.locator("[data-sub] a[data-term]");
+  const intro = (page: Page) => page.getByRole("heading", { name: "이렇게 쓰세요" });
+  const catCard = (page: Page, slug: string) => page.locator(`a[data-cat="${slug}"]`);
+
+  test("목적·이용 방법·분류 카드 4개(개수는 데이터)·헷갈리는 짝이 있고 카드 목록은 없다", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    await expect(page.getByText("디자이너·프론트엔드 개발자, 바이브코딩 속 AI까지 같은 말로 이야기하도록, UI 컴포넌트와 UX 원리 300개의 이름과 뜻을 모았어요.")).toBeVisible();
+    await expect(intro(page)).toBeVisible();
+    const steps = page.getByRole("region", { name: "이렇게 쓰세요" }).getByRole("listitem");
+    await expect(steps).toHaveCount(3);
+    await expect(steps.getByRole("heading", { level: 3 })).toHaveText(["1찾기", "2만져 보기", "3AI에게 말하기"]);
+    await expect(page.locator("a[data-cat]")).toHaveCount(4);
+    let sum = 0;
+    for (const [slug, name] of [["components", "컴포넌트"], ["layout-patterns", "레이아웃·패턴"], ["motion", "모션"], ["ux-principles", "UX 원리"]]) {
+      // 카드의 개수 = 분류 나무의 개수(둘 다 데이터에서)
+      const n = Number((await nav(page).getByRole("button", { name: new RegExp(`^${name}`) }).textContent())!.match(/\d+/)![0]);
+      await expect(catCard(page, slug)).toContainText(new RegExp(`^${name}\\s*${n}`));
+      sum += n;
+    }
+    expect(sum).toBe(300);
+    await expect(page.getByRole("link", { name: "전체 300개 보기 →" })).toHaveAttribute("href", "/?c=all");
+    const pairs = page.getByRole("region", { name: "헷갈리는 짝" });
+    await expect(pairs.getByRole("listitem")).toHaveCount(6);
+    await expect(pairs.getByRole("link", { name: "토글", exact: true })).toHaveAttribute("href", "/components/toggle");
+    await expect(pairs.getByRole("link", { name: "체크박스", exact: true })).toHaveAttribute("href", "/components/checkbox");
+    await expect(cards(page)).toHaveCount(0);
+    await expect(nav(page).locator("[aria-current]")).toHaveCount(0); // 소개에서는 고른 분류가 없다
+  });
+
+  test("분류 카드 → 그 분류 목록, 뒤로 가기 → 소개, 키보드로도", async ({ page }) => {
+    await page.goto("/");
+    await catCard(page, "motion").click();
+    await expect(page).toHaveURL("/?c=motion");
+    await expect(cards(page)).toHaveCount(38);
+    await expect(intro(page)).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL("/");
+    await expect(intro(page)).toBeVisible();
+    await catCard(page, "ux-principles").focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL("/?c=ux-principles");
+    await expect(cards(page)).toHaveCount(79);
+    await page.reload();
+    await expect(cards(page)).toHaveCount(79);
+    // 머리줄 이름을 누르면 소개로
+    await page.getByRole("banner").getByRole("link", { name: "UI · UX Dex" }).click();
+    await expect(page).toHaveURL("/");
+    await expect(intro(page)).toBeVisible();
+    await expect(cards(page)).toHaveCount(0);
+  });
+
+  test("'전체 300개 보기' → 300개, 새로고침·뒤로 가기에도 유지", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "전체 300개 보기 →" }).click();
+    await expect(page).toHaveURL("/?c=all");
+    await expect(cards(page)).toHaveCount(300);
+    await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
+    await page.reload();
+    await expect(cards(page)).toHaveCount(300);
+    await page.goBack();
+    await expect(intro(page)).toBeVisible();
+  });
+
+  test("스크립트가 늦어도 주소에 맞는 쪽만 보인다(소개가 목록 주소에서 비치지 않는다)", async ({ page }) => {
+    await page.route(/\/_next\/static\/chunks\/.*\.js/, (r) => r.abort()); // 하이드레이션 없이 서버 HTML + <head> 스크립트만
+    (page as Page & { errors?: string[] }).errors = []; // 막은 스크립트의 불러오기 오류는 이 시험에서 따지지 않는다
+    page.removeAllListeners("console");
+    page.removeAllListeners("pageerror");
+    await page.goto("/?c=all");
+    await expect(intro(page)).toBeHidden();
+    await expect(cards(page).first()).toBeVisible();
+    await page.goto("/");
+    await expect(intro(page)).toBeVisible();
+    await expect(cards(page).first()).toBeHidden();
+  });
+
+  test("헷갈리는 짝을 누르면 상세 창, Esc로 닫으면 소개로 돌아와 그 링크에 초점", async ({ page }) => {
+    await page.goto("/");
+    const link = page.getByRole("region", { name: "헷갈리는 짝" }).getByRole("link", { name: "스낵바", exact: true });
+    await link.click();
+    await expect(page).toHaveURL("/components/snackbar");
+    await expect(dialog(page).getByRole("heading", { name: "스낵바", exact: true })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL("/");
+    await expect(link).toBeFocused();
+  });
+
+  test("보던 화면을 떠나는 링크는 새 창(↗ + '(새 창)'), 사전 안 이동은 같은 창", async ({ page }) => {
+    const expectNewTab = async (link: ReturnType<Page["locator"]>) => {
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      await expect(link).toHaveAccessibleName(/\(새 창\)$/);
+      await expect(link.locator('svg[aria-hidden="true"] path[d^="M4 2.5"]')).toHaveCount(1); // ↗
+    };
+    await page.goto("/");
+    await expectNewTab(page.getByRole("link", { name: /^\/llms\.txt/ }));
+    await expectNewTab(page.getByRole("contentinfo").getByRole("link", { name: /GitHub/ }));
+    await expect(page.locator("a[data-cat]").first()).not.toHaveAttribute("target");
+    await expect(page.getByRole("region", { name: "헷갈리는 짝" }).getByRole("link").first()).not.toHaveAttribute("target");
+
+    await page.goto("/components/toggle");
+    await expectNewTab(page.getByRole("link", { name: /^마크다운으로 보기/ }));
+    const sources = page.getByRole("region", { name: "출처" }).getByRole("link");
+    expect(await sources.count()).toBeGreaterThan(0);
+    for (const s of await sources.all()) await expectNewTab(s);
+    await expect(page.getByRole("link", { name: "체크박스 자세히 보기 →" })).not.toHaveAttribute("target");
+    await expect(page.getByRole("link", { name: "← 전체 용어" })).toHaveAttribute("href", "/?c=all");
+  });
+});
+
+test("누를 수 있는 곳은 손가락 커서, 단서를 일부러 숨긴 체험·누를 수 없는 글자는 화살표 (T-12)", async ({ page }) => {
+  const cursor = (l: ReturnType<Page["locator"]>) => l.evaluate((el) => getComputedStyle(el).cursor);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "분류" });
+  expect(await cursor(nav.getByRole("button", { name: /^컴포넌트/ }))).toBe("pointer");
+  expect(await cursor(page.locator('a[data-cat="motion"]'))).toBe("pointer");
+  expect(await cursor(page.getByRole("button", { name: /모드/ }))).toBe("pointer");
+
+  await page.goto("/components/toggle");
+  expect(await cursor(page.getByRole("switch", { name: "푸시 알림" }))).toBe("pointer");
+  expect(await cursor(page.locator("summary").first())).toBe("pointer");
+  await page.goto("/components/radio-button");
+  expect(await cursor(page.getByRole("radio").first())).toBe("pointer");
+  await page.goto("/components/slider");
+  expect(await cursor(page.getByRole("slider").first())).toBe("pointer");
+  await page.goto("/components/menu-button");
+  expect(await cursor(page.getByRole("button", { name: "더보기" }))).toBe("pointer");
+
+  await page.goto("/ux-principles/affordance");
+  expect(await cursor(page.getByRole("button", { name: "메모 저장" }))).toBe("pointer");
+  expect(await cursor(page.getByRole("button", { name: /장보기 목록/ }))).toBe("default"); // 숨은 어포던스: 단서 없음
+  expect(await cursor(page.getByText("자세히", { exact: true }))).not.toBe("pointer"); // 거짓 어포던스: 링크가 아님
 });

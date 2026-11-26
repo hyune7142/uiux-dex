@@ -94,7 +94,8 @@ export function Affordance() {
           {tag("지각되는 어포던스")}
         </div>
         <div>
-          <button type="button" className="text-left text-sm text-ink" onClick={() => setMsg("'장보기 목록' 줄이 눌려 메모가 열렸어요 — 누를 수 있다는 단서가 없던 숨은 어포던스예요.")}>
+          {/* 숨은 어포던스: 누를 수 있다는 단서가 없어야 하므로 손가락 커서도 주지 않는다 */}
+          <button type="button" className="cursor-default text-left text-sm text-ink" onClick={() => setMsg("'장보기 목록' 줄이 눌려 메모가 열렸어요 — 누를 수 있다는 단서가 없던 숨은 어포던스예요.")}>
             장보기 목록 · 어제
           </button>
           {tag("숨은 어포던스")}
@@ -165,10 +166,11 @@ export function Signifier() {
           <p className="mt-2 text-sm font-bold">편의 시설</p>
           <p className="text-sm">와이파이 · 주차 · 수영장</p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button type="button" className={strong ? "text-sm font-semibold text-accent underline" : "text-sm text-ink"}>
+            {/* 단서가 약한 판은 커서로도 단서를 주지 않는다(찾는 시간을 재는 체험) */}
+            <button type="button" className={strong ? "text-sm font-semibold text-accent underline" : "cursor-default text-sm text-ink"}>
               후기 128개
             </button>
-            <button type="button" onClick={found} className={strong ? primaryBtn : "h-10 px-1 text-sm text-ink"}>
+            <button type="button" onClick={found} className={strong ? primaryBtn : "h-10 cursor-default px-1 text-sm text-ink"}>
               예약하기
             </button>
           </div>

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Explorer } from "@/components/Explorer";
+import { Intro } from "@/components/Intro";
 import { categories, terms } from "@/content";
 import { baseOpenGraph, homeJsonLd, jsonLdString } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
-// 거르기·검색 주소(/?c=&s=&q=)도 같은 페이지라 정규 주소는 모두 /
+// 첫 화면(/)은 소개, 거르기·검색 주소(/?c=&s=&q=, 전체는 /?c=all)는 목록. 같은 페이지라 정규 주소는 모두 /
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: { ...baseOpenGraph, type: "website", url: "/" },
@@ -28,7 +29,7 @@ export default function Home() {
           직접 만져 보고, AI에게 말할 정확한 문장까지 가져가세요.
         </p>
       </div>
-      <Explorer terms={cards} categories={categories} />
+      <Explorer terms={cards} categories={categories} intro={<Intro />} />
     </main>
   );
 }

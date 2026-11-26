@@ -42,13 +42,13 @@ for (const t of terms) {
 }
 
 test("상세 창의 제목은 프로그램 초점을 받아도 테두리가 보이지 않는다(마우스·키보드 모두)", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?c=all");
   await page.locator('a[data-term="toggle"]').click();
   const outline = () => page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
   await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe("H2");
   expect(await outline()).toBe("none");
   await page.keyboard.press("Escape");
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/?c=all");
   await expect(page.locator('a[data-term="toggle"]')).toBeFocused();
   await page.keyboard.press("Enter");
   await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe("H2");

@@ -1,6 +1,6 @@
 import { ogCard, ogSize } from "@/lib/og";
 
-export const alt = "UI · UX Dex — UI · UX 용어 사전";
+export const alt = "UI · UX Dex — 바이브코딩·프론트엔드를 위한 UI · UX 용어 사전";
 export const size = ogSize;
 export const contentType = "image/png";
 

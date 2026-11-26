@@ -4,6 +4,7 @@ import { categoryOf, getTerm, subcategoryOf, termPath } from "@/content";
 import type { Term } from "@/content/schema";
 import { demos } from "@/demos";
 import { CopyButton } from "./CopyButton";
+import { NewTabLink } from "./NewTabLink";
 import { PreviewVideo } from "./PreviewVideo";
 
 /** "<button>", role="switch", aria-checked 같은 코드 조각을 코드 글꼴로 보여 준다. */
@@ -278,25 +279,17 @@ export function TermDetail({
         <ul className={bullets}>
           {t.sources.map((s) => (
             <li key={s.url}>
-              <a
-                href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-accent underline underline-offset-4"
-              >
+              <NewTabLink href={s.url} className="text-accent underline underline-offset-4">
                 {s.title}
-              </a>
+              </NewTabLink>
             </li>
           ))}
         </ul>
         <p className="mt-6 text-sm text-ink-muted">
           AI 도구용 원문:{" "}
-          <a
-            href={`/md/${t.slug}.md`}
-            className="text-accent underline underline-offset-4"
-          >
+          <NewTabLink href={`/md/${t.slug}.md`} className="text-accent underline underline-offset-4">
             마크다운으로 보기
-          </a>
+          </NewTabLink>
         </p>
       </Section>
     </article>

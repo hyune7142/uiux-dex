@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useDeferredValue, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import type { Category, Term } from "@/content/schema";
-import { browseHref, parseBrowse, type Browse } from "@/lib/browse";
+import { browseHref, isList, parseBrowse, type Browse } from "@/lib/browse";
 import { matches } from "@/lib/search";
 import { PreviewVideo } from "./PreviewVideo";
 
@@ -14,12 +14,17 @@ export type CardTerm = Pick<Term, "slug" | "category" | "subcategory" | "nameKo"
 // 뒤의 목록은 마지막 목록 주소를 유지해야 카드가 제자리에 있다.
 let listSearch = "";
 const listeners = new Set<() => void>();
+// 머리줄 로고처럼 Next.js 링크로 같은 페이지의 다른 주소(/?c= → /)로 가면 라우터가 이 컴포넌트를 다시 그리지 않으므로,
+// 지원하는 브라우저에서는 Navigation API의 주소 바뀜도 듣는다(pushState 포함).
+const nav = () => (globalThis as { navigation?: EventTarget }).navigation;
 function subscribe(cb: () => void) {
   listeners.add(cb);
   addEventListener("popstate", cb);
+  nav()?.addEventListener("currententrychange", cb);
   return () => {
     listeners.delete(cb);
     removeEventListener("popstate", cb);
+    nav()?.removeEventListener("currententrychange", cb);
   };
 }
 function getSnapshot() {
@@ -32,9 +37,13 @@ function go(href: string, replace = false) {
   listeners.forEach((l) => l());
 }
 
-export function Explorer({ terms, categories }: { terms: CardTerm[]; categories: Category[] }) {
-  const search = useSyncExternalStore(subscribe, getSnapshot, () => "");
-  const { c, s, q: query } = parseBrowse(search, categories, terms);
+/** 첫 화면(/)은 소개(intro), 거르기·검색 주소(/?c=&s=&q=)는 목록. */
+export function Explorer({ terms, categories, intro }: { terms: CardTerm[]; categories: Category[]; intro: ReactNode }) {
+  // 서버(와 하이드레이션)에서는 주소를 모르니 null — 소개·목록을 둘 다 그리고 <head> 스크립트가 단 표시(CSS)로 하나만 보인다.
+  // 그래야 /?c= 로 바로 들어와도 소개가 잠깐 비치지 않는다.
+  const search = useSyncExternalStore(subscribe, getSnapshot, () => null);
+  const list = search === null ? null : isList(search);
+  const { c, s, q: query } = parseBrowse(search ?? "", categories, terms);
   const q = useDeferredValue(query);
   const bar = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
@@ -87,16 +96,18 @@ export function Explorer({ terms, categories }: { terms: CardTerm[]; categories:
     if (top < 0) scrollBy(0, top);
   };
 
-  /** 거르기 링크: 주소가 있어 새 탭·공유가 되고, 그냥 누르면 페이지를 다시 받지 않고 주소만 바꾼다. */
+  /** 그냥 누르기(새 탭·창 열기가 아닌)면 페이지를 다시 받지 않고 주소만 바꾼다. */
+  const follow = (e: MouseEvent, to: Pick<Browse, "c" | "s">) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    pick(to);
+  };
+  /** 거르기 링크: 주소가 있어 새 탭·공유가 된다. */
   const filterLink = (to: Pick<Browse, "c" | "s">, current: boolean, className: string, children: ReactNode) => (
     <a
       href={browseHref({ ...to, q: query })}
       aria-current={current ? "true" : undefined}
-      onClick={(e: MouseEvent) => {
-        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        pick(to);
-      }}
+      onClick={(e) => follow(e, to)}
       className={className}
     >
       {children}
@@ -118,19 +129,22 @@ export function Explorer({ terms, categories }: { terms: CardTerm[]; categories:
       {/* 넓은 화면: 왼쪽에 붙어 있는 분류 나무. 길면 그 안에서만 스크롤 */}
       <nav aria-label="분류" className="scroll-slim sticky top-0 hidden max-h-dvh self-start overflow-y-auto py-3 pr-1 lg:block">
         <ul className="space-y-1 pb-6">
-          <li>{filterLink({ c: null, s: null }, !c, row(!c), <span className="flex flex-1 justify-between gap-3 pl-6"><span>전체</span> {num(found.length)}</span>)}</li>
-          {/* 큰 분류 줄은 열고 닫는 단추 하나(누르면 토글), 그 분류 전체 보기는 펼친 목록의 첫 줄 */}
+          <li>{filterLink({ c: null, s: null }, !!list && !c, row(!!list && !c), <span className="flex flex-1 justify-between gap-3 pl-6"><span>전체</span> {num(found.length)}</span>)}</li>
+          {/* 큰 분류 줄 = 펼치기 + 그 분류만 거르기. 이미 그 분류만 보고 있으면 열고 닫기만(거르기 유지) */}
           {tree.map((x) => {
             const isOpen = isOpenCat(x.slug);
             const n = counts.get(x.slug) ?? 0;
+            const on = !!list && c === x.slug && !s;
             return (
               <li key={x.slug}>
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={`nav-${x.slug}`}
-                  onClick={() => toggle(x.slug)}
-                  className="flex min-h-9 w-full items-center gap-2 rounded-xl px-3 py-1.5 text-left text-sm font-semibold text-ink hover:bg-plate"
+                  aria-current={on ? "true" : undefined}
+                  aria-describedby="nav-hint"
+                  onClick={() => (on ? toggle(x.slug) : pick({ c: x.slug, s: null }))}
+                  className={`flex min-h-9 w-full items-center gap-2 rounded-xl px-3 py-1.5 text-left text-sm font-semibold ${on ? "bg-accent-soft text-accent" : "text-ink hover:bg-plate"}`}
                 >
                   <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 text-accent transition-transform motion-reduce:transition-none ${isOpen ? "rotate-90" : ""}`}>
                     <path d="M6 3.5 10.5 8 6 12.5" />
@@ -139,17 +153,6 @@ export function Explorer({ terms, categories }: { terms: CardTerm[]; categories:
                   {num(n)}
                 </button>
                 <ul id={`nav-${x.slug}`} hidden={!isOpen} className="mt-0.5 mb-2 ml-3 space-y-0.5">
-                  <li>
-                    {filterLink(
-                      { c: x.slug, s: null },
-                      c === x.slug && !s,
-                      row(c === x.slug && !s, true),
-                      <>
-                        <span aria-hidden="true">전체</span>
-                        <span className="sr-only">{x.nameKo} 전체</span> {num(n)}
-                      </>,
-                    )}
-                  </li>
                   {x.subs.map((sub) => {
                     const on = c === x.slug && s === sub.slug;
                     return (
@@ -163,6 +166,9 @@ export function Explorer({ terms, categories }: { terms: CardTerm[]; categories:
             );
           })}
         </ul>
+        <span id="nav-hint" hidden>
+          작은 분류를 펼치고 이 분류 카드만 보여 줍니다
+        </span>
       </nav>
 
       <div className="min-w-0">
@@ -185,7 +191,7 @@ export function Explorer({ terms, categories }: { terms: CardTerm[]; categories:
           {/* 좁은 화면: 큰 분류 칩, 고르면 둘째 줄에 그 작은 분류 칩 */}
           <nav aria-label="분류" className="lg:hidden">
             <ul className="relative mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
-              <li>{filterLink({ c: null, s: null }, !c, chip(!c), <>전체 {num(found.length)}</>)}</li>
+              <li>{filterLink({ c: null, s: null }, !!list && !c, chip(!!list && !c), <>전체 {num(found.length)}</>)}</li>
               {tree.map((x) => (
                 <li key={x.slug}>{filterLink({ c: x.slug, s: null }, c === x.slug, chip(c === x.slug), <>{x.nameKo} {num(counts.get(x.slug) ?? 0)}</>)}</li>
               ))}
@@ -208,65 +214,81 @@ export function Explorer({ terms, categories }: { terms: CardTerm[]; categories:
         </p>
 
         <div ref={results}>
-          {sections.length === 0 ? (
-            <div className="mt-10 rounded-[20px] border border-line bg-surface px-6 py-12 text-center">
-              <p className="text-lg font-bold">
-                {label ? `${label}에서 ` : ""}‘{query}’에 맞는 용어가 없어요
-              </p>
-              <p className="mt-2 text-ink-muted">
-                {c && found.length
-                  ? `다른 분류에서 ${found.length}개를 찾았어요.`
-                  : "다른 이름이나 영어로 찾아보세요. 예: 모달, sheet, 알림"}
-              </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-2">
-                {c && (
-                  <button type="button" onClick={() => pick({ c: null, s: null })} className="h-10 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink">
-                    {found.length ? `전체에서 ${found.length}개 보기` : "거르기 풀기"}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => go(browseHref({ c, s, q: "" }), true)}
-                  className={`h-10 rounded-xl px-5 text-sm font-semibold ${c ? "border border-line text-ink hover:border-ink-muted" : "bg-accent text-accent-ink"}`}
-                >
-                  검색 지우기
-                </button>
-              </div>
+          {list !== true && (
+            // 소개 안의 거르기 링크(/?c= 등)도 탐색기 링크처럼 주소만 바꾼다(소개는 서버 컴포넌트라 여기서 받는다)
+            <div
+              className={list === null ? "intro-ssr" : undefined}
+              onClick={(e) => {
+                const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="/?"]');
+                if (a) follow(e, parseBrowse(new URL(a.href).search, categories, terms));
+              }}
+            >
+              {intro}
             </div>
-          ) : (
-            sections.map((x) => (
-              <section key={x.slug} aria-labelledby={`cat-${x.slug}`} className="mt-8">
-                <h2 id={`cat-${x.slug}`} className="flex items-baseline gap-2 text-lg font-bold">
-                  {x.nameKo}
-                  <span className="text-sm font-medium text-ink-muted">{x.nameEn}</span>
-                </h2>
-                {x.groups.map((g) => (
-                  <div key={g.slug} data-sub={g.slug} className="mt-5">
-                    <h3 className="flex items-baseline gap-1.5 text-[15px] font-semibold">
-                      {g.nameKo}{" "}
-                      <span className="text-[13px] font-medium text-ink-muted tabular-nums">{g.items.length}</span>
-                    </h3>
-                    <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
-                      {g.items.map((t) => (
-                        <li key={t.slug}>
-                          <Link
-                            href={`/${t.category}/${t.slug}`}
-                            data-term={t.slug}
-                            className="block h-full rounded-[20px] border border-line bg-surface p-3 transition-colors hover:border-ink-muted"
-                          >
-                            <PreviewVideo slug={t.slug} />
-                            <div className="px-1.5 pt-3 pb-1">
-                              <h4 className="text-[17px] leading-6 font-bold">{t.nameKo}</h4>
-                              <p className="text-sm font-medium text-ink-muted">{t.nameEn}</p>
-                            </div>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </section>
-            ))
+          )}
+          {list !== false && (
+            <div className={list === null ? "list-ssr" : undefined}>
+            {sections.length === 0 ? (
+              <div className="mt-10 rounded-[20px] border border-line bg-surface px-6 py-12 text-center">
+                <p className="text-lg font-bold">
+                  {label ? `${label}에서 ` : ""}‘{query}’에 맞는 용어가 없어요
+                </p>
+                <p className="mt-2 text-ink-muted">
+                  {c && found.length
+                    ? `다른 분류에서 ${found.length}개를 찾았어요.`
+                    : "다른 이름이나 영어로 찾아보세요. 예: 모달, sheet, 알림"}
+                </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  {c && (
+                    <button type="button" onClick={() => pick({ c: null, s: null })} className="h-10 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink">
+                      {found.length ? `전체에서 ${found.length}개 보기` : "거르기 풀기"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => go(browseHref({ c, s, q: "" }), true)}
+                    className={`h-10 rounded-xl px-5 text-sm font-semibold ${c ? "border border-line text-ink hover:border-ink-muted" : "bg-accent text-accent-ink"}`}
+                  >
+                    검색 지우기
+                  </button>
+                </div>
+              </div>
+            ) : (
+              sections.map((x) => (
+                <section key={x.slug} aria-labelledby={`cat-${x.slug}`} className="mt-8">
+                  <h2 id={`cat-${x.slug}`} className="flex items-baseline gap-2 text-lg font-bold">
+                    {x.nameKo}
+                    <span className="text-sm font-medium text-ink-muted">{x.nameEn}</span>
+                  </h2>
+                  {x.groups.map((g) => (
+                    <div key={g.slug} data-sub={g.slug} className="mt-5">
+                      <h3 className="flex items-baseline gap-1.5 text-[15px] font-semibold">
+                        {g.nameKo}{" "}
+                        <span className="text-[13px] font-medium text-ink-muted tabular-nums">{g.items.length}</span>
+                      </h3>
+                      <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
+                        {g.items.map((t) => (
+                          <li key={t.slug}>
+                            <Link
+                              href={`/${t.category}/${t.slug}`}
+                              data-term={t.slug}
+                              className="block h-full rounded-[20px] border border-line bg-surface p-3 transition-colors hover:border-ink-muted"
+                            >
+                              <PreviewVideo slug={t.slug} />
+                              <div className="px-1.5 pt-3 pb-1">
+                                <h4 className="text-[17px] leading-6 font-bold">{t.nameKo}</h4>
+                                <p className="text-sm font-medium text-ink-muted">{t.nameEn}</p>
+                              </div>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </section>
+              ))
+            )}
+            </div>
           )}
         </div>
       </div>
