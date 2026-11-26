@@ -63,7 +63,8 @@ for (const slug of slugs) {
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(`${dir}/assets/fonts`, { recursive: true });
     copyFileSync(FONT, `${dir}/assets/fonts/pretendard.woff2`);
-    writeFileSync(`${dir}/index.html`, shell.replace("/* TOKENS */", tokens).replace("<!-- SCENE -->", markup).replace("/* SCENE_SCRIPT */", script));
+    // html[data-theme]로 장면이 다크 전용 값(어두운 배경 그림 등)을 고를 수 있다
+    writeFileSync(`${dir}/index.html`, shell.replace("<html lang=\"ko\">", `<html lang="ko" data-theme="${theme}">`).replace("/* TOKENS */", tokens).replace("<!-- SCENE -->", markup).replace("/* SCENE_SCRIPT */", script));
 
     execFileSync("npx", [...HF, "render", dir, "-o", `${dir}/raw.mp4`, "--quiet", "--strict"], { env, stdio: "inherit" });
 

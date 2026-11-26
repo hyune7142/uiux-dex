@@ -1,0 +1,30 @@
+<!-- 플랫 디자인: 광택·입체 화면이 평평해지고(단서 약함), 플랫 2.0에서 버튼 채움·밑줄 링크·은은한 그림자가 돌아온다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+  .s { position: absolute; left: 150px; top: 40px; width: 340px; height: 260px; border-radius: 18px; padding: 26px; }
+  .s p { font-size: 20px; font-weight: 700; } .s .lk { margin-top: 10px; font-size: 18px; font-weight: 600; }
+  .s .bt { position: absolute; left: 26px; bottom: 26px; height: 48px; padding: 0 26px; border-radius: 12px; font-size: 19px; font-weight: 700; line-height: 48px; }
+  .s .fab { position: absolute; right: 26px; bottom: 22px; width: 56px; height: 56px; border-radius: 50%; font-size: 30px; line-height: 56px; text-align: center; }
+  #sk { background: linear-gradient(#f3ead8, #e4d6b8); color: #3b2f1e; }
+  #sk .lk { color: #1a4fa0; text-decoration: underline; }
+  #sk .bt { background: linear-gradient(#6aa8ff, #1f5fd1); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 3px 6px rgb(0 0 0 / 0.4); }
+  #sk .fab { background: linear-gradient(#ffb36b, #e0701c); color: #fff; box-shadow: 0 4px 8px rgb(0 0 0 / 0.4); }
+  #fl { background: var(--surface); color: var(--ink); opacity: 0; }
+  #fl .fab { background: var(--plate); }
+  #f2 { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); opacity: 0; }
+  #f2 .lk { color: var(--accent); text-decoration: underline; } #f2 .bt { background: var(--accent); color: var(--accent-ink); }
+  #f2 .fab { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 14px rgb(0 0 0 / 0.2); }
+  .c { opacity: 0; }
+</style>
+<div class="s" id="sk"><p>메모 3개</p><div class="lk">모두 보기</div><span class="bt">저장</span><span class="fab">+</span></div>
+<div class="s" id="fl"><p>메모 3개</p><div class="lk">모두 보기</div><span class="bt">저장</span><span class="fab">+</span></div>
+<div class="s" id="f2" data-poster="3.2"><p>메모 3개</p><div class="lk">모두 보기</div><span class="bt">저장</span><span class="fab">+</span></div>
+<div id="cap" class="c" style="opacity:1">광택·입체 (스큐어모픽)</div>
+<div id="cap2" class="c" style="position:absolute;left:0;right:0;top:330px;text-align:center;font-size:21px;font-weight:800">플랫 — 누를 곳의 단서가 약해짐</div>
+<div id="cap3" class="c" style="position:absolute;left:0;right:0;top:330px;text-align:center;font-size:21px;font-weight:800">플랫 2.0 — 단서는 남긴다</div>
+<script>
+  tl.to("#sk", { opacity: 0, duration: 0.4 }, 0.9); tl.to("#fl", { opacity: 1, duration: 0.4 }, 0.9);
+  tl.to("#cap", { opacity: 0, duration: 0.2 }, 0.9); tl.to("#cap2", { opacity: 1, duration: 0.2 }, 1.0);
+  tl.to("#fl", { opacity: 0, duration: 0.4 }, 2.3); tl.to("#f2", { opacity: 1, duration: 0.4 }, 2.3);
+  tl.to("#cap2", { opacity: 0, duration: 0.2 }, 2.3); tl.to("#cap3", { opacity: 1, duration: 0.2 }, 2.4);
+</script>

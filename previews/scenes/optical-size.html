@@ -1,0 +1,15 @@
+<!-- 광학 크기: 작은 글자와 큰 글자를 같은 높이로 키워 보면 획의 두께·대비가 다르게 그려진다(그림 설명). data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .g { position: absolute; top: 60px; width: 240px; height: 200px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); text-align: center; }
+  .g b { display: block; margin-top: 30px; font-size: 110px; line-height: 1; font-family: Georgia, serif; }
+  .g span { display: block; margin-top: 12px; font-size: 17px; font-weight: 700; color: var(--ink-muted); }
+  #s b { -webkit-text-stroke: 3px var(--ink); letter-spacing: 0.04em; }
+  #l { opacity: 0; }
+</style>
+<div class="g" id="s" style="left:60px"><b>Aa</b><span>작은 크기용 — 획 두껍게</span></div>
+<div class="g" id="l" style="left:340px" data-poster="2.0"><b>Aa</b><span>큰 크기용 — 대비 섬세하게</span></div>
+<div class="k" id="k1" style="opacity:1">opsz 축 — 크기마다 모양을 다르게 (흉내 그림)</div>
+<script>
+  tl.to("#l", { opacity: 1, duration: 0.4 }, 1.0);
+</script>

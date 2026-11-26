@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Confirmation dialog",
   category: "components",
   subcategory: "overlay",
-  aliases: ["컨펌 창", "컨펌창", "확인 대화 상자", "확인 다이얼로그", "confirm", "confirm dialog", "confirmation dialog", "window.confirm", "예 아니오 창", "정말 할까요 창", "재확인 창", "popconfirm"],
+  aliases: ["컨펌 창", "컨펌창", "확인 대화 상자", "확인 다이얼로그", "confirm", "confirm dialog", "confirmation dialog", "window.confirm", "예 아니오 창", "정말 할까요 창", "재확인 창", "확인 창", "popconfirm"],
   tagline: "실행하기 전에 '정말 할까요?'를 묻는 확인 창",
   summary:
     "사용자가 누른 동작을 실제로 하기 전에 '정말 ~할까요?'를 묻고, 실행·취소 두 답 중 하나를 받는 모달 다이얼로그. 다이얼로그의 한 용도다. 알리기만 하는 알럿(버튼 하나로 닫음)과 달리 할지 말지를 고르게 한다. 되돌릴 수 없는 위험한 동작이면 알럿 대화 상자(role=\"alertdialog\")로 만든다 — 그래서 '삭제 확인'은 알럿이자 컨펌이다.",

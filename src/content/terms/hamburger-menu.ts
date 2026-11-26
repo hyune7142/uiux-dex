@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Hamburger menu",
   category: "components",
   subcategory: "navigation",
-  aliases: ["햄버거", "햄버거 버튼", "삼선 메뉴", "줄 세 개 메뉴", "hamburger", "hamburger menu", "menu button", "nav toggle"],
+  aliases: ["햄버거", "햄버거 버튼", "삼선 메뉴", "줄 세 개 메뉴", "hamburger", "hamburger menu", "nav toggle"],
   tagline: "줄 세 개 버튼을 눌러 숨긴 메뉴를 펼치는 것",
   summary: "줄 세 개 모양의 버튼으로, 누르면 숨겨 둔 사이트 메뉴가 펼쳐진다. 좁은 화면에서 메뉴 자리를 아끼지만, 메뉴가 숨어 있어 덜 쓰이게 되는 단점이 있다.",
   usage: [

@@ -1,0 +1,15 @@
+<!-- HSL: 같은 색에서 명도(L)만, 이어 색조(H)만 바꾼다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  #sw { position: absolute; left: 170px; top: 40px; width: 300px; height: 200px; border-radius: 20px; background: hsl(220 80% 50%); }
+  .v { position: absolute; left: 0; right: 0; top: 262px; text-align: center; font-size: 22px; font-weight: 800; font-family: ui-monospace, monospace; opacity: 0; }
+</style>
+<div id="sw" data-poster="1.4"></div>
+<div class="v" id="v1" style="opacity:1">hsl(220 80% 50%)</div><div class="v" id="v2">hsl(220 80% 80%)</div><div class="v" id="v3">hsl(340 80% 50%)</div>
+<div class="k" id="k1" style="opacity:1">색조 · 채도 · 명도</div>
+<div class="k" id="k2">L만 올리면 — 같은 색이 밝아진다</div>
+<div class="k" id="k3">H만 돌리면 — 같은 밝기의 다른 색</div>
+<script>
+  tl.to("#sw", { backgroundColor: "hsl(220, 80%, 80%)", duration: 0.6 }, 0.8); tl.to("#v1", { opacity: 0, duration: 0.2 }, 0.8); tl.to("#v2", { opacity: 1, duration: 0.2 }, 0.9); tl.to("#k1", { opacity: 0, duration: 0.2 }, 0.8); tl.to("#k2", { opacity: 1, duration: 0.2 }, 0.9);
+  tl.to("#sw", { backgroundColor: "hsl(340, 80%, 50%)", duration: 0.6 }, 2.2); tl.to("#v2", { opacity: 0, duration: 0.2 }, 2.2); tl.to("#v3", { opacity: 1, duration: 0.2 }, 2.3); tl.to("#k2", { opacity: 0, duration: 0.2 }, 2.2); tl.to("#k3", { opacity: 1, duration: 0.2 }, 2.3);
+</script>

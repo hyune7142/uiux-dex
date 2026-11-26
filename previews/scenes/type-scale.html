@@ -1,0 +1,14 @@
+<!-- 타입 스케일: 비율 1.125 → 1.5로 바꾸면 같은 본문 16px에서 제목 단계가 다시 계산된다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .col { position: absolute; left: 60px; top: 20px; width: 520px; height: 300px; overflow: hidden; }
+  .col p { line-height: 1.15; margin-bottom: 4px; white-space: nowrap; } .col small { font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+</style>
+<div class="col" id="c1"><p style="font-size:25.6px;font-weight:700">제목 1 <small>25.6px</small></p><p style="font-size:22.8px;font-weight:700">제목 2 <small>22.8px</small></p><p style="font-size:20.2px;font-weight:700">제목 3 <small>20.2px</small></p><p style="font-size:18px;font-weight:700">소제목 <small>18px</small></p><p style="font-size:16px;font-weight:400">본문 <small>16px</small></p><p style="font-size:14.2px;font-weight:400">캡션 <small>14.2px</small></p></div>
+<div class="col" id="c2" style="opacity:0" data-poster="2.4"><p style="font-size:81px;font-weight:700">제목 1 <small>81px</small></p><p style="font-size:54px;font-weight:700">제목 2 <small>54px</small></p><p style="font-size:36px;font-weight:700">제목 3 <small>36px</small></p><p style="font-size:24px;font-weight:700">소제목 <small>24px</small></p><p style="font-size:16px;font-weight:400">본문 <small>16px</small></p><p style="font-size:10.7px;font-weight:400">캡션 <small>10.7px</small></p></div>
+<div class="k" id="k1" style="opacity:1">비율 1.125 — 단계 차이가 작다</div>
+<div class="k" id="k2">비율 1.5 — 제목이 확 커진다</div>
+<script>
+  tl.to("#c1", { opacity: 0, duration: 0.4 }, 1.3); tl.to("#c2", { opacity: 1, duration: 0.4 }, 1.3);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.3); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.4);
+</script>

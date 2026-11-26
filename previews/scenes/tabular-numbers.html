@@ -1,0 +1,15 @@
+<!-- 고정폭 숫자: 비례 숫자는 1,111과 8,888의 폭이 다르고, 고정폭 숫자는 같다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .n { position: absolute; left: 200px; top: 50px; font-size: 76px; font-weight: 800; line-height: 1; } .bar { position: absolute; left: 196px; top: 40px; width: 3px; height: 200px; background: var(--accent); } #a .n { font-variant-numeric: proportional-nums; } #b .n { font-variant-numeric: tabular-nums; }
+  #b { opacity: 0; }
+  
+</style>
+<div id="a"><div class="n">1,111</div><div class="n" style="top:150px">8,888</div><div class="bar"></div></div>
+<div id="b" data-poster="2.4"><div class="n">1,111</div><div class="n" style="top:150px">8,888</div><div class="bar"></div></div>
+<div class="k" id="k1" style="opacity:1">비례 숫자 — 1과 8의 폭이 다르다</div>
+<div class="k" id="k2">tabular-nums — 숫자 폭이 모두 같다</div>
+<script>
+  tl.to("#a", { opacity: 0, duration: 0.4 }, 1.2); tl.to("#b", { opacity: 1, duration: 0.4 }, 1.2);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.2); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.3);
+</script>

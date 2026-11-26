@@ -1,0 +1,14 @@
+<!-- 줄 길이: 105ch로 긴 줄이 66ch로 줄어든다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .p { position: absolute; left: 28px; top: 40px; font-size: 10.5px; line-height: 1.7; }
+  #p1 { inline-size: 105ch; } #p2 { inline-size: 66ch; left: 140px; opacity: 0; }
+</style>
+<p class="p" id="p1">The quick brown fox jumps over the lazy dog while readers follow each line to its end and find the start of the next one. The quick brown fox jumps over the lazy dog while readers follow each line to its end and find the start of the next one. The quick brown fox jumps over the lazy dog while readers follow each line to its end and find the start of the next one. The quick brown fox jumps over the lazy dog while readers follow each line to its end and find the start of the next one.</p>
+<p class="p" id="p2" data-poster="2.2">The quick brown fox jumps over the lazy dog while readers follow each line to its end and find the start of the next one. The quick brown fox jumps over the lazy dog while readers follow each line to its end and find the start of the next one. The quick brown fox jumps over the lazy dog while readers follow each line to its end and find the start of the next one. The quick brown fox jumps over the lazy dog while readers follow each line to its end and find the start of the next one.</p>
+<div class="k" id="k1" style="opacity:1">105ch — 한 줄이 너무 길다(Butterick 90자 넘음)</div>
+<div class="k" id="k2">max-inline-size: 66ch — 45~75자 안</div>
+<script>
+  tl.to("#p1", { opacity: 0, duration: 0.4 }, 1.2); tl.to("#p2", { opacity: 1, duration: 0.4 }, 1.2);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.2); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.3);
+</script>

@@ -21,6 +21,7 @@ const term: Term = {
     { slug: "common-region", diff: "공통 영역은 테두리·바탕 같은 경계로 묶고, 근접성은 거리만으로 묶는다. 경계는 근접성을 이길 수 있다(NN/g)." },
     { slug: "card-grid", diff: "카드 그리드는 카드를 격자로 늘어놓는 배치 방법이고, 근접성은 그 카드 사이 여백이 카드 하나하나를 따로 보이게 하는 원리다(The Decision Lab — 카드 사이 여백)." },
     { slug: "divider", diff: "구분선은 선을 그어 가르는 UI 부품이고, 근접성은 선 없이 여백의 크기만으로 가르는 원리다. 이 사전의 설명: 여백만으로 묶음이 보이면 선은 덧붙인 장식이 된다." },
+    { slug: "whitespace", diff: "여백은 요소 사이의 빈 공간 자체이고, 근접성은 그 거리로 무리가 지어 보이는 지각 원리다 — 카본·플루언트: 공간이 늘수록 관계가 약해 보인다." },
   ],
   prompts: {
     ko: "주문서 폼에 근접성을 적용해 줘. 라벨과 입력칸 사이는 4px, 같은 묶음의 칸 사이는 16px, '배송 정보'와 '결제 정보' 묶음 사이는 48px로 띄워 줘. 묶음마다 fieldset과 legend를 쓰고, 묶음 사이에 구분선은 넣지 마.",
@@ -44,6 +45,9 @@ const term: Term = {
     { title: "Interaction Design Foundation — What is the Law of Proximity?", url: "https://ixdf.org/literature/topics/law-of-proximity" },
     { title: "The Decision Lab — Gestalt Principles", url: "https://thedecisionlab.com/reference-guide/psychology/gestalt-principles" },
     { title: "W3C — Understanding SC 1.3.1: Info and Relationships", url: "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html" },
+    { title: "Atlassian Design — Spacing (Group by proximity)", url: "https://atlassian.design/foundations/spacing" },
+    { title: "Carbon Design System — Spacing overview (Creating relationships)", url: "https://carbondesignsystem.com/building-blocks/foundations/spacing/overview/" },
+    { title: "Fluent 2 — Layout (Spacing and proximity)", url: "https://fluent2.microsoft.design/layout" },
   ],
 };
 

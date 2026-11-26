@@ -70,4 +70,20 @@ export const categories: Category[] = [
       { slug: "deceptive-pattern", nameKo: "다크 패턴", nameEn: "Deceptive patterns" },
     ],
   },
+  {
+    slug: "style",
+    nameKo: "스타일·비주얼",
+    nameEn: "Visual Style",
+    subcategories: [
+      // 화면 전체의 생김새를 부르는 이름(글래스모피즘·플랫 등)
+      { slug: "visual-style", nameKo: "시각 스타일", nameEn: "Visual styles" },
+      { slug: "color", nameKo: "색", nameEn: "Color" },
+      { slug: "typography", nameKo: "타이포그래피", nameEn: "Typography" },
+      { slug: "spacing", nameKo: "간격·구성", nameEn: "Spacing & composition" },
+      // 그림자·높이·재질·모서리·테두리·효과로 면의 깊이와 모양을 나타내는 방법
+      { slug: "depth-shape", nameKo: "깊이·모양", nameEn: "Depth & shape" },
+      { slug: "iconography", nameKo: "아이콘·이미지", nameEn: "Icons & imagery" },
+      { slug: "tokens-theme", nameKo: "토큰·테마", nameEn: "Tokens & theming" },
+    ],
+  },
 ];

@@ -15,10 +15,12 @@ const term: Term = {
     "색을 쓰지 말라는 뜻이 아니다 — 다른 시각 표시가 함께 있으면 색 구분도 좋다(W3C).",
     "밝기 차이도 다른 시각 구분으로 친다: 두 색이 색조뿐 아니라 밝기도 크게 달라 대비 비율이 3:1 이상이면 통과 — 예: 연한 초록과 진한 빨강. 글자색과 바탕색을 뒤집어 구분하는 것도 대비가 충분하면 통과(W3C). 단, 특정 색을 알아봐야 뜻이 통하는 경우(초록=맞음/빨강=틀림 테두리)는 대비와 상관없이 다른 표시가 필요하다(W3C).",
     "본문 속 링크: 주변 글과 색으로만 다르면 그 둘의 대비가 3:1 이상이어야 하는 기법(G183)이 있고, 밑줄 등을 함께 쓰면 된다. 방문한 링크를 색으로만 구분하는 것은 작성자가 다룰 수 없는 부분이라 실패로 보지 않는다(W3C).",
+    "애플 HIG도 '물체를 구분하거나, 누를 수 있음을 나타내거나, 꼭 필요한 정보를 전할 때 색에만 의존하지 마라'고 하고, 글 라벨이나 글리프 모양으로 같은 정보를 함께 주라고 한다.",
   ],
   confusables: [
     { slug: "color-contrast", diff: "명도 대비는 글자·요소와 바탕의 밝기 차이가 충분한지이고, 색에만 의존하지 않기는 정보를 색 차이 하나로만 전하지 말라는 기준이다. W3C는 특정 색을 정확히 알아봐야 뜻이 통하는 경우(예: 초록 테두리=맞음, 빨강 테두리=틀림)에는 두 색의 대비와 상관없이 다른 시각 표시가 더 필요하다고 쓴다." },
     { slug: "status-dot", diff: "상태 표시점은 색으로 상태를 보여 주기 쉬운 UI다. 색 점만 두지 말고 모양·글(정상·장애)을 함께 둔다 — 1.4.1이 그 근거다." },
+    { slug: "semantic-color", diff: "시맨틱 색(성공·경고·오류 색)은 뜻을 실은 색이고, 색에만 의존하지 않기는 그 뜻을 색만으로 전하지 말라는 기준이다 — 플루언트도 시맨틱 색을 다른 표시와 짝지으라고 한다." },
   ],
   prompts: {
     ko: "주문 상태 목록이 색 점(초록·노랑·빨강)으로만 상태를 보여 줘. 색은 그대로 두고 점 모양을 상태마다 다르게(원·반원·삼각형) 하고 옆에 '배송 완료·준비 중·취소' 글을 붙여 줘. 폼의 필수 칸도 빨간 테두리만이 아니라 라벨에 '(필수)'를 써 줘.",
@@ -36,6 +38,7 @@ const term: Term = {
   sources: [
     { title: "W3C — Understanding SC 1.4.1: Use of Color", url: "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html" },
     { title: "MDN — Understanding the WCAG: Perceivable (1.4.1 Use of color)", url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable" },
+    { title: "Apple HIG — Color (Inclusive color)", url: "https://developer.apple.com/design/human-interface-guidelines/color" },
   ],
 };
 

@@ -1,0 +1,15 @@
+<!-- 드롭 캡: 문단 첫 글자가 3줄 높이로 커져 내려앉는다(장면은 float로 그린 그림). data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .p { position: absolute; left: 90px; top: 60px; width: 460px; font-size: 19px; line-height: 30px; } .p b { float: left; font-size: 98px; line-height: 82px; margin: 4px 10px 0 0; color: var(--accent); font-weight: 800; }
+  #b { opacity: 0; }
+  
+</style>
+<div id="a"><p class="p">Baker opened her shop before sunrise every morning. The smell of fresh bread drifted down the street and woke the whole neighborhood, one window at a time.</p></div>
+<div id="b" data-poster="2.4"><p class="p"><b>B</b>aker opened her shop before sunrise every morning. The smell of fresh bread drifted down the street and woke the whole neighborhood, one window at a time.</p></div>
+<div class="k" id="k1" style="opacity:1">보통 첫 글자</div>
+<div class="k" id="k2">드롭 캡 — 첫 글자가 3줄에 걸쳐 내려앉는다</div>
+<script>
+  tl.to("#a", { opacity: 0, duration: 0.4 }, 1.2); tl.to("#b", { opacity: 1, duration: 0.4 }, 1.2);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.2); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.3);
+</script>

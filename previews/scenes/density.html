@@ -1,0 +1,14 @@
+<!-- 밀도: 줄 높이 52px 표가 40px(-3)로 촘촘해진다 — 글자 크기는 그대로. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .t { position: absolute; left: 140px; top: 20px; width: 360px; border-radius: 14px; overflow: hidden; background: var(--surface); box-shadow: 0 0 0 1px var(--line); } .r { display: flex; align-items: center; gap: 14px; padding: 0 16px; font-size: 17px; border-bottom: 1px solid var(--line); } .ck { width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--ink-muted); }
+  #b { opacity: 0; }
+</style>
+<div id="a"><div class="t"><div class="r" style="height:52px"><span class="ck"></span>견적서_3월.pdf</div><div class="r" style="height:52px"><span class="ck"></span>회의록_0302.docx</div><div class="r" style="height:52px"><span class="ck"></span>디자인_시안.fig</div><div class="r" style="height:52px"><span class="ck"></span>예산.xlsx</div><div class="r" style="height:52px"><span class="ck"></span>계약서.pdf</div></div></div>
+<div id="b" data-poster="2.4"><div class="t"><div class="r" style="height:40px"><span class="ck"></span>견적서_3월.pdf</div><div class="r" style="height:40px"><span class="ck"></span>회의록_0302.docx</div><div class="r" style="height:40px"><span class="ck"></span>디자인_시안.fig</div><div class="r" style="height:40px"><span class="ck"></span>예산.xlsx</div><div class="r" style="height:40px"><span class="ck"></span>계약서.pdf</div></div></div>
+<div class="k" id="k1" style="opacity:1">밀도 0 — 줄 높이 52px</div>
+<div class="k" id="k2">밀도 -3 — 40px, 글자는 그대로</div>
+<script>
+  tl.to("#a", { opacity: 0, duration: 0.4 }, 1.2); tl.to("#b", { opacity: 1, duration: 0.4 }, 1.2);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.2); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.3);
+</script>

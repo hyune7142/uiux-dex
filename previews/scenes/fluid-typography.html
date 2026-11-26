@@ -1,0 +1,13 @@
+<!-- 유동 타이포그래피: 화면 폭이 넓어지며 글자 크기가 clamp() 범위 안에서 이어서 커진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  #frame { position: absolute; left: 40px; top: 40px; width: 200px; height: 250px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+  #h { position: absolute; left: 60px; top: 70px; font-size: 32px; font-weight: 800; transform-origin: left top; white-space: nowrap; }
+</style>
+<div id="frame"></div>
+<div id="h" data-poster="2.4">봄 소식</div>
+<div class="k" id="k1" style="opacity:1">clamp(1rem, 0.75rem + 1.5vw, 2rem) — 폭 따라 이어서</div>
+<script>
+  tl.fromTo("#frame", { scaleX: 1 }, { scaleX: 2.8, transformOrigin: "left center", duration: 2.2, ease: "none" }, 0.4);
+  tl.fromTo("#h", { scale: 0.6 }, { scale: 1.4, duration: 2.2, ease: "none" }, 0.4);
+</script>

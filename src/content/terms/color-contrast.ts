@@ -23,10 +23,16 @@ const term: Term = {
     "글자 색을 정했으면 바탕 색도 정한다 — 하나만 정하면 사용자의 기본 색을 알 수 없어 실패로 본다(W3C). 바탕을 정하지 않으면 흰색으로 보고 잰다.",
     "MDN은 디자인 제약 안에서 대비를 되도록 높이라고 한다 — 가능하면 AAA(1.4.6), 적어도 AA(1.4.3). 대비가 좋으면 모든 사용자에게 좋지만, 밝고 어두운 부분을 잘 구분하지 못하는 일부 색각 이상이 있는 사람에게 특히 도움이 된다.",
     "초점 윤곽도 그래픽 정보라 1.4.11의 3:1을 따른다(W3C 2.4.7 이해 문서).",
+    "USWDS는 색 단계(그레이드, 0=흰색~100=검정)를 색 무리 사이에서 같은 밝기로 맞춰, 두 색의 그레이드 차('매직 넘버')가 40 이상이면 큰 글자 AA, 50 이상이면 AA, 70 이상이면 AAA 대비가 된다고 한다 — 팔레트에서 짝을 고르는 지름길.",
   ],
   confusables: [
     { slug: "use-of-color", diff: "명도 대비는 글자·요소와 바탕의 밝기 차이가 충분한지이고, 색에만 의존하지 않기는 정보를 색(색조) 차이로만 전하지 말라는 기준이다. W3C는 색이 밝기 차이까지 커서 대비 3:1 이상이면 색 말고 다른 시각 구분이 있는 것으로 본다고 쓴다. 단, 특정 색을 알아봐야 뜻이 통하는 경우(초록=맞음/빨강=틀림 테두리)는 대비와 상관없이 다른 표시가 필요하다(W3C)." },
     { slug: "pour", diff: "POUR는 네 원칙 전체이고, 명도 대비는 그중 인지 가능 원칙 아래 성공 기준(1.4.3·1.4.11)이다." },
+    { slug: "color-harmony", diff: "배색의 '보색은 대비가 높다'(NN/g)는 색조가 반대라 눈에 띈다는 뜻이고, 명도 대비는 글자와 바탕의 밝기 차이를 비율로 잰 접근성 기준이다. 보색이어도 밝기가 비슷하면 명도 대비는 낮을 수 있다(이 사전의 설명)." },
+    { slug: "opacity", diff: "불투명도를 낮추면 글자와 바탕이 섞여 대비가 떨어진다. MDN은 불투명도를 바꾼 글자는 그 결과 색으로 대비를 다시 재라고 한다." },
+    { slug: "high-contrast-mode", diff: "명도 대비는 모든 사용자에게 지킬 최소 비율이고, 고대비 모드는 더 높은 대비가 필요한 사용자가 기기 설정으로 켜는 모드다(애플 HIG 대비 높이기, MDN prefers-contrast·forced-colors)." },
+    { slug: "legibility", diff: "판독성은 글자 크기·대비·서체·바탕을 아울러 글자를 알아보기 쉬운 정도이고, 명도 대비는 그중 밝기 차이를 재는 기준이다 — NN/g 판독성 지침의 하나가 높은 대비다." },
+    { slug: "visual-contrast", diff: "대비(시각 디자인 원리)는 크기·색 등 어떤 차이로든 다른 것을 다르게 보이게 하는 원리이고, 명도 대비는 글자와 바탕의 밝기 비율이라는 접근성 기준이다 — 이름만 같다(NN/g)." },
   ],
   prompts: {
     ko: "이 화면의 색을 WCAG 2.2 AA에 맞춰 줘. 본문·보조 글은 바탕과 4.5:1 이상, 24px 이상 제목은 3:1 이상, 입력 칸 테두리와 아이콘·초점 윤곽은 이웃한 색과 3:1 이상으로 고치고, 바뀐 색마다 대비 비율을 소수 둘째 자리까지(반올림 없이) 적어 줘.",
@@ -46,6 +52,7 @@ const term: Term = {
     { title: "W3C — Understanding SC 1.4.11: Non-text Contrast", url: "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html" },
     { title: "W3C — WCAG 2.2 (definitions: contrast ratio, relative luminance, large scale)", url: "https://www.w3.org/TR/WCAG22/" },
     { title: "MDN — Color contrast", url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast" },
+    { title: "USWDS — Using color (magic number)", url: "https://designsystem.digital.gov/design-tokens/color/overview/" },
   ],
 };
 

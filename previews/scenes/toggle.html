@@ -10,10 +10,12 @@
 <div id="set" class="card" data-poster="1.6">
   <div class="row"><span class="label">와이파이</span><div class="track"><div class="on"></div><div class="thumb" style="translate:28px 0"></div></div></div>
   <div class="row"><span class="label">블루투스</span><div class="track"><div id="on2" class="on" style="opacity:0"></div><div id="th2" class="thumb"></div></div></div>
-  <div class="row"><span class="label">알림</span><div class="track"><div id="on3" class="on"></div><div id="th3" class="thumb" style="translate:28px 0"></div></div></div>
+  <div class="row"><span class="label">알림</span><div class="track"><div id="on3" class="on"></div><div id="th3" class="thumb"></div></div></div>
 </div>
 <div id="cur" class="cursor" style="left:320px;top:380px"></div>
 <script>
+  // 알림 손잡이는 켜진 자리(x 28)에서 시작. CSS translate와 GSAP x를 섞으면 GSAP이 translate를 x로 합쳐 상대 이동이 어긋난다
+  tl.set("#th3", { x: 28 }, 0);
   const tap = (at) => tl.fromTo("#cur", { scale: 1 }, { scale: 0.7, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, at);
   // 블루투스 켜기 → 바로 켜짐
   tl.to("#cur", { x: 125, y: -183, duration: 0.5, ease }, 0.1);
@@ -23,12 +25,12 @@
   // 알림 끄기 → 바로 꺼짐
   tl.to("#cur", { y: -98, duration: 0.4, ease }, 1.9);
   tap(2.35);
-  tl.to("#th3", { x: -28, duration: 0.2, ease }, 2.4);
+  tl.to("#th3", { x: 0, duration: 0.2, ease }, 2.4);
   tl.to("#on3", { opacity: 0, duration: 0.2 }, 2.4);
   // 처음 상태로
   tl.to("#cur", { x: 0, y: 0, duration: 0.5, ease: "power2.in" }, 3.2);
   tl.to("#th2", { x: 0, duration: 0.3, ease }, 3.45);
   tl.to("#on2", { opacity: 0, duration: 0.3 }, 3.45);
-  tl.to("#th3", { x: 0, duration: 0.3, ease }, 3.45);
+  tl.to("#th3", { x: 28, duration: 0.3, ease }, 3.45);
   tl.to("#on3", { opacity: 1, duration: 0.3 }, 3.45);
 </script>

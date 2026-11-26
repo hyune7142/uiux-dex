@@ -1,0 +1,15 @@
+<!-- 그라디언트: 선형·원형·원뿔 세 종류가 차례로 나타난다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+  .g { position: absolute; top: 60px; width: 170px; height: 170px; border-radius: 20px; opacity: 0; }
+  .n { position: absolute; top: 246px; width: 170px; text-align: center; font-size: 19px; font-weight: 800; opacity: 0; }
+</style>
+<div class="g" id="g1" style="left:40px;background:linear-gradient(135deg,#1e3a8a,#6d28d9)"></div><div class="n" id="n1" style="left:40px">선형 linear</div>
+<div class="g" id="g2" style="left:235px;background:radial-gradient(circle at 30% 30%,#6d28d9,#1e3a8a)"></div><div class="n" id="n2" style="left:235px">원형 radial</div>
+<div class="g" id="g3" data-poster="2.4" style="left:430px;background:conic-gradient(from 0deg,#1e3a8a,#6d28d9,#be185d,#1e3a8a)"></div><div class="n" id="n3" style="left:430px">원뿔 conic</div>
+<div id="cap">그라디언트는 색이 아니라 이미지 — background-image</div>
+<script>
+  tl.to(["#g1", "#n1"], { opacity: 1, duration: 0.4 }, 0.3);
+  tl.to(["#g2", "#n2"], { opacity: 1, duration: 0.4 }, 0.9);
+  tl.to(["#g3", "#n3"], { opacity: 1, duration: 0.4 }, 1.5);
+</script>

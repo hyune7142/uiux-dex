@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Checkbox",
   category: "components",
   subcategory: "input",
-  aliases: ["체크 박스", "체크 상자", "선택 상자", "checkbox", "check box", "전체 선택", "전체 동의", "약관 동의"],
+  aliases: ["체크 박스", "체크 상자", "checkbox", "check box", "전체 선택", "전체 동의", "약관 동의"],
   tagline: "여러 개를 고른 뒤 저장·제출로 확정하는 선택",
   summary:
     "목록에서 하나 이상을 고르는 네모 상자. 고른 내용은 보통 '저장'이나 '제출'을 눌러야 적용되고, 일부만 고른 묶음을 나타내는 중간 상태가 있다.",

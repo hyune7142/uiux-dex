@@ -1,0 +1,28 @@
+<!-- 강조색: 같은 화면에서 출처마다 강조색을 칠하는 곳이 다르다(CTA → 고른 항목 → 체크박스). data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .w { position: absolute; left: 140px; top: 30px; width: 360px; height: 270px; border-radius: 18px; background: #ffffff; color: #1d1d1f; box-shadow: 0 0 0 1px var(--line); }
+  .it { position: absolute; left: 24px; width: 312px; height: 44px; border-radius: 10px; padding: 0 14px; line-height: 44px; font-size: 18px; font-weight: 600; background: #f1f1f4; }
+  .cb { position: absolute; left: 24px; top: 140px; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .cb i { width: 24px; height: 24px; border-radius: 6px; border: 2px solid #8a8a93; background: #fff; text-align: center; line-height: 20px; font-style: normal; font-weight: 900; color: #fff; }
+  .bt { position: absolute; left: 24px; top: 196px; height: 48px; padding: 0 24px; border-radius: 12px; line-height: 48px; font-size: 19px; font-weight: 800; background: #ececf0; }
+  .on { position: absolute; opacity: 0; }
+  #o1 { left: 24px; top: 196px; height: 48px; padding: 0 24px; border-radius: 12px; line-height: 48px; font-size: 19px; font-weight: 800; background: #c2410c; color: #fff; }
+  #o2 { left: 24px; top: 80px; width: 312px; height: 44px; border-radius: 10px; padding: 0 14px; line-height: 44px; font-size: 18px; font-weight: 700; background: #c2410c; color: #fff; }
+  #o3 { left: 24px; top: 140px; width: 24px; height: 24px; border-radius: 6px; background: #c2410c; color: #fff; text-align: center; line-height: 24px; font-weight: 900; font-size: 16px; }
+</style>
+<div class="w">
+  <div class="it" style="top:24px">받은 편지함</div><div class="it" style="top:80px">● 보낸 편지함</div>
+  <div class="cb"><i></i>알림 받기</div><div class="bt">구독하기</div>
+  <div class="on" id="o1">구독하기</div><div class="on" id="o2">● 보낸 편지함</div><div class="on" id="o3" data-poster="3.2">✓</div>
+</div>
+<div class="k" id="k1" style="opacity:1">NN/g · IxDF — 10%, 주 CTA에</div>
+<div class="k" id="k2">애플 앱 강조색 — 고른 항목에</div>
+<div class="k" id="k3">CSS accent-color — 폼 컨트롤에</div>
+<script>
+  tl.to("#o1", { opacity: 1, duration: 0.3 }, 0.4);
+  tl.to("#o1", { opacity: 0, duration: 0.3 }, 1.6); tl.to("#o2", { opacity: 1, duration: 0.3 }, 1.6);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.6); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.7);
+  tl.to("#o2", { opacity: 0, duration: 0.3 }, 2.8); tl.to("#o3", { opacity: 1, duration: 0.3 }, 2.8);
+  tl.to("#k2", { opacity: 0, duration: 0.2 }, 2.8); tl.to("#k3", { opacity: 1, duration: 0.2 }, 2.9);
+</script>

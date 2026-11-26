@@ -3,7 +3,7 @@ import type { Term } from "@/content/schema";
 
 export const SITE_NAME = "UI · UX Dex";
 export const SITE_DESCRIPTION =
-  "버튼·모달·토스트 같은 UI 컴포넌트부터 레이아웃·모션·UX 법칙·다크 패턴까지. 디자이너, 프론트엔드 개발자, 바이브코딩으로 AI에게 화면을 시키는 사람이 정확한 이름으로 말할 수 있게 직접 만져 보며 익히는 UI · UX 용어 사전.";
+  "버튼·모달 같은 UI 컴포넌트, 레이아웃·모션·UX 법칙, 글래스모피즘·색·타이포그래피·간격·디자인 토큰 같은 스타일까지. 디자이너, 프론트엔드 개발자, 바이브코딩으로 AI에게 화면을 시키는 사람이 정확한 이름으로 말하도록 직접 만져 보며 익히는 UI · UX 용어 사전.";
 
 // 사이트 공통 Open Graph 값. 하위 페이지가 openGraph를 정하면 통째로 덮이므로(얕은 병합) 펼쳐 쓴다.
 export const baseOpenGraph = { siteName: SITE_NAME, locale: "ko_KR" } as const;

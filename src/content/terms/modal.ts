@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Modal dialog",
   category: "components",
   subcategory: "overlay",
-  aliases: ["모달 창", "모달 다이얼로그", "다이얼로그", "대화 상자", "modal", "dialog", "modal dialog", "확인 창"],
+  aliases: ["모달 창", "모달 다이얼로그", "modal", "modal dialog"],
   tagline: "뒤 화면을 막고 먼저 답하게 하는 다이얼로그",
   summary:
     "뒤 화면을 막는 다이얼로그(모달 다이얼로그). 창을 닫거나 답하기 전에는 뒤의 내용을 조작할 수 없다. 흔히 화면 가운데 뜨지만, '모달'은 위치가 아니라 뒤를 막는다는 성질을 말한다.",

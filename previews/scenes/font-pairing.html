@@ -1,0 +1,15 @@
+<!-- 글꼴 조합: 네 가지 글꼴이 섞인 카드가 제목 세리프 + 본문 산세리프 두 개로 정리된다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .cd { position: absolute; left: 120px; top: 40px; width: 400px; height: 260px; border-radius: 18px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); padding: 28px; } .h { font-size: 30px; font-weight: 700; } .b { margin-top: 10px; font-size: 18px; } .pr { margin-top: 18px; font-size: 26px; font-weight: 800; }
+  #b { opacity: 0; }
+  
+</style>
+<div id="a"><div class="cd"><p class="h" style="font-family:Georgia, serif">주말 브런치 클래스</p><p class="b" style="font-family:cursive">제철 과일로 세 가지 메뉴를 만들어요.</p><p class="pr" style="font-family:Menlo, monospace">35,000원</p></div></div>
+<div id="b" data-poster="2.4"><div class="cd"><p class="h" style="font-family:Georgia, serif">주말 브런치 클래스</p><p class="b" style="font-family:Pretendard, sans-serif">제철 과일로 세 가지 메뉴를 만들어요.</p><p class="pr" style="font-family:Pretendard, sans-serif">35,000원</p></div></div>
+<div class="k" id="k1" style="opacity:1">글꼴 넷 — 어수선하다</div>
+<div class="k" id="k2">둘까지 — 제목 세리프 + 본문 산세리프</div>
+<script>
+  tl.to("#a", { opacity: 0, duration: 0.4 }, 1.2); tl.to("#b", { opacity: 1, duration: 0.4 }, 1.2);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.2); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.3);
+</script>

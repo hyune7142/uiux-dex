@@ -1,0 +1,15 @@
+<!-- 상대 단위 글자 크기: 기본 글자 크기를 키우면 rem 글자만 따라 커진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .c { position: absolute; top: 60px; width: 250px; height: 200px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); padding: 20px; } .c i { font-style: normal; font-size: 16px; font-weight: 700; color: var(--ink-muted); } .c b { display: block; margin-top: 16px; }
+  #b { opacity: 0; }
+  
+</style>
+<div id="a"><div class="c" style="left:50px"><i>16px</i><b style="font-size:24px">안녕하세요</b></div><div class="c" style="left:340px"><i>1.5rem</i><b style="font-size:24px">안녕하세요</b></div></div>
+<div id="b" data-poster="2.4"><div class="c" style="left:50px"><i>16px</i><b style="font-size:24px">안녕하세요</b></div><div class="c" style="left:340px"><i>1.5rem</i><b style="font-size:36px">안녕하세요</b></div></div>
+<div class="k" id="k1" style="opacity:1">기본 글자 크기 16px — 둘이 같다</div>
+<div class="k" id="k2">기본을 24px로 키우면 — rem만 커진다</div>
+<script>
+  tl.to("#a", { opacity: 0, duration: 0.4 }, 1.2); tl.to("#b", { opacity: 1, duration: 0.4 }, 1.2);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.2); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.3);
+</script>

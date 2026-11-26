@@ -1,0 +1,20 @@
+<!-- 엘리베이션: 같은 카드가 default → raised → overlay로 올라가며 그림자가 커진다(다크는 면도 밝아짐). data-poster = 정지 그림 시각(초) -->
+<style>
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+  #base { left: 40px; top: 30px; width: 560px; height: 280px; background: var(--canvas); box-shadow: 0 0 0 1px var(--line); }
+  .c { position: absolute; left: 220px; top: 100px; width: 200px; height: 120px; border-radius: 16px; padding: 18px; background: var(--surface); font-size: 19px; font-weight: 700; }
+  .c small { display: block; margin-top: 6px; font-size: 16px; font-weight: 600; color: var(--ink-muted); }
+  #l1 { box-shadow: 0 0 0 1px var(--line); }
+  #l2 { box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 0 1px rgb(0 0 0 / 0.3); opacity: 0; }
+  #l3 { box-shadow: 0 14px 28px rgb(0 0 0 / 0.28), 0 0 1px rgb(0 0 0 / 0.3); opacity: 0; }
+</style>
+<div id="base" class="card"></div>
+<div class="c" id="l1">할 일 카드<small>default</small></div>
+<div class="c" id="l2">할 일 카드<small>raised</small></div>
+<div class="c" id="l3" data-poster="2.6">할 일 카드<small>overlay</small></div>
+<div id="cap">높이 단계 — default → raised → overlay</div>
+<script>
+  tl.to("#l1", { opacity: 0, duration: 0.3 }, 0.9); tl.to("#l2", { opacity: 1, y: -2, duration: 0.3 }, 0.9);
+  tl.to("#l2", { opacity: 0, duration: 0.3 }, 2.0); tl.to("#l3", { opacity: 1, y: -8, duration: 0.3 }, 2.0);
+  tl.to("#l3", { opacity: 0, y: 0, duration: 0.3 }, 3.5); tl.to("#l1", { opacity: 1, duration: 0.3 }, 3.5);
+</script>

@@ -1,0 +1,15 @@
+<!-- 모서리 반경: 네모(0)에서 둥근 모서리로, 안쪽 그림은 '바깥 반경 − 여백'으로 맞춘다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+  #o { position: absolute; left: 200px; top: 40px; width: 240px; height: 250px; padding: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); border-radius: 0; }
+  #i { height: 150px; background: linear-gradient(135deg, #ff5d8f, #3a86ff); border-radius: 0; }
+  #o p { margin-top: 14px; font-size: 19px; font-weight: 700; }
+  #v { position: absolute; left: 460px; top: 120px; font-size: 22px; font-weight: 800; line-height: 1.6; }
+</style>
+<div id="o" data-poster="2.4"><div id="i"></div><p>바깥 32 · 안쪽 16</p></div>
+<div id="v" class="muted">border-radius</div>
+<div id="cap">바깥 반경 − 여백 = 안쪽 반경</div>
+<script>
+  tl.to("#o", { borderRadius: 32, duration: 0.9, ease }, 0.5);
+  tl.to("#i", { borderRadius: 16, duration: 0.9, ease }, 0.5);
+</script>

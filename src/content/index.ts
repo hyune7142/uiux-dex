@@ -301,6 +301,75 @@ import fakeSocialProof from "./terms/fake-social-proof";
 import disguisedAds from "./terms/disguised-ads";
 import comparisonPrevention from "./terms/comparison-prevention";
 import sludge from "./terms/sludge";
+import glassmorphism from "./terms/glassmorphism";
+import neumorphism from "./terms/neumorphism";
+import flatDesign from "./terms/flat-design";
+import skeuomorphism from "./terms/skeuomorphism";
+import minimalism from "./terms/minimalism";
+import brutalism from "./terms/brutalism";
+import elevation from "./terms/elevation";
+import shadow from "./terms/shadow";
+import cornerRadius from "./terms/corner-radius";
+import pillShape from "./terms/pill-shape";
+import border from "./terms/border";
+import material from "./terms/material";
+import blendMode from "./terms/blend-mode";
+import cssFilter from "./terms/css-filter";
+import colorRole from "./terms/color-role";
+import semanticColor from "./terms/semantic-color";
+import brandColor from "./terms/brand-color";
+import primaryColor from "./terms/primary-color";
+import neutralColor from "./terms/neutral-color";
+import colorPalette from "./terms/color-palette";
+import surfaceColor from "./terms/surface-color";
+import inverseColor from "./terms/inverse-color";
+import interactionStateColor from "./terms/interaction-state-color";
+import opacity from "./terms/opacity";
+import colorHarmony from "./terms/color-harmony";
+import rule603010 from "./terms/60-30-10-rule";
+import hsl from "./terms/hsl";
+import gradient from "./terms/gradient";
+import accentColor from "./terms/accent-color";
+import highContrastMode from "./terms/high-contrast-mode";
+import typeScale from "./terms/type-scale";
+import textStyle from "./terms/text-style";
+import lineHeight from "./terms/line-height";
+import letterSpacing from "./terms/letter-spacing";
+import kerning from "./terms/kerning";
+import fontWeight from "./terms/font-weight";
+import lineLength from "./terms/line-length";
+import variableFont from "./terms/variable-font";
+import opticalSize from "./terms/optical-size";
+import tabularNumbers from "./terms/tabular-numbers";
+import systemFont from "./terms/system-font";
+import baselineGrid from "./terms/baseline-grid";
+import remFontSize from "./terms/rem-font-size";
+import fluidTypography from "./terms/fluid-typography";
+import serifSansSerif from "./terms/serif-sans-serif";
+import monospacedFont from "./terms/monospaced-font";
+import textWrapBalance from "./terms/text-wrap-balance";
+import dropCap from "./terms/drop-cap";
+import legibility from "./terms/legibility";
+import fontStack from "./terms/font-stack";
+import fontPairing from "./terms/font-pairing";
+import allCaps from "./terms/all-caps";
+import spacingScale from "./terms/spacing-scale";
+import baseUnit from "./terms/base-unit";
+import whitespace from "./terms/whitespace";
+import density from "./terms/density";
+import balance from "./terms/balance";
+import responsiveSpacing from "./terms/responsive-spacing";
+import visualContrast from "./terms/visual-contrast";
+import goldenRatio from "./terms/golden-ratio";
+import outlinedFilledIcons from "./terms/outlined-filled-icons";
+import iconStrokeWeight from "./terms/icon-stroke-weight";
+import illustration from "./terms/illustration";
+import opticalAlignment from "./terms/optical-alignment";
+import designTokens from "./terms/design-tokens";
+import tokenTiers from "./terms/token-tiers";
+import theme from "./terms/theme";
+import darkMode from "./terms/dark-mode";
+
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
   toggle,
@@ -603,6 +672,74 @@ const raw: Term[] = [
   disguisedAds,
   comparisonPrevention,
   sludge,
+  glassmorphism,
+  neumorphism,
+  flatDesign,
+  skeuomorphism,
+  minimalism,
+  brutalism,
+  elevation,
+  shadow,
+  cornerRadius,
+  pillShape,
+  border,
+  material,
+  blendMode,
+  cssFilter,
+  colorRole,
+  primaryColor,
+  semanticColor,
+  brandColor,
+  accentColor,
+  neutralColor,
+  colorPalette,
+  surfaceColor,
+  inverseColor,
+  interactionStateColor,
+  opacity,
+  colorHarmony,
+  rule603010,
+  hsl,
+  gradient,
+  highContrastMode,
+  typeScale,
+  textStyle,
+  lineHeight,
+  letterSpacing,
+  kerning,
+  fontWeight,
+  lineLength,
+  variableFont,
+  opticalSize,
+  tabularNumbers,
+  systemFont,
+  baselineGrid,
+  remFontSize,
+  fluidTypography,
+  serifSansSerif,
+  monospacedFont,
+  textWrapBalance,
+  dropCap,
+  legibility,
+  fontStack,
+  fontPairing,
+  allCaps,
+  spacingScale,
+  baseUnit,
+  whitespace,
+  density,
+  balance,
+  responsiveSpacing,
+  visualContrast,
+  goldenRatio,
+  outlinedFilledIcons,
+  iconStrokeWeight,
+  illustration,
+  opticalAlignment,
+  designTokens,
+  tokenTiers,
+  theme,
+  darkMode,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

@@ -1,0 +1,21 @@
+<!-- 배색: 색상환 위 점이 보색(맞은편 두 점) → 삼각(120도씩 세 점)으로 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .wh { position: absolute; left: 90px; top: 50px; width: 230px; height: 230px; border-radius: 50%; background: conic-gradient(from 90deg, hsl(0 70% 50%), hsl(60 70% 50%), hsl(120 70% 50%), hsl(180 70% 50%), hsl(240 70% 50%), hsl(300 70% 50%), hsl(360 70% 50%)); }
+  .wh::after { content: ""; position: absolute; inset: 56px; border-radius: 50%; background: var(--plate); }
+  .ctr { position: absolute; left: 205px; top: 165px; width: 0; height: 0; z-index: 2; }
+  .d { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #ffffff; box-shadow: 0 0 0 1px #1d1d1f; }
+  .sw { position: absolute; top: 120px; width: 60px; height: 90px; border-radius: 12px; }
+  #tri { opacity: 0; }
+</style>
+<div class="wh"></div>
+<div class="ctr" id="comp"><span class="d" id="d1" style="background:hsl(220 70% 50%);transform:rotate(220deg) translate(92px) rotate(-220deg)"></span><span class="d" id="d2" style="background:hsl(40 70% 50%);transform:rotate(40deg) translate(92px) rotate(-40deg)"></span></div>
+<div class="ctr" id="tri"><span class="d" id="d3" style="background:hsl(220 70% 50%);transform:rotate(220deg) translate(92px) rotate(-220deg)"></span><span class="d" id="d4" style="background:hsl(340 70% 50%);transform:rotate(340deg) translate(92px) rotate(-340deg)"></span><span class="d" id="d5" style="background:hsl(100 70% 50%);transform:rotate(100deg) translate(92px) rotate(-100deg)"></span></div>
+<div id="sw1"><span class="sw" style="left:380px;background:hsl(220 70% 50%)"></span><span class="sw" style="left:452px;background:hsl(40 70% 50%)"></span></div>
+<div id="sw2" style="opacity:0" data-poster="2.6"><span class="sw" style="left:380px;background:hsl(220 70% 50%)"></span><span class="sw" style="left:452px;background:hsl(340 70% 50%)"></span><span class="sw" style="left:524px;background:hsl(100 70% 50%)"></span></div>
+<div class="k" id="k1" style="opacity:1">보색 — 맞은편 (220° · 40°)</div>
+<div class="k" id="k2">삼각 — 120도씩 (220° · 340° · 100°)</div>
+<script>
+  tl.to(["#comp", "#sw1"], { opacity: 0, duration: 0.4 }, 1.5); tl.to(["#tri", "#sw2"], { opacity: 1, duration: 0.4 }, 1.5);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.5); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.6);
+</script>

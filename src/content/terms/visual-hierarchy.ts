@@ -21,6 +21,10 @@ const term: Term = {
     { slug: "f-pattern", diff: "F 패턴은 사람들이 글이 많은 화면을 훑는 시선 경로(NN/g는 피해야 할 결과로 본다)이고, 시각적 위계는 설계자가 크기·대비·묶음으로 읽는 순서를 정하는 것이다. IxDF는 F·Z 경로에 핵심을 두라고 쓴다." },
     { slug: "button", diff: "버튼은 누르는 UI 부품이고, 시각적 위계는 여러 버튼 가운데 무엇을 먼저 보게 할지 정하는 원리다. 이 사전의 설명: 주 버튼 하나만 채운 강조색, 나머지는 테두리·글자 버튼으로 낮춘다." },
     { slug: "visual-interference", diff: "시각적 방해는 위계를 사용자에게 불리하게 짜는 다크 패턴이다 — FTC는 'False Hierarchy'(대비되는 눈에 띔으로 특정 선택으로 몰기)라고 부른다." },
+    { slug: "elevation", diff: "엘리베이션은 면을 z축으로 띄워 위계를 만드는 한 방법이다 — 플루언트는 높이로 시각적 비중을 키워 분명한 위계를 만든다고 한다." },
+    { slug: "type-scale", diff: "타입 스케일은 글자 크기 차이를 미리 정해 둔 단계표이고, 시각적 위계는 그 단계로 무엇을 먼저 읽게 할지 정하는 원리다(머티리얼 3: 역할과 크기가 분명한 위계를 만든다)." },
+    { slug: "font-weight", diff: "굵기는 위계를 만드는 재료 중 하나다 — 카본은 같은 크기면 굵은 쪽이 늘 더 강조되지만, 가는 글자가 훨씬 크면 굵은 글자보다 위계가 높을 수 있다고 한다." },
+    { slug: "visual-contrast", diff: "대비(시각 원리)는 다른 것을 다르게 보이게 하는 재료이고, 시각적 위계는 그런 재료로 보는 순서를 정하는 것이다 — NN/g는 둘을 다른 원리로 나란히 든다." },
   ],
   prompts: {
     ko: "상품 상세 화면의 시각적 위계를 정리해 줘. 글자 크기는 상품명 28px 굵게, 가격 22px, 설명 15px 세 단계만 쓰고, 강조색은 '구매하기' 버튼 하나에만 채워 줘. '찜하기'는 테두리 버튼, 리뷰 링크는 글자 링크로 낮추고, 가격·구매 버튼 묶음과 설명 사이는 32px 띄워 줘.",
@@ -42,6 +46,9 @@ const term: Term = {
     { title: "Nielsen Norman Group — Visual Hierarchy in UX: Definition", url: "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/" },
     { title: "Interaction Design Foundation — What is Visual Hierarchy?", url: "https://ixdf.org/literature/topics/visual-hierarchy" },
     { title: "W3C — Understanding SC 1.3.1: Info and Relationships", url: "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html" },
+    { title: "Atlassian Design — Applying typography (Visual hierarchy)", url: "https://atlassian.design/foundations/typography/applying-typography" },
+    { title: "Carbon Design System — Typography overview (Weights)", url: "https://carbondesignsystem.com/building-blocks/foundations/typography/overview/" },
+    { title: "NN/g — 5 Principles of Visual Design in UX (Scale, Visual Hierarchy)", url: "https://www.nngroup.com/articles/principles-visual-design/" },
   ],
 };
 

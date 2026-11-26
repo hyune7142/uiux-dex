@@ -1,0 +1,22 @@
+<!-- 표면: 라이트는 White·Gray 10을 번갈아, 다크는 층마다 한 단계 밝게 쌓인다(카본). data-poster = 정지 그림 시각(초) -->
+<style>
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+  .l { position: absolute; border-radius: 14px; padding: 8px 12px; font-size: 15px; font-weight: 700; opacity: 0; }
+  .lt { color: #161616; box-shadow: inset 0 0 0 1px #e0e0e0; } .dk { color: #f4f4f4; }
+  .hd { position: absolute; top: 24px; font-size: 18px; font-weight: 800; }
+</style>
+<div class="hd" style="left:40px">라이트 (White)</div><div class="hd" style="left:340px">다크 (Gray 100)</div>
+<div class="l lt" id="a0" style="left:40px;top:56px;width:260px;height:250px;background:#ffffff;opacity:1">바탕</div>
+<div class="l lt" id="a1" style="left:60px;top:92px;width:220px;height:200px;background:#f4f4f4">층 1</div>
+<div class="l lt" id="a2" style="left:80px;top:128px;width:180px;height:150px;background:#ffffff">층 2</div>
+<div class="l lt" id="a3" style="left:100px;top:164px;width:140px;height:100px;background:#f4f4f4">층 3</div>
+<div class="l dk" id="b0" style="left:340px;top:56px;width:260px;height:250px;background:#161616;opacity:1">바탕</div>
+<div class="l dk" id="b1" style="left:360px;top:92px;width:220px;height:200px;background:#262626">층 1</div>
+<div class="l dk" id="b2" style="left:380px;top:128px;width:180px;height:150px;background:#393939">층 2</div>
+<div class="l dk" id="b3" data-poster="2.6" style="left:400px;top:164px;width:140px;height:100px;background:#525252">층 3</div>
+<div id="cap">층을 쌓으면 — 라이트는 번갈아, 다크는 점점 밝게</div>
+<script>
+  tl.to(["#a1", "#b1"], { opacity: 1, duration: 0.3 }, 0.6);
+  tl.to(["#a2", "#b2"], { opacity: 1, duration: 0.3 }, 1.2);
+  tl.to(["#a3", "#b3"], { opacity: 1, duration: 0.3 }, 1.8);
+</script>

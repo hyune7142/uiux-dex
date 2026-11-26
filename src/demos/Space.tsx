@@ -1,0 +1,529 @@
+"use client";
+
+import { useState, useSyncExternalStore, type CSSProperties } from "react";
+import { setTheme, useTheme } from "@/lib/theme";
+import { Range } from "./Color";
+import { Live, Pills } from "./ux";
+import { panel } from "./ui";
+
+// T-13 묶음 5: 간격·구성, 아이콘·이미지, 토큰·테마. 값을 바꾸면 무대가 바로 바뀌고 지금 상태를 글(role=status)로도 알린다.
+
+const note = "mt-2 text-xs text-ink-muted";
+const code = "mt-2 block overflow-x-auto rounded-lg bg-plate px-3 py-2 font-mono text-xs whitespace-pre text-ink";
+const stage = "rounded-xl bg-canvas p-4 text-ink";
+
+/** GOV.UK 반응형 간격 스케일(단위 0~9) — 640px 넘으면 큰 화면 값 */
+const GV_SMALL = [0, 5, 10, 15, 15, 15, 20, 25, 30, 40];
+const GV_LARGE = [0, 5, 10, 15, 20, 25, 30, 40, 50, 60];
+export function govukSpacing(unit: number, viewport: number) {
+  return (viewport > 640 ? GV_LARGE : GV_SMALL)[unit];
+}
+
+/* ───────── 간격 스케일 ───────── */
+
+export function SpacingScale() {
+  const [ok, setOk] = useState(true);
+  const g = ok ? [8, 16, 24] : [7, 13, 22];
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" className={stage}>
+        <div className="rounded-lg bg-surface shadow-[0_0_0_1px_var(--line)]" style={{ padding: g[2] }}>
+          <p className="text-base font-bold">알림 설정</p>
+          <p className="text-sm text-ink-muted" style={{ marginTop: g[0] }}>
+            받고 싶은 알림만 골라 주세요.
+          </p>
+          <div className="flex" style={{ marginTop: g[1], gap: g[0] }}>
+            <span className="rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-accent-ink">저장</span>
+            <span className="rounded-lg px-3 py-2 text-sm font-semibold shadow-[inset_0_0_0_1px_var(--line)]">취소</span>
+          </div>
+        </div>
+      </div>
+      <div className="mt-3">
+        <Pills legend="간격 값" value={ok ? "scale" : "adhoc"} options={[{ value: "scale", label: "스케일에서 (8·16·24)" }, { value: "adhoc", label: "제각각 (7·13·22)" }]} onChange={(v) => setOk(v === "scale")} />
+      </div>
+      <Live className="mt-2">{ok ? "8px 기본 단위 스케일의 8·16·24px — 다른 화면에서도 같은 단계만 써요." : "7·13·22px처럼 그때그때 고른 값 — 화면이 늘수록 비슷하지만 조금씩 다른 간격이 생겨요(카본: 단계 밖 값은 피하라)."}</Live>
+      <code className={code}>{`padding: ${g[2]}px; margin-top: ${g[0]}px / ${g[1]}px; gap: ${g[0]}px;`}</code>
+    </div>
+  );
+}
+
+/* ───────── 기본 간격 단위 ───────── */
+
+export function BaseUnit() {
+  const [u, setU] = useState(8);
+  const v = { pad: u * 2, gap: u, btn: u * 5 };
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" className={stage} style={{ backgroundImage: `linear-gradient(color-mix(in srgb, var(--accent) 14%, transparent) 1px, transparent 1px)`, backgroundSize: `100% ${u}px` }}>
+        <div className="rounded-lg bg-surface shadow-[0_0_0_1px_var(--line)]" style={{ padding: v.pad }}>
+          <p className="text-sm font-bold">기본 단위 {u}px</p>
+          <span className="mt-2 inline-flex items-center rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink" style={{ height: v.btn, marginTop: v.gap }}>
+            계속
+          </span>
+        </div>
+      </div>
+      <div className="mt-3">
+        <Pills legend="기본 단위" value={u} options={[{ value: 4, label: "4px (플루언트)" }, { value: 8, label: "8px (애틀래시안·USWDS)" }]} onChange={setU} />
+      </div>
+      <Live className="mt-2">카드 안쪽 {v.pad}px(×2), 간격 {v.gap}px(×1), 버튼 높이 {v.btn}px(×5) — 모두 {u}의 배수예요.</Live>
+      <p className={note}>기본 단위는 출처마다 8(애틀래시안·USWDS) 또는 4(플루언트). 배경의 가는 줄이 단위 간격이에요.</p>
+    </div>
+  );
+}
+
+/* ───────── 여백 ───────── */
+
+export function Whitespace() {
+  const [s, setS] = useState(24);
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" className={`${stage} grid grid-cols-3`} style={{ gap: s, padding: Math.max(8, s) }}>
+        {["베이직", "프로", "팀"].map((n, i) => (
+          <div key={n} className={`rounded-lg bg-surface text-center shadow-[0_0_0_1px_var(--line)] ${i === 1 ? "outline-2 outline-accent" : ""}`} style={{ padding: Math.max(6, s / 2) }}>
+            <p className="text-xs font-bold">{n}</p>
+            <p className="text-base font-bold tabular-nums">{["0", "9,900", "29,000"][i]}원</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3">
+        <Range label="여백" value={s} min={0} max={40} step={4} unit="px" onChange={setS} />
+      </div>
+      <Live className="mt-1">{s <= 4 ? "여백이 거의 없어 카드가 붙어 보여요 — 카본: 붙은 요소는 하나하나 처리되지 않고 지나치기 쉽다." : s >= 32 ? "여백이 넉넉해 눈이 쉬어요 — 카드마다 따로 보여요." : "카드 사이 여백으로 세 요금제가 따로 묶여 보여요."}</Live>
+    </div>
+  );
+}
+
+/* ───────── 밀도 ───────── */
+
+const DENSITY = { "0": 52, "-1": 48, "-2": 44, "-3": 40 } as const;
+
+export function Density() {
+  const [d, setD] = useState<keyof typeof DENSITY>("0");
+  const h = DENSITY[d];
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" className="overflow-hidden rounded-xl bg-surface text-sm text-ink shadow-[0_0_0_1px_var(--line)]">
+        {["견적서_3월.pdf", "회의록_0302.docx", "디자인_시안.fig", "예산.xlsx"].map((f) => (
+          <div key={f} className="flex items-center gap-3 border-b border-line px-3 last:border-0" style={{ height: h }}>
+            <span className="grid size-12 shrink-0 place-items-center" style={{ marginBlock: -4 }}>
+              <span className="size-4 rounded border-2 border-ink-muted" />
+            </span>
+            {f}
+          </div>
+        ))}
+      </div>
+      <div className="mt-3">
+        <Pills legend="밀도 (머티리얼 3)" value={d} options={[{ value: "0", label: "0 기본" }, { value: "-1", label: "-1" }, { value: "-2", label: "-2" }, { value: "-3", label: "-3" }]} onChange={setD} />
+      </div>
+      <Live className="mt-2">줄 높이 {h}px — 단계마다 4px씩 줄였어요(머티리얼 3). 글자 크기와 체크박스 터치 영역(48×48)은 그대로예요.</Live>
+    </div>
+  );
+}
+
+/* ───────── 균형 ───────── */
+
+type Bal = "sym" | "asym" | "off";
+const BAL_TEXT: Record<Bal, string> = {
+  sym: "대칭 균형: 가운데 축 양쪽이 같아요 — 조용하고 안정적(NN/g).",
+  asym: "비대칭 균형: 왼쪽 큰 글자와 오른쪽 그림의 무게가 맞아요 — 역동적(NN/g).",
+  off: "쏠림: 무거운 것이 다 왼쪽에 있어 오른쪽이 비어 보여요 — 균형이 깨졌어요.",
+};
+
+export function Balance() {
+  const [b, setB] = useState<Bal>("asym");
+  const box = "rounded-lg bg-accent-soft";
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" className={`${stage} relative h-40`}>
+        <span className="absolute inset-y-2 left-1/2 border-l border-dashed border-ink-muted/50" />
+        {b === "sym" && (
+          <div className="flex h-full items-center justify-center gap-4">
+            <div className={`${box} h-20 w-24`} />
+            <div className={`${box} h-20 w-24`} />
+          </div>
+        )}
+        {b === "asym" && (
+          <div className="flex h-full items-center justify-between">
+            <p className="w-1/2 text-2xl leading-tight font-black">봄 신상품 30%</p>
+            <div className={`${box} h-28 w-32`} />
+          </div>
+        )}
+        {b === "off" && (
+          <div className="flex h-full items-center gap-2">
+            <p className="text-2xl leading-tight font-black">봄 신상품</p>
+            <div className={`${box} h-28 w-24`} />
+          </div>
+        )}
+      </div>
+      <div className="mt-3">
+        <Pills legend="배치" value={b} options={[{ value: "sym", label: "대칭" }, { value: "asym", label: "비대칭" }, { value: "off", label: "쏠림" }]} onChange={setB} />
+      </div>
+      <Live className="mt-2">{BAL_TEXT[b]}</Live>
+    </div>
+  );
+}
+
+/* ───────── 반응형 간격 ───────── */
+
+export function ResponsiveSpacing() {
+  const [vp, setVp] = useState(1024);
+  const sec = govukSpacing(8, vp);
+  const card = govukSpacing(4, vp);
+  const tiny = govukSpacing(2, vp);
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" className={stage} style={{ paddingBlock: sec / 2 }}>
+        <div className="grid grid-cols-2" style={{ gap: card }}>
+          {["공지", "이벤트"].map((t) => (
+            <div key={t} className="flex items-center rounded-lg bg-surface p-2 text-sm font-semibold shadow-[0_0_0_1px_var(--line)]" style={{ gap: tiny }}>
+              <span className="size-3 rounded-full bg-accent" />
+              {t}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-3">
+        <Range label="화면 폭 (이 사전의 체험: 흉내)" value={vp} min={320} max={1440} step={20} unit="px" onChange={setVp} />
+      </div>
+      <Live className="mt-1">
+        {vp > 640 ? "큰 화면" : "작은 화면"}(640px 기준): 구역 여백(단위 8) {sec}px, 카드 사이(단위 4) {card}px, 점과 글자 사이(단위 2) {tiny}px — 단위 0~3은 화면과 상관없이 같아요(GOV.UK).
+      </Live>
+    </div>
+  );
+}
+
+/* ───────── 대비 (시각 디자인 원리) ───────── */
+
+type Diff = "none" | "size" | "color" | "both";
+
+export function VisualContrast() {
+  const [d, setD] = useState<Diff>("none");
+  const del: CSSProperties = {
+    color: d === "color" || d === "both" ? "#b91c1c" : undefined,
+    boxShadow: `inset 0 0 0 ${d === "color" || d === "both" ? 2 : 1}px ${d === "color" || d === "both" ? "#b91c1c" : "var(--line)"}`,
+    fontSize: d === "size" || d === "both" ? 16 : 14,
+    fontWeight: d === "size" || d === "both" ? 800 : 600,
+  };
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" className="flex flex-wrap items-center gap-2 rounded-xl bg-white p-4 text-[#1d1d1f]">
+        {["복사", "이동", "이름 바꾸기"].map((t) => (
+          <span key={t} className="rounded-lg px-3 py-2 text-sm font-semibold shadow-[inset_0_0_0_1px_#d4d4d8]">
+            {t}
+          </span>
+        ))}
+        <span className="rounded-lg px-3 py-2" style={del}>
+          {d === "none" ? "삭제" : "🗑 삭제"}
+        </span>
+      </div>
+      <div className="mt-3">
+        <Pills legend="삭제 버튼을 다르게" value={d} options={[{ value: "none", label: "똑같이" }, { value: "size", label: "크기" }, { value: "color", label: "색" }, { value: "both", label: "크기+색" }]} onChange={setD} />
+      </div>
+      <Live className="mt-2">{d === "none" ? "삭제가 다른 버튼과 똑같아 다르게 동작한다는 걸 알 수 없어요." : "삭제만 다르게 보여요 — NN/g: 다른 것을 다르게 보여 구분하는 것이 대비 원리. 다른 버튼 글자는 흐리지 않았어요(명도 대비는 그대로)."}</Live>
+    </div>
+  );
+}
+
+/* ───────── 황금비 ───────── */
+
+export function GoldenRatio() {
+  const [r, setR] = useState(1.618);
+  const W = 960;
+  const big = Math.round(W / (1 + 1 / r));
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" className={`${stage} flex h-28 gap-1`}>
+        <div className="grid place-items-center rounded-lg bg-accent-soft text-sm font-bold" style={{ flex: r }}>
+          본문 {big}px
+        </div>
+        <div className="grid place-items-center rounded-lg bg-plate text-sm font-bold" style={{ flex: 1 }}>
+          {W - big}px
+        </div>
+      </div>
+      <div className="mt-3">
+        <Range label="큰 쪽 : 작은 쪽 비율" value={r} min={1} max={2.5} step={0.001} onChange={(v) => setR(Math.round(v * 1000) / 1000)} />
+      </div>
+      <Live className="mt-1">
+        960px를 {big} : {W - big}로 나눴어요(비율 {r}).{Math.abs(r - 1.618) < 0.01 ? " 황금비 — Smashing Magazine 예(593 : 367)와 같아요." : " 황금비는 1.618이에요."}
+      </Live>
+      <p className={note}>Smashing Magazine: 웹 디자인이 꼭 황금비로 짜여야 하는 것은 아니다.</p>
+    </div>
+  );
+}
+
+/* ───────── 외곽선·채움 아이콘 ───────── */
+
+const TABS = [
+  { k: "home", label: "홈", d: "M4 11 12 4l8 7v9h-5v-6H9v6H4z" },
+  { k: "fav", label: "즐겨찾기", d: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" },
+  { k: "me", label: "내 정보", d: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0z" },
+];
+
+export function OutlinedFilledIcons() {
+  const [sel, setSel] = useState("fav");
+  const [fill, setFill] = useState(true);
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div className="flex justify-around rounded-xl bg-surface p-2 shadow-[0_0_0_1px_var(--line)]" role="tablist" aria-label="하단 탭 예시">
+        {TABS.map((t) => {
+          const on = sel === t.k;
+          return (
+            <button key={t.k} type="button" role="tab" aria-selected={on} onClick={() => setSel(t.k)} className={`flex min-w-16 flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-xs font-semibold ${on ? "text-accent" : "text-ink-muted"}`}>
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill={on && fill ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+                <path d={t.d} />
+              </svg>
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-3">
+        <Pills legend="고른 탭 표시" value={fill ? "fill" : "color"} options={[{ value: "fill", label: "채움 + 색" }, { value: "color", label: "색만" }]} onChange={(v) => setFill(v === "fill")} />
+      </div>
+      <Live className="mt-2">{fill ? "고른 탭은 채움 아이콘, 나머지는 외곽선 — 색을 구분하기 어려워도 모양으로 알아봐요(애플 fill 변형, 플루언트 Filled = 선택)." : "색만 바뀌어요 — 색을 구분하기 어려우면 어느 탭인지 알기 어려워요."}</Live>
+    </div>
+  );
+}
+
+/* ───────── 아이콘 획 굵기 ───────── */
+
+export function IconStrokeWeight() {
+  const [sw, setSw] = useState(1.8);
+  const [bold, setBold] = useState(false);
+  const match = bold ? sw >= 2.2 : sw >= 1.4 && sw <= 2.1;
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" className={`${stage} space-y-2`}>
+        {["알림", "보안", "저장 공간"].map((t, i) => (
+          <div key={t} className="flex items-center gap-2 text-base" style={{ fontWeight: bold ? 700 : 400 }}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
+              <path d={["M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5zM10 20h4", "M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z", "M4 7h16v10H4zM8 11h8"][i]} />
+            </svg>
+            {t}
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 space-y-1">
+        <Range label="아이콘 획 굵기 (stroke-width)" value={sw} min={0.8} max={3} step={0.1} onChange={(v) => setSw(Math.round(v * 10) / 10)} />
+        <Pills legend="옆 글자" value={bold ? "bold" : "regular"} options={[{ value: "regular", label: "보통 400" }, { value: "bold", label: "굵게 700" }]} onChange={(v) => setBold(v === "bold")} />
+      </div>
+      <Live className="mt-1">{match ? "아이콘 선과 옆 글자 굵기가 어울려요 — 애플: 아이콘과 옆 글자의 굵기를 맞춰라." : sw < 1.4 ? "아이콘이 글자보다 가늘어 흐려 보여요 — 머티리얼 3: 24dp 아이콘에 너무 가는 굵기는 피한다." : "아이콘이 글자보다 무거워 아이콘만 튀어요."}</Live>
+      <p className={note}>어울림 기준(보통 글자 1.4~2.1, 굵은 글자 2.2 이상)은 이 체험의 예시예요.</p>
+    </div>
+  );
+}
+
+/* ───────── 일러스트레이션 ───────── */
+
+export function Illustration() {
+  const [on, setOn] = useState(true);
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" className={`${stage} flex flex-col items-center py-6 text-center`}>
+        {on && (
+          <svg width="88" height="72" viewBox="0 0 88 72">
+            <ellipse cx="44" cy="64" rx="30" ry="5" fill="var(--plate)" />
+            <rect x="14" y="10" width="44" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="2" />
+            <path d="M22 24h28M22 32h20M22 40h24" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+            <circle cx="62" cy="40" r="12" fill="var(--surface)" stroke="var(--ink)" strokeWidth="3" />
+            <path d="m71 49 8 8" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" />
+          </svg>
+        )}
+        <p className="mt-2 text-base font-bold">‘파란 고래’에 맞는 결과가 없어요</p>
+        <p className="mt-1 text-sm text-ink-muted">다른 검색어로 찾아보세요.</p>
+      </div>
+      <label className="mt-3 flex min-h-10 items-center gap-2 text-sm font-semibold">
+        <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} className="size-4 accent-accent" />
+        스팟 일러스트 넣기
+      </label>
+      <Live className="mt-1">{on ? "한 개념(찾아봤지만 없음)을 담은 스팟 일러스트 — 애틀래시안: 빈 상태·오류 상태에. 단색 면, 그림자·그라디언트 없음(GOV.UK)." : "글만 있어요 — 무슨 상황인지는 전해지지만 분위기는 덜 전해져요."}</Live>
+    </div>
+  );
+}
+
+/* ───────── 광학 정렬 ───────── */
+
+export function OpticalAlignment() {
+  const [dx, setDx] = useState(0);
+  const [guide, setGuide] = useState(true);
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" className={`${stage} flex items-center justify-center gap-8`}>
+        {[0, dx].map((x, i) => (
+          <div key={i} className="text-center">
+            <div className="relative grid size-24 place-items-center rounded-full bg-accent text-accent-ink">
+              {guide && <span className="absolute inset-y-2 left-1/2 border-l border-dashed border-accent-ink/60" />}
+              <svg width="40" height="40" viewBox="0 0 40 40" style={{ transform: `translateX(${x}px)` }}>
+                <path d="M8 4 36 20 8 36z" fill="currentColor" />
+              </svg>
+            </div>
+            <p className="mt-1 text-xs font-semibold text-ink-muted">{i === 0 ? "기하학적 가운데" : `오른쪽 ${dx}px`}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 space-y-1">
+        <Range label="오른쪽으로 옮기기" value={dx} min={0} max={8} step={1} unit="px" onChange={setDx} />
+        <label className="flex min-h-10 items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" checked={guide} onChange={(e) => setGuide(e.target.checked)} className="size-4 accent-accent" />
+          가운데 선 보기
+        </label>
+      </div>
+      <Live className="mt-1">{dx === 0 ? "둘 다 수치상 가운데 — ▶는 왼쪽이 무거워 왼쪽으로 치우쳐 보여요(애플 HIG: 비대칭 아이콘)." : dx <= 4 ? `오른쪽 원은 ${dx}px 옮겨 눈에 더 가운데로 보여요 — 광학 정렬.` : `${dx}px는 너무 옮겨 이번엔 오른쪽으로 치우쳐 보여요.`}</Live>
+      <p className={note}>몇 px가 알맞은지는 눈으로 정해요 — 애플은 보정을 아이콘 여백에 넣으라고 해요.</p>
+    </div>
+  );
+}
+
+/* ───────── 디자인 토큰 ───────── */
+
+const TOKENS = {
+  light: { "color.background.surface": "#ffffff", "color.text.primary": "#1d1d1f", "color.text.subtle": "#5f5f66", "color.background.brand": "#0066cc", "space.200": "16px", "radius.medium": "6px" },
+  dark: { "color.background.surface": "#1c1c1f", "color.text.primary": "#f5f5f7", "color.text.subtle": "#a1a1a8", "color.background.brand": "#5aa2ff", "space.200": "16px", "radius.medium": "6px" },
+};
+
+export function DesignTokens() {
+  const [m, setM] = useState<keyof typeof TOKENS>("light");
+  const t = TOKENS[m];
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" style={{ background: t["color.background.surface"], color: t["color.text.primary"], padding: t["space.200"], borderRadius: t["radius.medium"], boxShadow: "0 0 0 1px #8f909a66" }}>
+        <p className="font-bold">결제 완료</p>
+        <p className="text-sm" style={{ color: t["color.text.subtle"] }}>
+          영수증을 메일로 보냈어요.
+        </p>
+        <span className="mt-2 inline-block px-3 py-1.5 text-sm font-semibold" style={{ background: t["color.background.brand"], color: m === "light" ? "#ffffff" : "#0b1220", borderRadius: t["radius.medium"] }}>
+          주문 보기
+        </span>
+      </div>
+      <div className="mt-3">
+        <Pills legend="토큰 값 묶음" value={m} options={[{ value: "light", label: "라이트" }, { value: "dark", label: "다크" }]} onChange={setM} />
+      </div>
+      <Live className="mt-2">카드는 토큰 이름만 써요 — 값 묶음을 {m === "light" ? "라이트" : "다크"}로 바꾸니 이름은 그대로, 색 값만 바뀌었어요(간격·모서리 토큰은 같은 값).</Live>
+      <code className={code}>{Object.entries(t).map(([k, v]) => `${k}: ${v}`).join("\n")}</code>
+    </div>
+  );
+}
+
+/* ───────── 토큰 계층 ───────── */
+
+const REF = { blue: "#2563eb", green: "#15803d", purple: "#7c3aed" } as const;
+
+export function TokenTiers() {
+  const [ref, setRef] = useState<keyof typeof REF>("blue");
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" className={`${stage} space-y-2 text-xs font-semibold`}>
+        {[
+          { k: "reference (원시 값)", v: `--ref-${ref}-600: ${REF[ref]}` },
+          { k: "system (쓰임)", v: `--sys-color-primary: var(--ref-${ref}-600)` },
+          { k: "component (부품)", v: "--button-bg: var(--sys-color-primary)" },
+        ].map((r, i) => (
+          <div key={r.k} className="flex items-center gap-2" style={{ marginLeft: i * 16 }}>
+            <span className="size-4 shrink-0 rounded" style={{ background: REF[ref] }} />
+            <span className="text-ink-muted">{r.k}</span>
+            <code className="font-mono">{r.v}</code>
+          </div>
+        ))}
+        <span className="mt-1 inline-block rounded-lg px-3 py-2 text-sm text-white" style={{ background: REF[ref] }}>
+          버튼
+        </span>
+      </div>
+      <div className="mt-3">
+        <Pills legend="system 토큰이 가리키는 원시 값" value={ref} options={[{ value: "blue", label: "파랑" }, { value: "green", label: "초록" }, { value: "purple", label: "보라" }]} onChange={setRef} />
+      </div>
+      <Live className="mt-2">쓰임 층(system) 한 곳만 다른 원시 값을 가리키게 바꿨는데 버튼까지 따라 바뀌었어요 — 머티리얼 3: 테마는 system 층에서 일어난다.</Live>
+    </div>
+  );
+}
+
+/* ───────── 테마 ───────── */
+
+const THEMES = {
+  light: { bg: "#ffffff", fg: "#1d1d1f", sub: "#5f5f66", line: "#e2e2e7", brand: "#0066cc", onBrand: "#ffffff", pad: 16 },
+  dark: { bg: "#1c1c1f", fg: "#f5f5f7", sub: "#a1a1a8", line: "#303035", brand: "#5aa2ff", onBrand: "#0b1220", pad: 16 },
+  contrast: { bg: "#000000", fg: "#ffffff", sub: "#ffffff", line: "#ffffff", brand: "#ffff00", onBrand: "#000000", pad: 16 },
+  compact: { bg: "#ffffff", fg: "#1d1d1f", sub: "#5f5f66", line: "#e2e2e7", brand: "#0066cc", onBrand: "#ffffff", pad: 8 },
+};
+
+export function Theme() {
+  const [k, setK] = useState<keyof typeof THEMES>("light");
+  const t = THEMES[k];
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div aria-hidden="true" className="rounded-xl" style={{ background: t.bg, color: t.fg, padding: t.pad, boxShadow: `0 0 0 ${k === "contrast" ? 2 : 1}px ${t.line}` }}>
+        <p className="font-bold">팀 회의</p>
+        <p className="text-sm" style={{ color: t.sub }}>
+          오후 3시 · 회의실 B
+        </p>
+        <span className="inline-block rounded-lg px-3 py-1.5 text-sm font-semibold" style={{ background: t.brand, color: t.onBrand, marginTop: t.pad / 2 }}>
+          참석
+        </span>
+      </div>
+      <div className="mt-3">
+        <Pills legend="테마" value={k} options={[{ value: "light", label: "라이트" }, { value: "dark", label: "다크" }, { value: "contrast", label: "고대비" }, { value: "compact", label: "조밀" }]} onChange={setK} />
+      </div>
+      <Live className="mt-2">같은 카드, 같은 토큰 이름 — {k === "compact" ? "조밀 테마는 색이 아니라 간격 값만 줄였어요(애틀래시안: 색 아닌 테마도 있다)." : "테마가 바꾼 것은 값 묶음뿐이에요(애틀래시안: 라이트·다크·고대비는 모두 테마의 예)."}</Live>
+    </div>
+  );
+}
+
+/* ───────── 다크 모드: 이 사이트의 진짜 장치 ───────── */
+
+function subscribeScheme(cb: () => void) {
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+
+// 저장한 선택(없으면 시스템 따르기) — 서버에서는 null
+const readSaved = () => {
+  try {
+    return localStorage.getItem("theme");
+  } catch {
+    return null;
+  }
+};
+function subscribeSaved(cb: () => void) {
+  window.addEventListener("theme-saved", cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener("theme-saved", cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+
+export function DarkMode() {
+  const theme = useTheme();
+  const systemDark = useSyncExternalStore(subscribeScheme, () => matchMedia("(prefers-color-scheme: dark)").matches, () => false);
+  const saved = useSyncExternalStore(subscribeSaved, readSaved, () => null);
+  const choose = (v: "light" | "dark" | "system") => {
+    if (v === "system") {
+      try {
+        localStorage.removeItem("theme");
+      } catch {}
+      document.documentElement.dataset.theme = systemDark ? "dark" : "light";
+    } else setTheme(v);
+    window.dispatchEvent(new Event("theme-saved"));
+  };
+  const value = saved === "light" || saved === "dark" ? saved : "system";
+  return (
+    <div className={`${panel} mx-auto max-w-md`}>
+      <div className={`${stage} text-sm`}>
+        <p>
+          운영체제·브라우저 설정 <code className="font-mono">prefers-color-scheme</code>: <b>{systemDark ? "dark" : "light"}</b>
+        </p>
+        <p className="mt-1">
+          지금 이 사이트: <b>{theme === "dark" ? "다크" : theme === "light" ? "라이트" : "…"}</b> {value === "system" ? "(시스템을 따르는 중)" : "(직접 고른 값을 기억하는 중)"}
+        </p>
+      </div>
+      <div className="mt-3">
+        <Pills legend="이 사이트의 모드 (진짜로 바뀌어요)" value={value} options={[{ value: "system", label: "시스템 따르기" }, { value: "light", label: "라이트" }, { value: "dark", label: "다크" }]} onChange={choose} />
+      </div>
+      <Live className="mt-2">
+        {value === "system" ? "시스템 설정을 따라요 — 운영체제에서 다크로 바꾸면 이 사이트도 따라가요(MDN prefers-color-scheme)." : `직접 고른 ${value === "dark" ? "다크" : "라이트"}를 기억해요(localStorage) — CSS-Tricks식 바꾸기 단추. 애플 HIG는 앱 전용 설정 대신 시스템 설정을 따르라고 해요.`}
+      </Live>
+      <code className={code}>{`:root { color-scheme: ${theme ?? "light"}; }  /* 스크롤바·폼 컨트롤 색까지 (MDN color-scheme) */\n@media (prefers-color-scheme: dark) { … }`}</code>
+      <p className={note}>이 사전은 머리줄의 달·해 단추와 같은 장치를 써요. 색은 뒤집지 않고 다크 값을 따로 골랐어요(애플 HIG).</p>
+    </div>
+  );
+}

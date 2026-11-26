@@ -1,0 +1,19 @@
+<!-- 불투명도: opacity는 카드와 글자가 함께 흐려지고, 배경 알파는 바탕만 비친다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .art { position: absolute; left: 40px; top: 30px; width: 560px; height: 280px; border-radius: 20px; overflow: hidden; background: linear-gradient(135deg, #ff5d8f, #3a86ff 55%, #8338ec); }
+  .art b { position: absolute; left: 30px; top: 20px; font-size: 64px; font-weight: 900; color: rgb(255 255 255 / 0.8); }
+  .c { position: absolute; left: 140px; top: 150px; width: 360px; height: 110px; border-radius: 16px; padding: 20px 24px; color: #1d1d1f; font-size: 18px; }
+  .c strong { display: block; font-size: 24px; }
+  #c1 { background: #ffffff; } #c2 { background: rgb(255 255 255 / 0.55); opacity: 0; }
+</style>
+<div class="art"><b>SALE</b></div>
+<div class="c" id="c1"><strong>봄맞이 할인</strong>오늘 자정까지 30%</div>
+<div class="c" id="c2" data-poster="3.0"><strong>봄맞이 할인</strong>오늘 자정까지 30%</div>
+<div class="k" id="k1" style="opacity:1">불투명</div>
+<div class="k" id="k2">opacity: 0.55 — 글자까지 흐려진다</div>
+<div class="k" id="k3">배경 알파 55% — 글자는 그대로</div>
+<script>
+  tl.to("#c1", { opacity: 0.55, duration: 0.5 }, 0.8); tl.to("#k1", { opacity: 0, duration: 0.2 }, 0.8); tl.to("#k2", { opacity: 1, duration: 0.2 }, 0.9);
+  tl.to("#c1", { opacity: 0, duration: 0.3 }, 2.2); tl.to("#c2", { opacity: 1, duration: 0.3 }, 2.2); tl.to("#k2", { opacity: 0, duration: 0.2 }, 2.2); tl.to("#k3", { opacity: 1, duration: 0.2 }, 2.3);
+</script>

@@ -1,0 +1,15 @@
+<!-- 행간: 같은 문단이 1.0(빽빽) → 1.5 → 2.2(느슨)로 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .p { position: absolute; left: 80px; top: 30px; width: 480px; font-size: 19px; opacity: 0; }
+</style>
+<p class="p" id="p1" style="line-height:1.0;opacity:1">좋은 글은 눈이 다음 줄을 쉽게 찾게 해 줘요. 줄과 줄 사이가 너무 좁으면 글이 빽빽해 보이고, 너무 넓으면 줄들이 따로 떠 보여요.</p>
+<p class="p" id="p2" style="line-height:1.5" data-poster="2.0">좋은 글은 눈이 다음 줄을 쉽게 찾게 해 줘요. 줄과 줄 사이가 너무 좁으면 글이 빽빽해 보이고, 너무 넓으면 줄들이 따로 떠 보여요.</p>
+<p class="p" id="p3" style="line-height:2.2">좋은 글은 눈이 다음 줄을 쉽게 찾게 해 줘요. 줄과 줄 사이가 너무 좁으면 글이 빽빽해 보이고, 너무 넓으면 줄들이 따로 떠 보여요.</p>
+<div class="k" id="k1" style="opacity:1">line-height 1.0 — 빽빽하다</div>
+<div class="k" id="k2">1.5 — 본문에 알맞다</div>
+<div class="k" id="k3">2.2 — 줄들이 따로 논다</div>
+<script>
+  tl.to("#p1", { opacity: 0, duration: 0.3 }, 1.0); tl.to("#p2", { opacity: 1, duration: 0.3 }, 1.0); tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.0); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.1);
+  tl.to("#p2", { opacity: 0, duration: 0.3 }, 2.6); tl.to("#p3", { opacity: 1, duration: 0.3 }, 2.6); tl.to("#k2", { opacity: 0, duration: 0.2 }, 2.6); tl.to("#k3", { opacity: 1, duration: 0.2 }, 2.7);
+</script>

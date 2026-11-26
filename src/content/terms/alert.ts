@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Alert dialog",
   category: "components",
   subcategory: "overlay",
-  aliases: ["알럿 창", "경고창", "알림창", "경고 대화 상자", "alert", "alert dialog", "alertdialog", "확인 창", "window.alert"],
+  aliases: ["알럿 창", "경고창", "알림창", "경고 대화 상자", "alert", "alert dialog", "alertdialog", "window.alert"],
   tagline: "중요한 경고를 알리고 답해야 닫히는 창",
   summary: "되돌릴 수 없는 일이나 급한 문제를 알리고, 사용자가 답해야 닫히는 경고 창. 모달 다이얼로그의 한 종류로, 바깥을 눌러도 닫히지 않는다.",
   usage: [

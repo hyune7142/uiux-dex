@@ -1,0 +1,14 @@
+<!-- 기본 간격 단위: 4px 단위와 8px 단위로 같은 카드의 간격이 모두 그 배수가 된다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .c { position: absolute; left: 150px; top: 50px; width: 340px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 18px; } .c b { font-size: 22px; } .c p { color: var(--ink-muted); } .bt { padding: 8px 16px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; } .bt2 { padding: 8px 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); font-weight: 700; } .g { position: absolute; left: 0; right: 0; top: 0; height: 320px; background-image: linear-gradient(color-mix(in srgb, var(--accent) 18%, transparent) 1px, transparent 1px); background-size: 100% 8px; }
+  #b { opacity: 0; }
+</style>
+<div id="a"><div class="g"></div><div class="c" style="padding:8px"><b>기본 단위 4px</b><br><span class="bt" style="display:inline-flex;align-items:center;height:40px;margin-top:4px">계속</span></div></div>
+<div id="b" data-poster="2.4"><div class="g"></div><div class="c" style="padding:16px"><b>기본 단위 8px</b><br><span class="bt" style="display:inline-flex;align-items:center;height:40px;margin-top:8px">계속</span></div></div>
+<div class="k" id="k1" style="opacity:1">4px 단위 (플루언트)</div>
+<div class="k" id="k2">8px 단위 (애틀래시안·USWDS) — 모두 8의 배수</div>
+<script>
+  tl.to("#a", { opacity: 0, duration: 0.4 }, 1.2); tl.to("#b", { opacity: 1, duration: 0.4 }, 1.2);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.2); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.3);
+</script>

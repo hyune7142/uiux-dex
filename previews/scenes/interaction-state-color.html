@@ -1,0 +1,21 @@
+<!-- 상호작용 상태 색: 버튼이 기본 → 호버 → 누름 → 고름으로, 조작할수록 어두워진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .w { position: absolute; left: 140px; top: 50px; width: 360px; height: 230px; border-radius: 18px; background: #ffffff; box-shadow: 0 0 0 1px var(--line); }
+  .b { position: absolute; left: 230px; top: 140px; width: 180px; height: 56px; border-radius: 14px; text-align: center; line-height: 56px; font-size: 21px; font-weight: 800; color: #ffffff; }
+  #b0 { background: #3a50c8; } #b1 { background: #2f42a8; opacity: 0; } #b2 { background: #22328a; opacity: 0; } #b3 { background: #22328a; opacity: 0; }
+  #cur { left: 500px; top: 280px; }
+</style>
+<div class="w"></div>
+<div class="b" id="b0">팔로우</div><div class="b" id="b1">팔로우</div><div class="b" id="b2">팔로우</div><div class="b" id="b3" data-poster="3.0">✓ 팔로잉</div>
+<div class="cursor" id="cur"></div>
+<div class="k" id="k1" style="opacity:1">기본</div>
+<div class="k" id="k2">호버 — 한 단계 어둡게</div>
+<div class="k" id="k3">누름 — 두 단계 어둡게</div>
+<div class="k" id="k4">고름 — 가장 어둡게 + ✓</div>
+<script>
+  tl.to("#cur", { x: -100, y: -100, duration: 0.6, ease }, 0.3);
+  tl.to("#b1", { opacity: 1, duration: 0.15 }, 0.9); tl.to("#k1", { opacity: 0, duration: 0.2 }, 0.9); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.0);
+  tl.to("#b2", { opacity: 1, duration: 0.1 }, 1.7); tl.to("#cur", { scale: 0.8, duration: 0.1 }, 1.7); tl.to("#k2", { opacity: 0, duration: 0.2 }, 1.7); tl.to("#k3", { opacity: 1, duration: 0.2 }, 1.8);
+  tl.to("#b3", { opacity: 1, duration: 0.15 }, 2.3); tl.to("#cur", { scale: 1, duration: 0.1 }, 2.3); tl.to("#k3", { opacity: 0, duration: 0.2 }, 2.3); tl.to("#k4", { opacity: 1, duration: 0.2 }, 2.4);
+</script>

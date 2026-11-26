@@ -1,0 +1,16 @@
+<!-- 테마: 같은 카드가 라이트 → 다크 → 고대비 테마로 값 묶음만 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .c3 { position: absolute; left: 190px; top: 70px; width: 260px; border-radius: 16px; font-size: 19px; } .c3 b { font-size: 24px; } .c3 span { display: inline-block; margin-top: 12px; padding: 8px 16px; border-radius: 10px; font-weight: 700; }
+  #t2, #t3 { opacity: 0; }
+</style>
+<div id="t1"><div class="c3" style="background:#ffffff;color:#1d1d1f;padding:22px;box-shadow:0 0 0 1px #e2e2e7"><b>팀 회의</b><p style="color:#5f5f66">오후 3시 · 회의실 B</p><span style="background:#0066cc;color:#ffffff">참석</span></div></div>
+<div id="t2" data-poster="2.0"><div class="c3" style="background:#1c1c1f;color:#f5f5f7;padding:22px;box-shadow:0 0 0 1px #303035"><b>팀 회의</b><p style="color:#a1a1a8">오후 3시 · 회의실 B</p><span style="background:#5aa2ff;color:#0b1220">참석</span></div></div>
+<div id="t3"><div class="c3" style="background:#000000;color:#ffffff;padding:22px;box-shadow:0 0 0 2px #ffffff"><b>팀 회의</b><p style="color:#ffffff">오후 3시 · 회의실 B</p><span style="background:#ffff00;color:#000000">참석</span></div></div>
+<div class="k" id="k1" style="opacity:1">라이트 테마</div>
+<div class="k" id="k2">다크 테마</div>
+<div class="k" id="k3">고대비 테마 — 같은 토큰 이름, 다른 값</div>
+<script>
+  tl.to("#t1", { opacity: 0, duration: 0.3 }, 1.0); tl.to("#t2", { opacity: 1, duration: 0.3 }, 1.0); tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.0); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.1);
+  tl.to("#t2", { opacity: 0, duration: 0.3 }, 2.5); tl.to("#t3", { opacity: 1, duration: 0.3 }, 2.5); tl.to("#k2", { opacity: 0, duration: 0.2 }, 2.5); tl.to("#k3", { opacity: 1, duration: 0.2 }, 2.6);
+</script>

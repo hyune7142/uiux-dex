@@ -1,0 +1,14 @@
+<!-- 알약 모양: 모서리를 끝까지 둥글려 양 끝이 반원이 되고, 버튼·태그에 쓰인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+  #b { position: absolute; left: 190px; top: 80px; width: 260px; height: 72px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .t { position: absolute; top: 190px; height: 44px; padding: 0 20px; border-radius: 8px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 18px; font-weight: 600; line-height: 44px; }
+</style>
+<div id="b" data-poster="2.0">구독하기</div>
+<div class="t" style="left:200px">디자인</div>
+<div class="t" style="left:320px">모션</div>
+<div id="cap">끝까지 둥글리면 알약 — border-radius: 999px</div>
+<script>
+  tl.to("#b", { borderRadius: 36, duration: 0.8, ease }, 0.6);
+  tl.to(".t", { borderRadius: 22, duration: 0.8, ease }, 0.8);
+</script>

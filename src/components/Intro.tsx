@@ -12,6 +12,7 @@ const blurb: Record<string, string> = {
   "layout-patterns": "구역 나누기와 배치, 화면 흐름과 화면 유형",
   motion: "나타나고 바뀌는 움직임, 그 시간과 곡선",
   "ux-principles": "사람이 보고 고르는 방식에서 나온 법칙과 편향",
+  style: "글래스모피즘 같은 시각 스타일, 색·타이포그래피·간격·디자인 토큰처럼 화면의 생김새를 정하는 말",
 };
 
 // 서로 헷갈리기 쉬운 실제 항목 짝(없는 slug면 빌드 때 getTerm이 undefined라 실패한다)
@@ -50,7 +51,7 @@ export function Intro() {
   return (
     <div className="pt-4">
       <p className="max-w-2xl text-ink">
-        디자이너·프론트엔드 개발자, 바이브코딩 속 AI까지 같은 말로 이야기하도록, UI 컴포넌트와 UX 원리 <span className="tabular-nums">{terms.length}</span>개의
+        디자이너·프론트엔드 개발자, 바이브코딩 속 AI까지 같은 말로 이야기하도록, UI 컴포넌트·UX 원리·스타일(색·타이포그래피·간격) <span className="tabular-nums">{terms.length}</span>개의
         이름과 뜻을 모았어요.
       </p>
 
@@ -84,7 +85,8 @@ export function Intro() {
           {cats.map((c) => {
             const subs = c.subcategories.filter((sub) => c.items.some((t) => t.subcategory === sub.slug));
             return (
-              <li key={c.slug}>
+              // 분류 수가 홀수면 마지막 카드가 두 칸을 채워 빈칸이 남지 않게
+              <li key={c.slug} className="sm:last:odd:col-span-2">
                 <a
                   href={browseHref({ c: c.slug, s: null, q: "" })}
                   data-cat={c.slug}

@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Tabs",
   category: "components",
   subcategory: "navigation",
-  aliases: ["탭 메뉴", "탭 바", "탭스", "tab", "tabs", "tab bar", "tablist", "탭 전환"],
+  aliases: ["탭 메뉴", "탭스", "tab", "tabs", "tablist", "탭 전환"],
   tagline: "이름표를 골라 같은 자리의 내용 패널을 바꿔 보는 것",
   summary: "같은 자리에 겹쳐 둔 여러 내용 패널 중 하나를 이름표(탭)로 골라 보여 주는 것. 한 번에 한 패널만 보이고, 페이지는 바뀌지 않는다.",
   usage: [

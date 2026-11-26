@@ -1,0 +1,15 @@
+<!-- 자간: 대문자 라벨에 0 → 0.1em을 더하면 숨이 트이고, 0.4em이면 지나치다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .t { position: absolute; left: 0; right: 0; top: 120px; text-align: center; font-size: 46px; font-weight: 800; opacity: 0; }
+</style>
+<div class="t" id="t1" style="opacity:1;letter-spacing:0">SIGN UP FREE</div>
+<div class="t" id="t2" style="letter-spacing:0.1em" data-poster="2.0">SIGN UP FREE</div>
+<div class="t" id="t3" style="letter-spacing:0.4em">SIGN UP FREE</div>
+<div class="k" id="k1" style="opacity:1">letter-spacing: 0</div>
+<div class="k" id="k2">0.1em — 대문자에 알맞다(5~12%)</div>
+<div class="k" id="k3">0.4em — 지나치다</div>
+<script>
+  tl.to("#t1", { opacity: 0, duration: 0.3 }, 1.0); tl.to("#t2", { opacity: 1, duration: 0.3 }, 1.0); tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.0); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.1);
+  tl.to("#t2", { opacity: 0, duration: 0.3 }, 2.6); tl.to("#t3", { opacity: 1, duration: 0.3 }, 2.6); tl.to("#k2", { opacity: 0, duration: 0.2 }, 2.6); tl.to("#k3", { opacity: 1, duration: 0.2 }, 2.7);
+</script>

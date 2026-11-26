@@ -1,0 +1,20 @@
+<!-- 브루탈리즘: 날것의 HTML(기본 글꼴·파란 밑줄 링크)과 네오 브루탈리즘(강한 색·두꺼운 테두리·오프셋 그림자). data-poster = 정지 그림 시각(초) -->
+<style>
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+  .p { position: absolute; left: 170px; top: 30px; width: 300px; height: 260px; padding: 22px; }
+  #raw { background: #fff; color: #000; font-family: ui-monospace, monospace; font-size: 17px; line-height: 1.6; }
+  #raw a { color: #0000ee; text-decoration: underline; }
+  #neo { background: #ffe066; color: #000; border: 4px solid #000; box-shadow: 8px 8px 0 #000; opacity: 0; }
+  #neo h3 { font-size: 20px; font-weight: 900; } #neo .pr { margin-top: 8px; font-size: 38px; font-weight: 900; }
+  #neo .go { position: absolute; left: 22px; bottom: 24px; padding: 10px 22px; border: 3px solid #000; background: #ff7ac6; font-size: 19px; font-weight: 900; box-shadow: 4px 4px 0 #000; }
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+  #k2 { opacity: 0; }
+</style>
+<div class="p" id="raw">프로 요금제<br />월 9,900원<br /><br /><a>시작하기</a><br /><a>요금 비교</a></div>
+<div class="p" id="neo" data-poster="2.4"><h3>프로 요금제</h3><div class="pr">월 9,900원</div><span class="go">시작하기</span></div>
+<div class="k" id="k1">날것 그대로 — 꾸밈 없는 HTML</div>
+<div class="k" id="k2">네오 브루탈리즘 — 두꺼운 테두리·강한 색</div>
+<script>
+  tl.to("#raw", { opacity: 0, duration: 0.4 }, 1.3); tl.fromTo("#neo", { opacity: 0, x: -8, y: -8 }, { opacity: 1, x: 0, y: 0, duration: 0.4, ease }, 1.4);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.3); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.4);
+</script>

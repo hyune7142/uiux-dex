@@ -10,8 +10,8 @@ describe("검색", () => {
   });
 
   it("한글 이름으로 찾는다", () => {
-    expect(find("토글").sort()).toEqual(["button-group", "toggle", "toggle-button-group", "toggletip", "toolbar"]); // 토글 버튼 그룹·토글팁도 "토글"을 품고, 툴바 설명에 "토글 버튼", 버튼 그룹 설명에 "토글 그룹"이 나온다
-    expect(find("체크박스").sort()).toEqual(["checkbox", "multi-select"]); // 멀티 셀렉트의 별칭 "체크박스 드롭다운"
+    expect(find("토글").sort()).toEqual(["button-group", "pill-shape", "toggle", "toggle-button-group", "toggletip", "toolbar"]); // 알약 모양 설명의 "토글의 홈", 토글 버튼 그룹·토글팁도 "토글"을 품고, 툴바 설명에 "토글 버튼", 버튼 그룹 설명에 "토글 그룹"이 나온다
+    expect(find("체크박스").sort()).toEqual(["accent-color", "checkbox", "multi-select"]); // 멀티 셀렉트의 별칭 "체크박스 드롭다운", 강조색 요약의 "체크박스·라디오 같은 폼 컨트롤"(CSS accent-color)
   });
 
   it("영문은 대소문자·공백·하이픈을 가리지 않는다", () => {
@@ -26,15 +26,24 @@ describe("검색", () => {
   it("초성으로 찾는다", () => {
     expect(find("ㅌㄱ")).toContain("toggle");
     // 초성은 부분 일치라 '시간 선택기'(피커)·'날짜 선택기'(데이트 피커)·'해시태그'(칩·태그 입력)·'선택 과부하'·'색상 선택기'·'기간 선택기'도 걸린다
-    expect(find("ㅅㅌㄱ").sort()).toEqual(["chip", "choice-overload", "color-picker", "date-picker", "date-range-picker", "guest-checkout", "highlight", "language-switcher", "picker", "stagger", "tag-input"]); // 언어 전환의 별칭 '언어 선택기', 하이라이트의 '(텍)스트 강(조)', 게스트 체크아웃의 '게(스트 결)제'
+    expect(find("ㅅㅌㄱ").sort()).toEqual(["chip", "choice-overload", "color-picker", "date-picker", "date-range-picker", "guest-checkout", "highlight", "language-switcher", "picker", "shadow", "stagger", "system-font", "tag-input"]); // 시스템 글꼴의 '(시)스템 글(꼴)', 그림자의 별칭 '(텍)스트 그(림자)', 언어 전환의 별칭 '언어 선택기', 하이라이트의 '(텍)스트 강(조)', 게스트 체크아웃의 '게(스트 결)제'
     expect(find("ㄹㄷㅇㅂㅌ").sort()).toEqual(["radio-button", "split-button"]); // (드)롭다운 버튼 — 분할 버튼의 별칭
     expect(find("ㅂㅌㅅㅌ").sort()).toEqual(["bottom-sheet", "button-group", "scramble-text"]); // 스크램(블 텍스트)·버튼 세트(버튼 그룹) — 초성은 부분 일치
+  });
+
+  it("모든 항목의 이름(한·영)·별칭은 정규화(띄어쓰기·기호 제거) 뒤에도 다른 항목과 겹치지 않는다 (T-13 정리)", () => {
+    const owner = new Map<string, Set<string>>();
+    const namesOf = (t: (typeof terms)[number]) => [t.nameKo, t.nameEn, ...t.aliases];
+    for (const t of terms) for (const a of namesOf(t)) owner.set(normalize(a), (owner.get(normalize(a)) ?? new Set()).add(t.slug));
+    const clash = [...owner].filter(([, s]) => s.size > 1).map(([k, s]) => `${k}: ${[...s].join(",")}`);
+    expect(clash).toEqual([]);
+    expect(find("그레이스케일")).toEqual(["css-filter"]); // 중립색의 '그레이 스케일'과 겹치던 것(묶음 2 검증 지적)
   });
 
   it("다른 항목과 겹치는 말은 둘 다 찾는다", () => {
     expect(find("dialog")).toContain("modal");
     expect(find("alertdialog").sort()).toEqual(["alert", "confirm"]); // 위험한 컨펌도 알럿 대화 상자로 만든다
-    expect(find("알림").sort()).toEqual(["added-to-cart", "alert", "badge", "banner", "callout", "cookie-banner", "hidden-subscription", "notification-center", "permission-priming", "productive-expressive-motion", "snackbar", "toast"]); // 숨은 구독 요약의 "메일·알림도 보내지 않아", 콜아웃의 "알림 상자", 알림 센터, 쿠키 동의 배너의 별칭 "쿠키 알림", 담기 확인의 "장바구니 담김 알림", 권한 사전 안내의 "알림 허용 안내", 생산적·표현적 모션 요약의 "시스템 알림"(카본: 표현적 모션을 쓰는 곳)
+    expect(find("알림").sort()).toEqual(["added-to-cart", "alert", "badge", "banner", "callout", "cookie-banner", "hidden-subscription", "notification-center", "permission-priming", "primary-color", "productive-expressive-motion", "snackbar", "toast"]); // 주색·보조색 요약의 3차 색 예 "배지·알림", 숨은 구독 요약의 "메일·알림도 보내지 않아", 콜아웃의 "알림 상자", 알림 센터, 쿠키 동의 배너의 별칭 "쿠키 알림", 담기 확인의 "장바구니 담김 알림", 권한 사전 안내의 "알림 허용 안내", 생산적·표현적 모션 요약의 "시스템 알림"(카본: 표현적 모션을 쓰는 곳)
   });
 
   it("옮긴 별칭은 새 항목에서 찾는다 (T-07)", () => {

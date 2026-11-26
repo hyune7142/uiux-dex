@@ -79,6 +79,21 @@ export function Explorer({ terms, categories, intro }: { terms: CardTerm[]; cate
   const toggle = (slug: string) => setToggled((t) => ({ ...t, [slug]: !isOpenCat(slug) }));
   const label = [cat?.nameKo, cat?.subs.find((x) => x.slug === s)?.nameKo].filter(Boolean).join(" › ");
 
+  // 홈 줄·머리줄 로고(href="/")는 Next.js 링크라 같은 페이지 안 이동이면 라우터가 이 컴포넌트를 다시 그리지 않는다.
+  // Navigation API가 없는 브라우저(사파리 26.2·파이어폭스 147 미만)도 소개로 바뀌게, 목록에서 누르면 직접 주소를 바꾸고 알린다.
+  useEffect(() => {
+    const onClick = (e: globalThis.MouseEvent) => {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a");
+      if (!a || a.getAttribute("href") !== "/" || a.target || location.pathname !== "/") return;
+      e.preventDefault();
+      if (location.search) go("/");
+      scrollTo(0, 0);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
   // 좁은 화면: 공유 주소로 들어와도 고른 칩이 가로 스크롤 밖에 숨지 않게
   useEffect(() => {
     bar.current?.querySelectorAll<HTMLElement>("ul [aria-current]").forEach((a) => {
@@ -129,6 +144,17 @@ export function Explorer({ terms, categories, intro }: { terms: CardTerm[]; cate
       {/* 넓은 화면: 왼쪽에 붙어 있는 분류 나무. 길면 그 안에서만 스크롤 */}
       <nav aria-label="분류" className="scroll-slim sticky top-0 hidden max-h-dvh self-start overflow-y-auto py-3 pr-1 lg:block">
         <ul className="space-y-1 pb-6">
+          {/* 홈 = 첫 화면 소개(/). 머리줄 로고와 같은 링크 — 거르기·검색어를 모두 비운다(대장님 지시). 목록에서 누르면 위 클릭 가로채기가 처리 */}
+          <li>
+            <Link href="/" aria-current={list === false ? "true" : undefined} className={row(list === false)}>
+              <span className="flex flex-1 items-center gap-2">
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" className="shrink-0 text-accent">
+                  <path d="M2.5 7.5 8 3l5.5 4.5V13h-3.5V9.5h-4V13H2.5z" />
+                </svg>
+                홈
+              </span>
+            </Link>
+          </li>
           <li>{filterLink({ c: null, s: null }, !!list && !c, row(!!list && !c), <span className="flex flex-1 justify-between gap-3 pl-6"><span>전체</span> {num(found.length)}</span>)}</li>
           {/* 큰 분류 줄 = 펼치기 + 그 분류만 거르기. 이미 그 분류만 보고 있으면 열고 닫기만(거르기 유지) */}
           {tree.map((x) => {

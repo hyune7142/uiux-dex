@@ -1,0 +1,15 @@
+<!-- 베이스라인·수직 리듬: 제각각인 글줄이 8px 격자에 맞춰 선다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .g { position: absolute; left: 80px; top: 20px; width: 480px; height: 300px; background-image: repeating-linear-gradient(to bottom, transparent 0 31px, color-mix(in srgb, var(--accent) 45%, transparent) 31px 32px); } p { position: absolute; left: 96px; font-size: 18px; line-height: 24px; }
+  #b { opacity: 0; }
+  
+</style>
+<div id="a"><div class="g"></div><p style="top:32px">글줄 1 — 값이 제각각이면 어긋난다</p><p style="top:65px">글줄 2 — 값이 제각각이면 어긋난다</p><p style="top:100px">글줄 3 — 값이 제각각이면 어긋난다</p><p style="top:128px">글줄 4 — 값이 제각각이면 어긋난다</p><p style="top:167px">글줄 5 — 값이 제각각이면 어긋난다</p><p style="top:199px">글줄 6 — 값이 제각각이면 어긋난다</p><p style="top:224px">글줄 7 — 값이 제각각이면 어긋난다</p><p style="top:260px">글줄 8 — 값이 제각각이면 어긋난다</p></div>
+<div id="b" data-poster="2.4"><div class="g"></div><p style="top:32px">글줄 1 — 행간과 여백이 격자에 맞는다</p><p style="top:64px">글줄 2 — 행간과 여백이 격자에 맞는다</p><p style="top:96px">글줄 3 — 행간과 여백이 격자에 맞는다</p><p style="top:128px">글줄 4 — 행간과 여백이 격자에 맞는다</p><p style="top:160px">글줄 5 — 행간과 여백이 격자에 맞는다</p><p style="top:192px">글줄 6 — 행간과 여백이 격자에 맞는다</p><p style="top:224px">글줄 7 — 행간과 여백이 격자에 맞는다</p><p style="top:256px">글줄 8 — 행간과 여백이 격자에 맞는다</p></div>
+<div class="k" id="k1" style="opacity:1">세로 값이 제각각 — 격자에서 어긋난다</div>
+<div class="k" id="k2">같은 단위의 배수 — 수직 리듬</div>
+<script>
+  tl.to("#a", { opacity: 0, duration: 0.4 }, 1.2); tl.to("#b", { opacity: 1, duration: 0.4 }, 1.2);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.2); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.3);
+</script>

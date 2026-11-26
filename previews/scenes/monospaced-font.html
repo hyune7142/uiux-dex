@@ -1,0 +1,15 @@
+<!-- 고정폭 글꼴: 비례 글꼴은 i와 W 줄 끝이 어긋나고, 고정폭 글꼴은 같은 자리에 선다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .m { position: absolute; left: 140px; font-size: 34px; line-height: 1; }
+  #b { opacity: 0; }
+  
+</style>
+<div id="a"><p class="m" style="top:80px;font-family:Pretendard, sans-serif">iiiiiiiiii|</p><p class="m" style="top:140px;font-family:Pretendard, sans-serif">WWWWWWWWWW|</p><p class="m" style="top:200px;font-family:Pretendard, sans-serif">let x = 10;</p></div>
+<div id="b" data-poster="2.4"><p class="m" style="top:80px;font-family:Menlo, Consolas, monospace">iiiiiiiiii|</p><p class="m" style="top:140px;font-family:Menlo, Consolas, monospace">WWWWWWWWWW|</p><p class="m" style="top:200px;font-family:Menlo, Consolas, monospace">let x = 10;</p></div>
+<div class="k" id="k1" style="opacity:1">비례 글꼴 — 글자마다 폭이 다르다</div>
+<div class="k" id="k2">monospace — 모든 글자 폭이 같다</div>
+<script>
+  tl.to("#a", { opacity: 0, duration: 0.4 }, 1.2); tl.to("#b", { opacity: 1, duration: 0.4 }, 1.2);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.2); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.3);
+</script>

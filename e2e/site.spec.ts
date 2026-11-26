@@ -90,7 +90,7 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await expect(page.getByText("에 맞는 용어가 없어요")).toBeVisible();
   await page.getByRole("button", { name: "검색 지우기" }).click();
   await expect(page).toHaveURL("/?c=all");
-  await expect(cards).toHaveCount(300);
+  await expect(cards).toHaveCount(368);
 });
 
 test("큰 분류로 거르기: 큰 분류 줄은 펼치면서 거르고, 다시 누르면 접기만(거르기 유지)", async ({ page }) => {
@@ -116,7 +116,7 @@ test("큰 분류로 거르기: 큰 분류 줄은 펼치면서 거르고, 다시 
   await expect(motion).toHaveAttribute("aria-expanded", "true");
   await nav.getByRole("link", { name: /^전체/ }).click();
   await expect(page).toHaveURL("/?c=all");
-  await expect(page.locator("a[data-term]")).toHaveCount(300);
+  await expect(page.locator("a[data-term]")).toHaveCount(368);
   await page.goBack();
   await expect(page).toHaveURL("/?c=motion");
   await page.goBack();
@@ -615,8 +615,8 @@ test("미트볼 메뉴: 케밥과 같은 메뉴 버튼 동작이고 서로 연�
 
 test("모든 항목에 이름만 있는 헷갈리는 용어가 없다", async ({ request }) => {
   const txt = await (await request.get("/llms.txt")).text();
-  const slugs = [...txt.matchAll(/\/md\/([a-z-]+)\.md/g)].map((m) => m[1]);
-  expect(slugs.length).toBe(300);
+  const slugs = [...txt.matchAll(/\/md\/([a-z0-9-]+)\.md/g)].map((m) => m[1]);
+  expect(slugs.length).toBe(368);
 });
 
 test("슬라이더·스테퍼: 키보드로 값을 바꾸고 끝값에서 멈춘다", async ({
@@ -1947,6 +1947,54 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(page.getByRole("heading", { level: 3, name: /^버튼·실행/ })).toBeInViewport();
   });
 
+  test("넓은 화면: '홈' 줄은 '전체' 위에 있고, 소개에서 현재 위치이며 누르면 거르기·검색어를 비우고 소개로 간다", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const home = nav(page).getByRole("link", { name: "홈", exact: true });
+    const all = nav(page).getByRole("link", { name: /^전체/ });
+    await expect(home).toHaveAttribute("aria-current", "true");
+    await expect(home).toHaveAttribute("href", "/");
+    expect((await home.boundingBox())!.y).toBeLessThan((await all.boundingBox())!.y);
+    await expect(all).not.toHaveAttribute("aria-current");
+    // 분류를 거르고 검색어를 넣은 뒤 홈 → 소개
+    await page.goto("/?c=motion&q=%ED%8E%98%EC%9D%B4%EB%93%9C");
+    await expect(home).not.toHaveAttribute("aria-current");
+    await home.click();
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading", { name: "이렇게 쓰세요" })).toBeVisible();
+    await expect(home).toHaveAttribute("aria-current", "true");
+    await expect(page.getByRole("searchbox", { name: "용어 검색" })).toHaveValue("");
+    // 키보드: 목록에서 홈 줄에 초점을 옮겨 Enter
+    await all.click();
+    await expect(page).toHaveURL("/?c=all");
+    await home.focus();
+    await expect(home).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading", { name: "이렇게 쓰세요" })).toBeVisible();
+  });
+
+  test("Navigation API가 없는 브라우저(흉내)에서도 홈 줄·머리줄 로고를 누르면 소개로 바뀐다", async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(window, "navigation", { value: undefined, configurable: true }));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/?c=motion&q=%ED%8E%98%EC%9D%B4%EB%93%9C");
+    expect(await page.evaluate(() => (window as { navigation?: unknown }).navigation)).toBeUndefined();
+    const intro = page.getByRole("heading", { name: "이렇게 쓰세요" });
+    await expect(intro).toBeHidden();
+    await nav(page).getByRole("link", { name: "홈", exact: true }).click();
+    await expect(page).toHaveURL("/");
+    await expect(intro).toBeVisible();
+    await expect(page.locator("[data-sub] a[data-term]")).toHaveCount(0); // 목록 카드는 없다(소개의 헷갈리는 짝 링크만)
+    await nav(page).getByRole("link", { name: /^전체/ }).click();
+    await expect(page).toHaveURL("/?c=all");
+    await page.getByRole("banner").getByRole("link", { name: "UI · UX Dex" }).click();
+    await expect(page).toHaveURL("/");
+    await expect(intro).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL("/?c=all");
+    await expect(page.locator("[data-sub] a[data-term]")).toHaveCount(368);
+  });
+
   test("좁은 화면(390): 큰 분류 칩을 고르면 둘째 줄에 작은 분류 칩이 나오고 넘침이 없다", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
@@ -2002,7 +2050,7 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(nav(page).getByRole("button", { name: /^UX 원리/ })).toHaveAttribute("aria-expanded", "true");
 
     await page.goto("/?c=nope&s=input");
-    await expect(cards(page)).toHaveCount(300);
+    await expect(cards(page)).toHaveCount(368);
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
     await page.goto("/?c=motion&s=input"); // 다른 큰 분류의 작은 분류는 무시하고 큰 분류만
     await expect(cards(page)).toHaveCount(38);
@@ -2027,15 +2075,15 @@ test.describe("분류 탐색기 (T-06)", () => {
     await page.goto("/");
     await page.getByRole("searchbox", { name: "용어 검색" }).fill("토글");
     await expect(page).toHaveURL("/?q=%ED%86%A0%EA%B8%80");
-    await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveText("전체 5");
+    await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveText("전체 6");
     await expect(nav(page).getByRole("button", { name: /^모션/ })).toHaveText(/^모션\s*0$/);
     await nav(page).getByRole("button", { name: /^모션/ }).click();
     await expect(page).toHaveURL("/?c=motion&q=%ED%86%A0%EA%B8%80");
     await expect(page.getByText("모션에서 ‘토글’에 맞는 용어가 없어요")).toBeVisible();
-    await expect(page.getByText("다른 분류에서 5개를 찾았어요.")).toBeVisible();
-    await page.getByRole("button", { name: "전체에서 5개 보기" }).click();
+    await expect(page.getByText("다른 분류에서 6개를 찾았어요.")).toBeVisible();
+    await page.getByRole("button", { name: "전체에서 6개 보기" }).click();
     await expect(page).toHaveURL("/?q=%ED%86%A0%EA%B8%80");
-    await expect(cards(page)).toHaveCount(5); // 버튼 그룹 설명의 '토글 그룹', 토글팁도 걸린다
+    await expect(cards(page)).toHaveCount(6); // 버튼 그룹 설명의 '토글 그룹', 토글팁, 알약 모양 설명의 '토글의 홈'도 걸린다
     await nav(page).getByRole("button", { name: /^컴포넌트/ }).click();
     await nav(page).getByRole("link", { name: /^입력/ }).click();
     await expect(cards(page)).toHaveCount(1); // 토글만 입력, 토글 버튼 그룹·툴바·버튼 그룹은 버튼·실행, 토글팁은 겹침 창
@@ -5036,30 +5084,30 @@ test.describe("첫 화면 소개 (T-12)", () => {
   const intro = (page: Page) => page.getByRole("heading", { name: "이렇게 쓰세요" });
   const catCard = (page: Page, slug: string) => page.locator(`a[data-cat="${slug}"]`);
 
-  test("목적·이용 방법·분류 카드 4개(개수는 데이터)·헷갈리는 짝이 있고 카드 목록은 없다", async ({ page }) => {
+  test("목적·이용 방법·분류 카드 5개(개수는 데이터)·헷갈리는 짝이 있고 카드 목록은 없다", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
-    await expect(page.getByText("디자이너·프론트엔드 개발자, 바이브코딩 속 AI까지 같은 말로 이야기하도록, UI 컴포넌트와 UX 원리 300개의 이름과 뜻을 모았어요.")).toBeVisible();
+    await expect(page.getByText("디자이너·프론트엔드 개발자, 바이브코딩 속 AI까지 같은 말로 이야기하도록, UI 컴포넌트·UX 원리·스타일(색·타이포그래피·간격) 368개의 이름과 뜻을 모았어요.")).toBeVisible();
     await expect(intro(page)).toBeVisible();
     const steps = page.getByRole("region", { name: "이렇게 쓰세요" }).getByRole("listitem");
     await expect(steps).toHaveCount(3);
     await expect(steps.getByRole("heading", { level: 3 })).toHaveText(["1찾기", "2만져 보기", "3AI에게 말하기"]);
-    await expect(page.locator("a[data-cat]")).toHaveCount(4);
+    await expect(page.locator("a[data-cat]")).toHaveCount(5);
     let sum = 0;
-    for (const [slug, name] of [["components", "컴포넌트"], ["layout-patterns", "레이아웃·패턴"], ["motion", "모션"], ["ux-principles", "UX 원리"]]) {
+    for (const [slug, name] of [["components", "컴포넌트"], ["layout-patterns", "레이아웃·패턴"], ["motion", "모션"], ["ux-principles", "UX 원리"], ["style", "스타일·비주얼"]]) {
       // 카드의 개수 = 분류 나무의 개수(둘 다 데이터에서)
       const n = Number((await nav(page).getByRole("button", { name: new RegExp(`^${name}`) }).textContent())!.match(/\d+/)![0]);
       await expect(catCard(page, slug)).toContainText(new RegExp(`^${name}\\s*${n}`));
       sum += n;
     }
-    expect(sum).toBe(300);
-    await expect(page.getByRole("link", { name: "전체 300개 보기 →" })).toHaveAttribute("href", "/?c=all");
+    expect(sum).toBe(368);
+    await expect(page.getByRole("link", { name: "전체 368개 보기 →" })).toHaveAttribute("href", "/?c=all");
     const pairs = page.getByRole("region", { name: "헷갈리는 짝" });
     await expect(pairs.getByRole("listitem")).toHaveCount(6);
     await expect(pairs.getByRole("link", { name: "토글", exact: true })).toHaveAttribute("href", "/components/toggle");
     await expect(pairs.getByRole("link", { name: "체크박스", exact: true })).toHaveAttribute("href", "/components/checkbox");
     await expect(cards(page)).toHaveCount(0);
-    await expect(nav(page).locator("[aria-current]")).toHaveCount(0); // 소개에서는 고른 분류가 없다
+    await expect(nav(page).locator("[aria-current]")).toHaveText(["홈"]); // 소개에서는 고른 분류가 없고 '홈'만 현재 위치
   });
 
   test("분류 카드 → 그 분류 목록, 뒤로 가기 → 소개, 키보드로도", async ({ page }) => {
@@ -5084,14 +5132,14 @@ test.describe("첫 화면 소개 (T-12)", () => {
     await expect(cards(page)).toHaveCount(0);
   });
 
-  test("'전체 300개 보기' → 300개, 새로고침·뒤로 가기에도 유지", async ({ page }) => {
+  test("'전체 368개 보기' → 368개, 새로고침·뒤로 가기에도 유지", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "전체 300개 보기 →" }).click();
+    await page.getByRole("link", { name: "전체 368개 보기 →" }).click();
     await expect(page).toHaveURL("/?c=all");
-    await expect(cards(page)).toHaveCount(300);
+    await expect(cards(page)).toHaveCount(368);
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
     await page.reload();
-    await expect(cards(page)).toHaveCount(300);
+    await expect(cards(page)).toHaveCount(368);
     await page.goBack();
     await expect(intro(page)).toBeVisible();
   });
@@ -5166,4 +5214,388 @@ test("누를 수 있는 곳은 손가락 커서, 단서를 일부러 숨긴 체�
   expect(await cursor(page.getByRole("button", { name: "메모 저장" }))).toBe("pointer");
   expect(await cursor(page.getByRole("button", { name: /장보기 목록/ }))).toBe("default"); // 숨은 어포던스: 단서 없음
   expect(await cursor(page.getByText("자세히", { exact: true }))).not.toBe("pointer"); // 거짓 어포던스: 링크가 아님
+});
+
+/* ───────── T-13 묶음 1: 스타일·비주얼 ───────── */
+
+test.describe("스타일·비주얼 (T-13 묶음 1)", () => {
+  const sp = (slug: string) => `/style/${slug}`;
+  const range = (page: Page, name: string | RegExp) => tryIt(page).getByRole("slider", { name });
+  const codeText = (page: Page) => tryIt(page).locator("code").first();
+
+  test("큰 분류 '스타일·비주얼'로 거르면 작은 분류 7개 모두에 68개가 나온다", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    await page.locator('a[data-cat="style"]').click();
+    await expect(page).toHaveURL("/?c=style");
+    await expect(page.locator("[data-sub] a[data-term]")).toHaveCount(68);
+    const nav = page.getByRole("navigation", { name: "분류" });
+    await expect(nav.getByRole("link", { name: /^시각 스타일 6/ })).toBeVisible();
+    await expect(nav.getByRole("link", { name: /^깊이·모양 8/ })).toBeVisible();
+    await expect(nav.getByRole("link", { name: /^색 16/ })).toBeVisible(); // T-13 묶음 2
+    await expect(nav.getByRole("link", { name: /^타이포그래피 22/ })).toBeVisible(); // T-13 묶음 3
+    await expect(nav.getByRole("link", { name: /^간격·구성 8/ })).toBeVisible(); // T-13 묶음 5
+    await expect(nav.getByRole("link", { name: /^아이콘·이미지 4/ })).toBeVisible();
+    await expect(nav.getByRole("link", { name: /^토큰·테마 4/ })).toBeVisible();
+  });
+
+  test("글래스모피즘: 흐림·불투명도를 바꾸면 판의 backdrop-filter와 설명이 바뀐다", async ({ page }) => {
+    await page.goto(sp("glassmorphism"));
+    await range(page, /배경 흐림/).fill("0");
+    await range(page, "바탕 불투명도").fill("20");
+    await said(page, "또렷이 비쳐요");
+    await expect(codeText(page)).toContainText("blur(0px)");
+    await range(page, /배경 흐림/).fill("36");
+    await said(page, "형태가 섞여요");
+    await expect(codeText(page)).toContainText("blur(36px)");
+  });
+
+  test("뉴모피즘·플랫·미니멀: 스타일을 고르면 설명이 바뀐다", async ({ page }) => {
+    await page.goto(sp("neumorphism"));
+    await pick(page, "눌린");
+    await said(page, "inset 그림자로 배경 안으로 눌린 듯");
+    await page.goto(sp("flat-design"));
+    await said(page, "플랫(완전히 평평)");
+    await pick(page, "플랫 2.0");
+    await said(page, "단순함과 단서를 함께");
+    await page.goto(sp("brutalism"));
+    await said(page, "네오 브루탈리즘");
+    await pick(page, "미니멀");
+    await said(page, "꼭 필요한 것만");
+  });
+
+  test("엘리베이션·그림자: 단계와 흐림을 바꾸면 카드 그림자가 커진다", async ({ page }) => {
+    await page.goto(sp("elevation"));
+    await pick(page, "default");
+    const cardEl = tryIt(page).getByText("할 일 카드").locator("..");
+    await expect(cardEl).toHaveCSS("box-shadow", "none");
+    await pick(page, "overlay");
+    await said(page, "overlay(가장 높음)");
+    await expect(cardEl).not.toHaveCSS("box-shadow", "none");
+    await page.goto(sp("shadow"));
+    await range(page, "흐림").fill("40");
+    await said(page, "크고 부드러운 그림자라 더 멀리");
+    await expect(codeText(page)).toContainText("box-shadow: 0 8px 40px");
+  });
+
+  test("모서리 반경·알약: 값을 바꾸면 반경이 바뀌고, 안쪽 반경은 바깥 − 여백", async ({ page }) => {
+    await page.goto(sp("corner-radius"));
+    await range(page, /모서리 반경/).fill("40");
+    await said(page, "40 − 12 = 28px");
+    await tryIt(page).getByRole("checkbox", { name: /안쪽 반경/ }).uncheck();
+    await said(page, "같은 40px라");
+    await page.goto(sp("pill-shape"));
+    const btn = tryIt(page).getByText("구독하기");
+    await expect(btn).toHaveCSS("border-radius", "999px");
+    await pick(page, "50%");
+    await said(page, "타원이 돼요");
+  });
+
+  test("테두리·재질·블렌드·필터: 상태·재질·모드·함수를 고르면 바로 바뀐다", async ({ page }) => {
+    await page.goto(sp("border"));
+    await pick(page, "고름+초점");
+    await said(page, "둘 다 보여요");
+    await page.goto(sp("material"));
+    await pick(page, "Smoke");
+    await said(page, "이 사전의 백드롭");
+    await page.goto(sp("blend-mode"));
+    await tryIt(page).getByRole("combobox", { name: "mix-blend-mode" }).selectOption("screen");
+    await said(page, "대개 더 밝아져요");
+    await expect(tryIt(page).getByText("BLEND", { exact: true })).toHaveCSS("mix-blend-mode", "screen");
+    await page.goto(sp("css-filter"));
+    await tryIt(page).getByRole("combobox", { name: "필터 함수" }).selectOption("blur");
+    await expect(codeText(page)).toHaveText("filter: blur(4px);");
+  });
+
+  test("새 연결: 글래스모피즘 ↔ 백드롭, 엘리베이션 ↔ 그림자가 양쪽 상세에 있다", async ({ page }) => {
+    await page.goto(sp("glassmorphism"));
+    await expect(page.locator('a[href="/components/backdrop"]').first()).toBeVisible();
+    await page.goto("/components/backdrop");
+    await expect(page.locator('a[href="/style/glassmorphism"]').first()).toBeVisible();
+    await page.goto(sp("elevation"));
+    await expect(page.locator('a[href="/style/shadow"]').first()).toBeVisible();
+  });
+});
+
+/* ───────── T-13 묶음 2: 색 ───────── */
+
+test.describe("색 (T-13 묶음 2)", () => {
+  const sp = (slug: string) => `/style/${slug}`;
+  const range = (page: Page, name: string | RegExp) => tryIt(page).getByRole("slider", { name });
+  const codeText = (page: Page) => tryIt(page).locator("code").first();
+
+  test("색 역할: 테마를 바꾸면 역할 이름은 그대로, 값만 바뀐다", async ({ page }) => {
+    await page.goto(sp("color-role"));
+    await said(page, "primary = #3a50c8");
+    await pick(page, "다크");
+    await said(page, "primary = #b9c3ff");
+    await expect(codeText(page)).toContainText("--color-primary: #b9c3ff;");
+  });
+
+  test("시맨틱 색·중립색: 색만 남기면 경고하고, 회색 단계를 올리면 대비를 다시 잰다", async ({ page }) => {
+    await page.goto(sp("semantic-color"));
+    await pick(page, "오류");
+    await said(page, "저장하지 못했어요");
+    await tryIt(page).getByRole("checkbox", { name: /색만 남기기/ }).check();
+    await said(page, "색만 남았어요");
+    await page.goto(sp("neutral-color"));
+    await range(page, /보조 글자 회색 단계/).fill("4");
+    await said(page, "기준 미달");
+    await range(page, /보조 글자 회색 단계/).fill("7");
+    await said(page, "본문 글자 통과");
+  });
+
+  test("강조색: 누구의 강조색인지 고르면 칠하는 곳이 바뀐다", async ({ page }) => {
+    await page.goto(sp("accent-color"));
+    await tryIt(page).getByRole("combobox", { name: /누구의/ }).selectOption("css");
+    await said(page, "폼 컨트롤만");
+    await expect(tryIt(page).getByRole("checkbox", { name: "알림 받기" })).toHaveCSS("accent-color", "rgb(194, 65, 12)");
+  });
+
+  test("HSL·배색·60-30-10: 손잡이를 움직이면 색과 비율이 바뀐다", async ({ page }) => {
+    await page.goto(sp("hsl"));
+    await range(page, "S 채도").fill("0");
+    await said(page, "회색이에요");
+    await expect(codeText(page)).toContainText("hsl(220 0% 50%)");
+    await page.goto(sp("color-harmony"));
+    await range(page, "기준 색조").fill("10");
+    await said(page, "10°, 190°"); // 보색 = 색조 ± 180 (MDN)
+    await page.goto(sp("60-30-10-rule"));
+    await range(page, "보조색").fill("10");
+    await said(page, "강조색 30%");
+    await said(page, "너무 넓어");
+    // 칸 너비 = 조절값(검증 지적: 안쪽 여백 때문에 80/20/0이 75/19/6으로 그려지던 것)
+    await range(page, "주된 색(바탕)").fill("80");
+    await range(page, "보조색").fill("20");
+    await said(page, "강조색 0%");
+    const bars = tryIt(page).locator("[data-bars]");
+    await expect(bars.locator('[data-band="accent"]')).toHaveCount(0);
+    const total = (await bars.boundingBox())!.width;
+    const mainW = (await bars.locator('[data-band="main"]').boundingBox())!.width;
+    expect(Math.abs(mainW / total - 0.8)).toBeLessThan(0.01);
+  });
+
+  test("불투명도·그라디언트·고대비: 방법·종류·설정을 고르면 바로 바뀐다", async ({ page }) => {
+    await page.goto(sp("opacity"));
+    await pick(page, "요소 전체 (opacity)");
+    await said(page, "글자가 함께 흐려져요");
+    await expect(codeText(page)).toHaveText("opacity: 0.6;");
+    await page.goto(sp("gradient"));
+    await pick(page, "원뿔");
+    await expect(codeText(page)).toContainText("conic-gradient(from 135deg");
+    await page.goto(sp("high-contrast-mode"));
+    await pick(page, "강제 색");
+    await said(page, "그림자가 사라져요");
+  });
+
+  test("새 연결: 색상 선택기 ↔ 색 팔레트, 명도 대비 ↔ 고대비 모드가 양쪽 상세에 있다", async ({ page }) => {
+    await page.goto(sp("color-palette"));
+    await expect(page.locator('a[href="/components/color-picker"]').first()).toBeVisible();
+    await page.goto(sp("high-contrast-mode"));
+    await expect(page.locator('a[href="/ux-principles/color-contrast"]').first()).toBeVisible();
+  });
+});
+
+/* ───────── T-13 묶음 3: 타이포그래피 1 ───────── */
+
+test.describe("타이포그래피 (T-13 묶음 3)", () => {
+  const sp = (slug: string) => `/style/${slug}`;
+  const range = (page: Page, name: string | RegExp) => tryIt(page).getByRole("slider", { name });
+  const codeText = (page: Page) => tryIt(page).locator("code").first();
+
+  test("타입 스케일: 비율을 고르면 단계를 다시 계산한다", async ({ page }) => {
+    await page.goto(sp("type-scale"));
+    await said(page, "12.8 · 16 · 20 · 25 · 31.3 · 39.1px");
+    await tryIt(page).getByRole("combobox", { name: "비율" }).selectOption("1.5");
+    await said(page, "제목이 확 튀어요");
+    await expect(codeText(page)).toContainText("--step-0: 1rem;");
+  });
+
+  test("행간·자간: 슬라이더를 움직이면 문단과 판정이 바뀐다", async ({ page }) => {
+    await page.goto(sp("line-height"));
+    await range(page, /행간/).fill("1");
+    await said(page, "너무 빽빽해요");
+    await expect(codeText(page)).toContainText("line-height: 1;");
+    await page.goto(sp("letter-spacing"));
+    await range(page, /자간/).fill("0.08");
+    await said(page, "대문자 라벨에 알맞은 범위");
+  });
+
+  test("커닝·굵기·줄 길이: 켜고 끄거나 값을 바꾸면 바로 바뀐다", async ({ page }) => {
+    await page.goto(sp("kerning"));
+    await pick(page, "none (끔)");
+    await said(page, "커닝 끔");
+    await expect(tryIt(page).getByText("WAVE Tokyo")).toHaveCSS("font-kerning", "none");
+    await page.goto(sp("font-weight"));
+    await range(page, /굵기/).fill("100");
+    await said(page, "100 = Thin");
+    await page.goto(sp("line-length"));
+    await range(page, /최대 줄 길이/).fill("55");
+    const para = tryIt(page).locator("[data-measure-box] p");
+    const w55 = (await para.boundingBox())!.width;
+    await range(page, /최대 줄 길이/).fill("110");
+    await said(page, "길어서 줄 끝에서");
+    // 검증 지적: 패널 폭에 막혀 ~50자에 고정되던 것 — 110ch가 55ch의 두 배 폭으로 실제 그려진다
+    expect(Math.abs((await para.boundingBox())!.width / w55 - 2)).toBeLessThan(0.02);
+  });
+
+  test("가변 글꼴·광학 크기: 파일 종류와 글꼴 지원에 따라 결과가 다르다", async ({ page }) => {
+    await page.goto(sp("variable-font"));
+    await range(page, /고른 굵기/).fill("560");
+    await said(page, "파일 하나에서 560");
+    await pick(page, "정적 400·700 두 개");
+    await said(page, "따라 700으로");
+    await range(page, /고른 굵기/).fill("510"); // MDN: 500 초과는 위쪽 굵기부터
+    await said(page, "따라 700으로");
+    await range(page, /고른 굵기/).fill("500");
+    await said(page, "따라 400으로");
+    await page.goto(sp("optical-size"));
+    await pick(page, "Pretendard");
+    await said(page, "굵기 축(wght)만");
+  });
+
+  test("새 연결: 자간 ↔ 커닝, 타입 스케일 ↔ 시각적 위계가 양쪽 상세에 있다", async ({ page }) => {
+    await page.goto(sp("kerning"));
+    await expect(page.locator('a[href="/style/letter-spacing"]').first()).toBeVisible();
+    await page.goto("/ux-principles/visual-hierarchy");
+    await expect(page.locator('a[href="/style/type-scale"]').first()).toBeVisible();
+  });
+});
+
+/* ───────── T-13 묶음 4: 타이포그래피 2 ───────── */
+
+test.describe("타이포그래피 2 (T-13 묶음 4)", () => {
+  const sp = (slug: string) => `/style/${slug}`;
+  const range = (page: Page, name: string | RegExp) => tryIt(page).getByRole("slider", { name });
+  const codeText = (page: Page) => tryIt(page).locator("code").first();
+
+  test("고정폭 숫자·고정폭 글꼴: 숫자 폭과 글꼴을 바꾸면 설명과 CSS가 바뀐다", async ({ page }) => {
+    await page.goto(sp("tabular-numbers"));
+    await pick(page, "고정폭 숫자");
+    await said(page, "폭이 같아");
+    await expect(codeText(page)).toHaveText("font-variant-numeric: tabular-nums;");
+    await page.goto(sp("monospaced-font"));
+    await pick(page, "비례 (Pretendard)");
+    await said(page, "줄 끝이 크게 어긋나요");
+  });
+
+  test("rem·유동 타이포그래피: 기본 크기와 화면 폭을 바꾸면 계산이 바뀐다", async ({ page }) => {
+    await page.goto(sp("rem-font-size"));
+    await range(page, /브라우저 기본 글자 크기/).fill("24");
+    await said(page, "rem 글자는 24px로 따라가고");
+    await page.goto(sp("fluid-typography"));
+    await range(page, /화면 폭/).fill("320");
+    await said(page, "= 16.8px");
+    await range(page, /화면 폭/).fill("1600");
+    await said(page, "= 32px(최댓값에 닿음)");
+  });
+
+  test("글줄 균형·드롭 캡·베이스라인: 값을 고르면 설명이 바뀐다", async ({ page }) => {
+    await page.goto(sp("text-wrap-balance"));
+    await pick(page, "balance");
+    await said(page, "줄마다 글자 수를 고르게");
+    await expect(codeText(page)).toContainText("text-wrap: balance;");
+    await page.goto(sp("drop-cap"));
+    await range(page, /차지할 줄 수/).fill("2");
+    await said(page, /2줄에 걸쳐|지원하지 않아/);
+    await page.goto(sp("baseline-grid"));
+    await pick(page, "제각각");
+    await said(page, "격자에서 어긋나요");
+  });
+
+  test("★ 판독성·폰트 스택·글꼴 조합·올캡스", async ({ page }) => {
+    await page.goto(sp("legibility"));
+    await tryIt(page).getByRole("checkbox", { name: "대비 낮게" }).check();
+    await said(page, "문제 1개");
+    await page.goto(sp("font-stack"));
+    await pick(page, "글꼴 하나만");
+    await said(page, "브라우저 기본 글꼴로 보여요");
+    await page.goto(sp("font-pairing"));
+    await pick(page, "넷");
+    await said(page, "넷 이상은 거의 못 견딘다");
+    await page.goto(sp("all-caps"));
+    await pick(page, "문단까지");
+    await said(page, "읽기 어려워요");
+  });
+
+  test("새 연결: 고정폭 숫자 ↔ 카운트 업, 글줄 균형 ↔ 줄 길이가 양쪽 상세에 있다", async ({ page }) => {
+    await page.goto(sp("tabular-numbers"));
+    await expect(page.locator('a[href="/motion/count-up"]').first()).toBeVisible();
+    await page.goto(sp("line-length"));
+    await expect(page.locator('a[href="/style/text-wrap-balance"]').first()).toBeVisible();
+  });
+});
+
+/* ───────── T-13 묶음 5: 간격·구성, 아이콘·이미지, 토큰·테마 ───────── */
+
+test.describe("간격·아이콘·토큰 (T-13 묶음 5)", () => {
+  const sp = (slug: string) => `/style/${slug}`;
+  const range = (page: Page, name: string | RegExp) => tryIt(page).getByRole("slider", { name });
+
+  test("간격 스케일·기본 단위·여백·밀도·반응형 간격", async ({ page }) => {
+    await page.goto(sp("spacing-scale"));
+    await pick(page, "제각각 (7·13·22)");
+    await said(page, "단계 밖 값은 피하라");
+    await page.goto(sp("base-unit"));
+    await pick(page, "4px (플루언트)");
+    await said(page, "모두 4의 배수");
+    await page.goto(sp("whitespace"));
+    await range(page, "여백").fill("0");
+    await said(page, "붙어 보여요");
+    await page.goto(sp("density"));
+    await pick(page, "-3");
+    await said(page, "줄 높이 40px");
+    await page.goto(sp("responsive-spacing"));
+    await range(page, /화면 폭/).fill("400");
+    await said(page, "작은 화면(640px 기준): 구역 여백(단위 8) 30px");
+  });
+
+  test("균형·대비(시각 원리)·황금비", async ({ page }) => {
+    await page.goto(sp("balance"));
+    await pick(page, "쏠림");
+    await said(page, "균형이 깨졌어요");
+    await page.goto(sp("visual-contrast"));
+    await pick(page, "크기+색");
+    await said(page, "대비 원리");
+    await page.goto(sp("golden-ratio"));
+    await said(page, "593 : 367");
+  });
+
+  test("외곽선·채움 아이콘·획 굵기·광학 정렬", async ({ page }) => {
+    await page.goto(sp("outlined-filled-icons"));
+    await tryIt(page).getByRole("tab", { name: "홈" }).click();
+    await expect(tryIt(page).getByRole("tab", { name: "홈" })).toHaveAttribute("aria-selected", "true");
+    await pick(page, "색만");
+    await said(page, "색만 바뀌어요");
+    await page.goto(sp("icon-stroke-weight"));
+    await range(page, /아이콘 획 굵기/).fill("0.8");
+    await said(page, "흐려 보여요");
+    await page.goto(sp("optical-alignment"));
+    await range(page, "오른쪽으로 옮기기").fill("3");
+    await said(page, "광학 정렬");
+  });
+
+  test("토큰·테마·다크 모드: 다크 모드 조작 UI는 사이트 모드를 실제로 바꾼다", async ({ page }) => {
+    await page.goto(sp("token-tiers"));
+    await pick(page, "초록");
+    await said(page, "버튼까지 따라 바뀌었어요");
+    await page.goto(sp("theme"));
+    await pick(page, "조밀");
+    await said(page, "간격 값만 줄였어요");
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto(sp("dark-mode"));
+    await pick(page, "다크");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await said(page, "직접 고른 다크를 기억해요");
+    await pick(page, "시스템 따르기");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await said(page, "시스템 설정을 따라요");
+  });
+
+  test("새 연결: 균형 ↔ 대칭성, 대비(시각 원리) ↔ 명도 대비가 양쪽 상세에 있다", async ({ page }) => {
+    await page.goto(sp("balance"));
+    await expect(page.locator('a[href="/ux-principles/symmetry"]').first()).toBeVisible();
+    await page.goto("/ux-principles/color-contrast");
+    await expect(page.locator('a[href="/style/visual-contrast"]').first()).toBeVisible();
+  });
 });

@@ -1,0 +1,26 @@
+<!-- 색 역할: 같은 카드가 라이트 값 → 다크 값으로 바뀌어도 역할 이름표는 그대로. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  .app { position: absolute; left: 60px; top: 40px; width: 300px; height: 250px; border-radius: 18px; padding: 22px; font-size: 18px; }
+  .app b { display: block; font-size: 22px; } .app p { margin-top: 6px; font-size: 16px; }
+  .app .in { margin-top: 16px; height: 40px; border-radius: 10px; padding: 0 12px; line-height: 40px; font-size: 16px; }
+  .app .err { margin-top: 6px; font-size: 14px; font-weight: 700; }
+  .app .bt { display: inline-block; margin-top: 16px; height: 42px; padding: 0 22px; border-radius: 21px; line-height: 42px; font-weight: 800; }
+  #a1 { background: #ffffff; color: #1b1b1f; box-shadow: inset 0 0 0 1px #c4c6d0; } #a1 p { color: #5d5e66; } #a1 .in { box-shadow: inset 0 0 0 1px #c4c6d0; } #a1 .err { color: #ba1a1a; } #a1 .bt { background: #3a50c8; color: #ffffff; }
+  #a2 { background: #1b1b1f; color: #e4e1e6; box-shadow: inset 0 0 0 1px #8f909a; opacity: 0; } #a2 p { color: #c6c5d0; } #a2 .in { box-shadow: inset 0 0 0 1px #8f909a; } #a2 .err { color: #ffb4ab; } #a2 .bt { background: #b9c3ff; color: #14287a; }
+  .tag { position: absolute; left: 390px; font-size: 17px; font-weight: 700; color: var(--ink-muted); font-family: ui-monospace, monospace; }
+  .tag::before { content: "← "; }
+</style>
+<div class="app" id="a1"><b>새 프로젝트</b><p>이름은 나중에 바꿀 수 있어요.</p><div class="in">디자인 시스템</div><div class="err">같은 이름이 있어요</div><span class="bt">만들기</span></div>
+<div class="app" id="a2" data-poster="2.4"><b>새 프로젝트</b><p>이름은 나중에 바꿀 수 있어요.</p><div class="in">디자인 시스템</div><div class="err">같은 이름이 있어요</div><span class="bt">만들기</span></div>
+<div class="tag" style="top:62px">surface · on-surface</div>
+<div class="tag" style="top:142px">outline</div>
+<div class="tag" style="top:194px">error</div>
+<div class="tag" style="top:240px">primary · on-primary</div>
+<div class="k" id="k1" style="opacity:1">역할 이름 — 라이트 값</div>
+<div class="k" id="k2">역할 이름은 그대로, 다크 값만 바뀐다</div>
+<script>
+  tl.to("#a1", { opacity: 0, duration: 0.5 }, 1.2); tl.to("#a2", { opacity: 1, duration: 0.5 }, 1.2);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.2); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.3);
+  tl.to("#a2", { opacity: 0, duration: 0.4 }, 3.5); tl.to("#a1", { opacity: 1, duration: 0.4 }, 3.5);
+</script>

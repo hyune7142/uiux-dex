@@ -1,0 +1,19 @@
+<!-- 미니멀리즘: 배지·그라디언트·이모지로 꽉 찬 요금 카드가 여백·한 가지 강조색·큰 글자만 남는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+  .p { position: absolute; left: 170px; top: 30px; width: 300px; height: 270px; border-radius: 20px; padding: 24px; }
+  #busy { background: linear-gradient(135deg, #ff9a9e, #fad0c4, #a1c4fd); color: #1d1d1f; box-shadow: 0 12px 26px rgb(0 0 0 / 0.28); }
+  #busy .bd { display: inline-block; margin-right: 4px; padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 800; color: #fff; }
+  #busy h3 { margin-top: 10px; font-size: 18px; } #busy .pr { font-size: 30px; font-weight: 900; }
+  #busy .ft { margin-top: 6px; font-size: 14px; } #busy .go { margin-top: 14px; display: inline-block; padding: 10px 22px; border-radius: 99px; color: #fff; font-weight: 800; background: linear-gradient(90deg, #ff006e, #8338ec); }
+  #min { background: var(--surface); color: var(--ink); opacity: 0; padding: 40px 32px; }
+  #min h3 { font-size: 16px; font-weight: 500; color: var(--ink-muted); } #min .pr { margin-top: 14px; font-size: 44px; font-weight: 800; letter-spacing: -0.02em; }
+  #min .go { margin-top: 36px; }
+</style>
+<div class="p" id="busy"><span class="bd" style="background:#ff006e">인기!</span><span class="bd" style="background:#3a86ff">30% 할인</span><span class="bd" style="background:#06d6a0;color:#000">한정</span><h3>프로 요금제</h3><div class="pr">월 9,900원</div><div class="ft">✨ 무제한 🚀 빠른 동기화 💬 우선 지원 🎁</div><span class="go">지금 시작!</span></div>
+<div class="p" id="min" data-poster="2.4"><h3>프로 요금제</h3><div class="pr">월 9,900원</div><div class="go btn">시작하기</div></div>
+<div id="cap">꼭 필요한 것만 — 여백·강조색 하나·큰 글자</div>
+<script>
+  tl.to("#busy", { opacity: 0, duration: 0.6 }, 1.2);
+  tl.to("#min", { opacity: 1, duration: 0.6 }, 1.3);
+</script>

@@ -1,0 +1,14 @@
+<!-- 황금비: 1 : 1로 나눈 두 단이 1.618 : 1로 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .k { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+  #a, #b { position: absolute; left: 60px; right: 60px; top: 80px; height: 180px; display: flex; gap: 6px; } .g1, .g2 { display: grid; place-items: center; border-radius: 14px; font-size: 22px; font-weight: 800; } .g1 { background: var(--accent-soft); } .g2 { background: var(--plate); }
+  #b { opacity: 0; }
+</style>
+<div id="a"><div class="g1" style="flex:1">본문</div><div class="g2" style="flex:1">사이드</div></div>
+<div id="b" data-poster="2.4"><div class="g1" style="flex:1.618">본문</div><div class="g2" style="flex:1">사이드</div></div>
+<div class="k" id="k1" style="opacity:1">1 : 1</div>
+<div class="k" id="k2">1.618 : 1 — 황금비 (960px → 593 : 367)</div>
+<script>
+  tl.to("#a", { opacity: 0, duration: 0.4 }, 1.2); tl.to("#b", { opacity: 1, duration: 0.4 }, 1.2);
+  tl.to("#k1", { opacity: 0, duration: 0.2 }, 1.2); tl.to("#k2", { opacity: 1, duration: 0.2 }, 1.3);
+</script>

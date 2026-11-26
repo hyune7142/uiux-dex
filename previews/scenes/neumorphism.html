@@ -1,0 +1,18 @@
+<!-- 뉴모피즘: 배경과 같은 색 판이 두 그림자로 튀어나왔다가, inset 그림자로 눌린다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+  .n { position: absolute; left: 245px; top: 70px; width: 150px; height: 150px; border-radius: 36px; background: var(--plate); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; }
+  .n i { font-style: normal; font-size: 44px; }
+  #up { box-shadow: 12px 12px 24px color-mix(in srgb, var(--plate) 72%, black), -12px -12px 24px color-mix(in srgb, var(--plate) 70%, white); }
+  #down { box-shadow: inset 9px 9px 18px color-mix(in srgb, var(--plate) 72%, black), inset -9px -9px 18px color-mix(in srgb, var(--plate) 70%, white); opacity: 0; }
+  .tag { opacity: 0; }
+</style>
+<div class="n" id="up" data-poster="1.0"><i>▶</i>재생</div>
+<div class="n" id="down"><i>▶</i>재생</div>
+<div id="cap" class="tag" style="opacity:1" data-k="1">밝은 그림자 + 어두운 그림자 = 튀어나온 판</div>
+<div id="cap2" class="tag" style="position:absolute;left:0;right:0;top:330px;text-align:center;font-size:21px;font-weight:800">inset = 눌린 판</div>
+<script>
+  tl.from("#up", { scale: 0.94, duration: 0.6, ease }, 0.2);
+  tl.to("#up", { opacity: 0, duration: 0.3 }, 2.0); tl.to("#down", { opacity: 1, duration: 0.3 }, 2.0);
+  tl.to("#cap", { opacity: 0, duration: 0.2 }, 2.0); tl.to("#cap2", { opacity: 1, duration: 0.2 }, 2.1);
+</script>

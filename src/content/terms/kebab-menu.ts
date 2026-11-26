@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Kebab menu",
   category: "components",
   subcategory: "action",
-  aliases: ["케밥", "케밥 버튼", "점 세 개 메뉴", "세로 점 세 개", "더보기 버튼", "kebab", "kebab menu", "more button", "⋮"],
+  aliases: ["케밥", "케밥 버튼", "점 세 개 메뉴", "세로 점 세 개", "kebab", "kebab menu", "more button", "⋮"],
   tagline: "세로 점 세 개(⋮)로 그 항목의 더보기 동작을 여는 버튼",
   summary: "세로로 놓인 점 세 개(⋮) 모양의 버튼. 목록의 한 항목이나 카드에 붙어, 누르면 그 대상에 쓸 동작(이름 바꾸기·삭제 등) 메뉴가 열린다.",
   usage: [

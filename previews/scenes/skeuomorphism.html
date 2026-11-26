@@ -1,0 +1,21 @@
+<!-- 스큐어모피즘: 메모를 실물처럼 생긴 휴지통으로 끌어다 놓으면 뚜껑이 열리고 들어간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 21px; font-weight: 800; }
+  #desk { left: 40px; top: 30px; width: 560px; height: 280px; background: linear-gradient(#c89b6d, #a87a4f); box-shadow: none; }
+  #note { position: absolute; left: 120px; top: 90px; width: 130px; height: 130px; padding: 14px; background: #fff59d; color: #3b2f1e; font-size: 17px; font-weight: 700; box-shadow: 0 6px 12px rgb(0 0 0 / 0.35); transform: rotate(-4deg); }
+  #bin { position: absolute; left: 420px; top: 120px; width: 110px; height: 140px; border-radius: 8px 8px 20px 20px; background: linear-gradient(90deg, #8d96a0, #d5dade 45%, #8d96a0); box-shadow: inset 0 -6px 0 rgb(0 0 0 / 0.15), 0 6px 10px rgb(0 0 0 / 0.35); }
+  #bin::after { content: ""; position: absolute; left: 22px; right: 22px; top: 22px; bottom: 18px; background: repeating-linear-gradient(90deg, transparent 0 14px, rgb(0 0 0 / 0.18) 14px 18px); }
+  #lid { position: absolute; left: 410px; top: 100px; width: 130px; height: 22px; border-radius: 10px; background: linear-gradient(#e6eaee, #8d96a0); transform-origin: 8px 22px; box-shadow: 0 3px 4px rgb(0 0 0 / 0.3); }
+</style>
+<div id="desk" class="card"></div>
+<div id="bin"></div>
+<div id="lid"></div>
+<div id="note" data-poster="1.5">장보기<br />우유<br />달걀</div>
+<div id="cap">실제 휴지통처럼 — 버리는 법을 실물로 알려 준다</div>
+<script>
+  tl.to("#note", { x: 300, y: -20, rotate: 8, duration: 1.0, ease }, 0.4);
+  tl.to("#lid", { rotate: -35, duration: 0.3, ease }, 1.1);
+  tl.to("#note", { y: 60, scale: 0.4, opacity: 0, duration: 0.4, ease: "power2.in" }, 1.6);
+  tl.to("#lid", { rotate: 0, duration: 0.3 }, 2.2);
+  tl.to("#note", { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1, duration: 0.01 }, 3.6);
+</script>
