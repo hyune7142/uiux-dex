@@ -3,6 +3,7 @@ import Link from "next/link";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { baseOpenGraph, SITE_DESCRIPTION } from "@/lib/seo";
 import { AUTHOR, SITE_URL } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 
@@ -12,8 +13,20 @@ export const metadata: Metadata = {
     default: "UI · UX Dex — UI · UX 용어 사전",
     template: "%s — UI · UX Dex",
   },
-  description:
-    "프론트엔드 개발자와 디자이너가 같은 말로 이야기하도록, 웹 UI 요소의 이름·뜻·쓰임을 직접 만져 보며 확인하는 UI · UX 용어 사전.",
+  description: SITE_DESCRIPTION,
+  // 제목·설명은 위 값을 이어받고, X(트위터) 카드는 openGraph 값과 공유 이미지를 이어받는다
+  openGraph: { ...baseOpenGraph, type: "website" },
+  twitter: { card: "summary_large_image" },
+  // 검색엔진 소유 확인: 값은 배포 환경 변수로만 준다(빌드 때 읽음). 없으면 태그를 넣지 않는다.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    other: Object.fromEntries(
+      [
+        ["naver-site-verification", process.env.NAVER_SITE_VERIFICATION],
+        ["msvalidate.01", process.env.BING_SITE_VERIFICATION],
+      ].filter((e): e is [string, string] => !!e[1]),
+    ),
+  },
 };
 
 export default function RootLayout({ children, modal }: LayoutProps<"/">) {
@@ -21,6 +34,8 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
     <html lang="ko" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* 이 사이트를 설명하는 llms.txt (llmstxt.org 권장 rel="describedby") */}
+        <link rel="describedby" href="/llms.txt" />
       </head>
       <body className="min-h-dvh">
         {/* 상세 창이 열리면 이 영역 전체가 inert가 된다 */}

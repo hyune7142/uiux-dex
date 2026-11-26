@@ -1,5 +1,14 @@
+import type { Metadata } from "next";
 import { Explorer } from "@/components/Explorer";
 import { categories, terms } from "@/content";
+import { baseOpenGraph, homeJsonLd, jsonLdString } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
+
+// 거르기·검색 주소(/?c=&s=&q=)도 같은 페이지라 정규 주소는 모두 /
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { ...baseOpenGraph, type: "website", url: "/" },
+};
 
 export default function Home() {
   // 카드에 필요한 필드만 브라우저로 보낸다
@@ -8,6 +17,7 @@ export default function Home() {
   }));
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(homeJsonLd(SITE_URL)) }} />
       <div className="mx-auto max-w-[1200px] px-4 pt-6 pb-2 sm:px-6 sm:pt-10">
         {/* 사이트 이름은 머리줄이 맡고, 첫 화면 제목은 하는 일을 말한다(이름 반복 피함, 검색어 'UI · UX 용어'는 유지) */}
         <h1 className="text-[30px] leading-9 font-bold tracking-tight">

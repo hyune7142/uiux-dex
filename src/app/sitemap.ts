@@ -1,0 +1,10 @@
+import type { MetadataRoute } from "next";
+import { termPath, terms } from "@/content";
+import { SITE_URL } from "@/lib/site";
+
+// 정규 주소만 넣는다: 첫 화면 + 항목 상세. 거르기 주소(?c=)는 첫 화면과 같은 페이지라 빼고,
+// /md·/llms.txt는 같은 내용의 AI용 사본이라 뺀다.
+// lastModified는 항목별 실제 수정 시각을 모르므로 넣지 않는다(Google은 정확할 때만 쓰고, 빌드 시각은 정확하지 않다).
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [{ url: `${SITE_URL}/` }, ...terms.map((t) => ({ url: `${SITE_URL}${termPath(t)}` }))];
+}
