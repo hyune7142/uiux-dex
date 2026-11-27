@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import Accordion from "./Accordion";
+import { CardFlip, ExpandCollapseAnimation, Inertia, LayoutAnimation, Lottie, OverscrollBounce, ScrollSnap, ScrollTriggeredAnimation, Shake, SmoothScrolling } from "./MotionTech";
 import { DisabledState, HoverState, InteractionStates, LoadingState, PressedState, ReadOnlyState, SelectedState, VisitedLink } from "./States";
 import Badge from "./Badge";
 import Breadcrumb from "./Breadcrumb";
@@ -491,4 +492,14 @@ export const demos: Record<string, ComponentType> = {
   "selected-state": SelectedState,
   "loading-state": LoadingState,
   "visited-link": VisitedLink,
+  "scroll-triggered-animation": ScrollTriggeredAnimation,
+  "scroll-snap": ScrollSnap,
+  "smooth-scrolling": SmoothScrolling,
+  "overscroll-bounce": OverscrollBounce,
+  "expand-collapse-animation": ExpandCollapseAnimation,
+  "layout-animation": LayoutAnimation,
+  lottie: Lottie,
+  inertia: Inertia,
+  shake: Shake,
+  "card-flip": CardFlip,
 };

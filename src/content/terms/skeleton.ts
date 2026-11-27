@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Skeleton screen",
   category: "components",
   subcategory: "feedback",
-  aliases: ["스켈레톤 UI", "스켈레톤 화면", "뼈대 화면", "로딩 플레이스홀더", "회색 틀", "skeleton", "skeleton screen", "skeleton loader", "shimmer", "content placeholder"],
+  aliases: ["스켈레톤 UI", "스켈레톤 화면", "뼈대 화면", "로딩 플레이스홀더", "회색 틀", "skeleton", "skeleton screen", "skeleton loader", "shimmer", "content placeholder", "wave", "웨이브"],
   tagline: "불러올 내용의 모양을 회색 틀로 먼저 보여 주는 화면",
   summary:
     "내용을 불러오는 동안 글줄·사진·카드가 들어갈 자리를 회색 틀로 먼저 그려 두는 화면. 어떤 모양이 올지 미리 알려 기다림이 짧게 느껴지고, 내용이 와도 자리가 흔들리지 않는다.",
@@ -14,6 +14,7 @@ const term: Term = {
     "피드·상품 목록·프로필처럼 화면 전체 내용을 처음 불러올 때, 대략 10초 안의 기다림(Nielsen Norman Group).",
     "버튼 하나의 처리처럼 작은 기다림엔 스피너, 10초를 넘는 긴 작업엔 진행 막대가 낫다.",
     "틀의 크기·배치를 실제 내용과 같게 해야 내용이 들어올 때 화면이 덜컥 밀리지 않는다.",
+    "움직임: 플루언트는 웨이브(wave, 기본 — 가장 매끄러운 전환)와 펄스 두 가지를 두고, 여러 스켈레톤의 움직임을 맞추라고 한다. 애틀래시안은 같은 움직임을 쉬머(isShimmering)라 부른다.",
   ],
   confusables: [
     { slug: "pulse", diff: "펄스는 투명도가 천천히 오르내리는 움직임이다. 스켈레톤 틀에 흔히 걸지만(테일윈드 CSS·머티리얼 디자인 3), 스켈레톤은 부품이고 펄스는 움직임이다." },
@@ -42,6 +43,8 @@ const term: Term = {
     { title: "Nielsen Norman Group — Skeleton Screens 101", url: "https://www.nngroup.com/articles/skeleton-screens/" },
     { title: "MDN — aria-busy", url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-busy" },
     { title: "MDN — prefers-reduced-motion", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion" },
+    { title: "Fluent 2 — Skeleton (Usage)", url: "https://fluent2.microsoft.design/components/web/react/core/skeleton/usage" },
+    { title: "Atlassian Design — Skeleton (Examples)", url: "https://atlassian.design/components/skeleton/examples" },
   ],
 };
 

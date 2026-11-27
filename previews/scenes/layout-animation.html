@@ -1,0 +1,19 @@
+<!-- 레이아웃 애니메이션(FLIP): '가격순'으로 바꾸면 항목이 순간 이동하지 않고 새 자리로 미끄러진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #w { left: 150px; top: 30px; width: 340px; height: 290px; }
+  .r { position: absolute; left: 20px; right: 20px; height: 44px; border-radius: 10px; background: var(--plate); padding: 0 16px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 700; }
+  #cap { position: absolute; left: 0; right: 0; top: 345px; text-align: center; font-size: 20px; font-weight: 800; }
+</style>
+<div id="w" class="card" data-poster="3.5">
+  <div class="r" id="r1" style="top:20px">가방<span>45,000원</span></div>
+  <div class="r" id="r2" style="top:74px">모자<span>19,000원</span></div>
+  <div class="r" id="r3" style="top:128px">시계<span>120,000원</span></div>
+  <div class="r" id="r4" style="top:182px">양말<span>6,000원</span></div>
+  <div class="r" id="r5" style="top:236px">운동화<span>89,000원</span></div>
+</div>
+<div id="cap">가격순으로 — 옛 자리에서 새 자리로 (FLIP)</div>
+<script>
+  const to = { "#r1": 108, "#r2": 54, "#r3": 216, "#r4": 0, "#r5": 162 };
+  const from = { "#r1": 0, "#r2": 54, "#r3": 108, "#r4": 162, "#r5": 216 };
+  Object.keys(to).forEach((id) => tl.to(id, { y: to[id] - from[id], duration: 0.7, ease: "power3.inOut" }, 1.0));
+</script>

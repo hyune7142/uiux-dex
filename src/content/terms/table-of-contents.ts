@@ -19,6 +19,7 @@ const term: Term = {
     { slug: "side-navigation", diff: "사이드 내비게이션은 다른 페이지·구역으로 이동하는 사이트 메뉴다. 목차는 지금 페이지 안의 제목들로 건너뛴다." },
     { slug: "link", diff: "링크는 이동 요소 하나다. 목차는 같은 페이지 구역으로 가는 링크(#id)를 제목 순서대로 모은 목록이고, 지금 읽는 곳을 따라 강조가 움직인다." },
     { slug: "back-to-top", diff: "맨 위로 버튼은 어디서든 맨 위 한 곳으로만 돌아간다. 목차는 원하는 구역 어디로든 건너뛴다." },
+    { slug: "smooth-scrolling", diff: "부드러운 스크롤은 목차 링크를 눌렀을 때 미끄러지듯 이동하게 하는 설정(scroll-behavior: smooth)이다." },
   ],
   prompts: {
     ko: "도움말 글 오른쪽에 '이 페이지에서' 목차를 만들어 줘. 글의 h2를 <nav aria-label=\"이 페이지 목차\"> 안 <a href=\"#id\"> 목록으로, 스크롤하면 IntersectionObserver로 지금 읽는 구역 링크에 aria-current=\"true\"와 파란 막대. 고정 헤더에 제목이 가리지 않게 h2에 scroll-margin-top: 72px, 움직임 줄이기면 부드러운 스크롤을 꺼 줘.",

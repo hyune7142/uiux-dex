@@ -28,6 +28,7 @@ const term: Term = {
     { slug: "fade-in", diff: "페이드 인은 하나가 나타나기만 한다. 크로스페이드는 이전 것이 사라지는 동안 새 것이 같은 자리에서 나타난다." },
     { slug: "fade-out", diff: "페이드 아웃은 하나가 사라지기만 한다. 크로스페이드는 그 사이 새 것이 겹쳐 나타나 '바뀜'이 된다." },
     { slug: "shared-element-transition", diff: "공유 요소 전환은 같은 요소가 자리·크기를 옮기며 두 화면을 잇는다. 크로스페이드는 위치가 그대로이고 투명도만 바뀐다 — View Transitions에서 이름 없는 부분은 크로스페이드, 이름 붙인 요소는 공유 요소로 움직인다." },
+    { slug: "card-flip", diff: "카드 뒤집기는 카드를 돌려 뒷면으로 바꾸고, 크로스페이드는 겹쳐 사라지고 나타난다. 안드로이드는 크로스페이드를 '디졸브라고도 한다'며 카드 뒤집기와 같은 글에서 다룬다." },
   ],
   prompts: {
     ko: "상품 사진을 바꿀 때 크로스페이드로 전환해 줘. 두 사진을 같은 자리에 겹쳐 두고 이전 사진 opacity 1→0, 새 사진 0→1을 동시에 250ms linear로. 움직임 줄이기 설정이어도 짧은 투명도 전환은 유지해도 돼.",
@@ -53,6 +54,7 @@ const term: Term = {
     { title: "MDN — View Transition API", url: "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API" },
     { title: "MDN — ::view-transition-old()", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::view-transition-old" },
     { title: "Material Design 3 — Transition patterns", url: "https://m3.material.io/styles/motion/transitions/transition-patterns" },
+    { title: "Android Developers — Reveal or hide a view using animation", url: "https://developer.android.com/develop/ui/views/animations/reveal-or-hide-view" },
   ],
 };
 

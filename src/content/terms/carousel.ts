@@ -30,6 +30,7 @@ const term: Term = {
     { slug: "video-player", diff: "동영상 재생기는 영상 하나를 시간 흐름에 따라 재생한다. 캐러셀은 여러 장을 차례로 넘겨 보인다." },
     { slug: "testimonials", diff: "고객 후기 구역은 고객의 말을 모아 보이는 구역이다. 프라이머는 후기를 같은 크기로 최대 3~4개 함께 두는 방식을 든다 — 캐러셀로 돌리면 한 번에 한 장만 보인다." },
     { slug: "closure", diff: "폐쇄성은 일부만 보이는 것을 완성된 것으로 메워 보는 지각 원리다. 캐러셀에서 다음 항목을 걸쳐 보여 옆에 더 있다고 알리는 데 쓴다(NN/g·The Decision Lab)." },
+    { slug: "scroll-snap", diff: "스크롤 스냅은 손으로 넘기다 칸에 맞춰 서게 하는 CSS 동작이고, 캐러셀은 버튼·표시점까지 갖춘 컴포넌트다. web.dev는 캐러셀을 스냅의 흔한 예로 든다." },
   ],
   prompts: {
     ko: "상품 사진 3장을 넘겨 보는 캐러셀을 만들어 줘. 이전·다음 버튼과 '1 / 3' 표시, 자동 넘김을 켜고 끄는 버튼을 넣어 줘. 감싼 요소는 aria-roledescription=\"carousel\", 각 장은 role=\"group\"과 aria-roledescription=\"slide\". 자동 넘김은 기본 꺼짐, 초점이나 마우스가 있으면 멈춰.",

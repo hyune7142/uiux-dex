@@ -19,13 +19,15 @@ const term: Term = {
   confusables: [
     { slug: "spring", diff: "스프링은 목표를 지나쳤다가 되돌아오며 출렁이고, 바운스는 바닥에 부딪혀 목표를 넘지 않고 튀어 오른다." },
     { slug: "ease-out", diff: "이즈 아웃은 한 번에 부드럽게 멈춘다. 바운스는 멈추기 전에 몇 번 튀어 오른다 — 'ease-out-bounce'처럼 이름이 붙어 같은 종류로 착각하기 쉽다." },
+    { slug: "overscroll-bounce", diff: "오버스크롤 바운스는 스크롤 끝을 넘겨 당겼을 때 튕겨 돌아오는 스크롤 반응이고, 바운스는 목표에 닿아 튀는 속도 곡선이다 — 이름만 같다." },
+    { slug: "shake", diff: "흔들기는 제자리에서 좌우로 떠는 움직임(오류 알림 등)이고, 바운스는 위아래로 튀며 멈추는 곡선이다." },
   ],
   prompts: {
     ko: "장바구니 담기 버튼을 누르면 장바구니 아이콘이 바운스로 작게 튀게 해 줘. 위로 6px 올라갔다 떨어져 두 번 튀고 멈춤, 전체 500ms, transform만. 움직임 줄이기 설정이면 튀지 않고 숫자 배지만 바뀌게.",
     en: "When 'Add to cart' is pressed, make the cart icon do a small bounce: rise 6px, drop and bounce twice before settling, 500ms total, transform only. Under prefers-reduced-motion skip the bounce and just update the count badge.",
     wrong: [
       { text: "탄력 있게 움직이게", slug: "spring", why: "목표를 지나쳤다 돌아오는 스프링이 나온다. 바닥에 닿아 통통 튀면 '바운스'라고 말한다." },
-      { text: "아이콘이 흔들리게", why: "좌우로 떠는 '흔들기(shake)'가 나온다. 오류 표시에 쓰는 다른 효과다." },
+      { text: "아이콘이 흔들리게", slug: "shake", why: "좌우로 떠는 '흔들기(shake)'가 나온다. 오류 표시에 쓰는 다른 효과다." },
     ],
   },
   anatomy: {

@@ -378,6 +378,16 @@ import readOnlyState from "./terms/read-only-state";
 import selectedState from "./terms/selected-state";
 import loadingState from "./terms/loading-state";
 import visitedLink from "./terms/visited-link";
+import scrollTriggeredAnimation from "./terms/scroll-triggered-animation";
+import scrollSnap from "./terms/scroll-snap";
+import smoothScrolling from "./terms/smooth-scrolling";
+import overscrollBounce from "./terms/overscroll-bounce";
+import expandCollapseAnimation from "./terms/expand-collapse-animation";
+import layoutAnimation from "./terms/layout-animation";
+import lottie from "./terms/lottie";
+import inertia from "./terms/inertia";
+import shake from "./terms/shake";
+import cardFlip from "./terms/card-flip";
 
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
@@ -757,6 +767,16 @@ const raw: Term[] = [
   selectedState,
   loadingState,
   visitedLink,
+  scrollTriggeredAnimation,
+  scrollSnap,
+  smoothScrolling,
+  overscrollBounce,
+  expandCollapseAnimation,
+  layoutAnimation,
+  lottie,
+  inertia,
+  shake,
+  cardFlip,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

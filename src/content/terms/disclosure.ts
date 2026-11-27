@@ -23,6 +23,7 @@ const term: Term = {
     { slug: "popover", diff: "팝오버는 버튼 옆에 떠서 다른 내용 위에 겹친다. 디스클로저는 그 자리 아래로 펼쳐져 뒤 내용을 아래로 민다." },
     { slug: "progressive-disclosure", diff: "점진적 공개는 무엇을 앞에 두고 무엇을 뒤로 미룰지 정하는 설계 방식이다. 디스클로저는 그 뒤쪽 내용을 펼치는 데 쓸 수 있는 버튼 하나·내용 하나의 부품이다." },
     { slug: "faq-section", diff: "자주 묻는 질문 구역은 질문·답을 모은 구역이다. 질문 하나하나를 디스클로저로 펼치게 만들 수 있다 — 이 사전의 설명." },
+    { slug: "expand-collapse-animation", diff: "펼침·접힘 애니메이션은 내용이 열리고 닫힐 때 높이가 바뀌는 움직임이다. 디스클로저는 그 부품이다." },
   ],
   prompts: {
     ko: "신청서의 '생년월일을 왜 묻나요?' 아래에 디스클로저를 넣어 줘. 처음엔 접힌 채, 누르면 바로 아래 설명 한 단락이 펼쳐지고 다시 누르면 접히게. <details><summary>로 만들거나, <button aria-expanded aria-controls>와 hidden으로.",

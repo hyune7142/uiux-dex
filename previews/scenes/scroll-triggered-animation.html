@@ -1,0 +1,15 @@
+<!-- 스크롤 트리거: 상자를 내리다 카드가 선을 넘는 순간, 카드가 아래서 올라오며 한 번 나타난다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #win { left: 170px; top: 30px; width: 300px; height: 300px; overflow: hidden; }
+  #page { position: absolute; left: 0; right: 0; top: 0; padding: 20px; }
+  .c { height: 80px; border-radius: 14px; background: var(--plate); margin-bottom: 24px; display: flex; align-items: center; padding: 0 18px; font-size: 19px; font-weight: 800; opacity: 0; }
+  #line { position: absolute; left: 150px; right: 150px; top: 250px; border-top: 2px dashed var(--accent); }
+  #cap { position: absolute; left: 0; right: 0; top: 350px; text-align: center; font-size: 19px; font-weight: 800; }
+</style>
+<div id="win" class="card" data-poster="3.2"><div id="page"><div style="height:220px"></div><div class="c" id="c1">새 기능 하나</div><div class="c" id="c2">새 기능 둘</div><div class="c" id="c3">새 기능 셋</div></div></div>
+<div id="line"></div>
+<div id="cap">선을 넘는 순간 시작 — 그다음은 시간대로</div>
+<script>
+  tl.to("#page", { y: -300, duration: 3.2, ease: "none" }, 0.2);
+  [["#c1", 0.5], ["#c2", 1.4], ["#c3", 2.3]].forEach(([id, at]) => tl.fromTo(id, { opacity: 0, yPercent: 30 }, { opacity: 1, yPercent: 0, duration: 0.5, ease }, at));
+</script>

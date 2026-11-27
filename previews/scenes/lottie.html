@@ -1,0 +1,19 @@
+<!-- 로티: 원이 그려지고 체크가 그려진 뒤 살짝 커졌다 돌아온다(벡터 애니메이션 파일 재생의 모습 — 이 장면은 흉내). data-poster = 정지 그림 시각(초) -->
+<style>
+  #w { left: 170px; top: 50px; width: 300px; height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  #s { width: 110px; height: 110px; color: #2a8a3a; }
+  [data-theme="dark"] #s { color: #5fd07a; }
+  #t { font-size: 20px; font-weight: 800; }
+  #cap { position: absolute; left: 0; right: 0; top: 320px; text-align: center; font-size: 19px; font-weight: 800; }
+</style>
+<div id="w" class="card" data-poster="3.0">
+  <svg id="s" viewBox="0 0 64 64"><circle id="ci" cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="176" stroke-dashoffset="176" /><path id="pa" d="M20 33l8 8 16-17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="48" stroke-dashoffset="48" /></svg>
+  <div id="t">결제가 끝났어요</div>
+</div>
+<div id="cap">애프터 이펙트 → JSON → 그 자리에서 벡터로 재생</div>
+<script>
+  tl.to("#ci", { attr: { "stroke-dashoffset": 0 }, duration: 0.8, ease: "power2.out" }, 0.4);
+  tl.to("#pa", { attr: { "stroke-dashoffset": 0 }, duration: 0.6, ease: "power2.out" }, 1.1);
+  tl.to("#s", { scale: 1.12, duration: 0.15 }, 1.75);
+  tl.to("#s", { scale: 1, duration: 0.25 }, 1.9);
+</script>

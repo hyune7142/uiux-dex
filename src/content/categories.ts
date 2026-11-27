@@ -47,6 +47,8 @@ export const categories: Category[] = [
       { slug: "principles", nameKo: "모션 원칙·시간", nameEn: "Motion principles & timing" },
       // 화면에 있는 요소가 상태를 알리거나 주의를 끄는 반복·반응 움직임(펄스·스핀·마이크로인터랙션)
       { slug: "feedback-motion", nameKo: "피드백 움직임", nameEn: "Feedback motion" },
+      // 효과의 모양이 아니라 만드는 방법·형식(FLIP 레이아웃 애니메이션·로티 등)
+      { slug: "technique", nameKo: "모션 기법", nameEn: "Motion techniques" },
     ],
   },
   {

@@ -26,7 +26,7 @@ describe("검색", () => {
   it("초성으로 찾는다", () => {
     expect(find("ㅌㄱ")).toContain("toggle");
     // 초성은 부분 일치라 '시간 선택기'(피커)·'날짜 선택기'(데이트 피커)·'해시태그'(칩·태그 입력)·'선택 과부하'·'색상 선택기'·'기간 선택기'도 걸린다
-    expect(find("ㅅㅌㄱ").sort()).toEqual(["chip", "choice-overload", "color-picker", "date-picker", "date-range-picker", "guest-checkout", "highlight", "language-switcher", "picker", "shadow", "stagger", "system-font", "tag-input"]); // 시스템 글꼴의 '(시)스템 글(꼴)', 그림자의 별칭 '(텍)스트 그(림자)', 언어 전환의 별칭 '언어 선택기', 하이라이트의 '(텍)스트 강(조)', 게스트 체크아웃의 '게(스트 결)제'
+    expect(find("ㅅㅌㄱ").sort()).toEqual(["chip", "choice-overload", "color-picker", "date-picker", "date-range-picker", "guest-checkout", "highlight", "language-switcher", "overscroll-bounce", "picker", "shadow", "stagger", "system-font", "tag-input"]); // 오버스크롤 바운스의 별칭 '끝에(서 튕기)는' // 시스템 글꼴의 '(시)스템 글(꼴)', 그림자의 별칭 '(텍)스트 그(림자)', 언어 전환의 별칭 '언어 선택기', 하이라이트의 '(텍)스트 강(조)', 게스트 체크아웃의 '게(스트 결)제'
     expect(find("ㄹㄷㅇㅂㅌ").sort()).toEqual(["radio-button", "split-button"]); // (드)롭다운 버튼 — 분할 버튼의 별칭
     expect(find("ㅂㅌㅅㅌ").sort()).toEqual(["bottom-sheet", "button-group", "interaction-states", "scramble-text"]); // 상호작용 상태의 별칭 "버튼 상태" // 스크램(블 텍스트)·버튼 세트(버튼 그룹) — 초성은 부분 일치
   });
@@ -201,6 +201,18 @@ describe("검색", () => {
     expect(find("indeterminate").sort()).toEqual(["checkbox", "circular-progress"]); // 원형 진행 표시 요약의 불확정(indeterminate)
     expect(find("aria-expanded")).toContain("disclosure");
     expect(find("focus state")).toEqual(["focus-visible"]);
+  });
+
+  it("모션 보강 항목과 옮긴 별칭 (T-16)", () => {
+    expect(find("스크롤 트리거")).toEqual(["scroll-triggered-animation"]); // 스크롤 연동에서 옮김
+    expect(getTerm("scroll-driven-animation")!.aliases).not.toContain("스크롤 트리거");
+    expect(find("scroll snap").sort()).toEqual(["horizontal-scroll", "scroll-snap"]); // 별칭은 옮겼고, 가로 스크롤 요약이 scroll-snap을 말한다
+    expect(getTerm("horizontal-scroll")!.aliases).not.toContain("scroll snap");
+    expect(find("FLIP")).toEqual(expect.arrayContaining(["card-flip", "layout-animation"])); // 이름이 겹치는 두 항목 — 서로 짝(요약에 flip을 쓰는 다른 항목도 걸린다)
+    expect(find("rubber banding")).toEqual(["overscroll-bounce"]);
+    expect(find("layoutId")).toEqual(["shared-element-transition"]);
+    expect(find("웨이브")).toEqual(["skeleton"]);
+    expect(find("lottie")).toEqual(["lottie"]);
   });
 
   it("없는 말은 결과가 없다", () => {

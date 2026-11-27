@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Scroll-driven animation",
   category: "motion",
   subcategory: "scroll",
-  aliases: ["스크롤 애니메이션", "스크롤 연동", "스크롤 기반 애니메이션", "스크롤 트리거", "스크롤 진행 표시", "scroll-driven animation", "scroll driven", "scroll-linked animation", "scroll timeline", "animation-timeline", "view timeline", "scrollytelling", "스크롤리텔링"],
+  aliases: ["스크롤 애니메이션", "스크롤 연동", "스크롤 기반 애니메이션", "스크롤 진행 표시", "scroll-driven animation", "scroll driven", "scroll-linked animation", "scroll timeline", "animation-timeline", "view timeline", "scrollytelling", "스크롤리텔링"],
   tagline: "시간이 아니라 스크롤한 만큼 진행되는 애니메이션",
   summary:
     "애니메이션의 진행을 시간 대신 스크롤 위치에 묶는 방식. 반쯤 내리면 반만, 다시 올리면 거꾸로 돌아간다. CSS에서는 animation-timeline에 scroll()(스크롤 상자 전체의 진행 — 읽기 진행 막대)이나 view()(요소가 화면에 들어와 나가는 구간 — 나타나기·사라지기)을 준다. MDN 호환성 표 기준 크롬·엣지 115, 사파리 26, 파이어폭스 159(2026년 10월)부터 지원해 이제 주요 브라우저 모두 쓸 수 있고, 그 전 판은 @supports로 확인해 정지 상태나 자바스크립트로 대신한다.",
@@ -15,7 +15,7 @@ const term: Term = {
     rows: [
       ["scroll()", "스크롤 상자의 처음~끝", "읽기 진행 막대, 헤더 줄어들기, 패럴랙스"],
       ["view()", "요소가 화면에 들어와 나가는 구간", "카드 떠오르기, 사진 확대, 글 가리기 풀기"],
-      ["스크롤 트리거(IntersectionObserver)", "보이는 순간 한 번 — 이후는 시간", "처음 보일 때 페이드 업 재생"],
+      ["비교: 스크롤 트리거 애니메이션", "지점을 넘는 순간 시작 — 이후는 시간(별도 항목)", "처음 보일 때 페이드 업 재생"],
     ],
   },
   usage: [
@@ -27,6 +27,7 @@ const term: Term = {
     { slug: "parallax", diff: "패럴랙스는 스크롤 연동으로 만드는 효과 중 하나(배경을 느리게 움직여 깊이감)다. 스크롤 연동 애니메이션은 진행 막대·나타나기 등 스크롤에 묶는 모든 움직임을 말한다." },
     { slug: "fade-up", diff: "페이드 업은 효과 이름이다. 보통 보이는 순간 시간으로 한 번 재생하고, 스크롤 연동으로 만들면 스크롤한 만큼만 떠오르고 올리면 도로 내려간다." },
     { slug: "progress-bar", diff: "진행 막대는 작업이 얼마나 됐나 보여 주는 UI다. 글 위에 붙어 '얼마나 읽었나'를 보여 주는 읽기 진행 막대는 스크롤 연동 애니메이션으로 만든다(작업 진행이 아니라 장식에 가깝다)." },
+    { slug: "scroll-triggered-animation", diff: "스크롤 트리거 애니메이션은 지점을 넘으면 시작해 그 뒤로는 시간대로 재생된다. 스크롤 연동은 스크롤한 만큼 진행하고 되돌리면 되감긴다(크롬 개발자 블로그)." },
   ],
   prompts: {
     ko: "글 상세 페이지 맨 위에 읽기 진행 막대를 스크롤 연동 애니메이션으로 만들어 줘. CSS animation-timeline: scroll(root)로 scaleX 0→1, transform-origin: left. 그리고 본문 사진은 animation-timeline: view()와 animation-range: entry로 화면에 들어오는 동안 아래 24px에서 떠오르게. @supports로 미지원 브라우저는 효과 없이, 움직임 줄이기 설정이면 효과를 끄게.",

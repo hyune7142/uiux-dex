@@ -24,6 +24,7 @@ const term: Term = {
     "애틀래시안: 제자리에서 바뀌는(자리 옮김·크기 바꿈) 요소에는 ease-in-out을 쓴다.",
     "닐슨 노먼 그룹은 확대(zoom in)·축소(zoom out) 애니메이션이 정보 구조에서 더 깊이 들어가는지 위로 나오는지 알려 줄 수 있다고 설명한다(iOS 사진 앱의 연·월·일).",
     "MDN은 큰 물체를 확대하거나 옮기는 애니메이션이 전정 장애가 있는 사람에게 불편을 줄 수 있다고 적는다 — 움직임 줄이기 설정이면 크기 변화 없이 투명도만.",
+    "클라우드스케이프: 크기를 키우며 들여오는 움직임은 움직이는 대상에 주의를 끈다 — 모달은 커지며 나타난다.",
   ],
   confusables: [
     { slug: "modal", diff: "모달은 뒤를 막는 창(부품)이고, 스케일 인은 그 창이 커지며 나타나는 움직임이다. 애틀래시안·머티리얼 디자인 2가 모달·대화 상자 등장에 쓴다." },
@@ -53,6 +54,7 @@ const term: Term = {
     { title: "web.dev — Animating modal views", url: "https://web.dev/articles/animating-modal-views" },
     { title: "Nielsen Norman Group — The Role of Animation and Motion in UX", url: "https://www.nngroup.com/articles/animation-purpose-ux/" },
     { title: "MDN — prefers-reduced-motion", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion" },
+    { title: "Cloudscape Design System — Motion", url: "https://cloudscape.design/foundation/visual-foundation/motion/" },
   ],
 };
 

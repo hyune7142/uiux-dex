@@ -1,0 +1,15 @@
+<!-- 흔들기: 틀린 비밀번호로 로그인하면 칸이 좌우로 짧게 떨고 아래 오류 글이 나타난다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #w { left: 140px; top: 50px; width: 360px; height: 230px; padding: 26px 30px; }
+  .l { font-size: 16px; font-weight: 800; }
+  #f { margin-top: 8px; height: 46px; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--line); padding: 0 14px; display: flex; align-items: center; font-size: 22px; letter-spacing: 4px; }
+  #err { margin-top: 8px; font-size: 16px; font-weight: 800; color: #c0283a; opacity: 0; }
+  [data-theme="dark"] #err { color: #ff8a96; }
+  #b { margin-top: 14px; display: inline-flex; height: 42px; padding: 0 18px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); align-items: center; font-size: 17px; font-weight: 800; }
+</style>
+<div id="w" class="card" data-poster="1.6"><div class="l">비밀번호</div><div id="f">••••</div><div id="err">비밀번호가 맞지 않아요</div><div id="b">로그인</div></div>
+<script>
+  tl.to("#f", { boxShadow: "inset 0 0 0 2px #d73a49", duration: 0.1 }, 0.9);
+  [-6, 6, -6, 6, 0].forEach((x, i) => tl.to("#f", { x, duration: 0.066, ease: "none" }, 0.9 + i * 0.066));
+  tl.to("#err", { opacity: 1, duration: 0.2 }, 1.0);
+</script>

@@ -90,7 +90,7 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await expect(page.getByText("에 맞는 용어가 없어요")).toBeVisible();
   await page.getByRole("button", { name: "검색 지우기" }).click();
   await expect(page).toHaveURL("/?c=all");
-  await expect(cards).toHaveCount(376);
+  await expect(cards).toHaveCount(386);
 });
 
 test("큰 분류로 거르기: 큰 분류 줄은 펼치면서 거르고, 다시 누르면 접기만(거르기 유지)", async ({ page }) => {
@@ -101,7 +101,7 @@ test("큰 분류로 거르기: 큰 분류 줄은 펼치면서 거르고, 다시 
   await expect(motion).toHaveAccessibleDescription("작은 분류를 펼치고 이 분류 카드만 보여 줍니다");
   await motion.click();
   await expect(page).toHaveURL("/?c=motion");
-  await expect(page.locator("a[data-term]")).toHaveCount(38);
+  await expect(page.locator("a[data-term]")).toHaveCount(48);
   await expect(motion).toHaveAttribute("aria-expanded", "true");
   await expect(motion).toHaveAttribute("aria-current", "true");
   await expect(nav.getByRole("link", { name: /^이징/ })).toBeVisible();
@@ -110,13 +110,13 @@ test("큰 분류로 거르기: 큰 분류 줄은 펼치면서 거르고, 다시 
   await expect(motion).toHaveAttribute("aria-expanded", "false");
   await expect(nav.getByRole("link", { name: /^이징/ })).toHaveCount(0);
   await expect(page).toHaveURL("/?c=motion");
-  await expect(page.locator("a[data-term]")).toHaveCount(38);
+  await expect(page.locator("a[data-term]")).toHaveCount(48);
   await expect(motion).toHaveAttribute("aria-current", "true");
   await motion.click(); // 접힌 채 다시 누르면 펼치기만, 기록은 쌓지 않는다
   await expect(motion).toHaveAttribute("aria-expanded", "true");
   await nav.getByRole("link", { name: /^전체/ }).click();
   await expect(page).toHaveURL("/?c=all");
-  await expect(page.locator("a[data-term]")).toHaveCount(376);
+  await expect(page.locator("a[data-term]")).toHaveCount(386);
   await page.goBack();
   await expect(page).toHaveURL("/?c=motion");
   await page.goBack();
@@ -616,7 +616,7 @@ test("미트볼 메뉴: 케밥과 같은 메뉴 버튼 동작이고 서로 연�
 test("모든 항목에 이름만 있는 헷갈리는 용어가 없다", async ({ request }) => {
   const txt = await (await request.get("/llms.txt")).text();
   const slugs = [...txt.matchAll(/\/md\/([a-z0-9-]+)\.md/g)].map((m) => m[1]);
-  expect(slugs.length).toBe(376);
+  expect(slugs.length).toBe(386);
 });
 
 test("슬라이더·스테퍼: 키보드로 값을 바꾸고 끝값에서 멈춘다", async ({
@@ -1992,7 +1992,7 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(intro).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL("/?c=all");
-    await expect(page.locator("[data-sub] a[data-term]")).toHaveCount(376);
+    await expect(page.locator("[data-sub] a[data-term]")).toHaveCount(386);
   });
 
   test("좁은 화면(390): 큰 분류 칩을 고르면 둘째 줄에 작은 분류 칩이 나오고 넘침이 없다", async ({ page }) => {
@@ -2050,10 +2050,10 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(nav(page).getByRole("button", { name: /^UX 원리/ })).toHaveAttribute("aria-expanded", "true");
 
     await page.goto("/?c=nope&s=input");
-    await expect(cards(page)).toHaveCount(376);
+    await expect(cards(page)).toHaveCount(386);
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
     await page.goto("/?c=motion&s=input"); // 다른 큰 분류의 작은 분류는 무시하고 큰 분류만
-    await expect(cards(page)).toHaveCount(38);
+    await expect(cards(page)).toHaveCount(48);
   });
 
   test("상세 창을 열고 닫아도 거르기와 검색어가 남고 카드로 초점이 돌아온다", async ({ page }) => {
@@ -3550,9 +3550,9 @@ const stageAnims = (page: Page) =>
       }),
     );
 
-test("모션으로 거르면 38개, 새 작은 분류 '모션 원칙·시간'과 이징 묶음에 새 항목이 들어간다", async ({ page }) => {
+test("모션으로 거르면 48개(T-16 반영), 새 작은 분류 '모션 원칙·시간'과 이징 묶음에 새 항목이 들어간다", async ({ page }) => {
   await page.goto("/?c=motion");
-  await expect(page.locator("a[data-term]")).toHaveCount(38);
+  await expect(page.locator("a[data-term]")).toHaveCount(48);
   await expectGroup(page, "duration", "모션 원칙·시간");
   await expectGroup(page, "choreography", "모션 원칙·시간");
   await expectGroup(page, "linear", "이징");
@@ -3699,10 +3699,10 @@ test("새 작은 분류 '피드백 움직임'이 탐색기에 개수와 함께 �
   await expectGroup(page, "slide-in", "등장·퇴장");
   await expectGroup(page, "reduced-motion", "모션 원칙·시간");
   await expectGroup(page, "pulse", "피드백 움직임");
-  const sub = page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: /^피드백 움직임\s*3$/ });
+  const sub = page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: /^피드백 움직임\s*4$/ }); // T-16 흔들기 추가
   await sub.click();
   await expect(page).toHaveURL("/?c=motion&s=feedback-motion");
-  await expect(page.locator("a[data-term]")).toHaveCount(3);
+  await expect(page.locator("a[data-term]")).toHaveCount(4);
 });
 
 test.describe("T-09 묶음 2 놀이터", () => {
@@ -5087,7 +5087,7 @@ test.describe("첫 화면 소개 (T-12)", () => {
   test("목적·이용 방법·분류 카드 5개(개수는 데이터)가 있고 헷갈리는 짝·카드 목록은 없다", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
-    await expect(page.getByText("디자이너·프론트엔드 개발자, 바이브코딩 속 AI까지 같은 말로 이야기하도록, UI 컴포넌트·UX 원리·스타일(색·타이포그래피·간격) 376개의 이름과 뜻을 모았어요.")).toBeVisible();
+    await expect(page.getByText("디자이너·프론트엔드 개발자, 바이브코딩 속 AI까지 같은 말로 이야기하도록, UI 컴포넌트·UX 원리·스타일(색·타이포그래피·간격) 386개의 이름과 뜻을 모았어요.")).toBeVisible();
     await expect(intro(page)).toBeVisible();
     const steps = page.getByRole("region", { name: "이렇게 쓰세요" }).getByRole("listitem");
     await expect(steps).toHaveCount(3);
@@ -5100,8 +5100,8 @@ test.describe("첫 화면 소개 (T-12)", () => {
       await expect(catCard(page, slug)).toContainText(new RegExp(`^${name}\\s*${n}`));
       sum += n;
     }
-    expect(sum).toBe(376);
-    await expect(page.getByRole("link", { name: "전체 376개 보기 →" })).toHaveAttribute("href", "/?c=all");
+    expect(sum).toBe(386);
+    await expect(page.getByRole("link", { name: "전체 386개 보기 →" })).toHaveAttribute("href", "/?c=all");
     await expect(page.getByRole("region", { name: "헷갈리는 짝" })).toHaveCount(0); // 대장님: 소개에서 뺌
     await expect(cards(page)).toHaveCount(0);
     await expect(nav(page).locator("[aria-current]")).toHaveText(["홈"]); // 소개에서는 고른 분류가 없고 '홈'만 현재 위치
@@ -5111,7 +5111,7 @@ test.describe("첫 화면 소개 (T-12)", () => {
     await page.goto("/");
     await catCard(page, "motion").click();
     await expect(page).toHaveURL("/?c=motion");
-    await expect(cards(page)).toHaveCount(38);
+    await expect(cards(page)).toHaveCount(48);
     await expect(intro(page)).toHaveCount(0);
     await page.goBack();
     await expect(page).toHaveURL("/");
@@ -5129,14 +5129,14 @@ test.describe("첫 화면 소개 (T-12)", () => {
     await expect(cards(page)).toHaveCount(0);
   });
 
-  test("'전체 376개 보기' → 376개, 새로고침·뒤로 가기에도 유지", async ({ page }) => {
+  test("'전체 386개 보기' → 386개, 새로고침·뒤로 가기에도 유지", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "전체 376개 보기 →" }).click();
+    await page.getByRole("link", { name: "전체 386개 보기 →" }).click();
     await expect(page).toHaveURL("/?c=all");
-    await expect(cards(page)).toHaveCount(376);
+    await expect(cards(page)).toHaveCount(386);
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
     await page.reload();
-    await expect(cards(page)).toHaveCount(376);
+    await expect(cards(page)).toHaveCount(386);
     await page.goBack();
     await expect(intro(page)).toBeVisible();
   });

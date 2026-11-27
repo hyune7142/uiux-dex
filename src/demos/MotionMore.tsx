@@ -10,7 +10,7 @@ import { secondaryBtn } from "./ui";
 
 const selectCls = "mt-1 h-10 max-w-full rounded-xl border border-line bg-surface px-3 text-sm font-semibold";
 
-function Select<T extends string | number>({
+export function Select<T extends string | number>({
   label,
   value,
   options,
@@ -46,11 +46,11 @@ function Select<T extends string | number>({
   );
 }
 
-const Controls = ({ children }: { children: ReactNode }) => (
+export const Controls = ({ children }: { children: ReactNode }) => (
   <div className="flex flex-wrap items-end gap-x-4 gap-y-3">{children}</div>
 );
 
-function ReducedNote({ loop }: { loop?: boolean }) {
+export function ReducedNote({ loop }: { loop?: boolean }) {
   const reduced = useReducedMotion();
   if (!reduced) return null;
   return (

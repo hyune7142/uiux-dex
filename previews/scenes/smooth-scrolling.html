@@ -1,0 +1,19 @@
+<!-- 부드러운 스크롤: '3절로'를 누르면 상자가 순간 이동하지 않고 미끄러지듯 3절까지 내려간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #win { left: 170px; top: 40px; width: 300px; height: 260px; overflow: hidden; }
+  #page { position: absolute; left: 0; right: 0; top: 0; padding: 18px; }
+  .s { height: 150px; border-radius: 14px; background: var(--plate); margin-bottom: 14px; padding: 14px; font-size: 20px; font-weight: 800; }
+  #btn { position: absolute; left: 500px; top: 60px; height: 44px; padding: 0 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); background: var(--surface); display: flex; align-items: center; font-size: 17px; font-weight: 800; }
+  #cur { left: 600px; top: 200px; }
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 20px; font-weight: 800; }
+</style>
+<div id="win" class="card" data-poster="1.6"><div id="page"><div class="s">1절</div><div class="s">2절</div><div class="s">3절</div><div class="s">4절</div></div></div>
+<div id="btn">3절로</div>
+<div class="cursor" id="cur"></div>
+<div id="cap">scroll-behavior: smooth — 미끄러지듯 이동</div>
+<script>
+  tl.to("#cur", { x: -50, y: -118, duration: 0.6, ease }, 0.2);
+  tl.to("#cur", { scale: 0.75, duration: 0.08 }, 0.85);
+  tl.to("#cur", { scale: 1, duration: 0.12 }, 1.0);
+  tl.to("#page", { y: -328, duration: 0.9, ease: "power2.inOut" }, 1.0);
+</script>

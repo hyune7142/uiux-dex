@@ -1,0 +1,22 @@
+<!-- 펼침·접힘: 질문을 누르면 답이 순간 나타나지 않고 높이가 부드럽게 늘어나며 열린다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #w { left: 120px; top: 40px; width: 400px; }
+  .q { height: 56px; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; font-size: 19px; font-weight: 800; box-shadow: inset 0 -1px 0 var(--line); }
+  #a { height: 0; overflow: hidden; }
+  #a p { padding: 14px 20px; font-size: 17px; color: var(--ink-muted); line-height: 1.5; }
+  #cur { left: 520px; top: 280px; }
+</style>
+<div id="w" class="card" data-poster="2.0">
+  <div class="q">배송은 얼마나 걸려요?<span id="sym">+</span></div>
+  <div id="a"><p>보통 2~3일 걸려요. 섬 지역은 하루 더 걸릴 수 있어요.</p></div>
+  <div class="q">교환할 수 있나요?<span>+</span></div>
+</div>
+<div class="cursor" id="cur"></div>
+<script>
+  tl.to("#cur", { x: -170, y: -212, duration: 0.6, ease }, 0.2);
+  tl.to("#cur", { scale: 0.75, duration: 0.08 }, 0.85);
+  tl.to("#cur", { scale: 1, duration: 0.12 }, 1.0);
+  tl.set("#sym", { textContent: "−" }, 0.9);
+  tl.to("#a", { height: 84, duration: 0.5, ease }, 0.9);
+  tl.to("#cur", { opacity: 0, duration: 0.2 }, 1.4);
+</script>

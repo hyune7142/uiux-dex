@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Horizontal scroll list",
   category: "layout-patterns",
   subcategory: "flow",
-  aliases: ["가로 스크롤", "옆으로 넘기는 목록", "가로 목록", "스크롤 스냅", "scroll snap", "horizontal scroll", "horizontal list", "shelf", "선반 목록", "칩 줄"],
+  aliases: ["가로 스크롤", "옆으로 넘기는 목록", "가로 목록", "horizontal scroll", "horizontal list", "shelf", "선반 목록", "칩 줄"],
   tagline: "카드 한 줄을 옆으로 밀어 보는 목록, 칸에 딱 멈춤",
   summary:
     "카드를 한 줄로 늘어놓고 넘치는 부분을 옆으로 밀어 보게 한 목록. CSS 스크롤 스냅(scroll-snap-type·scroll-snap-align)으로 밀다 놓으면 카드 경계에 딱 멈추게 한다. 오른쪽 끝 카드를 반쯤 잘라 보여 '더 있다'는 단서를 준다. 닐슨 노먼 그룹(케이티 셔윈, 2014)은 사람들이 옆으로 넘기기를 잘 발견하지 못하고 데스크톱에선 특히 싫어하므로, 사진 모음처럼 일부만 봐도 되는 내용에만 쓰고 중요한 내용을 숨기지 말며, 늘 보이는 화살표와 키보드 이동을 함께 주라고 한다.",
@@ -18,6 +18,7 @@ const term: Term = {
   confusables: [
     { slug: "carousel", diff: "캐러셀은 슬라이드를 한 장씩 갈아 보여 주는 위젯으로 이전·다음·점 표시가 중심이고 자동 재생도 한다. 가로 스크롤 목록은 여러 카드가 동시에 보이고 사용자가 직접 밀어 본다." },
     { slug: "card-grid", diff: "카드 그리드는 폭에 따라 줄을 바꿔 모든 카드를 아래로 펼쳐 보인다. 가로 스크롤 목록은 한 줄만 쓰고 나머지는 옆으로 숨긴다." },
+    { slug: "scroll-snap", diff: "스크롤 스냅은 가로 목록이 멈출 때 카드에 맞춰 서게 하는 CSS 동작(scroll-snap-type)이다. 가로 스크롤 목록은 그 목록 배치 자체다." },
   ],
   prompts: {
     ko: "앱 홈에 '최근 본 상품' 가로 스크롤 목록을 만들어 줘. 카드 폭 160px, 간격 12px, overflow-x: auto + scroll-snap-type: x mandatory, 카드는 scroll-snap-align: start. 마지막 카드가 반쯤 잘려 보이게 하고, 데스크톱에서는 늘 보이는 이전·다음 버튼(카드 하나씩 이동), 목록 영역은 role=\"region\" aria-label로 키보드 초점을 받게 해 줘.",

@@ -29,6 +29,7 @@ const term: Term = {
     { slug: "doherty-threshold", diff: "도허티 임계는 사용자가 누른 뒤 시스템이 응답하기까지의 시간 기준이고, 지속 시간은 응답으로 나온 움직임 하나가 재생되는 길이다." },
     { slug: "asymmetric-timing", diff: "지속 시간은 움직임 하나의 길이이고, 비대칭 타이밍은 같은 요소가 들어올 때와 나갈 때 그 길이(와 곡선)를 다르게 주는 방법이다." },
     { slug: "productive-expressive-motion", diff: "생산적·표현적 모션은 움직임의 성격을 고르는 체계이고, 지속 시간은 그 안의 한 값이다. 카본은 생산적 모션이 표현적 모션보다 훨씬 빠르다고 한다." },
+    { slug: "expand-collapse-animation", diff: "펼침·접힘 애니메이션은 카본에서 펼침 크기마다 다른 지속 시간 토큰(작은 펼침·펼침·큰 펼침)을 쓰는 예다." },
   ],
   prompts: {
     ko: "모달이 열릴 때 250ms, 닫힐 때 200ms로 해 줘. 열릴 때 ease-out, 닫힐 때 ease-in. 움직임 줄이기 설정이면 움직임 없이 바로 열고 닫아 줘.",

@@ -1,0 +1,15 @@
+<!-- 카드 뒤집기: 단어 카드가 세로축으로 돌아 뒷면의 뜻이 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #stage { position: absolute; left: 180px; top: 60px; width: 280px; height: 200px; perspective: 900px; }
+  #card { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .f { position: absolute; inset: 0; border-radius: 18px; display: grid; place-items: center; text-align: center; padding: 20px; backface-visibility: hidden; }
+  #front { background: var(--accent); color: var(--accent-ink); font-size: 28px; font-weight: 800; }
+  #back { background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 20px; font-weight: 700; transform: rotateY(180deg); }
+  #cap { position: absolute; left: 0; right: 0; top: 310px; text-align: center; font-size: 20px; font-weight: 800; }
+</style>
+<div id="stage"><div id="card" data-poster="1.2"><div class="f" id="front">serendipity</div><div class="f" id="back">뜻밖의 행운</div></div></div>
+<div id="cap">돌려서 뒷면 보기 (rotateY)</div>
+<script>
+  tl.to("#card", { rotationY: 180, duration: 0.7, ease: "power2.inOut" }, 0.6);
+  tl.to("#card", { rotationY: 360, duration: 0.7, ease: "power2.inOut" }, 2.6);
+</script>

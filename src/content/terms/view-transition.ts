@@ -18,6 +18,7 @@ const term: Term = {
   confusables: [
     { slug: "shared-element-transition", diff: "뷰 전환은 브라우저 API(도구)의 이름이고, 공유 요소 전환은 그 도구로 만들 수 있는 효과 하나다 — 요소에 view-transition-name을 주면 그 요소가 옮겨 간다." },
     { slug: "crossfade", diff: "크로스페이드는 효과의 이름이고, 뷰 전환은 아무것도 정하지 않으면 그 크로스페이드를 기본으로 보여 준다(MDN)." },
+    { slug: "layout-animation", diff: "레이아웃 애니메이션(FLIP)은 스크립트가 전후 위치를 재고 transform으로 움직이는 기법이고, 뷰 트랜지션은 브라우저가 전후 화면을 찍어 잇는 API다. Motion 문서가 둘을 비교한다." },
   ],
   prompts: {
     ko: "목록 보기와 격자 보기를 바꾸는 버튼에 View Transition API를 써 줘. document.startViewTransition 안에서 상태를 바꾸고, 각 항목에 문서 안에서 하나뿐인 view-transition-name을 줘서 자리를 옮겨 가게. 함수가 없는 브라우저에서는 그냥 바로 바뀌게 하고, 움직임 줄이기 설정이면 ::view-transition-group(*)의 애니메이션을 꺼 줘.",
