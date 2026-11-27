@@ -14,6 +14,8 @@ export const categories: Category[] = [
       { slug: "overlay", nameKo: "겹침 창", nameEn: "Overlay" },
       // 여러 콘텐츠를 보여 주는 위젯(캐러셀 등)
       { slug: "content", nameKo: "콘텐츠", nameEn: "Content" },
+      // 특정 위젯이 아니라 여러 컴포넌트에 공통으로 붙는 상호작용 상태(호버·눌림·비활성·읽기 전용·선택됨·로딩 등)
+      { slug: "states", nameKo: "상태", nameEn: "States" },
     ],
   },
   {

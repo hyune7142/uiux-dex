@@ -16,7 +16,7 @@ const blurb: Record<string, string> = {
 
 
 const steps = [
-  { title: "찾기", body: <>분류에서 고르거나 이름·영문·초성으로 검색해요.</> },
+  { title: "찾기", body: <>분류에서 고르거나 이름·영문·초성, 라이브러리 컴포넌트 이름(예: AlertDialog)으로 검색해요.</> },
   { title: "만져 보기", body: <>카드를 열어 직접 조작하고, 헷갈리는 용어와 비교해요.</> },
   {
     title: "AI에게 말하기",

@@ -28,6 +28,7 @@ const term: Term = {
     { slug: "textarea", diff: "텍스트 영역은 여러 줄의 긴 글을 받고 Enter가 줄 바꿈이다. 텍스트 필드는 한 줄짜리 값을 받는다." },
     { slug: "password-input", diff: "비밀번호 입력은 친 글자를 ●로 가리고 보기 버튼으로 잠깐 드러낸다. 텍스트 필드는 친 글자가 그대로 보인다." },
     { slug: "inline-error", diff: "인라인 오류 메시지는 텍스트 필드 곁에 붙어 무엇이 틀렸고 어떻게 고칠지 말하는 글로, 칸과 aria-describedby로 이어진다." },
+    { slug: "read-only-state", diff: "읽기 전용(readonly) 입력칸은 바꿀 수만 없고 초점·복사·폼 제출은 된다(MDN). 텍스트 필드가 가질 수 있는 상태 하나다." },
   ],
   prompts: {
     ko: "닉네임 텍스트 필드를 만들어 줘. 칸 위에 라벨 '닉네임', 아래에 도움말 '2~10자', 오른쪽 아래에 글자 수 '0/10'. 칸을 떠날 때 2자보다 짧으면 aria-invalid=\"true\"와 빨간 테두리, 칸 아래에 '2자 이상 입력해 주세요'를 보여 주고 aria-describedby로 도움말·오류를 칸에 이어 줘.",

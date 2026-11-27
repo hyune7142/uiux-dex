@@ -53,6 +53,24 @@ export const termSchema = z
 
 export type Term = z.infer<typeof termSchema>;
 
+// 라이브러리 이름 대조 한 줄 (T-14, 데이터는 libraries.ts). 이름은 코드 표기 그대로.
+export const libraryRefSchema = z
+  .object({
+    slug,
+    lib: z.enum(["shadcn", "radix", "mui", "antd", "swiftui", "compose"]),
+    name: text,
+    url: z.url({ protocol: /^https$/ }),
+    // same 같음 · variant 다른 컴포넌트의 속성·조합으로 · partial 일부 기능만 · homonym 이름 같고 뜻 다름
+    verdict: z.enum(["same", "variant", "partial", "homonym"]),
+    note: text.optional(),
+    see: slug.optional(),
+  })
+  .strict()
+  .refine((r) => r.verdict !== "homonym" || !!r.note, "'이름 같고 뜻 다름'은 차이(note)가 필요")
+  .refine((r) => !r.see || r.verdict === "homonym", "see는 '이름 같고 뜻 다름'에만");
+
+export type LibraryRef = z.infer<typeof libraryRefSchema>;
+
 export const categorySchema = z.object({
   slug,
   nameKo: text,

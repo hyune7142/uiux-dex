@@ -1,0 +1,30 @@
+<!-- 선택됨 상태: 탭을 고르면 굵은 글자 + 아래 막대가 남고, 체크박스·토글도 고른 표시가 남는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #w { left: 70px; top: 40px; width: 500px; height: 250px; padding: 24px 28px; }
+  #tabs { display: flex; gap: 6px; box-shadow: inset 0 -1px 0 var(--line); }
+  .tab { position: relative; padding: 10px 16px 14px; font-size: 19px; font-weight: 600; color: var(--ink-muted); }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #3a50c8; opacity: 0; }
+  .on { color: var(--ink); font-weight: 800; }
+  #r2 { margin-top: 30px; display: flex; gap: 24px; align-items: center; font-size: 18px; font-weight: 700; }
+  #box { width: 24px; height: 24px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--ink-muted); position: relative; display: inline-block; vertical-align: middle; margin-right: 8px; }
+  #chk { position: absolute; inset: 0; border-radius: 6px; background: var(--accent); color: var(--accent-ink); text-align: center; line-height: 24px; font-size: 17px; opacity: 0; }
+  #tg { width: 150px; white-space: nowrap; justify-content: center; height: 42px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; position: relative; }
+  #tgOn { position: absolute; inset: 0; border-radius: 10px; background: #22328a; color: #ffffff; display: flex; align-items: center; justify-content: center; white-space: nowrap; opacity: 0; }
+</style>
+<div id="w" class="card" data-poster="3.0">
+  <div id="tabs">
+    <div class="tab" id="t1">목록<div class="bar" id="b1" style="opacity:1"></div></div>
+    <div class="tab" id="t2">격자<div class="bar" id="b2"></div></div>
+    <div class="tab">지도</div>
+  </div>
+  <div id="r2"><span><span id="box"><span id="chk">✓</span></span>교통 정보</span><div id="tg">즐겨찾기<div id="tgOn">✓ 즐겨찾기</div></div></div>
+</div>
+<script>
+  tl.set("#t1", { className: "tab on" }, 0);
+  tl.set("#t1", { className: "tab" }, 0.8);
+  tl.to("#b1", { opacity: 0, duration: 0.15 }, 0.8);
+  tl.set("#t2", { className: "tab on" }, 0.8);
+  tl.to("#b2", { opacity: 1, duration: 0.15 }, 0.8);
+  tl.to("#chk", { opacity: 1, duration: 0.15 }, 1.6);
+  tl.to("#tgOn", { opacity: 1, duration: 0.15 }, 2.4);
+</script>

@@ -6,6 +6,7 @@ import { browseHref } from "@/lib/browse";
 import type { Term } from "@/content/schema";
 import { demos } from "@/demos";
 import { CopyButton } from "./CopyButton";
+import { LibraryNames } from "./LibraryNames";
 import { NewTabLink } from "./NewTabLink";
 import { PreviewVideo } from "./PreviewVideo";
 
@@ -262,6 +263,8 @@ export function TermDetail({
           ))}
         </ul>
       </Section>
+
+      <LibraryNames term={t} H={H} />
 
       {/* 핵심 구조 요점은 개발자용 세부라 기본은 접어 둔다(대장님 지시) */}
       <section aria-labelledby={`${t.slug}-anatomy`} className="mt-10">

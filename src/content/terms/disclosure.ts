@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Disclosure",
   category: "components",
   subcategory: "content",
-  aliases: ["디스클로저", "펼쳐 보기", "접기 펼치기", "더 보기 펼침", "disclosure", "collapsible", "details", "details summary", "<details>"],
+  aliases: ["디스클로저", "펼쳐 보기", "접기 펼치기", "더 보기 펼침", "disclosure", "collapsible", "details", "details summary", "<details>", "펼침 상태", "expanded state", "aria-expanded"],
   tagline: "버튼 하나로 그 아래 내용 하나를 펼치고 접는 것",
   summary:
     "버튼 하나가 내용 하나를 보이고 숨긴다. APG는 '내용을 접거나(숨김) 펼칠(보임) 수 있게 하는 위젯'이라 정의하고, 래딕스는 Collapsible('패널을 펼치고 접는 상호작용 부품', APG 디스클로저 패턴을 따름)로, GOV.UK는 Details('누르면 더 자세한 도움말을 보이는 짧은 링크')로 부른다. 이런 제목 여러 개를 세로로 쌓아 묶으면 아코디언이다 — APG는 아코디언을 '세로로 쌓인 상호작용 제목들의 묶음'이라 정의하고, GOV.UK는 내용이 한 구역뿐이면 탭·아코디언 대신 Details를 쓰라고 한다.",
@@ -15,6 +15,7 @@ const term: Term = {
     "대부분이 봐야 하는 정보는 숨기지 않는다(GOV.UK).",
     "펼칠 내용이 하나면 디스클로저, 같은 모양의 제목 여러 개를 묶으면 아코디언.",
     "버튼 글은 짧고, 누를 필요가 있는지 바로 알 수 있게 쓴다(GOV.UK).",
+    "펼침 상태(expanded): WAI-ARIA 1.2 aria-expanded는 이 요소가 가진·조종하는 묶음이 펼쳐졌는지 접혔는지 나타낸다 — 버튼에 붙여 지금 열림을 알린다.",
   ],
   confusables: [
     { slug: "accordion", diff: "아코디언은 상호작용 제목 여러 개를 세로로 쌓은 묶음이다(APG). 디스클로저는 버튼 하나와 내용 하나다. GOV.UK는 내용이 한 구역뿐이면 아코디언 대신 Details를 쓰라고 한다." },
@@ -47,6 +48,7 @@ const term: Term = {
     { title: "Radix Primitives — Collapsible", url: "https://www.radix-ui.com/primitives/docs/components/collapsible" },
     { title: "GOV.UK Design System — Details", url: "https://design-system.service.gov.uk/components/details/" },
     { title: "WAI-ARIA APG — Accordion Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/" },
+    { title: "W3C — WAI-ARIA 1.2: aria-expanded", url: "https://www.w3.org/TR/wai-aria-1.2/#aria-expanded" },
   ],
 };
 

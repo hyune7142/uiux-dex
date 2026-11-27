@@ -8,7 +8,7 @@ import { matches } from "@/lib/search";
 import { CategoryNav, chipClass, shellClass } from "./CategoryNav";
 import { PreviewVideo } from "./PreviewVideo";
 
-export type CardTerm = Pick<Term, "slug" | "category" | "subcategory" | "nameKo" | "nameEn" | "aliases" | "summary">;
+export type CardTerm = Pick<Term, "slug" | "category" | "subcategory" | "nameKo" | "nameEn" | "aliases" | "summary"> & { libs: string[] };
 
 // 거르기 상태의 원본은 주소(?c=&s=&q=). useSearchParams는 정적 페이지에서 목록 전체를 브라우저 렌더로 미뤄
 // 검색 노출을 잃으므로, 주소를 직접 구독한다. 상세 창(가로채기 라우트)이 열려 주소가 바뀌어도

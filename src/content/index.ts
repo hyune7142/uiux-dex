@@ -1,5 +1,6 @@
 import { categories } from "./categories";
-import { categorySchema, termSchema, type Term } from "./schema";
+import { libraryRefs } from "./libraries";
+import { categorySchema, libraryRefSchema, termSchema, type LibraryRef, type Term } from "./schema";
 import accordion from "./terms/accordion";
 import alert from "./terms/alert";
 import anchoring from "./terms/anchoring";
@@ -369,6 +370,14 @@ import designTokens from "./terms/design-tokens";
 import tokenTiers from "./terms/token-tiers";
 import theme from "./terms/theme";
 import darkMode from "./terms/dark-mode";
+import interactionStates from "./terms/interaction-states";
+import hoverState from "./terms/hover-state";
+import pressedState from "./terms/pressed-state";
+import disabledState from "./terms/disabled-state";
+import readOnlyState from "./terms/read-only-state";
+import selectedState from "./terms/selected-state";
+import loadingState from "./terms/loading-state";
+import visitedLink from "./terms/visited-link";
 
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
@@ -740,6 +749,14 @@ const raw: Term[] = [
   tokenTiers,
   theme,
   darkMode,
+  interactionStates,
+  hoverState,
+  pressedState,
+  disabledState,
+  readOnlyState,
+  selectedState,
+  loadingState,
+  visitedLink,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */
@@ -774,6 +791,35 @@ export function validate(items: unknown[]): Term[] {
 
 export const terms = validate(raw);
 export { categories };
+
+/** 라이브러리 대조의 형식과 slug 연결을 검사한다 (T-14). 항목에 없는 slug면 빌드가 멈춘다. */
+export function validateLibraries(refs: unknown[], items: Pick<Term, "slug">[]): LibraryRef[] {
+  const slugs = new Set(items.map((t) => t.slug));
+  const out = refs.map((r) => libraryRefSchema.parse(r));
+  for (const r of out) {
+    if (!slugs.has(r.slug)) throw new Error(`라이브러리 대조: 없는 항목 ${r.slug} (${r.lib} ${r.name})`);
+    if (r.see && !slugs.has(r.see)) throw new Error(`라이브러리 대조: ${r.slug}의 see ${r.see}이(가) 없음`);
+    if (r.see === r.slug) throw new Error(`라이브러리 대조: ${r.slug} 자기 자신을 see로`);
+  }
+  return out;
+}
+
+const libs = validateLibraries(libraryRefs, terms);
+
+/** 이 항목에 붙은 라이브러리 대응(조사 표 순서). */
+export const librariesOf = (slug: string) => libs.filter((r) => r.slug === slug);
+
+/**
+ * 검색에 쓰는 라이브러리 이름. 같음·부분은 그 항목에, '이름 같고 뜻 다름'은 정답처럼 보이지 않게 그 항목이 아니라
+ * 실제 뜻의 항목(see)에 붙인다(see가 없으면 넣지 않음). 변형은 다른 컴포넌트의 이름이라 넣지 않는다(그 컴포넌트 항목에서 찾힌다).
+ */
+export const librarySearchNames = (slug: string) => [
+  ...new Set(
+    libs
+      .filter((r) => (r.verdict === "homonym" ? r.see === slug : r.slug === slug && r.verdict !== "variant"))
+      .map((r) => r.name),
+  ),
+];
 
 export const getTerm = (slug: string) => terms.find((t) => t.slug === slug);
 

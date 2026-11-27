@@ -14,6 +14,8 @@
   --accent: #0066cc;
   --accent-ink: #ffffff;
   --accent-soft: #e6f0fb;
+  --warn: #8a4600;
+  --warn-soft: #fff3e0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -28,6 +30,8 @@
     --accent: #5aa2ff;
     --accent-ink: #0b1220;
     --accent-soft: #18283f;
+    --warn: #ffb35c;
+    --warn-soft: #2e2212;
   }
 }
 
@@ -42,6 +46,8 @@
   --accent: #5aa2ff;
   --accent-ink: #0b1220;
   --accent-soft: #18283f;
+  --warn: #ffb35c;
+  --warn-soft: #2e2212;
 }
 
 @theme inline {
@@ -54,6 +60,8 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   /* 코드·숫자도 운영체제 고정폭 글꼴 대신 Pretendard로 통일(대장님: iOS·맥·윈도우·안드로이드 같은 글꼴) */
   --font-mono: "Pretendard Variable", Pretendard, ui-monospace, monospace;

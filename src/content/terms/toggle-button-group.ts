@@ -23,6 +23,8 @@ const term: Term = {
     { slug: "button", diff: "보통 버튼은 누를 때마다 같은 일을 하고 상태가 없다. 토글 버튼은 눌린 채로 남아 켜짐·꺼짐을 가진다(aria-pressed)." },
     { slug: "toolbar", diff: "툴바는 토글 버튼 그룹·보통 버튼·메뉴를 한 줄에 담고 화살표 키로 오가게 묶는 더 큰 막대다." },
     { slug: "rich-text-editor", diff: "리치 텍스트 편집기는 굵게·기울임 토글 버튼에 쓰는 칸·단축키·저장까지 묶은 입력이다." },
+    { slug: "pressed-state", diff: "눌림 상태(:active)는 누르는 동안만 잠깐 보이는 반응이다. 토글 버튼은 누른 뒤에도 눌린 채 남아 켜짐을 뜻한다(aria-pressed)." },
+    { slug: "selected-state", diff: "선택됨 상태는 고름·체크·눌린 토글을 묶은 말이고, 토글 버튼의 켜짐(aria-pressed)은 그 한 종류다." },
   ],
   prompts: {
     ko: "글쓰기 도구 막대에 굵게·기울임·밑줄 토글 버튼 그룹을 만들어 줘. role=\"group\" aria-label=\"글자 모양\" 안에 <button aria-pressed=\"false\">를 세 개, 아이콘만 보이니 aria-label과 툴팁으로 이름을 주고, 누르면 aria-pressed만 true/false로 바뀌게(이름은 그대로). 눌린 버튼은 바탕색을 채워 구분해.",

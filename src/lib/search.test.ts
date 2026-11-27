@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getTerm, terms } from "@/content";
+import { getTerm, librarySearchNames, terms } from "@/content";
 import { matches, normalize, toChosung } from "./search";
 
 const find = (q: string) => terms.filter((t) => matches(t, q)).map((t) => t.slug);
@@ -10,8 +10,8 @@ describe("검색", () => {
   });
 
   it("한글 이름으로 찾는다", () => {
-    expect(find("토글").sort()).toEqual(["button-group", "pill-shape", "toggle", "toggle-button-group", "toggletip", "toolbar"]); // 알약 모양 설명의 "토글의 홈", 토글 버튼 그룹·토글팁도 "토글"을 품고, 툴바 설명에 "토글 버튼", 버튼 그룹 설명에 "토글 그룹"이 나온다
-    expect(find("체크박스").sort()).toEqual(["accent-color", "checkbox", "multi-select"]); // 멀티 셀렉트의 별칭 "체크박스 드롭다운", 강조색 요약의 "체크박스·라디오 같은 폼 컨트롤"(CSS accent-color)
+    expect(find("토글").sort()).toEqual(["button-group", "pill-shape", "selected-state", "toggle", "toggle-button-group", "toggletip", "toolbar"]); // 선택됨 상태 요약의 "토글 버튼"(aria-pressed) // 알약 모양 설명의 "토글의 홈", 토글 버튼 그룹·토글팁도 "토글"을 품고, 툴바 설명에 "토글 버튼", 버튼 그룹 설명에 "토글 그룹"이 나온다
+    expect(find("체크박스").sort()).toEqual(["accent-color", "checkbox", "multi-select", "selected-state"]); // 선택됨 상태 요약의 "체크박스·라디오 버튼" // 멀티 셀렉트의 별칭 "체크박스 드롭다운", 강조색 요약의 "체크박스·라디오 같은 폼 컨트롤"(CSS accent-color)
   });
 
   it("영문은 대소문자·공백·하이픈을 가리지 않는다", () => {
@@ -28,7 +28,7 @@ describe("검색", () => {
     // 초성은 부분 일치라 '시간 선택기'(피커)·'날짜 선택기'(데이트 피커)·'해시태그'(칩·태그 입력)·'선택 과부하'·'색상 선택기'·'기간 선택기'도 걸린다
     expect(find("ㅅㅌㄱ").sort()).toEqual(["chip", "choice-overload", "color-picker", "date-picker", "date-range-picker", "guest-checkout", "highlight", "language-switcher", "picker", "shadow", "stagger", "system-font", "tag-input"]); // 시스템 글꼴의 '(시)스템 글(꼴)', 그림자의 별칭 '(텍)스트 그(림자)', 언어 전환의 별칭 '언어 선택기', 하이라이트의 '(텍)스트 강(조)', 게스트 체크아웃의 '게(스트 결)제'
     expect(find("ㄹㄷㅇㅂㅌ").sort()).toEqual(["radio-button", "split-button"]); // (드)롭다운 버튼 — 분할 버튼의 별칭
-    expect(find("ㅂㅌㅅㅌ").sort()).toEqual(["bottom-sheet", "button-group", "scramble-text"]); // 스크램(블 텍스트)·버튼 세트(버튼 그룹) — 초성은 부분 일치
+    expect(find("ㅂㅌㅅㅌ").sort()).toEqual(["bottom-sheet", "button-group", "interaction-states", "scramble-text"]); // 상호작용 상태의 별칭 "버튼 상태" // 스크램(블 텍스트)·버튼 세트(버튼 그룹) — 초성은 부분 일치
   });
 
   it("모든 항목의 이름(한·영)·별칭은 정규화(띄어쓰기·기호 제거) 뒤에도 다른 항목과 겹치지 않는다 (T-13 정리)", () => {
@@ -175,6 +175,32 @@ describe("검색", () => {
     expect(find("disguised ads")).toEqual(["disguised-ads"]);
     expect(find("price comparison prevention")).toEqual(["comparison-prevention"]);
     expect(find("슬러지")).toEqual(["sludge"]);
+  });
+
+  it("라이브러리 컴포넌트 이름으로 찾고, 뜻이 다른 같은 이름은 뜻별 항목으로 간다 (T-14)", () => {
+    const cards = terms.map((t) => ({ ...t, libs: librarySearchNames(t.slug) }));
+    const lib = (q: string) => cards.filter((t) => matches(t, q)).map((t) => t.slug).sort();
+    expect(lib("AlertDialog")).toEqual(["alert", "confirm", "dialog"]); // Compose BasicAlertDialog는 다이얼로그
+    expect(lib("ModalBottomSheet")).toEqual(["bottom-sheet"]);
+    expect(lib("Sonner")).toEqual(["toast"]);
+    expect(lib("ExposedDropdownMenuBox")).toEqual(["dropdown"]);
+    // Drawer: MUI(메뉴 판)·shadcn(바텀시트)·Ant(사이드 시트) — 뜻마다 다른 항목
+    expect(lib("Drawer")).toEqual(expect.arrayContaining(["bottom-sheet", "drawer", "side-sheet"]));
+    // shadcn·Radix Toggle은 토글 버튼 — 토글(스위치)은 자기 이름으로만 걸린다
+    expect(lib("Toggle")).toContain("toggle-button-group");
+  });
+
+  it("상호작용 상태 항목을 이름·속성으로 찾는다 (T-15)", () => {
+    expect(find("interaction states")).toEqual(["interaction-states"]); // 상호작용 상태 색에서 옮긴 별칭
+    expect(getTerm("interaction-state-color")!.aliases).not.toContain("interaction states");
+    expect(find("aria-disabled")).toContain("disabled-state");
+    expect(find("readonly")).toEqual(["read-only-state"]);
+    expect(find("aria-busy")).toContain("loading-state");
+    expect(find(":visited")).toEqual(["visited-link"]);
+    expect(find("dragged state")).toEqual(["sortable-list"]); // 끌기 상태는 두 번째 출처를 못 찾아 별칭으로
+    expect(find("indeterminate").sort()).toEqual(["checkbox", "circular-progress"]); // 원형 진행 표시 요약의 불확정(indeterminate)
+    expect(find("aria-expanded")).toContain("disclosure");
+    expect(find("focus state")).toEqual(["focus-visible"]);
   });
 
   it("없는 말은 결과가 없다", () => {

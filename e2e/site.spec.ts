@@ -90,7 +90,7 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await expect(page.getByText("에 맞는 용어가 없어요")).toBeVisible();
   await page.getByRole("button", { name: "검색 지우기" }).click();
   await expect(page).toHaveURL("/?c=all");
-  await expect(cards).toHaveCount(368);
+  await expect(cards).toHaveCount(376);
 });
 
 test("큰 분류로 거르기: 큰 분류 줄은 펼치면서 거르고, 다시 누르면 접기만(거르기 유지)", async ({ page }) => {
@@ -116,7 +116,7 @@ test("큰 분류로 거르기: 큰 분류 줄은 펼치면서 거르고, 다시 
   await expect(motion).toHaveAttribute("aria-expanded", "true");
   await nav.getByRole("link", { name: /^전체/ }).click();
   await expect(page).toHaveURL("/?c=all");
-  await expect(page.locator("a[data-term]")).toHaveCount(368);
+  await expect(page.locator("a[data-term]")).toHaveCount(376);
   await page.goBack();
   await expect(page).toHaveURL("/?c=motion");
   await page.goBack();
@@ -616,7 +616,7 @@ test("미트볼 메뉴: 케밥과 같은 메뉴 버튼 동작이고 서로 연�
 test("모든 항목에 이름만 있는 헷갈리는 용어가 없다", async ({ request }) => {
   const txt = await (await request.get("/llms.txt")).text();
   const slugs = [...txt.matchAll(/\/md\/([a-z0-9-]+)\.md/g)].map((m) => m[1]);
-  expect(slugs.length).toBe(368);
+  expect(slugs.length).toBe(376);
 });
 
 test("슬라이더·스테퍼: 키보드로 값을 바꾸고 끝값에서 멈춘다", async ({
@@ -1992,7 +1992,7 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(intro).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL("/?c=all");
-    await expect(page.locator("[data-sub] a[data-term]")).toHaveCount(368);
+    await expect(page.locator("[data-sub] a[data-term]")).toHaveCount(376);
   });
 
   test("좁은 화면(390): 큰 분류 칩을 고르면 둘째 줄에 작은 분류 칩이 나오고 넘침이 없다", async ({ page }) => {
@@ -2050,7 +2050,7 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(nav(page).getByRole("button", { name: /^UX 원리/ })).toHaveAttribute("aria-expanded", "true");
 
     await page.goto("/?c=nope&s=input");
-    await expect(cards(page)).toHaveCount(368);
+    await expect(cards(page)).toHaveCount(376);
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
     await page.goto("/?c=motion&s=input"); // 다른 큰 분류의 작은 분류는 무시하고 큰 분류만
     await expect(cards(page)).toHaveCount(38);
@@ -2075,15 +2075,15 @@ test.describe("분류 탐색기 (T-06)", () => {
     await page.goto("/");
     await page.getByRole("searchbox", { name: "용어 검색" }).fill("토글");
     await expect(page).toHaveURL("/?q=%ED%86%A0%EA%B8%80");
-    await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveText("전체 6");
+    await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveText("전체 7");
     await expect(nav(page).getByRole("button", { name: /^모션/ })).toHaveText(/^모션\s*0$/);
     await nav(page).getByRole("button", { name: /^모션/ }).click();
     await expect(page).toHaveURL("/?c=motion&q=%ED%86%A0%EA%B8%80");
     await expect(page.getByText("모션에서 ‘토글’에 맞는 용어가 없어요")).toBeVisible();
-    await expect(page.getByText("다른 분류에서 6개를 찾았어요.")).toBeVisible();
-    await page.getByRole("button", { name: "전체에서 6개 보기" }).click();
+    await expect(page.getByText("다른 분류에서 7개를 찾았어요.")).toBeVisible();
+    await page.getByRole("button", { name: "전체에서 7개 보기" }).click();
     await expect(page).toHaveURL("/?q=%ED%86%A0%EA%B8%80");
-    await expect(cards(page)).toHaveCount(6); // 버튼 그룹 설명의 '토글 그룹', 토글팁, 알약 모양 설명의 '토글의 홈'도 걸린다
+    await expect(cards(page)).toHaveCount(7); // 버튼 그룹 설명의 '토글 그룹', 토글팁, 알약 모양 설명의 '토글의 홈', 선택됨 상태 요약의 '토글 버튼'도 걸린다
     await nav(page).getByRole("button", { name: /^컴포넌트/ }).click();
     await nav(page).getByRole("link", { name: /^입력/ }).click();
     await expect(cards(page)).toHaveCount(1); // 토글만 입력, 토글 버튼 그룹·툴바·버튼 그룹은 버튼·실행, 토글팁은 겹침 창
@@ -5087,7 +5087,7 @@ test.describe("첫 화면 소개 (T-12)", () => {
   test("목적·이용 방법·분류 카드 5개(개수는 데이터)가 있고 헷갈리는 짝·카드 목록은 없다", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
-    await expect(page.getByText("디자이너·프론트엔드 개발자, 바이브코딩 속 AI까지 같은 말로 이야기하도록, UI 컴포넌트·UX 원리·스타일(색·타이포그래피·간격) 368개의 이름과 뜻을 모았어요.")).toBeVisible();
+    await expect(page.getByText("디자이너·프론트엔드 개발자, 바이브코딩 속 AI까지 같은 말로 이야기하도록, UI 컴포넌트·UX 원리·스타일(색·타이포그래피·간격) 376개의 이름과 뜻을 모았어요.")).toBeVisible();
     await expect(intro(page)).toBeVisible();
     const steps = page.getByRole("region", { name: "이렇게 쓰세요" }).getByRole("listitem");
     await expect(steps).toHaveCount(3);
@@ -5100,8 +5100,8 @@ test.describe("첫 화면 소개 (T-12)", () => {
       await expect(catCard(page, slug)).toContainText(new RegExp(`^${name}\\s*${n}`));
       sum += n;
     }
-    expect(sum).toBe(368);
-    await expect(page.getByRole("link", { name: "전체 368개 보기 →" })).toHaveAttribute("href", "/?c=all");
+    expect(sum).toBe(376);
+    await expect(page.getByRole("link", { name: "전체 376개 보기 →" })).toHaveAttribute("href", "/?c=all");
     await expect(page.getByRole("region", { name: "헷갈리는 짝" })).toHaveCount(0); // 대장님: 소개에서 뺌
     await expect(cards(page)).toHaveCount(0);
     await expect(nav(page).locator("[aria-current]")).toHaveText(["홈"]); // 소개에서는 고른 분류가 없고 '홈'만 현재 위치
@@ -5129,14 +5129,14 @@ test.describe("첫 화면 소개 (T-12)", () => {
     await expect(cards(page)).toHaveCount(0);
   });
 
-  test("'전체 368개 보기' → 368개, 새로고침·뒤로 가기에도 유지", async ({ page }) => {
+  test("'전체 376개 보기' → 376개, 새로고침·뒤로 가기에도 유지", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "전체 368개 보기 →" }).click();
+    await page.getByRole("link", { name: "전체 376개 보기 →" }).click();
     await expect(page).toHaveURL("/?c=all");
-    await expect(cards(page)).toHaveCount(368);
+    await expect(cards(page)).toHaveCount(376);
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
     await page.reload();
-    await expect(cards(page)).toHaveCount(368);
+    await expect(cards(page)).toHaveCount(376);
     await page.goBack();
     await expect(intro(page)).toBeVisible();
   });

@@ -1,0 +1,18 @@
+<!-- 호버 상태: 포인터가 버튼 위에 오면 바탕이 한 단계 어두워지고 커서가 손가락이 된다. 떠나면 돌아온다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #w { left: 120px; top: 70px; width: 400px; height: 200px; }
+  .b { position: absolute; left: 110px; top: 72px; width: 180px; height: 56px; border-radius: 14px; text-align: center; line-height: 56px; font-size: 21px; font-weight: 800; color: #ffffff; background: #3a50c8; }
+  #b1 { background: #2f42a8; opacity: 0; }
+  #cur { left: 560px; top: 330px; }
+  #cap { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; }
+</style>
+<div id="w" class="card"><div class="b">장바구니</div><div class="b" id="b1" data-poster="1.6">장바구니</div></div>
+<div class="cursor" id="cur"></div>
+<div id="cap">호버 — 올리면 한 단계 어둡게</div>
+<script>
+  tl.to("#cur", { x: -240, y: -160, duration: 0.8, ease }, 0.2);
+  tl.to("#b1", { opacity: 1, duration: 0.2 }, 1.15);
+  tl.to("#cap", { opacity: 1, duration: 0.2 }, 1.15);
+  tl.to("#cur", { x: -40, y: -40, duration: 0.6, ease }, 2.6);
+  tl.to("#b1", { opacity: 0, duration: 0.2 }, 2.9);
+</script>

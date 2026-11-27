@@ -1,0 +1,21 @@
+<!-- 로딩 상태: '저장'을 누르면 버튼 안에 스피너와 '저장하는 중…'이 보이고, 끝나면 '저장했어요'로 돌아온다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #w { left: 120px; top: 70px; width: 400px; height: 200px; }
+  .b { position: absolute; left: 100px; top: 72px; width: 200px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 20px; font-weight: 800; color: #ffffff; background: #3a50c8; }
+  #b1, #b2 { opacity: 0; }
+  #sp { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #ffffff; border-top-color: transparent; }
+  #cur { left: 330px; top: 170px; }
+  #cap { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-size: 20px; font-weight: 800; opacity: 0; }
+</style>
+<div id="w" class="card"><div class="b" id="b0">저장</div><div class="b" id="b1" data-poster="1.6"><div id="sp"></div>저장하는 중…</div><div class="b" id="b2">✓ 저장했어요</div></div>
+<div class="cursor" id="cur"></div>
+<div id="cap">aria-busy — 끝날 때까지 다시 눌러도 그대로</div>
+<script>
+  tl.to("#cur", { scale: 0.75, duration: 0.08 }, 0.6);
+  tl.to("#cur", { scale: 1, duration: 0.12 }, 0.75);
+  tl.to("#b1", { opacity: 1, duration: 0.15 }, 0.7);
+  tl.to("#cap", { opacity: 1, duration: 0.2 }, 0.8);
+  tl.fromTo("#sp", { rotation: 0 }, { rotation: 1080, duration: 2.2, ease: "none" }, 0.7);
+  tl.to("#b2", { opacity: 1, duration: 0.2 }, 2.9);
+  tl.to("#b1", { opacity: 0, duration: 0.2 }, 2.9);
+</script>

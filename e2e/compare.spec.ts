@@ -198,7 +198,7 @@ test.describe("목록 밖 페이지의 왼쪽 분류 메뉴", () => {
     await page.goto("/components/toast");
     await nav(page).getByRole("link", { name: /^전체/ }).click();
     await expect(page).toHaveURL("/?c=all");
-    await expect(cards(page)).toHaveCount(368);
+    await expect(cards(page)).toHaveCount(376);
   });
 
   test("메뉴의 '나란히 비교' → /compare (소개·목록·상세에서)", async ({ page }) => {
@@ -315,7 +315,7 @@ test.describe("/compare 목록 검색·분류 칩", () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/compare?c=components");
       const links = page.getByRole("navigation", { name: "비교 거르기" }).getByRole("link");
-      await expect(links).toHaveCount(7 + 7); // 큰 분류 줄 7 + 세부 분류 줄(전체 + 6)
+      await expect(links).toHaveCount(7 + 8); // 큰 분류 줄 7 + 세부 분류 줄(전체 + 7, T-15 상태 추가)
       for (const box of await links.evaluateAll((as) => as.map((a) => a.getBoundingClientRect().toJSON()))) {
         expect(box.left).toBeGreaterThanOrEqual(0);
         expect(box.right).toBeLessThanOrEqual(width);

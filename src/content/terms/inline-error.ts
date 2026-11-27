@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Inline error message (inline validation)",
   category: "components",
   subcategory: "feedback",
-  aliases: ["인라인 오류", "입력 오류 메시지", "에러 메시지", "오류 문구", "빨간 오류 글", "유효성 검사 메시지", "실시간 검증", "인라인 검증", "inline error", "inline validation", "error message", "field error", "validation message"],
+  aliases: ["인라인 오류", "입력 오류 메시지", "에러 메시지", "오류 문구", "빨간 오류 글", "유효성 검사 메시지", "실시간 검증", "인라인 검증", "inline error", "inline validation", "error message", "field error", "validation message", "오류 상태", "유효하지 않음", "invalid state", "error state", ":invalid", ":user-invalid"],
   tagline: "틀린 입력칸 바로 옆에 '무엇이 틀렸고 어떻게 고칠지' 쓰는 글",
   summary:
     "폼에서 잘못 넣은 칸 바로 곁(GOV.UK는 라벨·도움말 아래, 입력칸 위)에 붙어 무엇이 틀렸는지와 어떻게 고치는지를 알려 주는 글. 칸 테두리도 함께 바뀌고, 화면 낭독기에는 칸에 이어진 설명으로 읽힌다. WCAG 3.3.1은 오류가 난 칸을 알아볼 수 있게 글로 알리라고 요구하며, 색만으로 알리면 안 된다. '필수 항목입니다'처럼 뭉뚱그리지 말고 '이메일에 @를 넣어 주세요'처럼 고치는 방법을 말한다. 칸을 떠날 때(blur) 검사하고, 고치는 중에는 맞게 고쳐지면 바로 지운다 — 다 쓰기도 전에 빨간 글을 띄우지 않는다.",
@@ -14,6 +14,7 @@ const term: Term = {
     "가입·결제 폼에서 형식이 틀리거나 빠진 칸을 알려 줄 때. 넣은 값은 지우지 않는다.",
     "문구는 질문의 말을 그대로 써서 고칠 방법을: 빈 칸이면 '이름을 넣어 주세요', 형식이면 '휴대폰 번호는 숫자 10~11자리예요'.",
     "제출할 때 오류가 여러 개면 페이지 위에 오류 요약도 두고 같은 문구로 각 칸을 잇는다(GOV.UK).",
+    "오류 상태(invalid): WAI-ARIA 1.2 — 사용자가 아직 입력하지 않았다는 이유만으로 필수 칸에 aria-invalid를 붙이지 않는다. MDN :user-invalid는 유효하지 않은 값에 사용자가 상호작용한 뒤에야 맞는다.",
   ],
   confusables: [
     { slug: "character-count", diff: "글자 수 세기는 치는 동안 늘 남은 양을 보여 준다. 인라인 오류는 틀린 뒤(넘친 채 보냈을 때 등) 칸 곁에 붙는 글이다." },
@@ -50,6 +51,8 @@ const term: Term = {
     { title: "WCAG 2.2 — Understanding 3.3.1 Error Identification", url: "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html" },
     { title: "Nielsen Norman Group — 10 Design Guidelines for Reporting Errors in Forms", url: "https://www.nngroup.com/articles/errors-forms-design-guidelines/" },
     { title: "MDN — aria-invalid", url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-invalid" },
+    { title: "W3C — WAI-ARIA 1.2: aria-invalid", url: "https://www.w3.org/TR/wai-aria-1.2/#aria-invalid" },
+    { title: "MDN — :user-invalid", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:user-invalid" },
   ],
 };
 

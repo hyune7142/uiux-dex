@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import Accordion from "./Accordion";
+import { DisabledState, HoverState, InteractionStates, LoadingState, PressedState, ReadOnlyState, SelectedState, VisitedLink } from "./States";
 import Badge from "./Badge";
 import Breadcrumb from "./Breadcrumb";
 import Chip from "./Chip";
@@ -482,4 +483,12 @@ export const demos: Record<string, ComponentType> = {
   "token-tiers": TokenTiers,
   "theme": Theme,
   "dark-mode": DarkMode,
+  "interaction-states": InteractionStates,
+  "hover-state": HoverState,
+  "pressed-state": PressedState,
+  "disabled-state": DisabledState,
+  "read-only-state": ReadOnlyState,
+  "selected-state": SelectedState,
+  "loading-state": LoadingState,
+  "visited-link": VisitedLink,
 };

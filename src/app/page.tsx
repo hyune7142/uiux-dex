@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Explorer } from "@/components/Explorer";
 import { Intro } from "@/components/Intro";
-import { categories, terms } from "@/content";
+import { categories, librarySearchNames, terms } from "@/content";
 import { comparePairs } from "@/content/compare";
 import { baseOpenGraph, homeJsonLd, jsonLdString } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function Home() {
   // 카드에 필요한 필드만 브라우저로 보낸다
   const cards = terms.map(({ slug, category, subcategory, nameKo, nameEn, aliases, summary }) => ({
-    slug, category, subcategory, nameKo, nameEn, aliases, summary,
+    slug, category, subcategory, nameKo, nameEn, aliases, summary, libs: librarySearchNames(slug),
   }));
   return (
     <main>

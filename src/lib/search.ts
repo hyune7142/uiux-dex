@@ -1,4 +1,4 @@
-// 검색: 한글·영문 이름, 별칭, 요약에서 찾고, 초성만 친 경우(ㅌㄱ → 토글)도 찾는다.
+// 검색: 한글·영문 이름, 별칭, 요약, 라이브러리 컴포넌트 이름에서 찾고, 초성만 친 경우(ㅌㄱ → 토글)도 찾는다.
 
 const CHOSUNG = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 
@@ -17,12 +17,13 @@ export function toChosung(s: string) {
 
 const isChosungOnly = (q: string) => [...q].every((ch) => CHOSUNG.includes(ch));
 
-type Searchable = { nameKo: string; nameEn: string; aliases: string[]; summary: string };
+// libs: 라이브러리 컴포넌트 이름(T-14). 별칭과 다른 칸이라 별칭 겹침 검사 대상이 아니다.
+type Searchable = { nameKo: string; nameEn: string; aliases: string[]; summary: string; libs?: string[] };
 
 export function matches(term: Searchable, query: string) {
   const q = normalize(query);
   if (!q) return true;
   const names = [term.nameKo, term.nameEn, ...term.aliases].map(normalize);
   if (isChosungOnly(q)) return names.some((n) => toChosung(n).includes(q));
-  return [...names, normalize(term.summary)].some((n) => n.includes(q));
+  return [...names, normalize(term.summary), ...(term.libs ?? []).map(normalize)].some((n) => n.includes(q));
 }

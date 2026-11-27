@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Checkbox",
   category: "components",
   subcategory: "input",
-  aliases: ["체크 박스", "체크 상자", "checkbox", "check box", "전체 선택", "전체 동의", "약관 동의"],
+  aliases: ["체크 박스", "체크 상자", "checkbox", "check box", "전체 선택", "전체 동의", "약관 동의", "미정 상태", "중간 상태", "indeterminate", "mixed", ":indeterminate"],
   tagline: "여러 개를 고른 뒤 저장·제출로 확정하는 선택",
   summary:
     "목록에서 하나 이상을 고르는 네모 상자. 고른 내용은 보통 '저장'이나 '제출'을 눌러야 적용되고, 일부만 고른 묶음을 나타내는 중간 상태가 있다.",
@@ -14,6 +14,7 @@ const term: Term = {
     "관심사·필터처럼 여러 개를 동시에 고를 때.",
     "약관 동의처럼 제출 전에 확인받을 때 — 하나뿐이어도 '동의함' 확인에 쓴다.",
     "묶음의 '전체 선택' 칸은 하위를 일부만 고르면 중간 상태(가로줄)로 보인다.",
+    "미정(indeterminate·mixed): 일부만 체크된 묶음의 상위 체크박스. MDN :indeterminate는 자바스크립트로 미정 상태가 된 체크박스, 모두 꺼진 라디오 묶음, value 없는 <progress>에 맞는다. WAI-ARIA 1.2: mixed 값은 radio·menuitemradio·switch에서 지원하지 않는다.",
   ],
   confusables: [
     { slug: "toggle", diff: "체크박스는 고른 뒤 저장해야 적용되고, 토글은 누르는 즉시 적용된다." },
@@ -22,6 +23,7 @@ const term: Term = {
     { slug: "multi-select", diff: "멀티 셀렉트는 여러 개 고르기를 펼치는 상자 안에 접어 둔다. 체크박스 묶음은 보기가 모두 펼쳐져 있다." },
     { slug: "preselection", diff: "사전 선택은 광고 수신·추적 쿠키·부가 상품 체크박스를 미리 체크해 두는 다크 패턴이다(FTC 예). 체크박스는 그 입력 부품이다." },
     { slug: "trick-wording", diff: "헷갈리는 문구는 체크박스 라벨을 '체크하면 받기'와 '체크하면 받지 않기'로 섞거나 이중 부정으로 써서 반대로 고르게 하는 다크 패턴이다(FTC 예: '받고 싶지 않으면 체크를 해제하세요')." },
+    { slug: "selected-state", diff: "선택됨 상태는 고름·체크·눌린 토글을 묶은 말이고, 체크박스의 체크됨(checked)·미정(mixed)은 그 한 종류다." },
   ],
   prompts: {
     ko: "회원가입 약관 화면에 '전체 동의' 체크박스와 하위 약관 체크박스 3개를 만들어 줘. 하위를 일부만 고르면 전체 동의는 중간 상태(indeterminate)로 보이고, 전체 동의를 누르면 하위가 모두 체크·해제돼. 각 체크박스는 <label>로 문구와 연결하고 묶음은 <fieldset>과 <legend>로 묶어 줘.",
@@ -47,6 +49,8 @@ const term: Term = {
     { title: "WAI-ARIA APG — Checkbox Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/" },
     { title: "MDN — <input type=\"checkbox\">", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/checkbox" },
     { title: "Material Design 3 — Checkbox", url: "https://m3.material.io/components/checkbox/guidelines" },
+    { title: "MDN — :indeterminate", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:indeterminate" },
+    { title: "W3C — WAI-ARIA 1.2: aria-checked", url: "https://www.w3.org/TR/wai-aria-1.2/#aria-checked" },
   ],
 };
 

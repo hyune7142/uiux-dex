@@ -1,0 +1,26 @@
+<!-- 비활성 상태: 약관 동의 전에는 '가입하기'가 회색으로 흐리고 이유가 보인다. 체크하면 파랗게 켜진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #w { left: 120px; top: 50px; width: 400px; height: 230px; padding: 30px 34px; }
+  .row { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 700; }
+  #box { width: 24px; height: 24px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--ink-muted); position: relative; }
+  #chk { position: absolute; inset: 0; border-radius: 6px; background: var(--accent); color: var(--accent-ink); text-align: center; line-height: 24px; font-size: 17px; opacity: 0; }
+  .b { position: absolute; left: 34px; top: 100px; width: 180px; height: 52px; border-radius: 12px; text-align: center; line-height: 52px; font-size: 20px; font-weight: 800; }
+  #off { background: #c6c6cc; color: #4b4b52; }
+  #on { background: #3a50c8; color: #ffffff; opacity: 0; }
+  #why { position: absolute; left: 34px; top: 170px; font-size: 16px; font-weight: 600; color: var(--ink-muted); }
+  #cur { left: 560px; top: 330px; }
+</style>
+<div id="w" class="card" data-poster="0.8">
+  <div class="row"><div id="box"><div id="chk">✓</div></div>약관에 동의해요</div>
+  <div class="b" id="off">가입하기</div><div class="b" id="on">가입하기</div>
+  <div id="why">약관에 동의하면 가입할 수 있어요</div>
+</div>
+<div class="cursor" id="cur"></div>
+<script>
+  tl.to("#cur", { x: -393, y: -238, duration: 0.9, ease }, 1.2);
+  tl.to("#cur", { scale: 0.75, duration: 0.08 }, 2.15);
+  tl.to("#cur", { scale: 1, duration: 0.12 }, 2.3);
+  tl.to("#chk", { opacity: 1, duration: 0.15 }, 2.2);
+  tl.to("#on", { opacity: 1, duration: 0.25 }, 2.35);
+  tl.to("#why", { opacity: 0, duration: 0.2 }, 2.35);
+</script>

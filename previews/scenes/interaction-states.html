@@ -1,0 +1,22 @@
+<!-- 상호작용 상태: 같은 버튼이 기본 → 호버 → 초점 → 눌림 → 비활성으로 바뀌고, 아래 이름표가 지금 상태를 말한다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #row { position: absolute; left: 40px; right: 40px; top: 70px; display: flex; justify-content: space-between; }
+  .s { display: flex; flex-direction: column; align-items: center; gap: 14px; opacity: 0.35; }
+  .s .b { height: 46px; padding: 0 18px; border-radius: 12px; display: flex; align-items: center; font-size: 18px; font-weight: 800; color: #ffffff; background: #3a50c8; }
+  .s span { font-size: 16px; font-weight: 800; color: var(--ink-muted); }
+  #s1 .b { background: #2f42a8; } #s2 .b { outline: 3px solid var(--accent); outline-offset: 3px; } #s3 .b { background: #1b2870; transform: scale(0.96); } #s4 .b { background: #c6c6cc; color: #4b4b52; }
+  #cap { position: absolute; left: 0; right: 0; top: 270px; text-align: center; font-size: 22px; font-weight: 800; }
+</style>
+<div id="row" data-poster="3.6">
+  <div class="s" id="s0"><div class="b">팔로우</div><span>기본</span></div>
+  <div class="s" id="s1"><div class="b">팔로우</div><span>호버</span></div>
+  <div class="s" id="s2"><div class="b">팔로우</div><span>초점</span></div>
+  <div class="s" id="s3"><div class="b">팔로우</div><span>눌림</span></div>
+  <div class="s" id="s4"><div class="b">팔로우</div><span>비활성</span></div>
+</div>
+<div id="cap">한 버튼, 조작에 따라 다른 모습</div>
+<script>
+  ["#s0", "#s1", "#s2", "#s3", "#s4"].forEach((id, i) => {
+    tl.to(id, { opacity: 1, duration: 0.25 }, 0.2 + i * 0.7);
+  });
+</script>
