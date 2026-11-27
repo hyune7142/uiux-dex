@@ -1984,7 +1984,7 @@ test.describe("분류 탐색기 (T-06)", () => {
     await nav(page).getByRole("link", { name: "홈", exact: true }).click();
     await expect(page).toHaveURL("/");
     await expect(intro).toBeVisible();
-    await expect(page.locator("[data-sub] a[data-term]")).toHaveCount(0); // 목록 카드는 없다(소개의 헷갈리는 짝 링크만)
+    await expect(page.locator("[data-sub] a[data-term]")).toHaveCount(0); // 소개에는 목록 카드가 없다
     await nav(page).getByRole("link", { name: /^전체/ }).click();
     await expect(page).toHaveURL("/?c=all");
     await page.getByRole("banner").getByRole("link", { name: "UI · UX Dex" }).click();
@@ -5084,7 +5084,7 @@ test.describe("첫 화면 소개 (T-12)", () => {
   const intro = (page: Page) => page.getByRole("heading", { name: "이렇게 쓰세요" });
   const catCard = (page: Page, slug: string) => page.locator(`a[data-cat="${slug}"]`);
 
-  test("목적·이용 방법·분류 카드 5개(개수는 데이터)·헷갈리는 짝이 있고 카드 목록은 없다", async ({ page }) => {
+  test("목적·이용 방법·분류 카드 5개(개수는 데이터)가 있고 헷갈리는 짝·카드 목록은 없다", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     await expect(page.getByText("디자이너·프론트엔드 개발자, 바이브코딩 속 AI까지 같은 말로 이야기하도록, UI 컴포넌트·UX 원리·스타일(색·타이포그래피·간격) 368개의 이름과 뜻을 모았어요.")).toBeVisible();
@@ -5102,10 +5102,7 @@ test.describe("첫 화면 소개 (T-12)", () => {
     }
     expect(sum).toBe(368);
     await expect(page.getByRole("link", { name: "전체 368개 보기 →" })).toHaveAttribute("href", "/?c=all");
-    const pairs = page.getByRole("region", { name: "헷갈리는 짝" });
-    await expect(pairs.getByRole("listitem")).toHaveCount(6);
-    await expect(pairs.getByRole("link", { name: "토글", exact: true })).toHaveAttribute("href", "/components/toggle");
-    await expect(pairs.getByRole("link", { name: "체크박스", exact: true })).toHaveAttribute("href", "/components/checkbox");
+    await expect(page.getByRole("region", { name: "헷갈리는 짝" })).toHaveCount(0); // 대장님: 소개에서 뺌
     await expect(cards(page)).toHaveCount(0);
     await expect(nav(page).locator("[aria-current]")).toHaveText(["홈"]); // 소개에서는 고른 분류가 없고 '홈'만 현재 위치
   });
@@ -5157,17 +5154,6 @@ test.describe("첫 화면 소개 (T-12)", () => {
     await expect(cards(page).first()).toBeHidden();
   });
 
-  test("헷갈리는 짝을 누르면 상세 창, Esc로 닫으면 소개로 돌아와 그 링크에 초점", async ({ page }) => {
-    await page.goto("/");
-    const link = page.getByRole("region", { name: "헷갈리는 짝" }).getByRole("link", { name: "스낵바", exact: true });
-    await link.click();
-    await expect(page).toHaveURL("/components/snackbar");
-    await expect(dialog(page).getByRole("heading", { name: "스낵바", exact: true })).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(page).toHaveURL("/");
-    await expect(link).toBeFocused();
-  });
-
   test("보던 화면을 떠나는 링크는 새 창(↗ + '(새 창)'), 사전 안 이동은 같은 창", async ({ page }) => {
     const expectNewTab = async (link: ReturnType<Page["locator"]>) => {
       await expect(link).toHaveAttribute("target", "_blank");
@@ -5179,7 +5165,6 @@ test.describe("첫 화면 소개 (T-12)", () => {
     await expectNewTab(page.getByRole("link", { name: /^\/llms\.txt/ }));
     await expectNewTab(page.getByRole("contentinfo").getByRole("link", { name: /GitHub/ }));
     await expect(page.locator("a[data-cat]").first()).not.toHaveAttribute("target");
-    await expect(page.getByRole("region", { name: "헷갈리는 짝" }).getByRole("link").first()).not.toHaveAttribute("target");
 
     await page.goto("/components/toggle");
     await expectNewTab(page.getByRole("link", { name: /^마크다운으로 보기/ }));

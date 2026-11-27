@@ -155,7 +155,26 @@ export function Explorer({ terms, categories, intro }: { terms: CardTerm[]; cate
               </span>
             </Link>
           </li>
-          <li>{filterLink({ c: null, s: null }, !!list && !c, row(!!list && !c), <span className="flex flex-1 justify-between gap-3 pl-6"><span>전체</span> {num(found.length)}</span>)}</li>
+          {/* 홈(첫 화면)과 분류(목록 거르기)는 하는 일이 달라 선으로 나눈다(대장님 지시) */}
+          <li aria-hidden="true" className="mx-3 !my-2 border-t border-line" />
+          <li>
+            {filterLink(
+              { c: null, s: null },
+              !!list && !c,
+              row(!!list && !c),
+              <span className="flex flex-1 items-center gap-2">
+                {/* 전체 = 모든 분류 모음. 홈·분류 줄처럼 왼쪽 아이콘으로 글자 시작을 맞춘다 */}
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" className="shrink-0 text-accent">
+                  <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" />
+                  <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" />
+                  <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" />
+                  <rect x="9" y="9" width="4.5" height="4.5" rx="1" />
+                </svg>
+                <span className="flex-1">전체</span>{" "}
+                {num(found.length)}
+              </span>,
+            )}
+          </li>
           {/* 큰 분류 줄 = 펼치기 + 그 분류만 거르기. 이미 그 분류만 보고 있으면 열고 닫기만(거르기 유지) */}
           {tree.map((x) => {
             const isOpen = isOpenCat(x.slug);

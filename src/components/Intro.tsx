@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { categories, getTerm, termPath, terms } from "@/content";
+import { categories, terms } from "@/content";
 import { browseHref } from "@/lib/browse";
 import { NewTabLink } from "./NewTabLink";
 
@@ -15,15 +14,6 @@ const blurb: Record<string, string> = {
   style: "글래스모피즘 같은 시각 스타일, 색·타이포그래피·간격·디자인 토큰처럼 화면의 생김새를 정하는 말",
 };
 
-// 서로 헷갈리기 쉬운 실제 항목 짝(없는 slug면 빌드 때 getTerm이 undefined라 실패한다)
-const pairs = [
-  ["toggle", "checkbox"],
-  ["toast", "snackbar"],
-  ["modal", "dialog"],
-  ["spinner", "skeleton"],
-  ["ease-in", "ease-out"],
-  ["fitts-law", "hicks-law"],
-].map((p) => p.map((slug) => getTerm(slug)!));
 
 const steps = [
   { title: "찾기", body: <>분류에서 고르거나 이름·영문·초성으로 검색해요.</> },
@@ -112,24 +102,6 @@ export function Intro() {
         </ul>
       </section>
 
-      <section aria-labelledby="intro-pairs" className="mt-10">
-        <h2 id="intro-pairs" className="text-lg font-bold">
-          헷갈리는 짝
-        </h2>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {pairs.map(([a, b]) => (
-            <li key={a.slug} className={`${card} flex items-center gap-2 px-5 py-4 text-[15px]`}>
-              <Link href={termPath(a)} data-term={a.slug} className="rounded font-semibold text-accent underline-offset-4 hover:underline">
-                {a.nameKo}
-              </Link>
-              <span className="text-[13px] text-ink-muted">vs</span>
-              <Link href={termPath(b)} data-term={b.slug} className="rounded font-semibold text-accent underline-offset-4 hover:underline">
-                {b.nameKo}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }
