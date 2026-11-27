@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { getTerm, terms } from "@/content";
+import { comparePairs } from "@/content/compare";
 import { homeJsonLd, jsonLdString, shortDescription, termJsonLd } from "./seo";
 import { SITE_URL } from "./site";
 
 describe("검색·AI 노출", () => {
-  it("sitemap: 첫 화면 + 항목 전부 + 비교 목록·30쌍, 거르기 주소·마크다운 없음, 주소 중복 없음", () => {
+  it("sitemap: 첫 화면 + 항목 전부 + 비교 목록·전체 쌍, 거르기 주소·마크다운 없음, 주소 중복 없음", () => {
     const urls = sitemap().map((e) => e.url);
-    expect(urls).toHaveLength(terms.length + 1 + 1 + 30);
+    expect(urls).toHaveLength(terms.length + 2 + comparePairs.length);
     expect(urls[0]).toBe(`${SITE_URL}/`);
     expect(urls).toContain(`${SITE_URL}/components/toggle`);
     expect(urls).toContain(`${SITE_URL}/compare`);

@@ -2,8 +2,9 @@ import { terms } from ".";
 import type { Term } from "./schema";
 
 // 나란히 비교 페이지(/compare/<a>-vs-<b>). 내용은 두 항목의 기존 데이터만 쓴다 — 새 설명 문장을 만들지 않는다.
-// 서로의 confusables에 이미 연결된 쌍만 넣는다. 순서 = 목록 순서, 왼쪽이 a.
-const list: [string, string][] = [
+// 비교 쌍 = 서로의 confusables에 slug로 연결된 모든 쌍(데이터에서 자동).
+// 1차 30쌍은 이미 공개된 주소라 a/b 순서를 고정한다. 나머지는 항목 목록(index.ts) 순서에서 먼저 나오는 항목이 a.
+const fixed: [string, string][] = [
   ["toggle", "checkbox"],
   ["toast", "snackbar"],
   ["modal", "dialog"],
@@ -36,6 +37,23 @@ const list: [string, string][] = [
   ["elevation", "shadow"],
 ];
 
+/** 양방향 연결 쌍 전부. 고정 쌍이 먼저(그 순서 그대로), 나머지는 항목 순서대로. */
+export function linkedPairs(all: Term[], first: [string, string][] = []): [string, string][] {
+  const bySlug = new Map(all.map((t) => [t.slug, t]));
+  const key = (x: string, y: string) => [x, y].sort().join("|");
+  const seen = new Set(first.map(([x, y]) => key(x, y)));
+  const out = [...first];
+  for (const t of all) {
+    for (const c of t.confusables) {
+      if (!c.slug || seen.has(key(t.slug, c.slug))) continue;
+      if (!bySlug.get(c.slug)?.confusables.some((o) => o.slug === t.slug)) continue; // 한쪽만 연결이면 비교 없음
+      seen.add(key(t.slug, c.slug));
+      out.push([t.slug, c.slug]);
+    }
+  }
+  return out;
+}
+
 export type ComparePair = {
   slug: string;
   a: Term;
@@ -64,7 +82,7 @@ export function buildPairs(items: [string, string][], all: Term[]): ComparePair[
   });
 }
 
-export const comparePairs = buildPairs(list, terms);
+export const comparePairs = buildPairs(linkedPairs(terms, fixed), terms);
 
 export const getPair = (slug: string) => comparePairs.find((p) => p.slug === slug);
 

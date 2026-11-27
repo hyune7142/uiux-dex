@@ -5,7 +5,7 @@ import { useDeferredValue, useEffect, useRef, useState, useSyncExternalStore, ty
 import type { Category, Term } from "@/content/schema";
 import { browseHref, isList, parseBrowse, type Browse } from "@/lib/browse";
 import { matches } from "@/lib/search";
-import { CategoryNav } from "./CategoryNav";
+import { CategoryNav, chipClass, shellClass } from "./CategoryNav";
 import { PreviewVideo } from "./PreviewVideo";
 
 export type CardTerm = Pick<Term, "slug" | "category" | "subcategory" | "nameKo" | "nameEn" | "aliases" | "summary">;
@@ -131,13 +131,10 @@ export function Explorer({ terms, categories, intro, pairs }: { terms: CardTerm[
   );
   const num = (n: number) => <span className="tabular-nums">{n}</span>;
 
-  const chip = (active: boolean, small = false) =>
-    `inline-flex shrink-0 items-center gap-1.5 rounded-full border whitespace-nowrap font-medium ${
-      small ? "h-8 px-3 text-[13px]" : "h-9 px-4 text-sm"
-    } ${active ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface text-ink hover:border-ink-muted"}`;
+  const chip = chipClass;
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-24 sm:px-6 lg:grid lg:grid-cols-[208px_minmax(0,1fr)] lg:gap-10">
+    <div className={shellClass}>
       {/* 넓은 화면: 왼쪽에 붙어 있는 분류 나무. 길면 그 안에서만 스크롤 */}
       <CategoryNav
         cats={tree.map((x) => ({

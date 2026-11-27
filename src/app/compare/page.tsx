@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { NavShell } from "@/components/NavShell";
-import { categories, categoryOf } from "@/content";
-import { comparePairs, comparePath } from "@/content/compare";
+import { CompareExplorer, type PairTerm } from "@/components/CompareExplorer";
+import { navCats } from "@/components/NavShell";
+import { categories, terms } from "@/content";
+import { comparePairs } from "@/content/compare";
 import { baseOpenGraph } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -12,41 +13,20 @@ export const metadata: Metadata = {
 };
 
 export default function CompareListPage() {
-  const groups = categories
-    .map((c) => ({ c, pairs: comparePairs.filter((p) => categoryOf(p.a).slug === c.slug) }))
-    .filter((g) => g.pairs.length);
+  // 브라우저에는 이름·분류만 보낸다(쌍은 slug 두 개)
+  const used = Object.fromEntries(
+    terms.map(({ slug, nameKo, nameEn, aliases, category, subcategory }): [string, PairTerm] => [slug, { nameKo, nameEn, aliases, category, subcategory }]),
+  );
   return (
     <main>
-      <NavShell compareOn>
-        <div className="pt-8">
-          <h1 className="text-[30px] leading-[36px] font-bold tracking-tight">나란히 비교</h1>
-          {groups.map(({ c, pairs }) => (
-            <section key={c.slug} aria-labelledby={`compare-${c.slug}`} className="mt-10">
-              <h2 id={`compare-${c.slug}`} className="text-lg leading-[26px] font-bold">
-                {c.nameKo} <span className="text-sm font-medium text-ink-muted">{pairs.length}</span>
-              </h2>
-              <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {pairs.map((p) => (
-                  <li key={p.slug}>
-                    {/* 일반 <a>(전체 이동): next/link면 상세 창 가로채기((.)[category]/[slug])가 /compare/<쌍>을 잡는다 */}
-                    <a
-                      href={comparePath(p)}
-                      className="block h-full rounded-[20px] border border-line bg-surface px-5 py-4 hover:border-ink-muted"
-                    >
-                      <span className="block text-[17px] leading-6 font-bold">
-                        {p.a.nameKo} vs {p.b.nameKo}
-                      </span>
-                      <span className="mt-1 block text-sm font-medium text-ink-muted">
-                        {p.a.nameEn} vs {p.b.nameEn}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      </NavShell>
+      {/* 틀(왼쪽 메뉴 + 본문)째 CompareExplorer가 그린다 */}
+      <CompareExplorer
+        nav={{ cats: navCats, total: terms.length }}
+        heading={<h1 className="text-[30px] leading-[36px] font-bold tracking-tight">나란히 비교</h1>}
+        terms={used}
+        pairs={comparePairs.map((p): [string, string] => [p.a.slug, p.b.slug])}
+        cats={categories.map((c) => ({ slug: c.slug, nameKo: c.nameKo, nameEn: c.nameEn, subs: c.subcategories.map(({ slug, nameKo }) => ({ slug, nameKo })) }))}
+      />
     </main>
   );
 }
