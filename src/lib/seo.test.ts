@@ -6,11 +6,13 @@ import { homeJsonLd, jsonLdString, shortDescription, termJsonLd } from "./seo";
 import { SITE_URL } from "./site";
 
 describe("검색·AI 노출", () => {
-  it("sitemap: 첫 화면 + 항목 전부, 거르기 주소·마크다운 없음, 주소 중복 없음", () => {
+  it("sitemap: 첫 화면 + 항목 전부 + 비교 목록·30쌍, 거르기 주소·마크다운 없음, 주소 중복 없음", () => {
     const urls = sitemap().map((e) => e.url);
-    expect(urls).toHaveLength(terms.length + 1);
+    expect(urls).toHaveLength(terms.length + 1 + 1 + 30);
     expect(urls[0]).toBe(`${SITE_URL}/`);
     expect(urls).toContain(`${SITE_URL}/components/toggle`);
+    expect(urls).toContain(`${SITE_URL}/compare`);
+    expect(urls).toContain(`${SITE_URL}/compare/toast-vs-snackbar`);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.some((u) => u.includes("?") || u.includes("/md/"))).toBe(false);
   });

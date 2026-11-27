@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { categoryOf, getTerm, subcategoryOf, termPath } from "@/content";
+import { comparePath, pairOf } from "@/content/compare";
+import { browseHref } from "@/lib/browse";
 import type { Term } from "@/content/schema";
 import { demos } from "@/demos";
 import { CopyButton } from "./CopyButton";
@@ -46,7 +48,7 @@ function Section({
   );
 }
 
-const bullets = "list-disc space-y-2 pl-5 marker:text-ink-muted";
+export const bullets = "list-disc space-y-2 pl-5 marker:text-ink-muted";
 
 /** 상세 내용. 전체 페이지(page)는 h1부터, 겹침 창(modal)은 목록의 h1 아래라 h2부터 시작한다. */
 export function TermDetail({
@@ -63,7 +65,22 @@ export function TermDetail({
   return (
     <article className="leading-[26px]">
       <p className="text-sm font-medium text-ink-muted">
-        {categoryOf(t).nameKo} › {subcategoryOf(t).nameKo}
+        {variant === "page" ? (
+          // 전체 페이지에서만 목록으로 돌아가는 길(창 안에서는 닫기가 돌아가는 길). 목록 표시는 첫 HTML에서 정해져 일반 <a>
+          <>
+            <a href={browseHref({ c: t.category, s: null, q: "" })} className="hover:text-ink hover:underline underline-offset-4">
+              {categoryOf(t).nameKo}
+            </a>{" "}
+            ›{" "}
+            <a href={browseHref({ c: t.category, s: t.subcategory, q: "" })} className="hover:text-ink hover:underline underline-offset-4">
+              {subcategoryOf(t).nameKo}
+            </a>
+          </>
+        ) : (
+          <>
+            {categoryOf(t).nameKo} › {subcategoryOf(t).nameKo}
+          </>
+        )}
       </p>
       <Title
         id={`title-${t.slug}`}
@@ -137,6 +154,7 @@ export function TermDetail({
         <ul className="space-y-3">
           {t.confusables.map((c) => {
             const other = c.slug ? getTerm(c.slug) : undefined;
+            const pair = other && pairOf(t.slug, other.slug);
             if (!other) {
               return (
                 <li
@@ -187,6 +205,16 @@ export function TermDetail({
                   >
                     {other.nameKo} 자세히 보기 →
                   </Link>
+                  {pair && (
+                    // 일반 <a>(전체 이동): next/link로 가면 상세 창 가로채기((.)[category]/[slug])가 /compare/<쌍>을 잡아 404 창이 뜬다
+                    <a
+                      href={comparePath(pair)}
+                      aria-label={`${pair.a.nameKo} vs ${pair.b.nameKo} 나란히 비교 →`}
+                      className="mt-3 ml-4 inline-flex text-sm font-semibold text-accent underline-offset-4 hover:underline"
+                    >
+                      나란히 비교 →
+                    </a>
+                  )}
                 </div>
               </li>
             );

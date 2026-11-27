@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Explorer } from "@/components/Explorer";
 import { Intro } from "@/components/Intro";
 import { categories, terms } from "@/content";
+import { comparePairs } from "@/content/compare";
 import { baseOpenGraph, homeJsonLd, jsonLdString } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
@@ -29,7 +30,7 @@ export default function Home() {
           직접 만져 보고, AI에게 말할 정확한 문장까지 가져가세요.
         </p>
       </div>
-      <Explorer terms={cards} categories={categories} intro={<Intro />} />
+      <Explorer terms={cards} categories={categories} intro={<Intro />} pairs={comparePairs.length} />
     </main>
   );
 }

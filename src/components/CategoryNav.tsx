@@ -1,0 +1,132 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import type { Browse } from "@/lib/browse";
+
+export type NavCat = { slug: string; nameKo: string; count: number; subs: { slug: string; nameKo: string; count: number }[] };
+type To = Pick<Browse, "c" | "s">;
+
+export const navRow = (active: boolean, sub = false) =>
+  `flex min-h-9 items-center justify-between gap-3 rounded-xl px-3 py-1.5 text-sm ${sub ? "ml-3" : "font-semibold"} ${
+    active ? "bg-accent-soft text-accent" : `${sub ? "text-ink-muted" : "text-ink"} hover:bg-plate hover:text-ink`
+  }`;
+
+const num = (n: number) => <span className="tabular-nums">{n}</span>;
+const icon = (children: ReactNode) => (
+  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" className="shrink-0 text-accent">
+    {children}
+  </svg>
+);
+
+/**
+ * 넓은 화면 왼쪽 분류 나무. 목록(Explorer)은 주소만 바꾸는 링크·단추를, 목록 밖 페이지(SiteNav)는 페이지 이동을 넘긴다.
+ * 현재 위치 표시(aria-current)는 부르는 쪽이 정한다.
+ */
+export function CategoryNav({
+  cats,
+  total,
+  pairs,
+  homeOn,
+  compareOn,
+  allOn,
+  catOn,
+  subOn,
+  isOpen,
+  onCategory,
+  link,
+}: {
+  cats: NavCat[];
+  total: number;
+  pairs: number;
+  homeOn: boolean;
+  compareOn: boolean;
+  allOn: boolean;
+  catOn: (c: string) => boolean;
+  subOn: (c: string, s: string) => boolean;
+  isOpen: (c: string) => boolean;
+  onCategory: (c: string) => void;
+  link: (to: To, current: boolean, className: string, children: ReactNode) => ReactNode;
+}) {
+  return (
+    <nav aria-label="분류" className="scroll-slim sticky top-0 hidden max-h-dvh self-start overflow-y-auto py-3 pr-1 lg:block">
+      <ul className="space-y-1 pb-6">
+        {/* 홈 = 첫 화면 소개(/). 머리줄 로고와 같은 링크 — 거르기·검색어를 모두 비운다(대장님 지시). 목록에서 누르면 Explorer의 클릭 가로채기가 처리 */}
+        <li>
+          <Link href="/" aria-current={homeOn ? "true" : undefined} className={navRow(homeOn)}>
+            <span className="flex flex-1 items-center gap-2">
+              {icon(<path d="M2.5 7.5 8 3l5.5 4.5V13h-3.5V9.5h-4V13H2.5z" />)}
+              홈
+            </span>
+          </Link>
+        </li>
+        {/* 나란히 비교 = 홈처럼 다른 페이지로 가는 줄(/compare는 한 단계 주소라 상세 창 가로채기에 걸리지 않는다) */}
+        <li>
+          <Link href="/compare" aria-current={compareOn ? "page" : undefined} className={navRow(compareOn)}>
+            <span className="flex flex-1 items-center gap-2">
+              {icon(
+                <>
+                  <rect x="2" y="3" width="5" height="10" rx="1" />
+                  <rect x="9" y="3" width="5" height="10" rx="1" />
+                </>,
+              )}
+              <span className="flex-1">나란히 비교</span> {num(pairs)}
+            </span>
+          </Link>
+        </li>
+        {/* 홈(첫 화면)과 분류(목록 거르기)는 하는 일이 달라 선으로 나눈다(대장님 지시) */}
+        <li aria-hidden="true" className="mx-3 !my-2 border-t border-line" />
+        <li>
+          {link(
+            { c: null, s: null },
+            allOn,
+            navRow(allOn),
+            <span className="flex flex-1 items-center gap-2">
+              {/* 전체 = 모든 분류 모음. 홈·분류 줄처럼 왼쪽 아이콘으로 글자 시작을 맞춘다 */}
+              {icon(
+                <>
+                  <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" />
+                  <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" />
+                  <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" />
+                  <rect x="9" y="9" width="4.5" height="4.5" rx="1" />
+                </>,
+              )}
+              <span className="flex-1">전체</span> {num(total)}
+            </span>,
+          )}
+        </li>
+        {/* 큰 분류 줄 = 펼치기 + 그 분류 거르기(무엇을 할지는 onCategory가 정한다) */}
+        {cats.map((x) => {
+          const open = isOpen(x.slug);
+          const on = catOn(x.slug);
+          return (
+            <li key={x.slug}>
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={`nav-${x.slug}`}
+                aria-current={on ? "true" : undefined}
+                aria-describedby="nav-hint"
+                onClick={() => onCategory(x.slug)}
+                className={`flex min-h-9 w-full items-center gap-2 rounded-xl px-3 py-1.5 text-left text-sm font-semibold ${on ? "bg-accent-soft text-accent" : "text-ink hover:bg-plate"}`}
+              >
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 text-accent transition-transform motion-reduce:transition-none ${open ? "rotate-90" : ""}`}>
+                  <path d="M6 3.5 10.5 8 6 12.5" />
+                </svg>
+                <span className="flex-1">{x.nameKo}</span>
+                {num(x.count)}
+              </button>
+              <ul id={`nav-${x.slug}`} hidden={!open} className="mt-0.5 mb-2 ml-3 space-y-0.5">
+                {x.subs.map((sub) => {
+                  const on = subOn(x.slug, sub.slug);
+                  return <li key={sub.slug}>{link({ c: x.slug, s: sub.slug }, on, navRow(on, true), <>{sub.nameKo} {num(sub.count)}</>)}</li>;
+                })}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+      <span id="nav-hint" hidden>
+        작은 분류를 펼치고 이 분류 카드만 보여 줍니다
+      </span>
+    </nav>
+  );
+}
