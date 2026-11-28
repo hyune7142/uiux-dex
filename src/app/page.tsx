@@ -21,13 +21,13 @@ export default function Home() {
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(homeJsonLd(SITE_URL)) }} />
       <div className="mx-auto max-w-[1200px] px-4 pt-6 pb-2 sm:px-6 sm:pt-10">
-        {/* 사이트 이름은 머리줄이 맡고, 첫 화면 제목은 하는 일을 말한다(이름 반복 피함, 검색어 'UI · UX 용어'는 유지) */}
+        {/* 사이트 이름은 머리줄이 맡고, 첫 화면 제목은 무엇인지(검색어 'UI · UX 용어 사전')와 하는 일을 말한다 */}
         <h1 className="text-[30px] leading-9 font-bold tracking-tight">
-          헷갈리는 UI · UX 용어, <br className="sm:hidden" />
-          만져 보고 정확하게
+          UI · UX 용어 사전 — <br className="sm:hidden" />
+          헷갈리는 이름, 만져 보고 정확하게
         </h1>
         <p className="mt-2 max-w-2xl text-ink-muted">
-          직접 만져 보고, AI에게 말할 정확한 문장까지 가져가세요.
+          직접 만져 보고, 바이브 코딩 때 AI에게 말할 정확한 문장까지 가져가세요.
         </p>
       </div>
       <Explorer terms={cards} categories={categories} intro={<Intro />} pairs={comparePairs.length} />

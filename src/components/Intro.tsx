@@ -1,4 +1,6 @@
-import { categories, terms } from "@/content";
+import Link from "next/link";
+import { Fragment } from "react";
+import { categories, categoryPath, terms } from "@/content";
 import { browseHref } from "@/lib/browse";
 import { NewTabLink } from "./NewTabLink";
 
@@ -60,6 +62,9 @@ export function Intro() {
             </li>
           ))}
         </ol>
+        <Link href="/vibe-coding" className="mt-3 inline-flex text-sm font-semibold text-accent underline-offset-4 hover:underline">
+          바이브 코딩에 자주 쓰는 UI 용어 모아 보기 →
+        </Link>
       </section>
 
       <section aria-labelledby="intro-cats" className="mt-10">
@@ -76,25 +81,28 @@ export function Intro() {
             const subs = c.subcategories.filter((sub) => c.items.some((t) => t.subcategory === sub.slug));
             return (
               // 분류 수가 홀수면 마지막 카드가 두 칸을 채워 빈칸이 남지 않게
-              <li key={c.slug} className="sm:last:odd:col-span-2">
-                <a
-                  href={browseHref({ c: c.slug, s: null, q: "" })}
-                  data-cat={c.slug}
-                  className={`${card} block h-full p-5 transition-colors hover:border-ink-muted`}
-                >
+              <li key={c.slug} className={`${card} flex flex-col p-5 transition-colors has-[a[data-cat]:hover]:border-ink-muted sm:last:odd:col-span-2`}>
+                {/* 카드 위쪽 = 이 화면 안 목록 거르기(/?c=), 아래 줄 = 분류 페이지로 가는 일반 링크(전체 이동, 상세 창 가로채기를 피한다) */}
+                <a href={browseHref({ c: c.slug, s: null, q: "" })} data-cat={c.slug} className="block flex-1 rounded-lg">
                   <span className="flex items-baseline gap-2">
                     <span className="text-[17px] leading-6 font-bold">{c.nameKo}</span>
                     <span className="text-sm font-medium text-ink-muted tabular-nums">{c.items.length}</span>
                     <span className="ml-auto text-[13px] font-medium text-ink-muted">{c.nameEn}</span>
                   </span>
                   <span className="mt-1 block text-[15px] text-ink">{blurb[c.slug]}</span>
-                  <span className="mt-2 block text-[13px] leading-[18px] text-ink-muted">
-                    {subs
-                      .slice(0, 4)
-                      .map((sub) => sub.nameKo)
-                      .join(" · ")}
-                    {subs.length > 4 && ` 외 ${subs.length - 4}개`}
-                  </span>
+                </a>
+                <p className="mt-2 text-[13px] leading-[18px] text-ink-muted">
+                  {subs.map((sub, i) => (
+                    <Fragment key={sub.slug}>
+                      {i > 0 && " · "}
+                      <a href={categoryPath(c.slug, sub.slug)} className="hover:text-ink hover:underline underline-offset-4">
+                        {sub.nameKo}
+                      </a>
+                    </Fragment>
+                  ))}
+                </p>
+                <a href={categoryPath(c.slug)} className="mt-3 self-start text-sm font-semibold text-accent underline-offset-4 hover:underline">
+                  {c.nameKo} 용어 모아 보기 →
                 </a>
               </li>
             );

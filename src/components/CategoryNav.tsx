@@ -42,6 +42,7 @@ export function CategoryNav({
   isOpen,
   onCategory,
   link,
+  currentToken = "true",
 }: {
   cats: NavCat[];
   total: number;
@@ -54,6 +55,8 @@ export function CategoryNav({
   isOpen: (c: string) => boolean;
   onCategory: (c: string) => void;
   link: (to: To, current: boolean, className: string, children: ReactNode) => ReactNode;
+  /** 큰 분류 줄의 현재 위치 값: 목록은 거르기 상태라 "true", 분류 페이지는 "page" */
+  currentToken?: "true" | "page";
 }) {
   return (
     <nav aria-label="분류" className="scroll-slim sticky top-0 hidden max-h-dvh self-start overflow-y-auto py-3 pr-1 lg:block">
@@ -90,7 +93,7 @@ export function CategoryNav({
         </li>
         {/* 큰 분류 줄 = 펼치기 + 그 분류 거르기(무엇을 할지는 onCategory가 정한다) */}
         {cats.map((x) => (
-          <NavCatRow key={x.slug} cat={x} open={isOpen(x.slug)} on={catOn(x.slug)} onClick={() => onCategory(x.slug)} subOn={(sub) => subOn(x.slug, sub)} link={link} />
+          <NavCatRow key={x.slug} cat={x} open={isOpen(x.slug)} on={catOn(x.slug)} currentToken={currentToken} onClick={() => onCategory(x.slug)} subOn={(sub) => subOn(x.slug, sub)} link={link} />
         ))}
         {/* 나란히 비교 = 보조 페이지라 맨 끝, 선으로 분류 나무와 나눈다(대장님 지시). /compare는 한 단계 주소라 상세 창 가로채기에 걸리지 않는다 */}
         <li aria-hidden="true" className="mx-3 !my-2 border-t border-line" />
@@ -123,6 +126,7 @@ function NavCatRow({
   onClick,
   subOn,
   link,
+  currentToken,
 }: {
   cat: NavCat;
   open: boolean;
@@ -130,6 +134,7 @@ function NavCatRow({
   onClick: () => void;
   subOn: (s: string) => boolean;
   link: (to: To, current: boolean, className: string, children: ReactNode) => ReactNode;
+  currentToken: "true" | "page";
 }) {
   return (
     <li>
@@ -137,7 +142,7 @@ function NavCatRow({
         type="button"
         aria-expanded={open}
         aria-controls={`nav-${x.slug}`}
-        aria-current={on ? "true" : undefined}
+        aria-current={on ? currentToken : undefined}
         aria-describedby="nav-hint"
         onClick={onClick}
         className={`flex min-h-9 w-full items-center gap-2 rounded-xl px-3 py-1.5 text-left text-sm font-semibold ${on ? "bg-accent-soft text-accent" : "text-ink hover:bg-plate"}`}

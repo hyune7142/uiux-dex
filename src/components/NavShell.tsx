@@ -17,10 +17,20 @@ export const navCats: NavCat[] = categories
   .filter((c) => c.subs.length);
 
 /** 목록 밖 페이지 틀: 넓은 화면에서 목록과 같은 자리·폭(208px)의 왼쪽 분류 나무 + 본문. */
-export function NavShell({ open = null, compareOn = false, children }: { open?: string | null; compareOn?: boolean; children: ReactNode }) {
+export function NavShell({
+  open = null,
+  compareOn = false,
+  here = null,
+  children,
+}: {
+  open?: string | null;
+  compareOn?: boolean;
+  here?: { c: string; s: string | null } | null;
+  children: ReactNode;
+}) {
   return (
     <div className={shellClass}>
-      <SiteNav cats={navCats} total={terms.length} pairs={comparePairs.length} open={open} compareOn={compareOn} />
+      <SiteNav cats={navCats} total={terms.length} pairs={comparePairs.length} open={open} compareOn={compareOn} here={here} />
       <div className="min-w-0">{children}</div>
     </div>
   );

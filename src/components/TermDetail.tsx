@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
-import { categoryOf, getTerm, subcategoryOf, termPath } from "@/content";
+import { categoryOf, categoryPath, getTerm, subcategoryOf, termPath } from "@/content";
 import { comparePath, pairOf } from "@/content/compare";
-import { browseHref } from "@/lib/browse";
 import type { Term } from "@/content/schema";
 import { demos } from "@/demos";
 import { CopyButton } from "./CopyButton";
@@ -67,13 +66,13 @@ export function TermDetail({
     <article className="leading-[26px]">
       <p className="text-sm font-medium text-ink-muted">
         {variant === "page" ? (
-          // 전체 페이지에서만 목록으로 돌아가는 길(창 안에서는 닫기가 돌아가는 길). 목록 표시는 첫 HTML에서 정해져 일반 <a>
+          // 전체 페이지에서만 분류 페이지로 가는 길(창 안에서는 닫기가 돌아가는 길). 분류 페이지는 상세 창 가로채기를 피해 일반 <a>
           <>
-            <a href={browseHref({ c: t.category, s: null, q: "" })} className="hover:text-ink hover:underline underline-offset-4">
+            <a href={categoryPath(t.category)} className="hover:text-ink hover:underline underline-offset-4">
               {categoryOf(t).nameKo}
             </a>{" "}
             ›{" "}
-            <a href={browseHref({ c: t.category, s: t.subcategory, q: "" })} className="hover:text-ink hover:underline underline-offset-4">
+            <a href={categoryPath(t.category, t.subcategory)} className="hover:text-ink hover:underline underline-offset-4">
               {subcategoryOf(t).nameKo}
             </a>
           </>

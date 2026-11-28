@@ -1,15 +1,29 @@
 "use client";
 
+import { categoryPath } from "@/content";
 import { browseHref } from "@/lib/browse";
 import { CategoryNav, type NavCat } from "./CategoryNav";
 
 /**
- * 목록 밖 페이지(상세 전체 페이지·나란히 비교)의 왼쪽 분류 나무. 누르면 그 목록 주소로 페이지째 이동한다 —
- * 목록 주소 표시(data-list)는 첫 HTML을 그리기 전에만 달리므로(lib/browse.ts) 라우터 이동 대신 전체 이동.
- * 분류는 현재 위치로 표시하지 않는다(목록이 아니므로).
+ * 목록 밖 페이지(분류·상세 전체·나란히 비교·바이브 코딩 안내)의 왼쪽 분류 나무. 큰·작은 분류는 분류 페이지(/<c>, /<c>/<s>)로,
+ * '전체'는 목록 주소로 페이지째 이동한다 — 분류 페이지는 상세 창 가로채기를, 목록 주소는 data-list 표시(lib/browse.ts)를 피하려고 일반 <a>.
+ * 지금 보고 있는 분류 페이지(here)만 현재 위치(aria-current="page")로 표시한다.
  */
-export function SiteNav({ cats, total, pairs, open, compareOn }: { cats: NavCat[]; total: number; pairs: number; open: string | null; compareOn: boolean }) {
-  const go = (c: string) => location.assign(browseHref({ c, s: null, q: "" }));
+export function SiteNav({
+  cats,
+  total,
+  pairs,
+  open,
+  compareOn,
+  here = null,
+}: {
+  cats: NavCat[];
+  total: number;
+  pairs: number;
+  open: string | null;
+  compareOn: boolean;
+  here?: { c: string; s: string | null } | null;
+}) {
   return (
     <CategoryNav
       cats={cats}
@@ -18,12 +32,13 @@ export function SiteNav({ cats, total, pairs, open, compareOn }: { cats: NavCat[
       homeOn={false}
       compareOn={compareOn}
       allOn={false}
-      catOn={() => false}
-      subOn={() => false}
+      catOn={(c) => here?.c === c && !here.s}
+      subOn={(c, sub) => here?.c === c && here.s === sub}
+      currentToken="page"
       isOpen={(c) => c === open}
-      onCategory={go}
-      link={(to, _current, className, children) => (
-        <a href={browseHref({ ...to, q: "" })} className={className}>
+      onCategory={(c) => location.assign(categoryPath(c))}
+      link={(to, current, className, children) => (
+        <a href={to.c ? categoryPath(to.c, to.s) : browseHref({ ...to, q: "" })} aria-current={current ? "page" : undefined} className={className}>
           {children}
         </a>
       )}

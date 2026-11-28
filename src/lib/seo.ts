@@ -1,4 +1,4 @@
-import { categoryOf, termPath } from "@/content";
+import { categoryOf, categoryPath, subcategoryOf, termPath } from "@/content";
 import type { Term } from "@/content/schema";
 
 export const SITE_NAME = "UI · UX Dex";
@@ -58,7 +58,7 @@ export function homeJsonLd(origin: string) {
   };
 }
 
-/** 항목 상세: 용어 하나와 홈 › 큰 분류 › 항목 경로. */
+/** 항목 상세: 용어 하나와 홈 › 큰 분류 › 작은 분류 › 항목 경로. */
 export function termJsonLd(t: Term, origin: string) {
   const url = `${origin}${termPath(t)}`;
   const cat = categoryOf(t);
@@ -84,9 +84,48 @@ export function termJsonLd(t: Term, origin: string) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${origin}/` },
-          { "@type": "ListItem", position: 2, name: cat.nameKo, item: `${origin}/?c=${cat.slug}` },
+          { "@type": "ListItem", position: 2, name: cat.nameKo, item: `${origin}${categoryPath(cat.slug)}` },
+          { "@type": "ListItem", position: 3, name: subcategoryOf(t).nameKo, item: `${origin}${categoryPath(cat.slug, t.subcategory)}` },
           // 마지막 칸은 item을 생략하면 이 페이지 주소로 본다(Google 이동 경로 문서)
-          { "@type": "ListItem", position: 3, name: t.nameKo },
+          { "@type": "ListItem", position: 4, name: t.nameKo },
+        ],
+      },
+    ],
+  };
+}
+
+/** 모음 페이지(분류 페이지·바이브 코딩 안내): CollectionPage(항목 목록)와 홈 › … › 이 페이지 경로. crumbs의 마지막이 이 페이지. */
+export function collectionJsonLd(
+  p: { path: string; name: string; description: string; crumbs: { name: string; path: string }[]; items: { name: string; path: string }[] },
+  origin: string,
+) {
+  const url = `${origin}${p.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": url,
+        name: p.name,
+        description: p.description,
+        url,
+        inLanguage: "ko",
+        isPartOf: { "@type": "DefinedTermSet", "@id": termSetId(origin), name: "UI · UX 용어 사전", url: `${origin}/` },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: p.items.length,
+          itemListElement: p.items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.name, url: `${origin}${x.path}` })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${origin}/` },
+          ...p.crumbs.map((c, i) =>
+            i === p.crumbs.length - 1
+              ? { "@type": "ListItem", position: i + 2, name: c.name }
+              : { "@type": "ListItem", position: i + 2, name: c.name, item: `${origin}${c.path}` },
+          ),
         ],
       },
     ],

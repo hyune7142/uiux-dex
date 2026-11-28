@@ -945,3 +945,6 @@ export const subcategoryOf = (t: Term) =>
 export const categoryOf = (t: Term) => categories.find((c) => c.slug === t.category)!;
 
 export const termPath = (t: Pick<Term, "category" | "slug">) => `/${t.category}/${t.slug}`;
+
+/** 분류 페이지 주소: 큰 분류 /<c>, 작은 분류 /<c>/<s> (항목 상세 /<c>/<slug>와 모양이 같아 slug가 겹치면 안 된다) */
+export const categoryPath = (c: string, s?: string | null) => (s ? `/${c}/${s}` : `/${c}`);

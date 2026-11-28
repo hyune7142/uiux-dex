@@ -1,15 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CategoryView, categoryMetadata } from "@/components/CategoryView";
 import { NavShell } from "@/components/NavShell";
 import { TermDetail } from "@/components/TermDetail";
 import { getTerm, termPath, terms } from "@/content";
+import { categoryPages, getCategoryPage } from "@/content/category-pages";
 import { baseOpenGraph, jsonLdString, shortDescription, termJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
+// 같은 주소 모양에 항목 상세와 작은 분류 페이지(/<큰 분류>/<작은 분류>)를 함께 둔다(slug 겹침은 단위 시험이 막는다)
 export function generateStaticParams() {
-  return terms.map((t) => ({ category: t.category, slug: t.slug }));
+  return [
+    ...terms.map((t) => ({ category: t.category, slug: t.slug })),
+    ...categoryPages.filter((p) => p.sub).map((p) => ({ category: p.cat.slug, slug: p.sub!.slug })),
+  ];
 }
+
+const subPage = async (params: PageProps<"/[category]/[slug]">["params"]) => {
+  const { category, slug } = await params;
+  return getCategoryPage(category, slug);
+};
 
 async function load(params: PageProps<"/[category]/[slug]">["params"]) {
   const { category, slug } = await params;
@@ -19,6 +30,8 @@ async function load(params: PageProps<"/[category]/[slug]">["params"]) {
 }
 
 export async function generateMetadata({ params }: PageProps<"/[category]/[slug]">): Promise<Metadata> {
+  const sub = await subPage(params);
+  if (sub) return categoryMetadata(sub);
   const t = await load(params);
   const path = termPath(t);
   return {
@@ -31,6 +44,8 @@ export async function generateMetadata({ params }: PageProps<"/[category]/[slug]
 }
 
 export default async function TermPage({ params }: PageProps<"/[category]/[slug]">) {
+  const sub = await subPage(params);
+  if (sub) return <CategoryView page={sub} siblings={categoryPages.filter((x) => x.sub && x.cat.slug === sub.cat.slug)} />;
   const term = await load(params);
   return (
     <main>

@@ -166,24 +166,24 @@ test("모든 쌍 주소가 200으로 열린다(빠른 확인)", async ({ page })
 });
 
 test.describe("목록 밖 페이지의 왼쪽 분류 메뉴", () => {
-  const nav = (page: Page) => page.getByRole("navigation", { name: "분류" });
+  const nav = (page: Page) => page.getByRole("navigation", { name: "분류", exact: true });
   const cards = (page: Page) => page.locator("[data-sub] a[data-term]");
   test.beforeEach(async ({ page }) => page.setViewportSize({ width: 1280, height: 900 }));
 
-  test("비교 페이지: 메뉴가 보이고 '나란히 비교'만 현재 위치, 큰 분류를 누르면 그 목록(창·404 없음)", async ({ page }) => {
+  test("비교 페이지: 메뉴가 보이고 '나란히 비교'만 현재 위치, 큰 분류를 누르면 그 분류 페이지(창·404 없음)", async ({ page }) => {
     await page.goto("/compare/toast-vs-snackbar");
     await expect(nav(page)).toBeVisible();
     await expect(nav(page).locator("[aria-current]")).toHaveText([/^나란히 비교\s*\d+$/]);
     await nav(page).getByRole("button", { name: /^모션/ }).click();
-    await expect(page).toHaveURL("/?c=motion");
-    await expect(cards(page).first()).toBeVisible();
+    await expect(page).toHaveURL("/motion");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^모션 용어/);
     await expect(dialog(page)).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1, name: "404" })).toHaveCount(0);
-    // 목록에서는 큰 분류가 현재 위치
-    await expect(nav(page).getByRole("button", { name: /^모션/ })).toHaveAttribute("aria-current", "true");
+    // 분류 페이지에서는 그 큰 분류가 현재 위치
+    await expect(nav(page).getByRole("button", { name: /^모션/ })).toHaveAttribute("aria-current", "page");
   });
 
-  test("상세 전체 페이지: 메뉴에 현재 위치 없음, 그 큰 분류만 펼침, 작은 분류·전체로 이동", async ({ page }) => {
+  test("상세 전체 페이지: 메뉴에 현재 위치 없음, 그 큰 분류만 펼침, 작은 분류 페이지·전체 목록으로 이동", async ({ page }) => {
     await page.goto("/components/toast");
     await expect(nav(page)).toBeVisible();
     await expect(nav(page).locator("[aria-current]")).toHaveCount(0);
@@ -192,8 +192,8 @@ test.describe("목록 밖 페이지의 왼쪽 분류 메뉴", () => {
     const feedback = nav(page).getByRole("link", { name: /^피드백 \d+$/ });
     const n = Number((await feedback.textContent())!.match(/\d+/)![0]);
     await feedback.click();
-    await expect(page).toHaveURL("/?c=components&s=feedback");
-    await expect(cards(page)).toHaveCount(n);
+    await expect(page).toHaveURL("/components/feedback");
+    await expect(page.locator('section[aria-labelledby^="sub-"] li > a')).toHaveCount(n);
     await expect(dialog(page)).toHaveCount(0);
     await page.goto("/components/toast");
     await nav(page).getByRole("link", { name: /^전체/ }).click();
@@ -211,19 +211,21 @@ test.describe("목록 밖 페이지의 왼쪽 분류 메뉴", () => {
     }
   });
 
-  test("위쪽 경로 글자: 비교 페이지는 분류·나란히 비교로, 상세 전체 페이지는 큰·작은 분류 목록으로", async ({ page }) => {
+  test("위쪽 경로 글자: 비교 페이지는 분류 페이지·나란히 비교로, 상세 전체 페이지는 큰·작은 분류 페이지로", async ({ page }) => {
     await page.goto("/compare/toast-vs-snackbar");
     const article = page.locator("article");
     await article.getByRole("link", { name: "컴포넌트", exact: true }).click();
-    await expect(page).toHaveURL("/?c=components");
-    await expect(cards(page).first()).toBeVisible();
+    await expect(page).toHaveURL("/components");
+    await expect(dialog(page)).toHaveCount(0);
     await page.goto("/compare/toast-vs-snackbar");
     await article.getByRole("link", { name: "나란히 비교", exact: true }).click();
     await expect(page).toHaveURL("/compare");
     await page.goto("/components/toast");
     await page.locator("article").getByRole("link", { name: "피드백", exact: true }).click();
-    await expect(page).toHaveURL("/?c=components&s=feedback");
-    await expect(cards(page).first()).toBeVisible();
+    await expect(page).toHaveURL("/components/feedback"); // 작은 분류 페이지(전체 이동)
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^피드백 UI 종류/);
+    await expect(dialog(page)).toHaveCount(0);
+    await page.goto("/?c=all");
     // 목록의 상세 창 안에서는 경로가 링크가 아니다(닫기가 돌아가는 길)
     await page.locator('a[data-term="toast"]').click();
     await expect(dialog(page).getByRole("link", { name: "피드백", exact: true })).toHaveCount(0);

@@ -5,9 +5,8 @@ import { CopyButton } from "@/components/CopyButton";
 import { NavShell } from "@/components/NavShell";
 import { PreviewVideo } from "@/components/PreviewVideo";
 import { bullets } from "@/components/TermDetail";
-import { categoryOf, termPath } from "@/content";
+import { categoryOf, categoryPath, termPath } from "@/content";
 import { comparePairs, comparePath, getPair, pairDescriptionSource } from "@/content/compare";
-import { browseHref } from "@/lib/browse";
 import { baseOpenGraph, shortDescription } from "@/lib/seo";
 
 export function generateStaticParams() {
@@ -43,8 +42,8 @@ export default async function ComparePage({ params }: PageProps<"/compare/[pair]
           </Link>
           <article className="mt-4 rounded-[20px] bg-surface px-5 pt-6 pb-10 leading-[26px] sm:px-10 sm:pt-10">
             <p className="text-sm font-medium text-ink-muted">
-              {/* 목록 주소는 일반 <a>: 목록 표시(data-list)는 첫 HTML에서만 정해진다(lib/browse.ts) */}
-              <a href={browseHref({ c: p.a.category, s: null, q: "" })} className="hover:text-ink hover:underline underline-offset-4">
+              {/* 분류 페이지는 일반 <a>(전체 이동) */}
+              <a href={categoryPath(p.a.category)} className="hover:text-ink hover:underline underline-offset-4">
                 {categoryOf(p.a).nameKo}
               </a>{" "}
               ›{" "}

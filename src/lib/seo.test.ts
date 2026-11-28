@@ -2,14 +2,18 @@ import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { getTerm, terms } from "@/content";
+import { categoryPages } from "@/content/category-pages";
 import { comparePairs } from "@/content/compare";
-import { homeJsonLd, jsonLdString, shortDescription, termJsonLd } from "./seo";
+import { collectionJsonLd, homeJsonLd, jsonLdString, shortDescription, termJsonLd } from "./seo";
 import { SITE_URL } from "./site";
 
 describe("검색·AI 노출", () => {
-  it("sitemap: 첫 화면 + 항목 전부 + 비교 목록·전체 쌍, 거르기 주소·마크다운 없음, 주소 중복 없음", () => {
+  it("sitemap: 첫 화면 + 분류 페이지 + 바이브 코딩 안내 + 항목 전부 + 비교 목록·전체 쌍, 거르기 주소·마크다운 없음, 주소 중복 없음", () => {
     const urls = sitemap().map((e) => e.url);
-    expect(urls).toHaveLength(terms.length + 2 + comparePairs.length);
+    expect(urls).toHaveLength(terms.length + 2 + comparePairs.length + categoryPages.length + 1);
+    expect(urls).toContain(`${SITE_URL}/ux-principles`);
+    expect(urls).toContain(`${SITE_URL}/ux-principles/cognitive-bias`);
+    expect(urls).toContain(`${SITE_URL}/vibe-coding`);
     expect(urls[0]).toBe(`${SITE_URL}/`);
     expect(urls).toContain(`${SITE_URL}/components/toggle`);
     expect(urls).toContain(`${SITE_URL}/compare`);
@@ -44,7 +48,7 @@ describe("검색·AI 노출", () => {
     expect(set).toMatchObject({ "@type": "DefinedTermSet", "@id": "https://example.com/#terms" });
   });
 
-  it("상세: DefinedTerm과 홈 › 큰 분류 › 항목 이동 경로", () => {
+  it("상세: DefinedTerm과 홈 › 큰 분류 › 작은 분류 › 항목 이동 경로(분류 페이지 주소)", () => {
     const t = getTerm("toggle")!;
     const [term, crumbs] = termJsonLd(t, "https://example.com")["@graph"];
     expect(term).toMatchObject({
@@ -57,9 +61,10 @@ describe("검색·AI 노출", () => {
     expect(term.alternateName?.[0]).toBe(t.nameEn);
     expect(term.alternateName).not.toContain(t.nameKo);
     expect(term.alternateName!.length).toBeLessThanOrEqual(5);
-    expect(crumbs.itemListElement?.map((i) => i.position)).toEqual([1, 2, 3]);
-    expect(crumbs.itemListElement?.[1]).toMatchObject({ name: "컴포넌트", item: "https://example.com/?c=components" });
-    expect(crumbs.itemListElement?.[2]).toEqual({ "@type": "ListItem", position: 3, name: t.nameKo });
+    expect(crumbs.itemListElement?.map((i) => i.position)).toEqual([1, 2, 3, 4]);
+    expect(crumbs.itemListElement?.[1]).toMatchObject({ name: "컴포넌트", item: "https://example.com/components" });
+    expect(crumbs.itemListElement?.[2]).toMatchObject({ name: "입력", item: "https://example.com/components/input" });
+    expect(crumbs.itemListElement?.[3]).toEqual({ "@type": "ListItem", position: 4, name: t.nameKo });
   });
 
   it("상세 설명: 모든 항목이 160자 이하, 비어 있지 않고, 문장 중간에서 끊지 않으면 summary의 앞부분 그대로", () => {
@@ -76,5 +81,25 @@ describe("검색·AI 노출", () => {
       const names = (termJsonLd(t, "https://example.com")["@graph"][0] as { alternateName: string[] }).alternateName;
       expect(new Set(names.map((n) => n.toLowerCase())).size, t.slug).toBe(names.length);
     }
+  });
+
+  it("모음 페이지: CollectionPage(항목 목록)와 이동 경로, 마지막 칸은 item 없음", () => {
+    const [page, crumbs] = collectionJsonLd(
+      {
+        path: "/ux-principles/cognitive-bias",
+        name: "인지 편향 종류",
+        description: "설명",
+        crumbs: [{ name: "UX 원리", path: "/ux-principles" }, { name: "인지 편향", path: "/ux-principles/cognitive-bias" }],
+        items: [{ name: "앵커링", path: "/ux-principles/anchoring" }],
+      },
+      "https://example.com",
+    )["@graph"];
+    expect(page).toMatchObject({ "@type": "CollectionPage", url: "https://example.com/ux-principles/cognitive-bias", isPartOf: { "@id": "https://example.com/#terms" } });
+    expect(page.mainEntity).toMatchObject({ numberOfItems: 1, itemListElement: [{ position: 1, name: "앵커링", url: "https://example.com/ux-principles/anchoring" }] });
+    expect(crumbs.itemListElement).toEqual([
+      { "@type": "ListItem", position: 1, name: "UI · UX Dex", item: "https://example.com/" },
+      { "@type": "ListItem", position: 2, name: "UX 원리", item: "https://example.com/ux-principles" },
+      { "@type": "ListItem", position: 3, name: "인지 편향" },
+    ]);
   });
 });
