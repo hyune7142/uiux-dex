@@ -14,6 +14,7 @@ const term: Term = {
     "기능이 많은 설정·창: 자주 쓰는 것만 앞에, 나머지는 '고급 설정' 뒤로(닐슨 노먼 그룹).",
     "펼치는 버튼 이름에 무엇이 나오는지 쓴다('고급 설정: 배율·양면·거꾸로'). 공개 단계는 둘까지(닐슨 노먼 그룹).",
     "펼치는 부품으로는 디스클로저·아코디언·'더 보기' 링크, 또는 따로 된 창을 쓸 수 있다(이 사전의 설명).",
+    "차트에서는 세부 값을 필요할 때 보이게 한다 — 머티리얼: 점진적 공개로 차트 세부를 드러내 사용자가 특정 데이터 점을 필요한 만큼 본다(툴팁·드릴다운).",
   ],
   confusables: [
     { slug: "disclosure", diff: "디스클로저는 버튼 하나로 내용 하나를 펼치고 접는 부품이다. 점진적 공개는 무엇을 앞에 두고 무엇을 뒤로 미룰지 정하는 설계 방식으로, 그 뒤쪽을 여는 데 디스클로저를 쓸 수 있다." },
@@ -22,6 +23,7 @@ const term: Term = {
     { slug: "load-more", diff: "더 보기 버튼은 목록의 다음 묶음을 이어 붙이는 버튼이다. 점진적 공개는 덜 쓰는 기능·정보를 뒤로 미루는 넓은 원칙으로, ui-patterns.com은 'Show more' 링크를 그 가장 단순한 형태로 든다." },
     { slug: "cognitive-load", diff: "인지 부하는 화면을 쓰는 데 드는 정신적 수고이고, 점진적 공개는 덜 쓰는 기능을 뒤로 미뤄 한 번에 처리할 양을 줄이는 화면 패턴이다. 이 사전의 설명." },
     { slug: "teslers-law", diff: "테슬러의 법칙은 줄일 수 없는 복잡성은 누군가 떠안아야 한다는 원리이고, 점진적 공개는 덜 쓰는 기능을 뒤로 미뤄 지금 보이는 양을 줄이는 화면 패턴이다. 접어 둔 복잡성도 사라지지 않는다 — 이 사전의 설명." },
+    { slug: "drill-down", diff: "드릴다운은 차트의 값을 골라 아래 단계 데이터로 내려가는 구체적 상호작용이다. 점진적 공개는 자세한 내용을 필요할 때 펼치는 원리 전반." },
   ],
   prompts: {
     ko: "인쇄 설정 창에 점진적 공개를 적용해 줘. 처음엔 매수·범위·인쇄 버튼만, 그 아래 '고급 설정: 배율·양면·거꾸로' 버튼(aria-expanded)을 누르면 그 세 가지를 펼쳐. 고급 설정을 바꾼 채 접으면 버튼 옆에 '바꾼 설정 1개'를 보여 줘.",
@@ -42,6 +44,7 @@ const term: Term = {
   sources: [
     { title: "Nielsen Norman Group — Progressive Disclosure", url: "https://www.nngroup.com/articles/progressive-disclosure/" },
     { title: "ui-patterns.com — Progressive Disclosure", url: "https://ui-patterns.com/patterns/ProgressiveDisclosure" },
+    { title: "Material Design 2 — Data visualization", url: "https://m2.material.io/design/communication/data-visualization.html" },
   ],
 };
 

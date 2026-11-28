@@ -21,6 +21,7 @@ const term: Term = {
     { slug: "side-navigation", diff: "사이드 내비게이션은 페이지로 가는 링크 묶음으로, 접히는 묶음이 있어도 링크마다 Tab으로 간다. 트리 뷰는 role=\"tree\" 위젯이라 화살표 키로 펼치고 다닌다(APG에는 둘을 합친 '내비게이션 트리' 예제도 있다)." },
     { slug: "list", diff: "목록은 한 층뿐이다. 트리 뷰는 줄 안에 하위 줄이 접혀 있어 여러 층으로 내려간다." },
     { slug: "tree-grid", diff: "트리 표는 이름 옆에 크기·종류 같은 칸이 여러 개 붙은 표(role=\"treegrid\")로, 줄과 칸 모두에 초점이 간다. 트리 뷰는 이름 한 줄씩만 있는 목록(role=\"tree\")이다." },
+    { slug: "treemap", diff: "트리맵은 계층과 양을 사각형 넓이로 그린 차트다. 트리 뷰는 접고 펴는 계층 목록(탐색 위젯)." },
   ],
   prompts: {
     ko: "왼쪽에 파일 트리를 만들어 줘. WAI-ARIA 트리 뷰 패턴으로 role=\"tree\"/\"treeitem\"/\"group\", 폴더에 aria-expanded, 로빙 tabindex로 트리에 Tab 한 번. ↑/↓ 이동, → 펼치기·첫 자식, ← 접기·부모로, Home/End, Enter로 파일 열기. 폴더 앞 ▸/▾는 aria-hidden.",

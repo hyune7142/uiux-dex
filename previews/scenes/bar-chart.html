@@ -1,0 +1,30 @@
+<!-- 막대 차트: 웹·앱 월 가입자 그룹 막대가 0부터 자라고, 3월 웹 막대를 고르면 값이 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 24px; width: 540px; height: 352px; }
+  #t { position: absolute; left: 26px; top: 20px; font-size: 19px; font-weight: 700; }
+  #s { position: absolute; left: 26px; top: 48px; font-size: 15px; }
+  #v { position: absolute; left: 26px; top: 312px; font-size: 16px; font-weight: 700; }
+  svg { position: absolute; left: 20px; top: 76px; width: 500px; height: 230px; overflow: visible; }
+  svg text { font-family: Pretendard, sans-serif; fill: var(--ink-muted); font-size: 12px; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <p id="t">채널별 월 가입자</p><p id="s" class="muted"><span style="color:var(--accent)">■</span> 웹  <span style="color:var(--warn)">■</span> 앱 · 단위 명</p>
+  <svg viewBox="0 0 500 230"><line x1="40" x2="490" y1="200.0" y2="200.0" stroke="var(--line)"/><text x="34" y="204.0" text-anchor="end">0</text><line x1="40" x2="490" y1="152.5" y2="152.5" stroke="var(--line)"/><text x="34" y="156.5" text-anchor="end">50</text><line x1="40" x2="490" y1="105.0" y2="105.0" stroke="var(--line)"/><text x="34" y="109.0" text-anchor="end">100</text><line x1="40" x2="490" y1="57.5" y2="57.5" stroke="var(--line)"/><text x="34" y="61.5" text-anchor="end">150</text><line x1="40" x2="490" y1="10.0" y2="10.0" stroke="var(--line)"/><text x="34" y="14.0" text-anchor="end">200</text><text x="77.5" y="218" text-anchor="middle">1월</text><text x="152.5" y="218" text-anchor="middle">2월</text><text x="227.5" y="218" text-anchor="middle">3월</text><text x="302.5" y="218" text-anchor="middle">4월</text><text x="377.5" y="218" text-anchor="middle">5월</text><text x="452.5" y="218" text-anchor="middle">6월</text><rect id="b00" x="51.5" y="200" width="25" height="0" rx="3" fill="var(--accent)"/><rect id="b10" x="78.5" y="200" width="25" height="0" rx="3" fill="var(--warn)"/><rect id="b01" x="126.5" y="200" width="25" height="0" rx="3" fill="var(--accent)"/><rect id="b11" x="153.5" y="200" width="25" height="0" rx="3" fill="var(--warn)"/><rect id="b02" x="201.5" y="200" width="25" height="0" rx="3" fill="var(--accent)"/><rect id="b12" x="228.5" y="200" width="25" height="0" rx="3" fill="var(--warn)"/><rect id="b03" x="276.5" y="200" width="25" height="0" rx="3" fill="var(--accent)"/><rect id="b13" x="303.5" y="200" width="25" height="0" rx="3" fill="var(--warn)"/><rect id="b04" x="351.5" y="200" width="25" height="0" rx="3" fill="var(--accent)"/><rect id="b14" x="378.5" y="200" width="25" height="0" rx="3" fill="var(--warn)"/><rect id="b05" x="426.5" y="200" width="25" height="0" rx="3" fill="var(--accent)"/><rect id="b15" x="453.5" y="200" width="25" height="0" rx="3" fill="var(--warn)"/></svg>
+  <p id="v"></p>
+</div>
+<script>
+tl.to("#b00", { attr: { y: 86.0, height: 114.0 }, duration: 0.5, ease }, 0.1);
+tl.to("#b10", { attr: { y: 124.0, height: 76.0 }, duration: 0.5, ease }, 0.1);
+tl.to("#b01", { attr: { y: 71.75, height: 128.25 }, duration: 0.5, ease }, 0.17);
+tl.to("#b11", { attr: { y: 108.8, height: 91.2 }, duration: 0.5, ease }, 0.17);
+tl.to("#b02", { attr: { y: 57.5, height: 142.5 }, duration: 0.5, ease }, 0.24000000000000002);
+tl.to("#b12", { attr: { y: 95.5, height: 104.5 }, duration: 0.5, ease }, 0.24000000000000002);
+tl.to("#b03", { attr: { y: 65.1, height: 134.9 }, duration: 0.5, ease }, 0.31000000000000005);
+tl.to("#b13", { attr: { y: 78.4, height: 121.6 }, duration: 0.5, ease }, 0.31000000000000005);
+tl.to("#b04", { attr: { y: 40.400000000000006, height: 159.6 }, duration: 0.5, ease }, 0.38);
+tl.to("#b14", { attr: { y: 67.0, height: 133.0 }, duration: 0.5, ease }, 0.38);
+tl.to("#b05", { attr: { y: 29.0, height: 171.0 }, duration: 0.5, ease }, 0.45000000000000007);
+tl.to("#b15", { attr: { y: 43.25, height: 156.75 }, duration: 0.5, ease }, 0.45000000000000007);
+tl.to("#b02", { attr: { stroke: "var(--ink)", "stroke-width": 3 }, duration: 0.1 }, 1.5); tl.set("#v", { textContent: "3월 웹 150명" }, 1.5);
+tl.to("#b02", { attr: { "stroke-width": 0 }, duration: 0.1 }, 3.4); tl.set("#v", { textContent: "" }, 3.4);
+</script>

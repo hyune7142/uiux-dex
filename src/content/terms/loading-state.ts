@@ -16,6 +16,7 @@ const term: Term = {
     "MDN: aria-busy는 라이브 영역 밖에서도 — 위젯이나 피드에서 — 진행 중인 변화나 불러오기를 알릴 수 있다.",
     "애틀래시안 토큰 opacity.loading은 불러오기 스피너 아래에 놓인 내용에 쓴다.",
     "이 사전의 설명: 처리 중에 같은 버튼을 또 눌러 두 번 실행되지 않게 막는다. 다만 비활성처럼 흐리게 만들지는 않는다 — 닐슨 노먼 그룹은 기본 상태 모습을 쓴다고 한다.",
+    "차트도 로딩(시각화를 보이기 전 데이터를 받는 중)과 오류(데이터를 못 받음) 상태를 글로 보인다(클라우드스케이프).",
   ],
   confusables: [
     { slug: "spinner", diff: "스피너는 '처리 중'을 보이는 도는 표시(모양)이고, 로딩 상태는 버튼·영역이 일하는 중인 상태와 그때의 규칙(글 바꾸기·aria-busy·다시 누르기 막기)이다. 로딩 상태 안에 스피너를 쓴다." },
@@ -47,6 +48,7 @@ const term: Term = {
     { title: "MDN — aria-busy", url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-busy" },
     { title: "Carbon Design System — Loading", url: "https://carbondesignsystem.com/building-blocks/core/patterns/loading/" },
     { title: "Atlassian Design — Design tokens (opacity.loading)", url: "https://atlassian.design/foundations/tokens/design-tokens" },
+    { title: "Cloudscape — Cartesian charts (usage)", url: "https://cloudscape.design/components/cartesian-chart/?tabId=usage" },
   ],
 };
 

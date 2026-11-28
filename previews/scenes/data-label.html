@@ -1,0 +1,17 @@
+<!-- 데이터 레이블: 웹 월 가입자 막대 위에 값이 차례로 나타난다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 24px; width: 540px; height: 352px; }
+  #t { position: absolute; left: 26px; top: 20px; font-size: 19px; font-weight: 700; }
+  #s { position: absolute; left: 26px; top: 48px; font-size: 15px; }
+  #v { position: absolute; left: 26px; top: 312px; font-size: 16px; font-weight: 700; }
+  svg { position: absolute; left: 20px; top: 76px; width: 500px; height: 230px; overflow: visible; }
+  svg text { font-family: Pretendard, sans-serif; fill: var(--ink-muted); font-size: 12px; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <p id="t">웹 월 가입자</p><p id="s" class="muted">단위 명</p>
+  <svg viewBox="0 0 500 230"><line x1="40" x2="490" y1="200.0" y2="200.0" stroke="var(--line)"/><text x="34" y="204.0" text-anchor="end">0</text><line x1="40" x2="490" y1="152.5" y2="152.5" stroke="var(--line)"/><text x="34" y="156.5" text-anchor="end">50</text><line x1="40" x2="490" y1="105.0" y2="105.0" stroke="var(--line)"/><text x="34" y="109.0" text-anchor="end">100</text><line x1="40" x2="490" y1="57.5" y2="57.5" stroke="var(--line)"/><text x="34" y="61.5" text-anchor="end">150</text><line x1="40" x2="490" y1="10.0" y2="10.0" stroke="var(--line)"/><text x="34" y="14.0" text-anchor="end">200</text><text x="77.5" y="218" text-anchor="middle">1월</text><text x="152.5" y="218" text-anchor="middle">2월</text><text x="227.5" y="218" text-anchor="middle">3월</text><text x="302.5" y="218" text-anchor="middle">4월</text><text x="377.5" y="218" text-anchor="middle">5월</text><text x="452.5" y="218" text-anchor="middle">6월</text><rect x="52.5" y="86.0" width="50" height="114.0" rx="3" fill="var(--accent)"/><text class="dl" x="77.5" y="80.0" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:14px;opacity:0">120</text><rect x="127.5" y="71.75" width="50" height="128.25" rx="3" fill="var(--accent)"/><text class="dl" x="152.5" y="65.75" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:14px;opacity:0">135</text><rect x="202.5" y="57.5" width="50" height="142.5" rx="3" fill="var(--accent)"/><text class="dl" x="227.5" y="51.5" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:14px;opacity:0">150</text><rect x="277.5" y="65.1" width="50" height="134.9" rx="3" fill="var(--accent)"/><text class="dl" x="302.5" y="59.099999999999994" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:14px;opacity:0">142</text><rect x="352.5" y="40.400000000000006" width="50" height="159.6" rx="3" fill="var(--accent)"/><text class="dl" x="377.5" y="34.400000000000006" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:14px;opacity:0">168</text><rect x="427.5" y="29.0" width="50" height="171.0" rx="3" fill="var(--accent)"/><text class="dl" x="452.5" y="23.0" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:14px;opacity:0">180</text></svg>
+  <p id="v"></p>
+</div>
+<script>
+tl.to(".dl", { opacity: 1, duration: 0.25, stagger: 0.12 }, 0.6); tl.set("#v", { textContent: "막대 위에 값을 바로 — 눈금을 따라가지 않아도 돼요" }, 1.4); tl.to(".dl", { opacity: 0, duration: 0.2 }, 3.6); tl.set("#v", { textContent: "" }, 3.6);
+</script>

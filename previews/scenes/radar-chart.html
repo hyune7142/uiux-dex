@@ -1,0 +1,17 @@
+<!-- 레이더 차트: 다섯 축 격자 위로 우리 앱과 경쟁 앱의 다각형이 가운데서 펼쳐진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 24px; width: 540px; height: 352px; }
+  #t { position: absolute; left: 26px; top: 20px; font-size: 19px; font-weight: 700; }
+  #s { position: absolute; left: 26px; top: 48px; font-size: 15px; }
+  #v { position: absolute; left: 26px; top: 312px; font-size: 16px; font-weight: 700; }
+  svg { position: absolute; left: 20px; top: 76px; width: 500px; height: 230px; overflow: visible; }
+  svg text { font-family: Pretendard, sans-serif; fill: var(--ink-muted); font-size: 12px; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <p id="t">앱 평가 비교</p><p id="s" class="muted"><span style="color:var(--accent)">■</span> 우리 앱  <span style="color:var(--warn)">■</span> 경쟁 앱 · 5점 만점</p>
+  <svg viewBox="0 0 500 230"><polygon points="250.0,98.0 266.2,109.7 260.0,128.8 240.0,128.8 233.8,109.7" fill="none" stroke="var(--line)"/><polygon points="250.0,81.0 282.3,104.5 270.0,142.5 230.0,142.5 217.7,104.5" fill="none" stroke="var(--line)"/><polygon points="250.0,64.0 298.5,99.2 280.0,156.3 220.0,156.3 201.5,99.2" fill="none" stroke="var(--line)"/><polygon points="250.0,47.0 314.7,94.0 290.0,170.0 210.0,170.0 185.3,94.0" fill="none" stroke="var(--line)"/><polygon points="250.0,30.0 330.8,88.7 300.0,183.8 200.0,183.8 169.2,88.7" fill="none" stroke="var(--line)"/><line x1="250" y1="115" x2="250.0" y2="30.0" stroke="var(--line)"/><text x="250.0" y="15.3" text-anchor="middle">속도</text><line x1="250" y1="115" x2="330.8" y2="88.7" stroke="var(--line)"/><text x="348.6" y="87.0" text-anchor="middle">가격</text><line x1="250" y1="115" x2="300.0" y2="183.8" stroke="var(--line)"/><text x="311.0" y="202.9" text-anchor="middle">디자인</text><line x1="250" y1="115" x2="200.0" y2="183.8" stroke="var(--line)"/><text x="189.0" y="202.9" text-anchor="middle">지원</text><line x1="250" y1="115" x2="169.2" y2="88.7" stroke="var(--line)"/><text x="151.4" y="87.0" text-anchor="middle">기능</text><polygon id="r0" points="250.0,47.0 298.5,99.2 300.0,183.8 230.0,142.5 185.3,94.0" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="3" style="transform-origin: 250px 115px"/><polygon id="r1" points="250.0,64.0 330.8,88.7 280.0,156.3 210.0,170.0 201.5,99.2" fill="var(--warn)" fill-opacity="0.25" stroke="var(--warn)" stroke-width="3" style="transform-origin: 250px 115px"/></svg>
+  <p id="v"></p>
+</div>
+<script>
+tl.from("#r0", { scale: 0, duration: 0.6, ease }, 0.2); tl.from("#r1", { scale: 0, duration: 0.6, ease }, 0.7); tl.set("#v", { textContent: "디자인: 우리 앱 5점 · 경쟁 앱 3점" }, 1.6); tl.set("#v", { textContent: "" }, 3.6);
+</script>

@@ -18,6 +18,7 @@ const term: Term = {
   confusables: [
     { slug: "slider", diff: "슬라이더는 손잡이 하나로 값 하나를 고른다. 범위 슬라이더는 손잡이 둘로 구간(최소~최대)을 고른다." },
     { slug: "date-range-picker", diff: "날짜 범위 선택도 시작~끝을 고르지만 달력에서 날짜 두 개를 누른다. 범위 슬라이더는 숫자 막대 위의 손잡이 두 개를 끈다." },
+    { slug: "chart-zoom", diff: "브러시(확대·이동)는 차트의 볼 구간을 고르는 장치로, 손잡이 뒤에 작은 전체 그림이 있다. 범위 슬라이더는 가격 같은 값 범위를 고르는 입력." },
   ],
   prompts: {
     ko: "상품 목록에 가격 범위 슬라이더를 만들어 줘. 0~50만 원 막대에 손잡이 두 개(WAI-ARIA APG 멀티 썸 슬라이더), 각각 role=\"slider\"에 '최소 가격'·'최대 가격' 이름과 aria-valuetext='10만 원'. 서로 넘을 수 없게 aria-valuemin·max를 맞물리고, ←/→는 1만 원, PageUp/Down은 5만 원씩.",

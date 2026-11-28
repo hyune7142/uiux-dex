@@ -1,0 +1,17 @@
+<!-- 차트 대체 설명: 막대 차트 아래에 짧은 설명(alt)과 같은 값의 데이터 표가 차례로 나타난다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 24px; width: 540px; height: 352px; }
+  #t { position: absolute; left: 26px; top: 20px; font-size: 19px; font-weight: 700; }
+  #s { position: absolute; left: 26px; top: 48px; font-size: 15px; }
+  #v { position: absolute; left: 26px; top: 312px; font-size: 16px; font-weight: 700; }
+  svg { position: absolute; left: 20px; top: 76px; width: 500px; height: 230px; overflow: visible; }
+  svg text { font-family: Pretendard, sans-serif; fill: var(--ink-muted); font-size: 12px; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <p id="t">채널별 월 가입자</p><p id="s" class="muted">화면 낭독기도 같은 내용을</p>
+  <svg viewBox="0 0 500 230"><rect x="47.5" y="48.0" width="25" height="57.0" rx="2" fill="var(--accent)"/><rect x="79.5" y="67.0" width="25" height="38.0" rx="2" fill="var(--warn)"/><rect x="122.5" y="40.875" width="25" height="64.125" rx="2" fill="var(--accent)"/><rect x="154.5" y="59.4" width="25" height="45.6" rx="2" fill="var(--warn)"/><rect x="197.5" y="33.75" width="25" height="71.25" rx="2" fill="var(--accent)"/><rect x="229.5" y="52.75" width="25" height="52.25" rx="2" fill="var(--warn)"/><rect x="272.5" y="37.55" width="25" height="67.45" rx="2" fill="var(--accent)"/><rect x="304.5" y="44.2" width="25" height="60.8" rx="2" fill="var(--warn)"/><rect x="347.5" y="25.200000000000003" width="25" height="79.8" rx="2" fill="var(--accent)"/><rect x="379.5" y="38.5" width="25" height="66.5" rx="2" fill="var(--warn)"/><rect x="422.5" y="19.5" width="25" height="85.5" rx="2" fill="var(--accent)"/><rect x="454.5" y="26.625" width="25" height="78.375" rx="2" fill="var(--warn)"/><line x1="40" x2="490" y1="105" y2="105" stroke="var(--ink-muted)"/><g id="alt" opacity="0"><rect x="40" y="118" width="450" height="34" rx="8" fill="var(--plate)"/><text x="54" y="140" style="fill:var(--ink);font-size:14px">alt: 웹과 앱 가입자는 6월까지 늘었어요</text></g><g id="tbl" opacity="0"><rect x="40" y="160" width="450" height="60" rx="8" fill="none" stroke="var(--line)"/><text x="54" y="182" style="fill:var(--ink);font-size:13px;font-weight:700">월 · 웹 · 앱</text><text x="54" y="206" style="fill:var(--ink);font-size:13px">1월 120 80 · 2월 135 96 · … · 6월 180 165</text></g></svg>
+  <p id="v"></p>
+</div>
+<script>
+tl.to("#alt", { opacity: 1, duration: 0.3 }, 0.6); tl.to("#tbl", { opacity: 1, duration: 0.3 }, 1.4); tl.set("#v", { textContent: "짧은 설명 + 긴 설명·데이터 표" }, 1.5); tl.to("#alt, #tbl", { opacity: 0, duration: 0.2 }, 3.6); tl.set("#v", { textContent: "" }, 3.6);
+</script>

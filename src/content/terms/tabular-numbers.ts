@@ -20,6 +20,7 @@ const term: Term = {
   usage: [
     "표의 금액·수량 열, 시계·타이머, 카운트 업, 주문 번호처럼 자리를 맞춰 비교하거나 값이 계속 바뀌는 숫자(GOV.UK·머티리얼 3).",
     "Butterick: 숫자 열을 맞추려고 고정폭 글꼴을 쓸 필요는 없다 — 대부분의 비례 글꼴에 고정폭 숫자가 들어 있다.",
+    "차트 세로축 눈금 숫자도 오른쪽 맞춤 — GSS 'Right align values on y-axis'. 고정폭 숫자면 자릿수가 줄을 맞춘다.",
   ],
   confusables: [
     { slug: "monospaced-font", diff: "고정폭 글꼴은 글자·기호·숫자 모두 폭이 같은 글꼴이고, 고정폭 숫자는 보통 글꼴 안에서 숫자만 폭을 맞춘 모양이다(Butterick: 대부분의 비례 글꼴에 들어 있다)." },
@@ -42,6 +43,7 @@ const term: Term = {
     { title: "Material Design 3 — Applying type (Tabular numbers)", url: "https://m3.material.io/styles/typography/applying-type" },
     { title: "MDN — font-variant-numeric", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-numeric" },
     { title: "Butterick's Practical Typography — Monospaced fonts", url: "https://practicaltypography.com/monospaced-fonts.html" },
+    { title: "Analysis Function (GSS) — Data visualisation: charts", url: "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/" },
   ],
 };
 

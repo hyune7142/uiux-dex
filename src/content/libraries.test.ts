@@ -6,11 +6,11 @@ const ok = { slug: "toggle", lib: "shadcn", name: "Switch", url: "https://ui.sha
 
 describe("라이브러리 이름 대조 (T-14)", () => {
   it("조사 표의 모든 줄이 스키마와 slug 연결을 통과한다", () => {
-    expect(validateLibraries(libraryRefs, terms)).toHaveLength(479);
+    expect(validateLibraries(libraryRefs, terms)).toHaveLength(553);
     const web = libraryRefs.filter((r) => LIBS[r.lib].group === "web");
-    expect(web).toHaveLength(300); // t14-libs-web.md 합계(shadcn 없음 재대조 10줄 포함) + T-17 후보 표 16줄
-    expect(libraryRefs.length - web.length).toBe(179); // SwiftUI 90 + Compose 83 + T-17 후보 표 6줄
-    expect(new Set(web.map((r) => r.slug)).size).toBe(127); // 조사 파일 120개 + 재대조로 붙은 로딩 상태 + T-17 6개
+    expect(web).toHaveLength(361); // t14-libs-web.md 합계(shadcn 없음 재대조 10줄 포함) + T-17 후보 표 16줄 + T-18 묶음 1 28줄·묶음 2 33줄(검증 반영: MUI 레이블 둘로 나눔·ChartsGrid)
+    expect(libraryRefs.length - web.length).toBe(192); // SwiftUI 90 + Compose 83 + T-17 후보 표 6줄 + T-18 Swift Charts 8줄·5줄
+    expect(new Set(web.map((r) => r.slug)).size).toBe(153); // 조사 파일 120개 + 재대조로 붙은 로딩 상태 + T-17 6개 + T-18 묶음 1 12개·묶음 2 14개(미터 게이지 포함)
   });
 
   it("shadcn 없음 재대조: 아이콘 버튼·로딩 상태 등 문서에 있는 변형을 붙였다", () => {
@@ -35,7 +35,15 @@ describe("라이브러리 이름 대조 (T-14)", () => {
   it("'이름 같고 뜻 다름'은 차이 설명이 있어야 하고, see는 그 판정에만 쓴다", () => {
     expect(() => validateLibraries([{ ...ok, verdict: "homonym" }], terms)).toThrow(/note/);
     expect(() => validateLibraries([{ ...ok, see: "checkbox" }], terms)).toThrow(/see/);
-    expect(libraryRefs.filter((r) => r.verdict === "homonym")).toHaveLength(13 + 9); // 웹 13건 + 앱 9건
+    expect(libraryRefs.filter((r) => r.verdict === "homonym")).toHaveLength(15 + 9); // 웹 15건(T-18 일반 Tooltip 2 포함) + 앱 9건
+  });
+
+  it("차트 툴팁: 일반 Tooltip은 뜻 다름(see 툴팁), 차트용은 ChartTooltip·ChartsTooltip (T-18)", () => {
+    const refs = librariesOf("chart-tooltip");
+    expect(refs.filter((r) => r.verdict === "homonym").map((r) => [r.lib, r.name, r.see])).toEqual([["shadcn", "Tooltip", "tooltip"], ["mui", "Tooltip", "tooltip"]]);
+    expect(librarySearchNames("chart-tooltip")).toEqual(expect.arrayContaining(["ChartTooltip + ChartTooltipContent", "ChartsTooltip"]));
+    expect(librarySearchNames("chart-tooltip")).not.toContain("Tooltip");
+    expect(librariesOf("treemap").some((r) => r.lib === "mui")).toBe(false); // MUI Treemap은 아직 준비 중이라 넣지 않음
   });
 
   it("대표 항목: 알럿·토글·바텀시트", () => {

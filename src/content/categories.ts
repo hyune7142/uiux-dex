@@ -14,6 +14,10 @@ export const categories: Category[] = [
       { slug: "overlay", nameKo: "겹침 창", nameEn: "Overlay" },
       // 여러 콘텐츠를 보여 주는 위젯(캐러셀 등)
       { slug: "content", nameKo: "콘텐츠", nameEn: "Content" },
+      // 데이터를 그리는 차트의 모양(막대·선·원·산점도 등). 카본 Chart types·클라우드스케이프 Charts처럼 컴포넌트 아래에 둔다(T-18)
+      { slug: "data-viz", nameKo: "차트 종류", nameEn: "Chart types" },
+      // 차트 안의 부품과 읽히게 하는 장치(축·격자선·범례·툴팁·기준선·대체 설명 등). 카본 Chart design 갈래(T-18)
+      { slug: "chart-parts", nameKo: "차트 구성", nameEn: "Chart parts" },
       // 특정 위젯이 아니라 여러 컴포넌트에 공통으로 붙는 상호작용 상태(호버·눌림·비활성·읽기 전용·선택됨·로딩 등)
       { slug: "states", nameKo: "상태", nameEn: "States" },
     ],

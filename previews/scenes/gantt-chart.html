@@ -1,0 +1,20 @@
+<!-- 간트 차트: 작업 막대가 진행률만큼 칠해지고 오늘(6주차) 세로선이 나타난다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 24px; width: 540px; height: 352px; }
+  #t { position: absolute; left: 26px; top: 20px; font-size: 19px; font-weight: 700; }
+  #s { position: absolute; left: 26px; top: 48px; font-size: 15px; }
+  #v { position: absolute; left: 26px; top: 312px; font-size: 16px; font-weight: 700; }
+  svg { position: absolute; left: 20px; top: 76px; width: 500px; height: 230px; overflow: visible; }
+  svg text { font-family: Pretendard, sans-serif; fill: var(--ink-muted); font-size: 12px; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <p id="t">앱 출시 일정</p><p id="s" class="muted">1~10주차</p>
+  <svg viewBox="0 0 500 230"><line x1="90" x2="90" y1="8" y2="200" stroke="var(--line)"/><line x1="130" x2="130" y1="8" y2="200" stroke="var(--line)"/><line x1="170" x2="170" y1="8" y2="200" stroke="var(--line)"/><line x1="210" x2="210" y1="8" y2="200" stroke="var(--line)"/><line x1="250" x2="250" y1="8" y2="200" stroke="var(--line)"/><line x1="290" x2="290" y1="8" y2="200" stroke="var(--line)"/><line x1="330" x2="330" y1="8" y2="200" stroke="var(--line)"/><line x1="370" x2="370" y1="8" y2="200" stroke="var(--line)"/><line x1="410" x2="410" y1="8" y2="200" stroke="var(--line)"/><line x1="450" x2="450" y1="8" y2="200" stroke="var(--line)"/><line x1="490" x2="490" y1="8" y2="200" stroke="var(--line)"/><text x="110" y="4" text-anchor="middle">1</text><text x="150" y="4" text-anchor="middle">2</text><text x="190" y="4" text-anchor="middle">3</text><text x="230" y="4" text-anchor="middle">4</text><text x="270" y="4" text-anchor="middle">5</text><text x="310" y="4" text-anchor="middle">6</text><text x="350" y="4" text-anchor="middle">7</text><text x="390" y="4" text-anchor="middle">8</text><text x="430" y="4" text-anchor="middle">9</text><text x="470" y="4" text-anchor="middle">10</text><text x="80" y="30" text-anchor="end" style="font-size:14px">기획</text><rect x="90" y="14" width="80" height="24" rx="5" fill="var(--accent)" fill-opacity="0.3" stroke="var(--accent)"/><rect id="g0" x="90" y="14" width="0" height="24" rx="5" fill="var(--accent)"/><text x="80" y="68" text-anchor="end" style="font-size:14px">디자인</text><rect x="130" y="52" width="120" height="24" rx="5" fill="var(--accent)" fill-opacity="0.3" stroke="var(--accent)"/><rect id="g1" x="130" y="52" width="0" height="24" rx="5" fill="var(--accent)"/><text x="80" y="106" text-anchor="end" style="font-size:14px">개발</text><rect x="210" y="90" width="200" height="24" rx="5" fill="var(--accent)" fill-opacity="0.3" stroke="var(--accent)"/><rect id="g2" x="210" y="90" width="0" height="24" rx="5" fill="var(--accent)"/><text x="80" y="144" text-anchor="end" style="font-size:14px">시험</text><rect x="370" y="128" width="80" height="24" rx="5" fill="var(--accent)" fill-opacity="0.3" stroke="var(--accent)"/><rect id="g3" x="370" y="128" width="0" height="24" rx="5" fill="var(--accent)"/><text x="80" y="182" text-anchor="end" style="font-size:14px">출시</text><rect x="450" y="166" width="40" height="24" rx="5" fill="var(--accent)" fill-opacity="0.3" stroke="var(--accent)"/><rect id="g4" x="450" y="166" width="0" height="24" rx="5" fill="var(--accent)"/><line id="today" x1="290" x2="290" y1="8" y2="204" stroke="var(--warn)" stroke-width="3" opacity="0"/><text id="tt" x="295" y="214" style="fill:var(--warn);font-weight:700;opacity:0">오늘</text></svg>
+  <p id="v"></p>
+</div>
+<script>
+tl.to("#g0", { attr: { width: 80.0 }, duration: 0.5, ease }, 0.2);
+tl.to("#g1", { attr: { width: 120.0 }, duration: 0.5, ease }, 0.4);
+tl.to("#g2", { attr: { width: 80.0 }, duration: 0.5, ease }, 0.6000000000000001);
+tl.to("#today, #tt", { opacity: 1, duration: 0.3 }, 1.2); tl.set("#v", { textContent: "개발: 4~8주차 · 진행 40%" }, 1.5); tl.set("#v", { textContent: "" }, 3.6);
+</script>

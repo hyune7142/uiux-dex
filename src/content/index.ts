@@ -407,6 +407,35 @@ import logoWall from "./terms/logo-wall";
 import prose from "./terms/prose";
 import form from "./terms/form";
 import icon from "./terms/icon";
+import barChart from "./terms/bar-chart";
+import lineChart from "./terms/line-chart";
+import areaChart from "./terms/area-chart";
+import pieChart from "./terms/pie-chart";
+import scatterPlot from "./terms/scatter-plot";
+import comboChart from "./terms/combo-chart";
+import heatmap from "./terms/heatmap";
+import histogram from "./terms/histogram";
+import boxPlot from "./terms/box-plot";
+import treemap from "./terms/treemap";
+import radarChart from "./terms/radar-chart";
+import bulletChart from "./terms/bullet-chart";
+import ganttChart from "./terms/gantt-chart";
+import chartAxis from "./terms/chart-axis";
+import gridlines from "./terms/gridlines";
+import chartLegend from "./terms/chart-legend";
+import dataLabel from "./terms/data-label";
+import chartTooltip from "./terms/chart-tooltip";
+import chartAnnotation from "./terms/chart-annotation";
+import referenceLine from "./terms/reference-line";
+import chartColorPalette from "./terms/chart-color-palette";
+import chartTextAlternative from "./terms/chart-text-alternative";
+import chartZoom from "./terms/chart-zoom";
+import errorBars from "./terms/error-bars";
+import sparkline from "./terms/sparkline";
+import smallMultiples from "./terms/small-multiples";
+import waterfallChart from "./terms/waterfall-chart";
+import sankeyDiagram from "./terms/sankey-diagram";
+import drillDown from "./terms/drill-down";
 
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
@@ -815,6 +844,35 @@ const raw: Term[] = [
   prose,
   form,
   icon,
+  barChart,
+  lineChart,
+  areaChart,
+  pieChart,
+  scatterPlot,
+  comboChart,
+  heatmap,
+  histogram,
+  boxPlot,
+  treemap,
+  radarChart,
+  bulletChart,
+  ganttChart,
+  chartAxis,
+  gridlines,
+  chartLegend,
+  dataLabel,
+  chartTooltip,
+  chartAnnotation,
+  referenceLine,
+  chartColorPalette,
+  chartTextAlternative,
+  chartZoom,
+  errorBars,
+  sparkline,
+  smallMultiples,
+  waterfallChart,
+  sankeyDiagram,
+  drillDown,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

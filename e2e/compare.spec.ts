@@ -198,7 +198,7 @@ test.describe("목록 밖 페이지의 왼쪽 분류 메뉴", () => {
     await page.goto("/components/toast");
     await nav(page).getByRole("link", { name: /^전체/ }).click();
     await expect(page).toHaveURL("/?c=all");
-    await expect(cards(page)).toHaveCount(405);
+    await expect(cards(page)).toHaveCount(434);
   });
 
   test("메뉴의 '나란히 비교' → /compare (소개·목록·상세에서)", async ({ page }) => {
@@ -266,9 +266,11 @@ test.describe("/compare 목록 검색·분류 칩", () => {
 
   test("초성 검색 'ㅌㅅㅌ': 토스트 쌍이 나오고 전체보다 줄어든다(초성이 같은 다른 이름·별칭도 나올 수 있다)", async ({ page }) => {
     await page.goto("/compare?q=%E3%85%8C%E3%85%85%E3%85%8C");
-    const texts = await cards(page).allTextContents();
-    expect(texts.some((t) => t.startsWith("토스트 vs 스낵바"))).toBe(true);
-    expect(await uniquePairs(page)).toBeLessThan((await pairPaths(page)).length);
+    // 다 그려진 뒤에 센다(검색 거르기가 하이드레이션 뒤에 걸림)
+    await expect(search(page)).toHaveValue("ㅌㅅㅌ");
+    await expect.poll(async () => (await cards(page).allTextContents()).some((t) => t.startsWith("토스트 vs 스낵바"))).toBe(true);
+    const total = (await pairPaths(page)).length;
+    await expect.poll(() => uniquePairs(page)).toBeLessThan(total);
   });
 
   for (const [q, want] of [["토스트", "토스트"], ["toast", "토스트"]]) {
@@ -315,7 +317,7 @@ test.describe("/compare 목록 검색·분류 칩", () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/compare?c=components");
       const links = page.getByRole("navigation", { name: "비교 거르기" }).getByRole("link");
-      await expect(links).toHaveCount(7 + 8); // 큰 분류 줄 7 + 세부 분류 줄(전체 + 7, T-15 상태 추가)
+      await expect(links).toHaveCount(7 + 10); // 큰 분류 줄 7 + 세부 분류 줄(전체 + 9, T-15 상태·T-18 차트 종류·차트 구성 추가)
       for (const box of await links.evaluateAll((as) => as.map((a) => a.getBoundingClientRect().toJSON()))) {
         expect(box.left).toBeGreaterThanOrEqual(0);
         expect(box.right).toBeLessThanOrEqual(width);
@@ -390,6 +392,10 @@ test.describe("/compare 목록 검색·분류 칩", () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/compare?c=components&s=feedback&q=%ED%86%A0%EC%8A%A4%ED%8A%B8");
     expect(await page.evaluate(() => (window as { navigation?: unknown }).navigation)).toBeUndefined();
+    // 검색어로 거른 개수가 칩에 반영된 뒤에 읽는다
+    await expect(search(page)).toHaveValue("토스트");
+    const total = (await pairPaths(page)).length;
+    await expect.poll(() => chipCount(page, /^전체/)).toBeLessThan(total);
     const all = await chipCount(page, /^전체/);
     await page.getByRole("navigation", { name: "분류" }).getByRole("link", { name: /^나란히 비교/ }).click();
     await expect(page).toHaveURL("/compare");

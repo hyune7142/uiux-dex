@@ -1,0 +1,17 @@
+<!-- 트리맵: 인건비·마케팅·인프라 사각형이 넓이대로 나타나고, 큰 분류 안이 세부 항목으로 다시 나뉜다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 24px; width: 540px; height: 352px; }
+  #t { position: absolute; left: 26px; top: 20px; font-size: 19px; font-weight: 700; }
+  #s { position: absolute; left: 26px; top: 48px; font-size: 15px; }
+  #v { position: absolute; left: 26px; top: 312px; font-size: 16px; font-weight: 700; }
+  svg { position: absolute; left: 20px; top: 76px; width: 500px; height: 230px; overflow: visible; }
+  svg text { font-family: Pretendard, sans-serif; fill: var(--ink-muted); font-size: 12px; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <p id="t">올해 지출 구성</p><p id="s" class="muted">넓이 = 금액 · 단위 억 원</p>
+  <svg viewBox="0 0 500 230"><rect x="40" y="10" width="290" height="200" rx="5" fill="var(--accent)" opacity="0.9"/><text x="50" y="32" style="fill:white;font-weight:700;font-size:15px">인건비 66</text><rect x="332" y="10" width="158" height="104" rx="5" fill="var(--warn)" opacity="0.9"/><text x="342" y="32" style="fill:white;font-weight:700;font-size:15px">마케팅 24</text><rect x="332" y="116" width="158" height="94" rx="5" fill="var(--ink-muted)" opacity="0.9"/><text x="342" y="138" style="fill:white;font-weight:700;font-size:15px">인프라 10</text><g id="det" opacity="0"><line x1="224" x2="224" y1="10" y2="210" stroke="var(--surface)" stroke-width="3"/><line x1="224" x2="330" y1="120" y2="120" stroke="var(--surface)" stroke-width="3"/><text x="50" y="56" style="fill:white;font-size:13px">개발 42</text><text x="234" y="32" style="fill:white;font-size:13px">디자인 14</text><text x="234" y="142" style="fill:white;font-size:13px">운영 10</text><line x1="411" x2="411" y1="10" y2="114" stroke="var(--surface)" stroke-width="3"/><line x1="440" x2="440" y1="116" y2="210" stroke="var(--surface)" stroke-width="3"/></g></svg>
+  <p id="v"></p>
+</div>
+<script>
+tl.from("#box svg > rect", { opacity: 0, scale: 0.9, transformOrigin: "50% 50%", duration: 0.35, stagger: 0.15 }, 0.1); tl.to("#det", { opacity: 1, duration: 0.4 }, 1.2); tl.set("#s", { textContent: "세부 항목 — 같은 색 안에서 다시 나눔" }, 1.2); tl.to("#det", { opacity: 0, duration: 0.3 }, 3.4); tl.set("#s", { textContent: "넓이 = 금액 · 단위 억 원" }, 3.4);
+</script>

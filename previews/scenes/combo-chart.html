@@ -1,0 +1,23 @@
+<!-- 콤보 차트: 월 가입자 막대가 자라고, 그 위로 전환율 선이 그려진다(오른쪽 축은 %). data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 24px; width: 540px; height: 352px; }
+  #t { position: absolute; left: 26px; top: 20px; font-size: 19px; font-weight: 700; }
+  #s { position: absolute; left: 26px; top: 48px; font-size: 15px; }
+  #v { position: absolute; left: 26px; top: 312px; font-size: 16px; font-weight: 700; }
+  svg { position: absolute; left: 20px; top: 76px; width: 500px; height: 230px; overflow: visible; }
+  svg text { font-family: Pretendard, sans-serif; fill: var(--ink-muted); font-size: 12px; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <p id="t">월 가입자와 전환율</p><p id="s" class="muted"><span style="color:var(--accent)">■</span> 가입자(왼쪽 축)  <span style="color:var(--warn)">—</span> 전환율(오른쪽 축)</p>
+  <svg viewBox="0 0 500 230"><line x1="40" x2="490" y1="200.0" y2="200.0" stroke="var(--line)"/><text x="34" y="204.0" text-anchor="end">0</text><line x1="40" x2="490" y1="136.66666666666666" y2="136.66666666666666" stroke="var(--line)"/><text x="34" y="140.66666666666666" text-anchor="end">150</text><line x1="40" x2="490" y1="73.33333333333333" y2="73.33333333333333" stroke="var(--line)"/><text x="34" y="77.33333333333333" text-anchor="end">300</text><line x1="40" x2="490" y1="10.0" y2="10.0" stroke="var(--line)"/><text x="34" y="14.0" text-anchor="end">450</text><text x="77.5" y="218" text-anchor="middle">1월</text><text x="152.5" y="218" text-anchor="middle">2월</text><text x="227.5" y="218" text-anchor="middle">3월</text><text x="302.5" y="218" text-anchor="middle">4월</text><text x="377.5" y="218" text-anchor="middle">5월</text><text x="452.5" y="218" text-anchor="middle">6월</text><text x="496" y="204.0" style="fill:var(--warn)">0%</text><text x="496" y="109.0" style="fill:var(--warn)">2%</text><text x="496" y="14.0" style="fill:var(--warn)">4%</text><rect id="c0" x="55.5" y="200" width="44" height="0" rx="3" fill="var(--accent)" opacity="0.8"/><rect id="c1" x="130.5" y="200" width="44" height="0" rx="3" fill="var(--accent)" opacity="0.8"/><rect id="c2" x="205.5" y="200" width="44" height="0" rx="3" fill="var(--accent)" opacity="0.8"/><rect id="c3" x="280.5" y="200" width="44" height="0" rx="3" fill="var(--accent)" opacity="0.8"/><rect id="c4" x="355.5" y="200" width="44" height="0" rx="3" fill="var(--accent)" opacity="0.8"/><rect id="c5" x="430.5" y="200" width="44" height="0" rx="3" fill="var(--accent)" opacity="0.8"/><path id="rl" d="M77.5 100.25 L152.5 86.0 L227.5 76.5 L302.5 81.25 L377.5 57.5 L452.5 38.5" fill="none" stroke="var(--warn)" stroke-width="3.5" stroke-dasharray="600" stroke-dashoffset="600"/></svg>
+  <p id="v"></p>
+</div>
+<script>
+tl.to("#c0", { attr: { y: 90.22222222222223, height: 109.77777777777777 }, duration: 0.45, ease }, 0.1);
+tl.to("#c1", { attr: { y: 77.97777777777777, height: 122.02222222222223 }, duration: 0.45, ease }, 0.16);
+tl.to("#c2", { attr: { y: 63.19999999999999, height: 136.8 }, duration: 0.45, ease }, 0.22);
+tl.to("#c3", { attr: { y: 62.77777777777777, height: 137.22222222222223 }, duration: 0.45, ease }, 0.28);
+tl.to("#c4", { attr: { y: 43.77777777777777, height: 156.22222222222223 }, duration: 0.45, ease }, 0.33999999999999997);
+tl.to("#c5", { attr: { y: 24.77777777777777, height: 175.22222222222223 }, duration: 0.45, ease }, 0.4);
+tl.to("#rl", { attr: { "stroke-dashoffset": 0 }, duration: 0.8 }, 0.9); tl.set("#v", { textContent: "6월 가입자 415명 · 전환율 3.4%" }, 1.9); tl.set("#v", { textContent: "" }, 3.6);
+</script>

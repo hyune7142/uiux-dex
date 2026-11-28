@@ -14,6 +14,7 @@ const term: Term = {
     "처음 쓰는 화면(할 일·장바구니·즐겨찾기), 검색·거르기 결과 없음, 모두 처리한 받은편지함.",
     "짧은 제목(무엇이 없는지) + 한 줄 설명(어떻게 채우는지) + 주 버튼 하나. 검색 결과 없음이면 검색어를 보여 주고 철자·거르기 해제를 제안한다.",
     "불러오는 중에는 스켈레톤이나 스피너, 실패면 오류 안내 — 빈 상태는 '확실히 비었을 때'만 보인다.",
+    "차트의 빈 상태: 데이터가 없을 때(Empty)와, 거르기 뒤 맞는 데이터가 없을 때(No match — 기본 보기로 되돌리는 단추)를 나눈다(클라우드스케이프). 머티리얼: 빈 그래프·차트는 데이터가 생기면 무엇을 볼지 알려 줄 수 있다.",
   ],
   confusables: [
     { slug: "skeleton", diff: "스켈레톤은 내용이 곧 온다는 '불러오는 중' 표시다. 빈 상태는 불러오기가 끝났는데 정말 내용이 없다는 결과 화면이다." },
@@ -49,6 +50,8 @@ const term: Term = {
     { title: "Shopify Polaris — Empty state", url: "https://polaris-react.shopify.com/patterns/empty-state" },
     { title: "WCAG 2.2 — Understanding 4.1.3 Status Messages", url: "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html" },
     { title: "Primer (GitHub) — Blankslate", url: "https://primer.style/product/components/blankslate/" },
+    { title: "Cloudscape — Cartesian charts (usage)", url: "https://cloudscape.design/components/cartesian-chart/?tabId=usage" },
+    { title: "Material Design 2 — Data visualization", url: "https://m2.material.io/design/communication/data-visualization.html" },
   ],
 };
 

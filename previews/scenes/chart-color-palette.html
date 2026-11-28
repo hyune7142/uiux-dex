@@ -1,0 +1,29 @@
+<!-- 차트 색 팔레트: 색 견본 여섯 칸이 범주형 → 순차형(한 색 밝기) → 발산형(가운데 기준 양쪽)으로 바뀐다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 24px; width: 540px; height: 352px; }
+  #t { position: absolute; left: 26px; top: 20px; font-size: 19px; font-weight: 700; }
+  #s { position: absolute; left: 26px; top: 48px; font-size: 15px; }
+  #v { position: absolute; left: 26px; top: 312px; font-size: 16px; font-weight: 700; }
+  svg { position: absolute; left: 20px; top: 76px; width: 500px; height: 230px; overflow: visible; }
+  svg text { font-family: Pretendard, sans-serif; fill: var(--ink-muted); font-size: 12px; }
+</style>
+<div id="box" class="card" data-poster="1.8">
+  <p id="t">차트 색 팔레트</p><p id="s" class="muted">범주형 <span style="color:var(--accent)">—</span> 순서 없는 범주</p>
+  <svg viewBox="0 0 500 230"><rect class="c" x="50" y="40" width="64" height="110" rx="8" fill="var(--accent)"/><rect class="c" x="122" y="40" width="64" height="110" rx="8" fill="var(--warn)"/><rect class="c" x="194" y="40" width="64" height="110" rx="8" fill="var(--ink-muted)"/><rect class="c" x="266" y="40" width="64" height="110" rx="8" fill="var(--accent)"/><rect class="c" x="338" y="40" width="64" height="110" rx="8" fill="var(--warn)"/><rect class="c" x="410" y="40" width="64" height="110" rx="8" fill="var(--ink-muted)"/></svg>
+  <p id="v"></p>
+</div>
+<script>
+tl.to(".c:nth-of-type(1)", { attr: { fill: "#dbe9fb" }, duration: 0.3 }, 1.2);
+tl.to(".c:nth-of-type(2)", { attr: { fill: "#a9cbf5" }, duration: 0.3 }, 1.2);
+tl.to(".c:nth-of-type(3)", { attr: { fill: "#6ea8ec" }, duration: 0.3 }, 1.2);
+tl.to(".c:nth-of-type(4)", { attr: { fill: "#3381dd" }, duration: 0.3 }, 1.2);
+tl.to(".c:nth-of-type(5)", { attr: { fill: "#0b5cb8" }, duration: 0.3 }, 1.2);
+tl.to(".c:nth-of-type(6)", { attr: { fill: "#06386f" }, duration: 0.3 }, 1.2);
+tl.to(".c:nth-of-type(1)", { attr: { fill: "#c2410c" }, duration: 0.3 }, 2.4);
+tl.to(".c:nth-of-type(2)", { attr: { fill: "#e8956b" }, duration: 0.3 }, 2.4);
+tl.to(".c:nth-of-type(3)", { attr: { fill: "#e5e5ea" }, duration: 0.3 }, 2.4);
+tl.to(".c:nth-of-type(4)", { attr: { fill: "#e5e5ea" }, duration: 0.3 }, 2.4);
+tl.to(".c:nth-of-type(5)", { attr: { fill: "#7fb2ea" }, duration: 0.3 }, 2.4);
+tl.to(".c:nth-of-type(6)", { attr: { fill: "#0066cc" }, duration: 0.3 }, 2.4);
+tl.set("#s", { textContent: "범주형 — 순서 없는 범주" }, 0); tl.set("#s", { textContent: "순차형 — 한 색의 밝기" }, 1.2); tl.set("#s", { textContent: "발산형 — 가운데 기준 양쪽" }, 2.4);
+</script>

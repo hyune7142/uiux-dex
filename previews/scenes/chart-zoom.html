@@ -1,0 +1,18 @@
+<!-- 확대·이동: 아래 작은 전체 그림의 창을 3~8월로 좁히면 위 선 차트가 그 구간으로 확대된다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 24px; width: 540px; height: 352px; }
+  #t { position: absolute; left: 26px; top: 20px; font-size: 19px; font-weight: 700; }
+  #s { position: absolute; left: 26px; top: 48px; font-size: 15px; }
+  #v { position: absolute; left: 26px; top: 312px; font-size: 16px; font-weight: 700; }
+  svg { position: absolute; left: 20px; top: 76px; width: 500px; height: 230px; overflow: visible; }
+  svg text { font-family: Pretendard, sans-serif; fill: var(--ink-muted); font-size: 12px; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <p id="t">웹 월 가입자 — 1년</p><p id="s" class="muted">1월~12월</p>
+  <svg viewBox="0 0 500 230"><clipPath id="cp"><rect x="40" y="0" width="450" height="170"/></clipPath><path id="zl" clip-path="url(#cp)" d="M40.0 95.4 L80.9 87.3 L121.8 79.2 L162.7 83.5 L203.6 69.5 L244.5 63.1 L285.5 65.8 L326.4 57.7 L367.3 49.6 L408.2 53.4 L449.1 41.5 L490.0 30.8" fill="none" stroke="var(--accent)" stroke-width="3"/><rect x="40" y="180" width="450" height="44" rx="8" fill="var(--plate)"/><path d="M40.0 203.4 L80.9 201.3 L121.8 199.2 L162.7 200.3 L203.6 196.7 L244.5 195.1 L285.5 195.8 L326.4 193.7 L367.3 191.6 L408.2 192.6 L449.1 189.5 L490.0 186.8" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0.6"/><rect id="win" x="40" y="180" width="450" height="44" rx="8" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="3"/></svg>
+  <p id="v"></p>
+</div>
+<script>
+tl.to("#win", { attr: { x: 121.8, width: 204.5 }, duration: 0.8, ease }, 0.5); tl.to("#zl", { attr: { d: "M-140.0 95.4 L-50.0 87.3 L40.0 79.2 L130.0 83.5 L220.0 69.5 L310.0 63.1 L400.0 65.8 L490.0 57.7 L580.0 49.6 L670.0 53.4 L760.0 41.5 L850.0 30.8" }, duration: 0.8, ease }, 0.5); tl.set("#s", { textContent: "3월~8월 보는 중" }, 0.9);
+tl.to("#win", { attr: { x: 40, width: 450 }, duration: 0.6 }, 3.3); tl.to("#zl", { attr: { d: "M40.0 95.4 L80.9 87.3 L121.8 79.2 L162.7 83.5 L203.6 69.5 L244.5 63.1 L285.5 65.8 L326.4 57.7 L367.3 49.6 L408.2 53.4 L449.1 41.5 L490.0 30.8" }, duration: 0.6 }, 3.3); tl.set("#s", { textContent: "1월~12월" }, 3.4);
+</script>

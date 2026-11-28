@@ -14,11 +14,13 @@ const term: Term = {
     "업로드·다운로드·설치처럼 진행 비율을 아는 일을 좁은 자리에 보여 줄 때.",
     "비율을 모르면 고리가 도는 불확정 모양(=스피너)으로 시작했다가 알게 되면 확정으로 바꾼다.",
     "가운데 % 글이나 옆의 '3 / 5개'처럼 숫자를 함께 둬 색 고리만으로 읽게 하지 않는다.",
+    "패턴플라이는 사용률 지표 하나를 보이는 도넛을 '도넛 사용률 차트(donut utilization chart)'로 따로 둔다 — 여러 범주의 몫을 나누는 도넛 차트와 구별.",
   ],
   confusables: [
     { slug: "spinner", diff: "스피너는 끝을 모를 때 도는 원(불확정)이다. 원형 진행 표시는 고리가 0→100%로 채워져 얼마나 남았는지 알려 준다(확정)." },
     { slug: "progress-bar", diff: "진행 막대는 같은 정보를 가로 막대로 보여 줘 폭이 넓은 자리에 맞다. 원형은 좁은 정사각형 자리(버튼·썸네일 위)에 맞다." },
     { slug: "meter", diff: "미터는 진행률이 아니라 범위 안의 지금 값을 보인다. 둥근 계기판 모양이어도 진행이 아니면 미터다(APG 정의)." },
+    { slug: "pie-chart", diff: "도넛 차트는 전체를 여러 범주로 나눈 몫을 조각으로 보인다. 원형 진행 표시는 작업 하나의 진행률을 링 하나로 보인다." },
   ],
   prompts: {
     ko: "사진 업로드 썸네일 위에 원형 진행 표시를 얹어 줘. 지름 40px 고리가 0→100%로 시계 방향 채워지고 가운데에 '64%'. role=\"progressbar\" aria-valuemin=0 aria-valuemax=100 aria-valuenow, aria-label=\"사진 올리는 중\". 비율을 모르는 처음 1초는 도는 모양(aria-valuenow 없음)으로.",
@@ -43,6 +45,7 @@ const term: Term = {
     { title: "Material Design 3 — Progress indicators", url: "https://m3.material.io/components/progress-indicators/overview" },
     { title: "MDN — ARIA: progressbar role", url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/progressbar_role" },
     { title: "Apple HIG — Progress indicators", url: "https://developer.apple.com/design/human-interface-guidelines/progress-indicators" },
+    { title: "PatternFly — Donut utilization chart (docs source)", url: "https://raw.githubusercontent.com/patternfly/patternfly-org/main/packages/documentation-site/patternfly-docs/content/components/charts/donut-utilization-chart/donut-utilization-chart.md" },
   ],
 };
 

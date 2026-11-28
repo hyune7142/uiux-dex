@@ -23,6 +23,7 @@ const term: Term = {
     "카드 사진·동영상 자리·지도 자리를 이미지가 오기 전부터 같은 모양으로 잡아 두어 내용이 밀리지 않게(web.dev: CLS 방지).",
     "같은 줄 카드들의 사진 높이를 맞춘다. 비가 다른 원본은 object-fit: cover로 잘라 채운다(이 사전의 설명).",
     "애플 HIG: 다른 화면비에서 배경 그림이 잘리거나 레터박스·필러박스가 되면 그림의 비를 바꾸지 말고 화면을 채우도록 크기를 조절한다.",
+    "차트에서도 중요하다: GSS는 선 차트의 가로세로 비율이 선의 기울기를 바꿔 오해를 낳을 수 있다고 한다.",
   ],
   confusables: [
     { slug: "video-player", diff: "동영상 재생기는 재생·멈춤 컨트롤이 있는 부품이고, 가로세로 비율은 그 재생기 자리를 16:9 같은 모양으로 잡아 두는 규칙이다." },
@@ -45,6 +46,7 @@ const term: Term = {
     { title: "MDN — aspect-ratio", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/aspect-ratio" },
     { title: "web.dev — New aspect-ratio CSS property", url: "https://web.dev/articles/aspect-ratio" },
     { title: "Apple HIG — Layout", url: "https://developer.apple.com/design/human-interface-guidelines/layout" },
+    { title: "Analysis Function (GSS) — Data visualisation: charts", url: "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/" },
   ],
 };
 

@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
 import Accordion from "./Accordion";
+import { ChartAnnotation, ChartAxis, ChartColorPalette, ChartLegend, ChartTextAlternative, ChartTooltip, ChartZoom, DataLabel, DrillDown, ErrorBars, Gridlines, ReferenceLine, SankeyDiagram, SmallMultiples, Sparkline, WaterfallChart } from "./ChartParts";
+import { AreaChart, BarChart, BoxPlot, BulletChart, ComboChart, GanttChart, Heatmap, Histogram, LineChart, PieChart, RadarChart, ScatterPlot, Treemap } from "./DataViz";
 import { AboveTheFold, AspectRatio, Container, Feed, RtlLayout, SafeArea, Scrollbar, Stack, StickySectionHeader, VirtualList } from "./LayoutFoundation";
 import { ChatScreen, ContactSection, CtaSection, Form, Icon, LogoWall, PasswordReset, Prose, TwoFactorAuth } from "./ScreenFlows";
 import { CardFlip, ExpandCollapseAnimation, Inertia, LayoutAnimation, Lottie, OverscrollBounce, ScrollSnap, ScrollTriggeredAnimation, Shake, SmoothScrolling } from "./MotionTech";
@@ -523,4 +525,33 @@ export const demos: Record<string, ComponentType> = {
   prose: Prose,
   form: Form,
   icon: Icon,
+  "bar-chart": BarChart,
+  "line-chart": LineChart,
+  "area-chart": AreaChart,
+  "pie-chart": PieChart,
+  "scatter-plot": ScatterPlot,
+  "combo-chart": ComboChart,
+  heatmap: Heatmap,
+  histogram: Histogram,
+  "box-plot": BoxPlot,
+  treemap: Treemap,
+  "radar-chart": RadarChart,
+  "bullet-chart": BulletChart,
+  "gantt-chart": GanttChart,
+  "chart-axis": ChartAxis,
+  gridlines: Gridlines,
+  "chart-legend": ChartLegend,
+  "data-label": DataLabel,
+  "chart-tooltip": ChartTooltip,
+  "chart-annotation": ChartAnnotation,
+  "reference-line": ReferenceLine,
+  "chart-color-palette": ChartColorPalette,
+  "chart-text-alternative": ChartTextAlternative,
+  "chart-zoom": ChartZoom,
+  "error-bars": ErrorBars,
+  sparkline: Sparkline,
+  "small-multiples": SmallMultiples,
+  "waterfall-chart": WaterfallChart,
+  "sankey-diagram": SankeyDiagram,
+  "drill-down": DrillDown,
 };

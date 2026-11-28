@@ -26,7 +26,7 @@ describe("검색", () => {
   it("초성으로 찾는다", () => {
     expect(find("ㅌㄱ")).toContain("toggle");
     // 초성은 부분 일치라 '시간 선택기'(피커)·'날짜 선택기'(데이트 피커)·'해시태그'(칩·태그 입력)·'선택 과부하'·'색상 선택기'·'기간 선택기'도 걸린다
-    expect(find("ㅅㅌㄱ").sort()).toEqual(["chip", "choice-overload", "color-picker", "date-picker", "date-range-picker", "guest-checkout", "highlight", "language-switcher", "overscroll-bounce", "picker", "shadow", "stagger", "system-font", "tag-input"]); // 오버스크롤 바운스의 별칭 '끝에(서 튕기)는' // 시스템 글꼴의 '(시)스템 글(꼴)', 그림자의 별칭 '(텍)스트 그(림자)', 언어 전환의 별칭 '언어 선택기', 하이라이트의 '(텍)스트 강(조)', 게스트 체크아웃의 '게(스트 결)제'
+    expect(find("ㅅㅌㄱ").sort()).toEqual(["chip", "choice-overload", "color-picker", "date-picker", "date-range-picker", "guest-checkout", "highlight", "histogram", "language-switcher", "overscroll-bounce", "picker", "shadow", "stagger", "system-font", "tag-input"]); // 히(스토그)램 // 오버스크롤 바운스의 별칭 '끝에(서 튕기)는' // 시스템 글꼴의 '(시)스템 글(꼴)', 그림자의 별칭 '(텍)스트 그(림자)', 언어 전환의 별칭 '언어 선택기', 하이라이트의 '(텍)스트 강(조)', 게스트 체크아웃의 '게(스트 결)제'
     expect(find("ㄹㄷㅇㅂㅌ").sort()).toEqual(["radio-button", "split-button"]); // (드)롭다운 버튼 — 분할 버튼의 별칭
     expect(find("ㅂㅌㅅㅌ").sort()).toEqual(["bottom-sheet", "button-group", "interaction-states", "scramble-text"]); // 상호작용 상태의 별칭 "버튼 상태" // 스크램(블 텍스트)·버튼 세트(버튼 그룹) — 초성은 부분 일치
   });

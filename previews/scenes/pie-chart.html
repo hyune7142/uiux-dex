@@ -1,0 +1,20 @@
+<!-- 원·도넛 차트: 웹·앱·매장 조각이 차례로 그려지고 가운데에 합계, 웹 조각을 고르면 비율이 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 24px; width: 540px; height: 352px; }
+  #t { position: absolute; left: 26px; top: 20px; font-size: 19px; font-weight: 700; }
+  #s { position: absolute; left: 26px; top: 48px; font-size: 15px; }
+  #v { position: absolute; left: 26px; top: 312px; font-size: 16px; font-weight: 700; }
+  svg { position: absolute; left: 20px; top: 76px; width: 500px; height: 230px; overflow: visible; }
+  svg text { font-family: Pretendard, sans-serif; fill: var(--ink-muted); font-size: 12px; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <p id="t">6월 가입 경로</p><p id="s" class="muted">도넛 차트 · 전체 415명</p>
+  <svg viewBox="0 0 500 230"><circle id="s0" cx="250" cy="115" r="70" fill="none" stroke="var(--accent)" stroke-width="40" stroke-dasharray="0 439.822971502571" transform="rotate(-90 250 115)"/><circle id="s1" cx="250" cy="115" r="70" fill="none" stroke="var(--warn)" stroke-width="40" stroke-dasharray="0 439.822971502571" transform="rotate(66.14457831325302 250 115)"/><circle id="s2" cx="250" cy="115" r="70" fill="none" stroke="var(--ink-muted)" stroke-width="40" stroke-dasharray="0 439.822971502571" transform="rotate(209.27710843373495 250 115)"/><text id="tot" x="250" y="122" text-anchor="middle" style="font-size:26px;font-weight:800;fill:var(--ink);opacity:0">415</text><text x="380" y="80">■ 웹 43%</text><text x="380" y="105">■ 앱 40%</text><text x="380" y="130">■ 매장 17%</text></svg>
+  <p id="v"></p>
+</div>
+<script>
+tl.to("#s0", { attr: { "stroke-dasharray": "188.76659004930792 439.822971502571" }, duration: 0.5, ease }, 0.1);
+tl.to("#s1", { attr: { "stroke-dasharray": "172.8693742118656 439.822971502571" }, duration: 0.5, ease }, 0.44999999999999996);
+tl.to("#s2", { attr: { "stroke-dasharray": "72.18700724139751 439.822971502571" }, duration: 0.5, ease }, 0.7999999999999999);
+tl.to("#tot", { opacity: 1, duration: 0.3 }, 1.3); tl.set("#v", { textContent: "웹 180명 · 전체의 43%" }, 1.8); tl.to("#s0", { attr: { "stroke-width": 48 }, duration: 0.2 }, 1.8); tl.to("#s0", { attr: { "stroke-width": 40 }, duration: 0.2 }, 3.4); tl.set("#v", { textContent: "" }, 3.4);
+</script>

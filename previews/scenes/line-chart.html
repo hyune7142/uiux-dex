@@ -1,0 +1,24 @@
+<!-- 선 차트: 웹·앱·매장 월 가입자 선이 왼쪽부터 그려지고, 4월에 십자선과 세 계열 값이 함께 보인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 24px; width: 540px; height: 352px; }
+  #t { position: absolute; left: 26px; top: 20px; font-size: 19px; font-weight: 700; }
+  #s { position: absolute; left: 26px; top: 48px; font-size: 15px; }
+  #v { position: absolute; left: 26px; top: 312px; font-size: 16px; font-weight: 700; }
+  svg { position: absolute; left: 20px; top: 76px; width: 500px; height: 230px; overflow: visible; }
+  svg text { font-family: Pretendard, sans-serif; fill: var(--ink-muted); font-size: 12px; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <p id="t">채널별 월 가입자 추이</p><p id="s" class="muted"><span style="color:var(--accent)">—</span> 웹  <span style="color:var(--warn)">—</span> 앱  <span style="color:var(--ink-muted)">—</span> 매장</p>
+  <svg viewBox="0 0 500 230"><line x1="40" x2="490" y1="200.0" y2="200.0" stroke="var(--line)"/><text x="34" y="204.0" text-anchor="end">0</text><line x1="40" x2="490" y1="152.5" y2="152.5" stroke="var(--line)"/><text x="34" y="156.5" text-anchor="end">50</text><line x1="40" x2="490" y1="105.0" y2="105.0" stroke="var(--line)"/><text x="34" y="109.0" text-anchor="end">100</text><line x1="40" x2="490" y1="57.5" y2="57.5" stroke="var(--line)"/><text x="34" y="61.5" text-anchor="end">150</text><line x1="40" x2="490" y1="10.0" y2="10.0" stroke="var(--line)"/><text x="34" y="14.0" text-anchor="end">200</text><text x="77.5" y="218" text-anchor="middle">1월</text><text x="152.5" y="218" text-anchor="middle">2월</text><text x="227.5" y="218" text-anchor="middle">3월</text><text x="302.5" y="218" text-anchor="middle">4월</text><text x="377.5" y="218" text-anchor="middle">5월</text><text x="452.5" y="218" text-anchor="middle">6월</text><path id="p0" d="M77.5 86.0 L152.5 71.75 L227.5 57.5 L302.5 65.1 L377.5 40.400000000000006 L452.5 29.0" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="600" stroke-dashoffset="600"/><circle class="d0" cx="77.5" cy="86.0" r="4.5" fill="var(--accent)" opacity="0"/><circle class="d0" cx="152.5" cy="71.75" r="4.5" fill="var(--accent)" opacity="0"/><circle class="d0" cx="227.5" cy="57.5" r="4.5" fill="var(--accent)" opacity="0"/><circle class="d0" cx="302.5" cy="65.1" r="4.5" fill="var(--accent)" opacity="0"/><circle class="d0" cx="377.5" cy="40.400000000000006" r="4.5" fill="var(--accent)" opacity="0"/><circle class="d0" cx="452.5" cy="29.0" r="4.5" fill="var(--accent)" opacity="0"/><path id="p1" d="M77.5 124.0 L152.5 108.8 L227.5 95.5 L302.5 78.4 L377.5 67.0 L452.5 43.25" fill="none" stroke="var(--warn)" stroke-width="3" stroke-dasharray="600" stroke-dashoffset="600"/><circle class="d1" cx="77.5" cy="124.0" r="4.5" fill="var(--warn)" opacity="0"/><circle class="d1" cx="152.5" cy="108.8" r="4.5" fill="var(--warn)" opacity="0"/><circle class="d1" cx="227.5" cy="95.5" r="4.5" fill="var(--warn)" opacity="0"/><circle class="d1" cx="302.5" cy="78.4" r="4.5" fill="var(--warn)" opacity="0"/><circle class="d1" cx="377.5" cy="67.0" r="4.5" fill="var(--warn)" opacity="0"/><circle class="d1" cx="452.5" cy="43.25" r="4.5" fill="var(--warn)" opacity="0"/><path id="p2" d="M77.5 143.0 L152.5 144.9 L227.5 139.2 L302.5 147.75 L377.5 141.1 L452.5 133.5" fill="none" stroke="var(--ink-muted)" stroke-width="3" stroke-dasharray="600" stroke-dashoffset="600"/><circle class="d2" cx="77.5" cy="143.0" r="4.5" fill="var(--ink-muted)" opacity="0"/><circle class="d2" cx="152.5" cy="144.9" r="4.5" fill="var(--ink-muted)" opacity="0"/><circle class="d2" cx="227.5" cy="139.2" r="4.5" fill="var(--ink-muted)" opacity="0"/><circle class="d2" cx="302.5" cy="147.75" r="4.5" fill="var(--ink-muted)" opacity="0"/><circle class="d2" cx="377.5" cy="141.1" r="4.5" fill="var(--ink-muted)" opacity="0"/><circle class="d2" cx="452.5" cy="133.5" r="4.5" fill="var(--ink-muted)" opacity="0"/><line id="x" x1="302.5" x2="302.5" y1="10" y2="200" stroke="var(--ink)" stroke-dasharray="4 4" opacity="0"/></svg>
+  <p id="v"></p>
+</div>
+<script>
+tl.to("#p0", { attr: { "stroke-dashoffset": 0 }, duration: 1.0, ease: "power1.inOut" }, 0.1);
+tl.to(".d0", { opacity: 1, duration: 0.2, stagger: 0.05 }, 0.6);
+tl.to("#p1", { attr: { "stroke-dashoffset": 0 }, duration: 1.0, ease: "power1.inOut" }, 0.25);
+tl.to(".d1", { opacity: 1, duration: 0.2, stagger: 0.05 }, 0.75);
+tl.to("#p2", { attr: { "stroke-dashoffset": 0 }, duration: 1.0, ease: "power1.inOut" }, 0.4);
+tl.to(".d2", { opacity: 1, duration: 0.2, stagger: 0.05 }, 0.8999999999999999);
+tl.to("#x", { opacity: 1, duration: 0.15 }, 1.7); tl.set("#v", { textContent: "4월 · 웹 142 · 앱 128 · 매장 55" }, 1.7);
+tl.to("#x", { opacity: 0, duration: 0.15 }, 3.5); tl.set("#v", { textContent: "" }, 3.5);
+</script>

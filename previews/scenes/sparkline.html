@@ -1,0 +1,20 @@
+<!-- 스파크라인: 지표 세 줄의 큰 숫자 옆에 축 없는 작은 추이 선이 차례로 그려진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 50px; top: 24px; width: 540px; height: 352px; }
+  #t { position: absolute; left: 26px; top: 20px; font-size: 19px; font-weight: 700; }
+  #s { position: absolute; left: 26px; top: 48px; font-size: 15px; }
+  #v { position: absolute; left: 26px; top: 312px; font-size: 16px; font-weight: 700; }
+  svg { position: absolute; left: 20px; top: 76px; width: 500px; height: 230px; overflow: visible; }
+  svg text { font-family: Pretendard, sans-serif; fill: var(--ink-muted); font-size: 12px; }
+</style>
+<div id="box" class="card" data-poster="2.2">
+  <p id="t">이번 분기 지표</p><p id="s" class="muted">최근 12주</p>
+  <svg viewBox="0 0 500 230"><text x="10" y="32" style="font-size:15px">주간 가입자</text><text x="10" y="62" style="fill:var(--ink);font-size:26px;font-weight:800">204명</text><polyline id="sp0" points="280,62.0 298,56.3 316,58.2 334,52.5 352,47.2 370,48.2 388,42.0 406,38.2 424,39.1 442,33.0 460,28.7 478,22.0" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="400" stroke-dashoffset="400"/><text x="10" y="104" style="font-size:15px">평균 응답 시간</text><text x="10" y="134" style="fill:var(--ink);font-size:26px;font-weight:800">248ms</text><polyline id="sp1" points="280,94.0 298,100.5 316,97.2 334,106.9 352,113.4 370,110.1 388,119.8 406,125.0 424,119.8 442,129.5 460,132.7 478,134.0" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="400" stroke-dashoffset="400"/><text x="10" y="176" style="font-size:15px">환불 요청</text><text x="10" y="206" style="fill:var(--ink);font-size:26px;font-weight:800">8건</text><polyline id="sp2" points="280,187.8 298,198.7 316,180.5 334,191.5 352,195.1 370,166.0 388,198.7 406,202.4 424,191.5 442,195.1 460,206.0 478,202.4" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="400" stroke-dashoffset="400"/></svg>
+  <p id="v"></p>
+</div>
+<script>
+tl.to("#sp0", { attr: { "stroke-dashoffset": 0 }, duration: 0.8, ease: "power1.inOut" }, 0.2);
+tl.to("#sp1", { attr: { "stroke-dashoffset": 0 }, duration: 0.8, ease: "power1.inOut" }, 0.5);
+tl.to("#sp2", { attr: { "stroke-dashoffset": 0 }, duration: 0.8, ease: "power1.inOut" }, 0.8);
+tl.set("#v", { textContent: "축 없이 흐름만 — 숫자 옆에서" }, 1.4); tl.set("#v", { textContent: "" }, 3.6);
+</script>

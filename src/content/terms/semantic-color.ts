@@ -24,12 +24,14 @@ const term: Term = {
     "한 화면에서 빨강을 경고로 썼다면 다른 곳에서 다른 뜻으로 쓰지 않는다(NN/g, 애플 HIG '같은 색으로 다른 뜻을 내지 마라').",
     "색과 함께 아이콘·글을 둔다 — 플루언트는 '일관되게 쓰고 다른 표시와 짝지으면' 맥락이 강해지고 인지 부하가 준다고 하고, 애플 HIG는 빨강이 어떤 문화에서는 긍정의 뜻이라고 예를 든다(주식 앱 중국어판).",
     "애틀래시안: 진한 노란 경고 바탕(bold warning backgrounds) 위에는 WCAG AA를 통과하도록 따로 만든 warning.inverse 토큰을 쓴다.",
+    "클라우드스케이프는 차트용으로 '상태·심각도를 나타내는 데이터의 색 팔레트(Status and severity palette)'를 따로 둔다.",
   ],
   confusables: [
     { slug: "color-role", diff: "색 역할은 배경·글자·테두리까지 모든 색을 쓰임으로 부르는 체계이고, 시맨틱 색은 그중 '정보의 뜻'(성공·경고·오류·정보)을 가진 역할만 가리킨다." },
     { slug: "interaction-state-color", diff: "상호작용 상태 색은 마우스 올림·누름·고름처럼 조작에 따라 바뀌는 색이다. 시맨틱 색(상태 색)은 '저장됨', '오류'처럼 결과·상황의 뜻을 알리는 색이다 — 둘 다 '상태'라고 불려 헷갈린다." },
     { slug: "use-of-color", diff: "시맨틱 색은 뜻을 실은 색 자체이고, 색에만 의존하지 않기는 그 뜻을 색만으로 전하지 말라는 접근성 기준이다. 빨간 테두리만으로 오류를 알리면 기준을 어긴다." },
     { slug: "accent-color", diff: "애틀래시안은 accent를 '특정한 뜻이 묶이지 않은 색'이라 하고 '색에 의미가 있을 때는 accent를 쓰지 마라'고 한다. 시맨틱 색은 반대로 뜻이 있어야 쓰는 색이다." },
+    { slug: "chart-color-palette", diff: "차트 색 팔레트는 데이터 계열·값을 구별하는 색 묶음이다. 의미 색은 성공·경고·오류 같은 상태를 화면 전체에서 같은 색으로 알린다(클라우드스케이프의 상태·심각도 팔레트는 둘이 겹친다)." },
   ],
   prompts: {
     ko: "알림 컴포넌트에 시맨틱 색 4종(성공·경고·오류·정보)을 토큰으로 만들어 줘. 각각 연한 바탕 + 진한 글자·아이콘 짝으로, 바탕과 글자 대비 4.5:1 이상, 아이콘과 제목 글('저장했어요', '확인이 필요해요')을 함께 둬서 색만으로 뜻을 전하지 않게 해 줘.",
@@ -56,6 +58,7 @@ const term: Term = {
     { title: "Atlassian Design — Color (roles)", url: "https://atlassian.design/foundations/color" },
     { title: "GOV.UK Design System — Colour (functional colours)", url: "https://design-system.service.gov.uk/styles/colour/" },
     { title: "Material Design 3 — Color roles (Error)", url: "https://m3.material.io/styles/color/roles" },
+    { title: "Cloudscape — Data visualization colors", url: "https://cloudscape.design/foundation/visual-foundation/data-vis-colors/" },
   ],
 };
 
