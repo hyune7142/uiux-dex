@@ -1,0 +1,18 @@
+<!-- 목록 구역 고정 머리: 묶음 제목이 그 묶음 동안 위에 붙어 있다가 다음 제목에 밀려난다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #l { left: 190px; top: 30px; width: 260px; height: 340px; overflow: hidden; }
+  #h { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: var(--accent-soft); font-size: 20px; font-weight: 800; padding: 6px 16px; z-index: 2; }
+  #col { position: absolute; left: 0; right: 0; top: 40px; }
+  .r { height: 44px; border-bottom: 1px solid var(--line); padding: 0 16px; line-height: 44px; font-size: 18px; }
+  .g { height: 40px; background: var(--accent-soft); font-size: 20px; font-weight: 800; padding: 6px 16px; }
+</style>
+<div id="l" class="card" data-poster="1.6"><div id="col">
+  <div class="r">강하늘</div><div class="r">고은비</div><div class="r">김민수</div><div class="r">김서연</div><div class="r">길보람</div>
+  <div class="g" id="g2">ㄴ</div><div class="r">나영</div><div class="r">남도윤</div><div class="r">노을</div><div class="r">누리</div>
+</div><div id="h">ㄱ</div></div>
+<script>
+  tl.to("#col", { y: -180, duration: 1.2, ease: "power1.inOut" }, 0.4);
+  tl.to("#h", { y: -40, duration: 0.4, ease: "none" }, 2.0);
+  tl.to("#col", { y: -220, duration: 0.4, ease: "none" }, 2.0);
+  tl.call(() => { document.getElementById("h").textContent = "ㄱ"; }, null, 0.01);
+</script>

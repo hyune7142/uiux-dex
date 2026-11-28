@@ -1,0 +1,19 @@
+<!-- 프로즈: 클래스 없는 긴 글 요소에 제목·문단·목록 서식이 한꺼번에 입혀진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #a { left: 150px; top: 24px; width: 340px; height: 352px; padding: 22px; }
+  .h { height: 18px; width: 60%; border-radius: 6px; background: var(--ink); }
+  .l { height: 10px; border-radius: 5px; background: var(--line); margin-top: 6px; }
+  .li { height: 10px; width: 50%; border-radius: 5px; background: var(--line); margin-top: 6px; margin-left: 0; }
+  .q { height: 30px; border-left: 0 solid var(--accent); margin-top: 6px; background: var(--plate); }
+  .gap { height: 0; }
+</style>
+<div id="a" class="card" data-poster="2.4">
+  <div class="h"></div><div class="gap"></div><div class="l"></div><div class="l"></div><div class="l" style="width:70%"></div>
+  <div class="gap"></div><div class="h" style="width:40%;height:14px"></div><div class="li"></div><div class="li"></div><div class="gap"></div><div class="q"></div></div>
+<script>
+  tl.set(".gap", { height: 0 }, 0.01);
+  tl.set(".q", { borderLeftWidth: 0 }, 0.01);
+  tl.set(".gap", { height: 18 }, 1.0);
+  tl.set(".q", { borderLeftWidth: 4 }, 1.0);
+  tl.fromTo(".li", { x: 0 }, { x: 18, duration: 0.5, ease }, 1.0);
+</script>

@@ -1,0 +1,15 @@
+<!-- 아이콘: 한 가지 뜻을 전하는 작은 그림 기호 — 크기는 단계로, 색은 옆 글자와 같게. data-poster = 정지 그림 시각(초) -->
+<style>
+  #k { left: 120px; top: 100px; width: 400px; height: 200px; display: flex; align-items: center; justify-content: center; gap: 36px; }
+  .i { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 15px; color: var(--ink-muted); }
+  svg { stroke: var(--ink); }
+</style>
+<div id="k" class="card" data-poster="2.0">
+  <div class="i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>16</div>
+  <div class="i"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>20</div>
+  <div class="i"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>24</div>
+  <div class="i"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>32</div>
+</div>
+<script>
+  tl.from(".i", { opacity: 0, y: 12, duration: 0.4, stagger: 0.2, ease }, 0.4);
+</script>

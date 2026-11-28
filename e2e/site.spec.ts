@@ -90,7 +90,7 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await expect(page.getByText("에 맞는 용어가 없어요")).toBeVisible();
   await page.getByRole("button", { name: "검색 지우기" }).click();
   await expect(page).toHaveURL("/?c=all");
-  await expect(cards).toHaveCount(386);
+  await expect(cards).toHaveCount(405);
 });
 
 test("큰 분류로 거르기: 큰 분류 줄은 펼치면서 거르고, 다시 누르면 접기만(거르기 유지)", async ({ page }) => {
@@ -116,7 +116,7 @@ test("큰 분류로 거르기: 큰 분류 줄은 펼치면서 거르고, 다시 
   await expect(motion).toHaveAttribute("aria-expanded", "true");
   await nav.getByRole("link", { name: /^전체/ }).click();
   await expect(page).toHaveURL("/?c=all");
-  await expect(page.locator("a[data-term]")).toHaveCount(386);
+  await expect(page.locator("a[data-term]")).toHaveCount(405);
   await page.goBack();
   await expect(page).toHaveURL("/?c=motion");
   await page.goBack();
@@ -616,7 +616,7 @@ test("미트볼 메뉴: 케밥과 같은 메뉴 버튼 동작이고 서로 연�
 test("모든 항목에 이름만 있는 헷갈리는 용어가 없다", async ({ request }) => {
   const txt = await (await request.get("/llms.txt")).text();
   const slugs = [...txt.matchAll(/\/md\/([a-z0-9-]+)\.md/g)].map((m) => m[1]);
-  expect(slugs.length).toBe(386);
+  expect(slugs.length).toBe(405);
 });
 
 test("슬라이더·스테퍼: 키보드로 값을 바꾸고 끝값에서 멈춘다", async ({
@@ -1203,10 +1203,11 @@ test("만든 사람: 모든 페이지 바닥글에 GitHub 링크(새 탭)와 아
   );
 });
 
-test("레이아웃·패턴으로 거르면 56개가 나오고 새 작은 분류 '화면 유형'이 보인다", async ({ page }) => {
+test("레이아웃·패턴으로 거르면 72개(T-17 반영)가 나오고 새 작은 분류 '화면 유형'·'레이아웃 기초'가 보인다", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("navigation", { name: "분류" }).getByRole("button", { name: /^레이아웃·패턴/ }).click();
-  await expect(page.locator("a[data-term]")).toHaveCount(56);
+  await expect(page.locator("a[data-term]")).toHaveCount(72); // T-17: 묶음 1 레이아웃 기초 7 + 배치 2, 묶음 2 구역 4·흐름 2·화면 유형 1
+  await expectGroup(page, "safe-area", "레이아웃 기초");
   await expectGroup(page, "empty-state", "화면 유형");
   await expectGroup(page, "masonry-layout", "배치");
   await expectGroup(page, "footer", "페이지 구역");
@@ -1992,7 +1993,7 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(intro).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL("/?c=all");
-    await expect(page.locator("[data-sub] a[data-term]")).toHaveCount(386);
+    await expect(page.locator("[data-sub] a[data-term]")).toHaveCount(405);
   });
 
   test("좁은 화면(390): 큰 분류 칩을 고르면 둘째 줄에 작은 분류 칩이 나오고 넘침이 없다", async ({ page }) => {
@@ -2050,7 +2051,7 @@ test.describe("분류 탐색기 (T-06)", () => {
     await expect(nav(page).getByRole("button", { name: /^UX 원리/ })).toHaveAttribute("aria-expanded", "true");
 
     await page.goto("/?c=nope&s=input");
-    await expect(cards(page)).toHaveCount(386);
+    await expect(cards(page)).toHaveCount(405);
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
     await page.goto("/?c=motion&s=input"); // 다른 큰 분류의 작은 분류는 무시하고 큰 분류만
     await expect(cards(page)).toHaveCount(48);
@@ -5087,7 +5088,7 @@ test.describe("첫 화면 소개 (T-12)", () => {
   test("목적·이용 방법·분류 카드 5개(개수는 데이터)가 있고 헷갈리는 짝·카드 목록은 없다", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
-    await expect(page.getByText("디자이너·프론트엔드 개발자, 바이브코딩 속 AI까지 같은 말로 이야기하도록, UI 컴포넌트·UX 원리·스타일(색·타이포그래피·간격) 386개의 이름과 뜻을 모았어요.")).toBeVisible();
+    await expect(page.getByText("디자이너·프론트엔드 개발자, 바이브코딩 속 AI까지 같은 말로 이야기하도록, UI 컴포넌트·UX 원리·스타일(색·타이포그래피·간격) 405개의 이름과 뜻을 모았어요.")).toBeVisible();
     await expect(intro(page)).toBeVisible();
     const steps = page.getByRole("region", { name: "이렇게 쓰세요" }).getByRole("listitem");
     await expect(steps).toHaveCount(3);
@@ -5100,8 +5101,8 @@ test.describe("첫 화면 소개 (T-12)", () => {
       await expect(catCard(page, slug)).toContainText(new RegExp(`^${name}\\s*${n}`));
       sum += n;
     }
-    expect(sum).toBe(386);
-    await expect(page.getByRole("link", { name: "전체 386개 보기 →" })).toHaveAttribute("href", "/?c=all");
+    expect(sum).toBe(405);
+    await expect(page.getByRole("link", { name: "전체 405개 보기 →" })).toHaveAttribute("href", "/?c=all");
     await expect(page.getByRole("region", { name: "헷갈리는 짝" })).toHaveCount(0); // 대장님: 소개에서 뺌
     await expect(cards(page)).toHaveCount(0);
     await expect(nav(page).locator("[aria-current]")).toHaveText(["홈"]); // 소개에서는 고른 분류가 없고 '홈'만 현재 위치
@@ -5129,14 +5130,14 @@ test.describe("첫 화면 소개 (T-12)", () => {
     await expect(cards(page)).toHaveCount(0);
   });
 
-  test("'전체 386개 보기' → 386개, 새로고침·뒤로 가기에도 유지", async ({ page }) => {
+  test("'전체 405개 보기' → 405개, 새로고침·뒤로 가기에도 유지", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "전체 386개 보기 →" }).click();
+    await page.getByRole("link", { name: "전체 405개 보기 →" }).click();
     await expect(page).toHaveURL("/?c=all");
-    await expect(cards(page)).toHaveCount(386);
+    await expect(cards(page)).toHaveCount(405);
     await expect(nav(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
     await page.reload();
-    await expect(cards(page)).toHaveCount(386);
+    await expect(cards(page)).toHaveCount(405);
     await page.goBack();
     await expect(intro(page)).toBeVisible();
   });
@@ -5208,19 +5209,19 @@ test.describe("스타일·비주얼 (T-13 묶음 1)", () => {
   const range = (page: Page, name: string | RegExp) => tryIt(page).getByRole("slider", { name });
   const codeText = (page: Page) => tryIt(page).locator("code").first();
 
-  test("큰 분류 '스타일·비주얼'로 거르면 작은 분류 7개 모두에 68개가 나온다", async ({ page }) => {
+  test("큰 분류 '스타일·비주얼'로 거르면 작은 분류 7개 모두에 69개(T-17 아이콘 반영)가 나온다", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     await page.locator('a[data-cat="style"]').click();
     await expect(page).toHaveURL("/?c=style");
-    await expect(page.locator("[data-sub] a[data-term]")).toHaveCount(68);
+    await expect(page.locator("[data-sub] a[data-term]")).toHaveCount(69);
     const nav = page.getByRole("navigation", { name: "분류" });
     await expect(nav.getByRole("link", { name: /^시각 스타일 6/ })).toBeVisible();
     await expect(nav.getByRole("link", { name: /^깊이·모양 8/ })).toBeVisible();
     await expect(nav.getByRole("link", { name: /^색 16/ })).toBeVisible(); // T-13 묶음 2
     await expect(nav.getByRole("link", { name: /^타이포그래피 22/ })).toBeVisible(); // T-13 묶음 3
     await expect(nav.getByRole("link", { name: /^간격·구성 8/ })).toBeVisible(); // T-13 묶음 5
-    await expect(nav.getByRole("link", { name: /^아이콘·이미지 4/ })).toBeVisible();
+    await expect(nav.getByRole("link", { name: /^아이콘·이미지 5/ })).toBeVisible(); // T-17 아이콘
     await expect(nav.getByRole("link", { name: /^토큰·테마 4/ })).toBeVisible();
   });
 

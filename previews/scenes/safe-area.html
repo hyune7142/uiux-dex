@@ -1,0 +1,15 @@
+<!-- 안전 영역: 노치·홈 막대에 겹치던 제목·탭이 안쪽으로 들어온다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #ph { left: 220px; top: 20px; width: 200px; height: 360px; border-radius: 34px; overflow: hidden; box-shadow: 0 0 0 5px var(--ink); }
+  #notch { position: absolute; left: 60px; top: 0; width: 80px; height: 24px; border-radius: 0 0 14px 14px; background: var(--ink); z-index: 2; }
+  #home { position: absolute; left: 60px; bottom: 8px; width: 80px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 2; }
+  #top, #tab { position: absolute; left: 0; right: 0; background: var(--accent-soft); font-weight: 800; font-size: 17px; padding: 6px 14px; }
+  #top { top: 0; } #tab { bottom: 0; display: flex; justify-content: space-around; font-size: 15px; }
+  #cap { position: absolute; left: 0; right: 0; top: 20px; text-align: left; padding-left: 440px; font-size: 18px; font-weight: 800; }
+</style>
+<div id="ph" class="card" data-poster="2.4"><div id="notch"></div><div id="top">받은 편지함</div><div id="tab"><span>홈</span><span>검색</span><span>나</span></div><div id="home"></div></div>
+<div id="cap">env(safe-area-<br>inset-*)</div>
+<script>
+  tl.to("#top", { paddingTop: 34, duration: 0.6, ease }, 1.0);
+  tl.to("#tab", { paddingBottom: 28, duration: 0.6, ease }, 1.2);
+</script>

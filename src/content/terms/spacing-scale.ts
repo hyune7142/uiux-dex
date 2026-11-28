@@ -29,6 +29,7 @@ const term: Term = {
     { slug: "type-scale", diff: "타입 스케일은 글자 크기 단계, 간격 스케일은 빈 공간 크기 단계다 — 카본은 간격 스케일이 2x 그리드·타입 스케일과 짝을 이룬다고 한다." },
     { slug: "whitespace", diff: "여백(화이트 스페이스)은 빈 공간이라는 개념이고, 간격 스케일은 그 빈 공간에 쓸 값을 미리 정한 목록이다." },
     { slug: "responsive-spacing", diff: "반응형 간격은 화면 크기에 따라 스케일의 다른 단계를 고르는 규칙이다 — 카본: 토큰 값은 그대로, 중단점에서 한두 단계 건너뛴다." },
+    { slug: "stack", diff: "스택은 간격 값 하나를 골라 자식 사이에 고르게 넣는 배치 틀이고, 간격 단계는 쓸 수 있는 간격 값의 목록이다." },
   ],
   prompts: {
     ko: "간격을 8px 기본 단위 스케일로 정리해 줘: --space-1 4px, --space-2 8px, --space-3 12px, --space-4 16px, --space-6 24px, --space-8 32px, --space-12 48px. 모든 margin·padding·gap은 이 변수만 쓰고, 스케일 밖 값(13px, 18px 등)은 가장 가까운 단계로 바꿔 줘.",

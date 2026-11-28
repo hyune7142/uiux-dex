@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Text style / Type role",
   category: "style",
   subcategory: "typography",
-  aliases: ["텍스트 스타일", "글자 스타일", "글자 역할", "타이포 역할", "타입 롤", "글꼴 스타일 묶음", "text style", "text styles", "type role", "type roles", "typography tokens", "type style"],
+  aliases: ["텍스트 스타일", "글자 스타일", "글자 역할", "타이포 역할", "타입 롤", "글꼴 스타일 묶음", "text style", "text styles", "type role", "type roles", "typography tokens", "type style", "Typography component"],
   tagline: "크기·굵기·행간을 묶어 쓰임으로 이름 붙인 것",
   summary:
     "글자 크기·굵기·행간 같은 값을 한 묶음으로 정하고 '제목', '본문'처럼 쓰임의 이름을 붙인 것. 애플 HIG는 '텍스트 스타일은 글자 크기마다 굵기·포인트 크기·행간 값의 조합을 정한다'고 하며, 예로 body 스타일은 여러 줄을 편하게 읽게 하고 headline 스타일은 제목을 주변 내용과 구분하게 한다고 쓴다. 머티리얼 3는 스타일을 쓰임을 나타내는 다섯 역할 — display·headline·title·label·body — 로 나누고 역할마다 large·medium·small 세 크기를 둔다. 애틀래시안은 텍스트 스타일과 타이포그래피 토큰이 글꼴·크기·행간 같은 값으로 이루어지며, 디자인에서는 텍스트 스타일, 코드에서는 토큰으로 쓴다고 한다.",
@@ -27,6 +27,7 @@ const term: Term = {
   confusables: [
     { slug: "type-scale", diff: "타입 스케일은 크기 단계의 줄이고, 텍스트 스타일은 그 단계에 굵기·행간·이름까지 묶은 것이다." },
     { slug: "line-height", diff: "행간은 텍스트 스타일을 이루는 값 하나다. 애플 HIG의 텍스트 스타일은 굵기·크기·행간 세 값을 함께 정한다." },
+    { slug: "prose", diff: "프로즈는 긴 글 안의 기본 HTML 요소에 글자 역할들을 자동으로 입히는 구역이고, 텍스트 스타일은 그 역할 하나하나의 묶음이다." },
   ],
   prompts: {
     ko: "텍스트 스타일 5가지를 CSS 클래스로 정리해 줘: display(40px/1.2/700), title(22px/1.3/600), body(16px/1.5/400), label(14px/1.4/500, 버튼·탭 글자), caption(12px/1.4/400). 화면의 글자는 이 클래스만 쓰고 크기·굵기를 따로 적지 마.",

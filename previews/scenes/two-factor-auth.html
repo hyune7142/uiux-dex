@@ -1,0 +1,15 @@
+<!-- 2단계 인증 화면: 비밀번호 다음, 문자로 받은 보안 코드를 넣고 확인한다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #f { left: 170px; top: 40px; width: 300px; height: 300px; padding: 22px; }
+  h3 { font-size: 22px; font-weight: 800; } p { font-size: 15px; color: var(--ink-muted); margin-top: 6px; }
+  #code { margin-top: 18px; height: 50px; width: 200px; border: 2px solid var(--line); border-radius: 10px; font-size: 26px; font-weight: 800; letter-spacing: 6px; padding: 6px 12px; }
+  #ok { margin-top: 18px; }
+  #done { position: absolute; left: 0; right: 0; top: 356px; text-align: center; font-size: 20px; font-weight: 800; color: var(--accent); opacity: 0; }
+</style>
+<div id="f" class="card" data-poster="2.6"><h3>보안 코드 입력</h3><p>010-****-1234로 문자를 보냈어요</p><div id="code"></div><div id="ok" class="btn">확인</div></div>
+<div id="done">로그인 완료</div>
+<script>
+  "123456".split("").forEach((d, i) => tl.call(() => { document.getElementById("code").textContent = "123456".slice(0, i + 1); }, null, 0.6 + i * 0.18));
+  tl.call(() => { document.getElementById("code").textContent = ""; }, null, 0.01);
+  tl.to("#done", { opacity: 1, duration: 0.3, ease }, 2.2);
+</script>

@@ -6,13 +6,14 @@ const term: Term = {
   nameEn: "Hero section",
   category: "layout-patterns",
   subcategory: "section",
-  aliases: ["히어로 섹션", "히어로 영역", "히어로 배너", "hero", "hero section", "hero banner", "첫 화면", "메인 비주얼", "키 비주얼"],
+  aliases: ["히어로 섹션", "히어로 영역", "히어로 배너", "hero", "hero section", "hero banner", "lead space", "메인 비주얼", "키 비주얼"],
   tagline: "첫 화면을 차지하는 제목·설명·버튼 구역",
   summary:
     "페이지 맨 위에서 첫 화면을 크게 차지하는 구역. 큰 제목, 한 줄 설명, 핵심 행동 버튼(그리고 대표 이미지)으로 '여기가 무엇이고 무엇을 하면 되는지'를 한눈에 알린다.",
   usage: [
     "랜딩 페이지·제품 소개·캠페인 페이지의 첫 화면.",
     "핵심 행동 버튼은 하나를 주인공으로 둔다(보조 버튼은 덜 눈에 띄게).",
+    "카본(IBM.com)은 같은 자리를 'Lead space'라 부른다 — 페이지 맨 위에 놓여 보는 사람이 처음 만나는 곳으로, 도착한 사람에게 방향을 잡아 주고 첫 핵심 내용으로 이끈다.",
     "대표 이미지는 첫 화면에서 가장 큰 요소가 되기 쉬워 표시 속도(LCP)를 좌우한다 — 지연 로딩하지 않는다.",
   ],
   confusables: [
@@ -25,6 +26,8 @@ const term: Term = {
     { slug: "parallax", diff: "패럴랙스는 히어로 배경을 스크롤보다 느리게 움직여 깊이감을 내는 연출이다. 히어로는 그 자리(구역)다." },
     { slug: "landing-page", diff: "랜딩 페이지는 히어로 아래 예시·안내·푸터까지 담은 페이지 한 장 전체다. 히어로는 그 맨 위 구역 하나다 — USWDS 랜딩 페이지 템플릿도 히어로를 구성 요소 중 하나로 쓴다." },
     { slug: "full-bleed", diff: "풀블리드는 본문 폭 안에서 일부만 화면 양끝까지 넓히는 배치다(MDN·NICE). 히어로를 풀블리드로 만들 수도 있다." },
+    { slug: "above-the-fold", diff: "폴드 위는 스크롤 없이 보이는 높이(어디까지)이고, 히어로는 그 자리에 흔히 놓이는 큰 제목·버튼 구역(무엇)이다." },
+    { slug: "cta-section", diff: "CTA 구역은 다 읽은 뒤 맨 아래에서 핵심 행동을 다시 권하는 띠이고, 히어로는 맨 위에서 처음 권한다. 프라이머: CTA 버튼은 보통 히어로 버튼과 같다." },
   ],
   prompts: {
     ko: "랜딩 페이지 맨 위에 히어로 구역을 만들어 줘. 왼쪽에 h1 제목 한 줄, 설명 한 문장, '무료로 시작하기' 주 버튼 하나, 오른쪽에 제품 화면 이미지. 휴대폰 폭에서는 위아래로 쌓아 줘.",
@@ -55,6 +58,7 @@ const term: Term = {
     { title: "web.dev — Largest Contentful Paint (LCP)", url: "https://web.dev/articles/lcp" },
     { title: "WCAG 2.2 — Understanding 1.4.3 Contrast (Minimum)", url: "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" },
     { title: "WCAG 2.2 — Understanding 2.2.2 Pause, Stop, Hide", url: "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html" },
+    { title: "Carbon (v10) — Component index (Lead space, Carbon for IBM.com)", url: "https://v10.carbondesignsystem.com/community/component-index/" },
   ],
 };
 

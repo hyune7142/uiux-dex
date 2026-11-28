@@ -1,0 +1,15 @@
+<!-- 폴드 위: 화면 높이(점선)가 줄면 버튼이 폴드 아래로 밀린다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #pg { left: 200px; top: 20px; width: 240px; height: 360px; overflow: hidden; padding: 14px; }
+  .b { border-radius: 8px; background: var(--plate); margin-bottom: 10px; }
+  #hero { height: 130px; background: var(--accent-soft); }
+  #cta { height: 34px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 16px; display: grid; place-items: center; margin-bottom: 10px; }
+  #fold { position: absolute; left: 180px; width: 280px; top: 250px; border-top: 3px dashed var(--accent); }
+  #fold span { position: absolute; right: -60px; top: -14px; font-size: 18px; font-weight: 800; color: var(--accent); }
+</style>
+<div id="pg" class="card" data-poster="0.8"><div class="b" style="height:24px"></div><div id="hero" class="b"></div><div id="cta">구매하기</div><div class="b" style="height:40px"></div><div class="b" style="height:40px"></div></div>
+<div id="fold"><span>폴드</span></div>
+<script>
+  tl.to("#fold", { y: -75, duration: 0.7, ease }, 1.4);
+  tl.to("#fold", { y: 0, duration: 0.7, ease }, 3.0);
+</script>

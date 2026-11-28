@@ -215,6 +215,34 @@ describe("검색", () => {
     expect(find("lottie")).toEqual(["lottie"]);
   });
 
+  it("레이아웃 기초 항목 (T-17 묶음 1)", () => {
+    expect(find("safe area")).toEqual(["safe-area"]);
+    expect(find("windowing")).toEqual(["virtual-list"]);
+    expect(find("above the fold")).toEqual(["above-the-fold"]);
+    expect(find("aspect-ratio")).toEqual(expect.arrayContaining(["aspect-ratio"]));
+    expect(find("grid-container")).toEqual(["container"]);
+    expect(find("activity stream")).toEqual(["feed"]);
+    expect(find("sticky section header")).toEqual(["sticky-section-header"]);
+    expect(find("scroll indicator")).toEqual(["scrollbar"]);
+    expect(find("ScrollArea")).toEqual(["scrollbar"]);
+  });
+
+  it("화면·구역·흐름 항목과 옮긴 별칭 (T-17 묶음 2)", () => {
+    expect(find("첫 화면")).toContain("above-the-fold"); // 히어로에서 옮김(폴드 출처의 정의)
+    expect(getTerm("hero")!.aliases).not.toContain("첫 화면");
+    expect(find("lead space")).toEqual(["hero"]);
+    expect(find("2FA")).toEqual(["two-factor-auth"]);
+    expect(find("forgot password")).toEqual(["password-reset"]);
+    expect(find("contact us")).toEqual(["contact-section"]);
+    expect(find("CTA banner")).toEqual(["cta-section"]);
+    expect(find("로고 띠")).toContain("logo-wall"); // 마키에서 옮김
+    expect(getTerm("marquee")!.aliases).not.toContain("로고 띠");
+    expect(find("grabber")).toEqual(["bottom-sheet"]);
+    expect(find("navigation menu")).toContain("mega-menu");
+    expect(find("HorizontalPager")).toEqual(["carousel"]);
+    expect(find("glyph")).toEqual(["icon"]);
+  });
+
   it("없는 말은 결과가 없다", () => {
     expect(find("캐러셀슬라이더없음")).toEqual([]);
   });

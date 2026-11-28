@@ -1,0 +1,13 @@
+<!-- 연락처 구역: 전화·이메일·주소와 운영 시간을 모아 보여 준다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #k { left: 150px; top: 30px; width: 340px; height: 340px; padding: 22px; }
+  h3 { font-size: 22px; font-weight: 800; }
+  .r { margin-top: 18px; opacity: 0; } .r b { font-size: 16px; } .r a { display: block; font-size: 20px; font-weight: 800; color: var(--accent); } .r span { font-size: 14px; color: var(--ink-muted); }
+</style>
+<div id="k" class="card" data-poster="2.6"><h3>도움이 필요하신가요</h3>
+  <div class="r"><b>전화</b><a>1588-0000</a><span>평일 9시~18시</span></div>
+  <div class="r"><b>이메일</b><a>help@example.com</a><span>영업일 1일 안에 답해요</span></div>
+  <div class="r"><b>주소</b><span style="display:block">서울시 중구 예시로 1</span></div></div>
+<script>
+  tl.to(".r", { opacity: 1, duration: 0.4, stagger: 0.4, ease }, 0.5);
+</script>

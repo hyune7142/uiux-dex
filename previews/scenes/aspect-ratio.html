@@ -1,0 +1,11 @@
+<!-- 가로세로 비율: 폭이 바뀌어도 16:9가 지켜진다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #b { left: 170px; top: 60px; width: 300px; aspect-ratio: 16 / 9; background: var(--accent-soft); border-radius: 14px; display: grid; place-items: center; font-size: 26px; font-weight: 800; }
+  #cap { position: absolute; left: 0; right: 0; top: 320px; text-align: center; font-size: 22px; font-weight: 800; }
+</style>
+<div id="b" class="card" data-poster="2.0">16 : 9</div>
+<div id="cap">aspect-ratio: 16 / 9</div>
+<script>
+  // 폭을 계단식으로 바꾼다(높이는 aspect-ratio가 따라 정한다)
+  [[0.01, 300, 170], [0.8, 360, 140], [1.2, 420, 110], [2.2, 300, 170], [2.6, 200, 220]].forEach(([t, w, l]) => tl.set("#b", { width: w, left: l }, t));
+</script>

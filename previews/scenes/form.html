@@ -1,0 +1,15 @@
+<!-- 폼: 칸·체크·제출 버튼을 하나로 묶고, 보내면 틀린 칸을 맨 위에 모아 알린다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #f { left: 170px; top: 14px; width: 300px; height: 372px; padding: 18px; }
+  #sum { height: 0; overflow: hidden; border-radius: 8px; border: 0 solid var(--warn); font-size: 15px; font-weight: 800; padding: 0 10px; }
+  .lb { font-size: 15px; font-weight: 700; margin-top: 10px; } .in { height: 36px; border: 2px solid var(--line); border-radius: 8px; margin-top: 4px; }
+  #ck { margin-top: 12px; font-size: 15px; } #go { margin-top: 14px; }
+</style>
+<div id="f" class="card" data-poster="2.4"><div id="sum">고칠 곳이 1개 있어요</div>
+  <div class="lb">이름</div><div class="in"></div><div class="lb">이메일</div><div class="in" id="em"></div>
+  <div id="ck">☐ 이용 약관에 동의해요</div><div id="go" class="btn">가입하기</div></div>
+<script>
+  tl.set("#sum", { height: 40, borderWidth: 2, paddingTop: 8 }, 1.5);
+  tl.set("#em", { borderColor: "var(--warn)" }, 1.5);
+  tl.fromTo("#go", { scale: 1 }, { scale: 0.94, duration: 0.12, yoyo: true, repeat: 1 }, 1.2);
+</script>

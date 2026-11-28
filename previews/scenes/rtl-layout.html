@@ -1,0 +1,15 @@
+<!-- 양방향 배치(RTL): 줄이 오른쪽부터 놓이고 뒤로 화살표·진행 막대가 뒤집힌다(로고는 그대로). data-poster = 정지 그림 시각(초) -->
+<style>
+  #m { left: 120px; top: 70px; width: 400px; height: 200px; padding: 22px; }
+  #bar { display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 800; }
+  #t { flex: 1; } #logo { font-size: 16px; font-weight: 900; background: var(--plate); padding: 2px 8px; border-radius: 6px; }
+  #trk { margin-top: 40px; height: 12px; border-radius: 6px; background: var(--plate); position: relative; }
+  #fill { position: absolute; top: 0; left: 0; height: 12px; width: 66%; border-radius: 6px; background: var(--accent); }
+  #cap { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-size: 22px; font-weight: 800; }
+</style>
+<div id="m" class="card" data-poster="2.4"><div id="bar"><span id="back">←</span><span id="t">주문 상세</span><span id="logo">LOGO</span></div><div id="trk"><div id="fill"></div></div></div>
+<div id="cap">dir="ltr"</div>
+<script>
+  tl.call(() => { document.getElementById("bar").style.flexDirection = "row-reverse"; document.getElementById("t").style.textAlign = "right"; document.getElementById("back").style.transform = "scaleX(-1)"; document.getElementById("fill").style.left = "34%"; document.getElementById("cap").textContent = 'dir="rtl"'; }, null, 1.4);
+  tl.call(() => { document.getElementById("bar").style.flexDirection = ""; document.getElementById("t").style.textAlign = ""; document.getElementById("back").style.transform = ""; document.getElementById("fill").style.left = "0"; document.getElementById("cap").textContent = 'dir="ltr"'; }, null, 0.01);
+</script>

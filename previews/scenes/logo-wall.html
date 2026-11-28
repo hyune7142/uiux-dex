@@ -1,0 +1,14 @@
+<!-- 로고 띠: 고객사 로고를 비슷한 면적으로 맞춰 한 줄로 모은다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #l { left: 60px; top: 110px; width: 520px; height: 170px; padding: 22px; text-align: center; }
+  p { font-size: 18px; font-weight: 700; color: var(--ink-muted); }
+  #row { margin-top: 24px; display: flex; justify-content: center; gap: 18px; }
+  .g { width: 70px; height: 30px; border-radius: 6px; background: var(--ink-muted); opacity: 0.55; }
+</style>
+<div id="l" class="card" data-poster="2.4"><p>1,200개 팀이 쓰고 있어요</p><div id="row">
+  <div class="g"></div><div class="g"></div><div class="g"></div><div class="g"></div><div class="g"></div></div></div>
+<script>
+  // 들쭉날쭉한 원본 크기 → 비슷한 면적으로
+  const raw = [[1.5, 0.6], [0.6, 1.2], [1.3, 0.7], [0.7, 1.1], [1.2, 0.8]];
+  document.querySelectorAll(".g").forEach((el, i) => tl.fromTo(el, { scaleX: raw[i][0], scaleY: raw[i][1] }, { scaleX: 1, scaleY: 1, duration: 0.6, ease }, 1.0 + i * 0.08));
+</script>

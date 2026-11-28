@@ -1,0 +1,21 @@
+<!-- 가상 목록: 5000줄 가운데 보이는 줄만 그리고, 스크롤하면 그리는 창이 따라 움직인다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #v { left: 140px; top: 40px; width: 220px; height: 260px; overflow: hidden; }
+  #rows { position: absolute; left: 0; right: 0; top: 0; }
+  .r { height: 40px; border-bottom: 1px solid var(--line); padding: 0 14px; line-height: 40px; font-size: 17px; }
+  #ghost { position: absolute; left: 400px; top: 40px; width: 120px; height: 260px; border-radius: 14px; border: 2px dashed var(--line); }
+  #win { position: absolute; left: 400px; top: 40px; width: 120px; height: 24px; border-radius: 6px; background: var(--accent); }
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 22px; font-weight: 800; }
+</style>
+<div id="v" class="card" data-poster="2.0"><div id="rows"></div></div>
+<div id="ghost"></div><div id="win"></div>
+<div id="cap">5000줄 중 그린 줄 9개</div>
+<script>
+  const rows = document.getElementById("rows");
+  const draw = (start) => { rows.innerHTML = Array.from({ length: 9 }, (_, i) => `<div class="r">주문 #${String(start + i + 1).padStart(4, "0")}</div>`).join(""); };
+  draw(0);
+  tl.call(() => draw(0), null, 0.01);
+  tl.to("#win", { y: 120, duration: 1.4, ease: "power1.inOut" }, 0.6);
+  tl.call(() => draw(1200), null, 1.2);
+  tl.call(() => draw(2700), null, 1.8);
+</script>

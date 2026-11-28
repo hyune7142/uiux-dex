@@ -28,6 +28,8 @@ export const categories: Category[] = [
       { slug: "flow", nameKo: "흐름", nameEn: "Flow" },
       // 구역·배치가 아니라 화면 한 장 전체가 맡는 역할(빈 상태·온보딩·스플래시·대시보드)
       { slug: "screen-type", nameKo: "화면 유형", nameEn: "Screen types" },
+      // 보이는 구역·배치가 아니라 화면 틀의 규칙·단위(안전 영역·컨테이너·가로세로 비율·RTL·폴드·스택·가상 목록)
+      { slug: "layout-foundation", nameKo: "레이아웃 기초", nameEn: "Layout foundations" },
     ],
   },
   {

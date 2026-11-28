@@ -18,6 +18,7 @@ const term: Term = {
   confusables: [
     { slug: "password-input", diff: "비밀번호는 사용자가 정한 긴 글자를 한 칸에 가려서 넣는다. 인증번호는 받은 짧은 숫자를 칸마다 한 자씩 넣고, 보통 가리지 않는다." },
     { slug: "date-input", diff: "날짜 입력도 칸이 나뉘지만 연·월·일이라는 뜻이 다른 칸이다. 인증번호 칸은 모두 같은 숫자 한 자리이고 한 덩어리 값이다." },
+    { slug: "two-factor-auth", diff: "2단계 인증 화면은 코드 칸과 보낸 곳 안내·다시 받기·다른 방법 고르기를 담은 단계이고, 인증번호 입력은 그 안의 칸(부품)이다." },
   ],
   prompts: {
     ko: "본인 확인 화면에 6자리 인증번호 입력을 만들어 줘. 속은 <input inputmode=\"numeric\" autocomplete=\"one-time-code\" maxlength=\"6\"> 하나로 두고 칸 6개 모양으로 그려, 숫자를 치면 다음 칸이 강조되고 붙여넣기 한 번에 다 차게. 6자리가 차면 바로 확인하고, 틀리면 칸을 비우고 오류를 알려 줘.",

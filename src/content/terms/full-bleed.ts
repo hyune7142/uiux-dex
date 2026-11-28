@@ -18,6 +18,8 @@ const term: Term = {
   confusables: [
     { slug: "grid-system", diff: "그리드 시스템은 단·거터·여백으로 된 정렬 틀이다. 풀블리드는 그 틀을 바깥 단·가운데 단으로 나눠, 대부분은 가운데에 두고 일부만 바깥 끝까지 꺼내는 방법이다(MDN Grid wrapper)." },
     { slug: "hero", diff: "히어로는 페이지 맨 위 첫 화면 구역(큰 제목·주 버튼)이다. 풀블리드는 자리와 상관없이 일부를 화면 끝까지 넓히는 배치로, NICE는 큰 구분 띠나 머리로 쓴다고 한다 — 히어로를 풀블리드로 만들 수도 있다." },
+    { slug: "safe-area", diff: "안전 영역은 화면 끝까지 넓혀도 글·버튼은 들어와 있어야 하는 안쪽 경계이고, 풀블리드는 배경·사진을 끝까지 넓히는 배치다." },
+    { slug: "container", diff: "컨테이너는 내용의 최대 폭(기준)이고, 풀블리드는 그 폭을 벗어나 화면 끝까지 넓히는 것이다." },
   ],
   prompts: {
     ko: "블로그 글 화면을 풀블리드 배치로 만들어 줘. 글 본문은 가운데 최대 42rem 래퍼에 두고, 대표 사진과 '함께 읽기' 띠만 화면 양끝까지. CSS grid로 grid-template-columns: [full-start] minmax(1rem, 1fr) [content-start] minmax(0, 42rem) [content-end] minmax(1rem, 1fr) [full-end], 기본 항목은 grid-column: content, 펼칠 항목은 grid-column: full. 펼친 띠 안 글은 다시 본문 폭에 맞추고, 배경 위 글 대비는 4.5:1 이상.",

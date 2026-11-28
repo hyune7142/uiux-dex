@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Carousel",
   category: "components",
   subcategory: "content",
-  aliases: ["캐로셀", "슬라이더 배너", "이미지 슬라이드", "슬라이드 쇼", "carousel", "slideshow", "image slider", "넘기는 배너", "auto-forwarding carousel", "자동 넘김 캐러셀"],
+  aliases: ["캐로셀", "슬라이더 배너", "이미지 슬라이드", "슬라이드 쇼", "carousel", "slideshow", "image slider", "넘기는 배너", "auto-forwarding carousel", "자동 넘김 캐러셀", "페이저", "paged scrolling", "HorizontalPager"],
   tagline: "여러 장을 한 자리에서 넘겨 보는 슬라이드",
   summary: "같은 자리에서 여러 장(그림·카드)을 차례로 넘겨 보는 위젯. 이전·다음 버튼과 몇 번째인지 표시가 있고, 자동으로 넘어가면 멈춤 버튼이 꼭 있어야 한다.",
   usage: [
@@ -14,6 +14,7 @@ const term: Term = {
     "첫 장 뒤는 잘 안 본다 — 중요한 내용은 첫 장이나 캐러셀 밖에 둔다.",
     "자동 넘김은 읽는 중에 바뀌어 불편하다. 쓰면 멈춤 버튼과 초점·마우스가 있을 때 멈춤이 필수.",
     "닐슨 노먼 그룹은 저절로 넘어가는 캐러셀(auto-forwarding)이 운동 기능이 불편한 사용자가 누르기 전에 내용을 치워 버리고, 천천히 읽는 사용자가 다 읽기 전에 넘어가며, 움직여서 광고로 여겨 무시당하기 쉽다고 적는다.",
+    "앱에서는 '페이저'로 만든다 — 컴포즈: 내용을 가로·세로로 넘기려면 HorizontalPager·VerticalPager, SwiftUI: TabView의 page 스타일은 '페이지로 넘기는 스크롤'. 웹의 'pager'는 흔히 페이지네이션을 뜻한다.",
   ],
   confusables: [
     { slug: "reduced-motion", diff: "움직임 줄이기는 기기 설정에 따라 움직임을 빼거나 바꾸는 것이다. 닐슨 노먼 그룹은 캐러셀 자동 넘김이 전정 장애 사용자를 어지럽게 할 수 있다고 적는다." },
@@ -54,6 +55,8 @@ const term: Term = {
     { title: "Material Design 3 — Carousel", url: "https://m3.material.io/components/carousel/overview" },
     { title: "Nielsen Norman Group — Designing Effective Carousels", url: "https://www.nngroup.com/articles/designing-effective-carousels/" },
     { title: "WCAG 2.2 — Understanding 2.2.2 Pause, Stop, Hide", url: "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html" },
+    { title: "Android Developers — Pager in Compose", url: "https://developer.android.com/develop/ui/compose/layouts/pager" },
+    { title: "Apple Developer — PageTabViewStyle", url: "https://developer.apple.com/documentation/swiftui/pagetabviewstyle" },
   ],
 };
 

@@ -1,0 +1,14 @@
+<!-- 스크롤 막대: 내용이 더 있고 지금 어디쯤인지 막대가 보여 준다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #b { left: 190px; top: 30px; width: 260px; height: 340px; overflow: hidden; }
+  #col { position: absolute; left: 0; right: 24px; top: 0; }
+  .r { height: 44px; border-bottom: 1px solid var(--line); padding: 0 16px; line-height: 44px; font-size: 18px; }
+  #trk { position: absolute; right: 6px; top: 10px; bottom: 10px; width: 10px; border-radius: 5px; background: var(--plate); }
+  #th { position: absolute; left: 0; right: 0; top: 0; height: 110px; border-radius: 5px; background: var(--ink-muted); }
+</style>
+<div id="b" class="card" data-poster="1.8"><div id="col"></div><div id="trk"><div id="th"></div></div></div>
+<script>
+  document.getElementById("col").innerHTML = Array.from({ length: 22 }, (_, i) => `<div class="r">알림 ${i + 1}</div>`).join("");
+  tl.to("#col", { y: -620, duration: 2.2, ease: "power1.inOut" }, 0.5);
+  tl.to("#th", { y: 210, duration: 2.2, ease: "power1.inOut" }, 0.5);
+</script>

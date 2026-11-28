@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Mega menu",
   category: "components",
   subcategory: "navigation",
-  aliases: ["메가메뉴", "대형 메뉴", "전체 메뉴 펼침", "큰 드롭다운 메뉴", "카테고리 전체 보기", "mega menu", "megamenu", "mega dropdown", "flyout navigation"],
+  aliases: ["메가메뉴", "대형 메뉴", "전체 메뉴 펼침", "큰 드롭다운 메뉴", "카테고리 전체 보기", "mega menu", "megamenu", "mega dropdown", "flyout navigation", "내비게이션 메뉴", "navigation menu"],
   tagline: "주 메뉴에서 펼치면 여러 묶음이 한 판에 보이는 큰 메뉴",
   summary:
     "사이트 헤더의 주 메뉴 하나를 펼치면 넓은 판이 열려 하위 메뉴를 여러 묶음(제목 + 링크 목록)으로 한꺼번에 보여 주는 탐색 메뉴. 쇼핑몰 '카테고리'처럼 하위 항목이 많을 때 스크롤 없이 한눈에 보이게 한다. 닐슨 노먼 그룹은 묶음을 카드 소팅 등으로 정하고 묶음 제목을 짧고 서로 다르게 하라고 하며, 마우스를 올려 열 때는 0.5초쯤 멈춘 뒤 열고 벗어나도 0.5초 기다렸다 닫으라고 한다(지나가다 잘못 열리는 것 방지). 키보드·터치에서도 열리게 '누르면 펼치는 버튼'으로 만든다.",

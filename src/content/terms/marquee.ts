@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Marquee",
   category: "motion",
   subcategory: "text-effect",
-  aliases: ["마퀴", "마키", "marquee", "흐르는 글자", "흐르는 텍스트", "전광판 글자", "티커", "ticker", "무한 흐름 띠", "로고 띠", "infinite scroll text", "<marquee>"],
+  aliases: ["마퀴", "마키", "marquee", "흐르는 글자", "흐르는 텍스트", "전광판 글자", "티커", "ticker", "무한 흐름 띠", "infinite scroll text", "<marquee>"],
   tagline: "글자·로고 띠가 옆으로 끝없이 흘러가는 효과",
   summary:
     "한 줄짜리 글자나 로고 띠가 옆으로 끊김 없이 계속 흘러가는 효과. 전광판·뉴스 속보 띠에서 온 표현으로, 랜딩 페이지의 고객사 로고 띠나 강조 문구에 흔하다. 옛 <marquee> 태그는 표준에서 빠졌으므로 CSS 애니메이션으로 만든다. 5초 넘게 저절로 움직이므로 멈춤 수단이 필수다(WCAG 2.2.2).",
@@ -20,6 +20,7 @@ const term: Term = {
     { slug: "linear", diff: "리니어는 같은 빠르기로 움직이게 하는 곡선이고, 마키는 그 곡선으로 글 띠가 계속 흘러가는 효과다 — 이 사전의 마키 체험도 linear." },
     { slug: "carousel", diff: "캐러셀은 한 장씩 넘기며 몇 번째인지 알리고 직접 넘길 수 있다. 마키는 한 줄 띠가 쉬지 않고 흘러가기만 한다." },
     { slug: "typing-effect", diff: "타이핑 효과는 글자가 제자리에서 한 자씩 써지고, 마키는 다 써진 글 띠가 옆으로 흘러간다." },
+    { slug: "logo-wall", diff: "로고 띠는 고객사 로고를 모아 보이는 구역(무엇)이고, 마키는 그런 띠를 옆으로 끝없이 흘려보내는 움직임(어떻게)이다. 로고 띠의 기본은 멈춰 있는 줄이다." },
   ],
   prompts: {
     ko: "고객사 로고 8개를 마키 띠로 만들어 줘. 같은 목록을 두 번 이어 붙이고 translateX(0→-50%)를 20초 linear로 무한 반복해 끊김 없이. 두 번째 목록은 aria-hidden, 마우스를 올리거나 초점이 가면 멈추고, 옆에 '멈춤' 버튼(WCAG 2.2.2), 움직임 줄이기 설정이면 처음부터 멈춰 둬.",

@@ -20,6 +20,7 @@ const term: Term = {
     { slug: "lightbox", diff: "라이트박스는 작은 사진을 눌러 화면 위에 크게 띄워 보는 겹침 창이다. 동영상 재생기는 영상 자체를 재생·멈춤·자막으로 조작하는 틀로, 페이지 안에도 라이트박스 안에도 들어갈 수 있다." },
     { slug: "carousel", diff: "캐러셀은 여러 장을 차례로 넘겨 보인다. 동영상 재생기는 영상 하나를 시간 흐름에 따라 재생한다." },
     { slug: "lottie", diff: "로티는 벡터 애니메이션 파일(JSON)을 그 자리에서 그리고, 동영상 재생기는 픽셀 영상을 재생한다." },
+    { slug: "aspect-ratio", diff: "가로세로 비율은 재생기 자리를 16:9 같은 모양으로 잡아 두는 규칙이고, 동영상 재생기는 재생·멈춤 컨트롤이 있는 부품이다." },
   ],
   prompts: {
     ko: "사용법 영상을 페이지에 넣어 줘. <video controls preload=\"metadata\" poster>에 <track kind=\"captions\" srclang=\"ko\" label=\"한국어\" default src=\".vtt\">로 한국어 자막, 아래에 '대본 보기'로 펼치는 대본. 자동 재생은 하지 마.",

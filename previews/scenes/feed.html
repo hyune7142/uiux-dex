@@ -1,0 +1,17 @@
+<!-- 피드: 같은 꼴 글이 이어지고, 끝에 닿으면 새 글이 붙는다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #f { left: 190px; top: 20px; width: 260px; height: 360px; overflow: hidden; }
+  #col { position: absolute; left: 14px; right: 14px; top: 14px; }
+  .p { height: 76px; border-radius: 12px; background: var(--plate); margin-bottom: 12px; padding: 12px; font-size: 17px; font-weight: 800; }
+  .p i { display: block; height: 10px; width: 70%; border-radius: 5px; background: var(--line); margin-top: 12px; }
+  .n { background: var(--accent-soft); opacity: 0; }
+</style>
+<div id="f" class="card" data-poster="2.6"><div id="col">
+  <div class="p">소식 1<i></i></div><div class="p">소식 2<i></i></div><div class="p">소식 3<i></i></div><div class="p">소식 4<i></i></div>
+  <div class="p n">소식 5<i></i></div><div class="p n">소식 6<i></i></div>
+</div></div>
+<script>
+  tl.to("#col", { y: -180, duration: 1.2, ease: "power1.inOut" }, 0.5);
+  tl.to(".n", { opacity: 1, duration: 0.4, stagger: 0.15, ease }, 1.6);
+  tl.to("#col", { y: -260, duration: 0.6, ease }, 2.2);
+</script>

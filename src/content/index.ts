@@ -388,6 +388,25 @@ import lottie from "./terms/lottie";
 import inertia from "./terms/inertia";
 import shake from "./terms/shake";
 import cardFlip from "./terms/card-flip";
+import safeArea from "./terms/safe-area";
+import aboveTheFold from "./terms/above-the-fold";
+import rtlLayout from "./terms/rtl-layout";
+import aspectRatio from "./terms/aspect-ratio";
+import container from "./terms/container";
+import stack from "./terms/stack";
+import virtualList from "./terms/virtual-list";
+import feed from "./terms/feed";
+import stickySectionHeader from "./terms/sticky-section-header";
+import scrollbar from "./terms/scrollbar";
+import chatScreen from "./terms/chat-screen";
+import twoFactorAuth from "./terms/two-factor-auth";
+import passwordReset from "./terms/password-reset";
+import contactSection from "./terms/contact-section";
+import ctaSection from "./terms/cta-section";
+import logoWall from "./terms/logo-wall";
+import prose from "./terms/prose";
+import form from "./terms/form";
+import icon from "./terms/icon";
 
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
@@ -777,6 +796,25 @@ const raw: Term[] = [
   inertia,
   shake,
   cardFlip,
+  safeArea,
+  aboveTheFold,
+  rtlLayout,
+  aspectRatio,
+  container,
+  stack,
+  virtualList,
+  feed,
+  stickySectionHeader,
+  scrollbar,
+  chatScreen,
+  twoFactorAuth,
+  passwordReset,
+  contactSection,
+  ctaSection,
+  logoWall,
+  prose,
+  form,
+  icon,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

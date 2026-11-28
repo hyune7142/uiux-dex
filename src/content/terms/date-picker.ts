@@ -10,6 +10,13 @@ const term: Term = {
   tagline: "칸 옆 달력을 열어 날짜 하나를 골라 넣는 입력",
   summary:
     "날짜 칸을 누르거나 옆 달력 버튼을 누르면 한 달짜리 달력이 열리고, 그 격자에서 날짜 하나를 골라 칸에 넣는 입력. 앤트 디자인은 '날짜를 고르거나 입력한다 — 입력칸을 누르면 떠오른 달력에서 날짜를 고른다'고, 카본은 그날이 다른 날과 어떤 관계인지(무슨 요일인지, 오늘과 얼마나 가까운지) 알아야 할 때 달력 피커를 쓰고, 생년월일처럼 쉽게 기억하는 날짜는 칸에 치는 단순 입력을 쓰라고 한다. 키보드로 달력을 다니는 방법은 WAI-ARIA APG의 날짜 선택 대화 상자 예제가 기준이다.",
+  kinds: {
+    parent: "데이트 피커",
+    children: [
+      { name: "팝업 달력", note: "날짜 칸 옆 버튼을 누르면 달력이 떠서 고른다(APG 날짜 선택 대화 상자 예제)" },
+      { name: "인라인(펼친) 달력", note: "입력칸·팝업 없이 화면에 펼쳐 둔 달력. 애틀래시안 Calendar: 날짜 선택을 위한 대화형 달력 — 단 대부분은 데이트 피커를 쓰라고 한다" },
+    ],
+  },
   usage: [
     "예약일·출발일·마감일처럼 가까운 날짜를 요일을 보며 고를 때.",
     "생년월일처럼 잘 아는 먼 날짜는 날짜 입력(칸에 직접 치기)을 쓴다 — 달력으로는 먼 해까지 넘겨 가야 해 번거롭다(카본: 쉽게 기억하는 날짜는 단순 입력).",
@@ -47,6 +54,7 @@ const term: Term = {
   },
   sources: [
     { title: "Ant Design — DatePicker", url: "https://ant.design/components/date-picker" },
+    { title: "Atlassian Design — Calendar (usage)", url: "https://atlassian.design/components/calendar/usage" },
     { title: "Carbon Design System — Date picker (usage)", url: "https://carbondesignsystem.com/components/date-picker/usage/" },
     { title: "WAI-ARIA APG — Date Picker Dialog Example", url: "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/" },
     { title: "component.gallery — Date picker", url: "https://component.gallery/components/datepicker/" },

@@ -1,0 +1,19 @@
+<!-- 채팅 화면: 말풍선이 아래에 쌓이고 맨 아래 입력 줄에서 보낸다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #c { left: 190px; top: 16px; width: 260px; height: 368px; overflow: hidden; }
+  #hd { height: 44px; border-bottom: 1px solid var(--line); padding: 10px 14px; font-size: 18px; font-weight: 800; }
+  #hd b { font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; margin-left: 6px; }
+  #log { position: absolute; left: 0; right: 0; top: 44px; bottom: 52px; background: var(--plate); padding: 10px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; }
+  .m { max-width: 78%; padding: 8px 12px; border-radius: 16px; font-size: 15px; background: var(--surface); }
+  .me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; border-top: 1px solid var(--line); padding: 8px; display: flex; gap: 6px; }
+  #in { flex: 1; border: 1px solid var(--line); border-radius: 10px; }
+  #send { width: 54px; border-radius: 10px; background: var(--accent); }
+</style>
+<div id="c" class="card" data-poster="3.0"><div id="hd">상담 봇<b>AI</b></div>
+  <div id="log"><div class="m">무엇을 도와드릴까요?</div><div class="m me" id="m1" style="opacity:0">배송 조회</div><div class="m" id="m2" style="opacity:0">주문번호를 알려 주세요</div></div>
+  <div id="bar"><div id="in"></div><div id="send"></div></div></div>
+<script>
+  tl.fromTo("#m1", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease }, 0.9);
+  tl.fromTo("#m2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease }, 1.9);
+</script>
