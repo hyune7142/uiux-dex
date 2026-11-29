@@ -11,6 +11,17 @@ async function expectSeoHead(page: Page, canonicalPath: string) {
   await expect(head.locator('meta[property="og:locale"]')).toHaveAttribute("content", "ko_KR");
   await expect(head.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
   await expect(head.locator('meta[name="twitter:image"]')).toHaveCount(1);
+  // 파일 기반 그림과 같은 모양: 버전 꼬리(?내용 해시)·type·크기, X 카드도 같은 그림(T-20 이후 한국어 그림은 페이지가 직접 잇는다)
+  const og = await head.locator('meta[property="og:image"]').getAttribute("content");
+  expect(og).toMatch(/\/opengraph-image\?[0-9a-f]{16}$/);
+  await expect(head.locator('meta[name="twitter:image"]')).toHaveAttribute("content", og!);
+  for (const [k, v] of [["og:image:type", "image/png"], ["og:image:width", "1200"], ["og:image:height", "630"]]) {
+    await expect(head.locator(`meta[property="${k}"]`)).toHaveAttribute("content", v);
+  }
+  for (const [k, v] of [["twitter:image:type", "image/png"], ["twitter:image:width", "1200"], ["twitter:image:height", "630"]]) {
+    await expect(head.locator(`meta[name="${k}"]`)).toHaveAttribute("content", v);
+  }
+  await expect(head.locator('meta[name="twitter:image:alt"]')).toHaveAttribute("content", (await head.locator('meta[property="og:image:alt"]').getAttribute("content"))!);
   const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
   expect(ld).toHaveLength(1);
   return JSON.parse(ld[0])["@graph"] as { "@type": string }[];

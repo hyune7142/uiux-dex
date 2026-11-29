@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { dict } from "@/lib/dict";
+import type { Locale } from "@/lib/i18n";
 import { setTheme, useTheme } from "@/lib/theme";
 
-export function ThemeToggle() {
+export function ThemeToggle({ locale = "ko" }: { locale?: Locale }) {
   const theme = useTheme();
+  const d = dict(locale).theme;
 
   // 직접 고른 적이 없으면 시스템 설정이 바뀔 때 따라간다
   useEffect(() => {
@@ -23,8 +26,8 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      aria-label="다크 모드"
-      title={dark ? "라이트 모드로" : "다크 모드로"}
+      aria-label={d.label}
+      title={dark ? d.toLight : d.toDark}
       aria-pressed={theme ? dark : undefined}
       onClick={() => setTheme(dark ? "light" : "dark")}
       className="grid size-10 place-items-center rounded-full text-ink-muted hover:bg-plate hover:text-ink"

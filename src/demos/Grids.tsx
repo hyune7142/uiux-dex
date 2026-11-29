@@ -1,31 +1,59 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel } from "./ui";
 
-const TILES: { name: string; note?: string; big?: boolean }[] = [
-  { name: "빠른 검색", note: "한 글자만 쳐도 바로", big: true },
-  { name: "다크 모드" },
-  { name: "오프라인" },
-  { name: "공유" },
-  { name: "동기화" },
-];
+type Tile = { name: string; note?: string; big?: boolean };
+
+const TEXT = {
+  ko: {
+    tiles: [
+      { name: "빠른 검색", note: "한 글자만 쳐도 바로", big: true },
+      { name: "다크 모드" },
+      { name: "오프라인" },
+      { name: "공유" },
+      { name: "동기화" },
+    ] as Tile[],
+    width: "화면 폭",
+    wide: "넓은 화면",
+    narrow: "좁은 화면",
+    list: "기능 소개",
+    note: "큰 타일이 주인공이에요. 좁은 화면에서는 번호(마크업 순서)대로 쌓여요.",
+  },
+  en: {
+    tiles: [
+      { name: "Instant search", note: "Results from the first letter", big: true },
+      { name: "Dark mode" },
+      { name: "Offline" },
+      { name: "Sharing" },
+      { name: "Sync" },
+    ] as Tile[],
+    width: "Screen width",
+    wide: "Wide screen",
+    narrow: "Narrow screen",
+    list: "Features",
+    note: "The big tile is the star. On narrow screens, tiles stack in number (markup) order.",
+  },
+};
 
 /** 벤토 그리드: 크기가 다른 타일. 좁은 화면이면 마크업 순서(큰 타일 먼저)대로 한 줄로 쌓인다. */
-export function BentoGrid() {
+export function BentoGrid({ locale = "ko" }: { locale?: Locale }) {
+  const x = TEXT[locale];
+  const TILES = x.tiles;
   const id = useId();
   const [wide, setWide] = useState(true);
   return (
     <div className={`${panel} mx-auto max-w-lg`}>
       <fieldset className="flex items-center gap-3">
-        <legend className="sr-only">화면 폭</legend>
+        <legend className="sr-only">{x.width}</legend>
         <span className="text-sm font-bold text-ink-muted" aria-hidden="true">
-          화면 폭
+          {x.width}
         </span>
         <div className="flex flex-1 rounded-xl bg-plate p-1">
           {[
-            ["넓은 화면", true],
-            ["좁은 화면", false],
+            [x.wide, true],
+            [x.narrow, false],
           ].map(([label, val]) => (
             <label
               key={String(label)}
@@ -37,7 +65,7 @@ export function BentoGrid() {
           ))}
         </div>
       </fieldset>
-      <ul className={`mx-auto mt-3 grid gap-2 ${wide ? "grid-cols-4" : "max-w-48 grid-cols-1"}`} aria-label="기능 소개">
+      <ul className={`mx-auto mt-3 grid gap-2 ${wide ? "grid-cols-4" : "max-w-48 grid-cols-1"}`} aria-label={x.list}>
         {TILES.map((t, i) => (
           <li
             key={t.name}
@@ -52,7 +80,7 @@ export function BentoGrid() {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-ink-muted">큰 타일이 주인공이에요. 좁은 화면에서는 번호(마크업 순서)대로 쌓여요.</p>
+      <p className="mt-3 text-xs text-ink-muted">{x.note}</p>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { contrastRatio, ratioText } from "@/lib/a11y";
 import { Live, Pick, Pills } from "./ux";
+import type { Locale } from "@/lib/i18n";
 import { panel } from "./ui";
 
 // T-13 묶음 2: 색. 견본 색은 테마와 상관없는 고정 값이라 라이트·다크 어디서든 같은 대비로 보인다.
@@ -458,7 +459,33 @@ const HARMONY: Record<Harmony, { offsets: number[]; text: string }> = {
   mono: { offsets: [0, 0, 0], text: "단색: 한 색조의 밝고 어두운 변형 — 가장 만들고 쓰기 쉬워요(NN/g)." },
 };
 
-export function ColorHarmony() {
+const HARMONY_TEXT = {
+  ko: {
+    text: { analogous: HARMONY.analogous.text, complementary: HARMONY.complementary.text, split: HARMONY.split.text, triadic: HARMONY.triadic.text, mono: HARMONY.mono.text },
+    names: { analogous: "유사색", complementary: "보색", split: "분할 보색", triadic: "삼각", mono: "단색" },
+    pick: "배색",
+    base: "기준 색조",
+    hue: " 색조: ",
+    one: (h: number) => `${h}° 하나`,
+  },
+  en: {
+    text: {
+      analogous: "Analogous: neighbors on the color wheel — low contrast, calm.",
+      complementary: "Complementary: the opposite color (hue ± 180) — high contrast, stands out.",
+      split: "Split complementary: the two colors beside the complement — softens complementary contrast a little.",
+      triadic: "Triadic: three colors 120 degrees apart.",
+      mono: "Monochromatic: lighter and darker variants of one hue — the easiest to build and use (NN/g).",
+    },
+    names: { analogous: "Analogous", complementary: "Complementary", split: "Split complementary", triadic: "Triadic", mono: "Monochromatic" },
+    pick: "Harmony",
+    base: "Base hue",
+    hue: " Hues: ",
+    one: (h: number) => `${h}° only`,
+  },
+};
+
+export function ColorHarmony({ locale = "ko" }: { locale?: Locale }) {
+  const tx = HARMONY_TEXT[locale];
   const [h, setH] = useState(220);
   const [k, setK] = useState<Harmony>("complementary");
   const hues = HARMONY[k].offsets.map((o) => wrapHue(h + o));
@@ -482,11 +509,11 @@ export function ColorHarmony() {
         </div>
       </div>
       <div className="mt-3 space-y-1">
-        <Pick label="배색" value={k} options={[{ value: "analogous", label: "유사색" }, { value: "complementary", label: "보색" }, { value: "split", label: "분할 보색" }, { value: "triadic", label: "삼각" }, { value: "mono", label: "단색" }]} onChange={setK} />
-        <Range label="기준 색조" value={h} min={0} max={359} unit="°" onChange={setH} />
+        <Pick label={tx.pick} value={k} options={[{ value: "analogous", label: tx.names.analogous }, { value: "complementary", label: tx.names.complementary }, { value: "split", label: tx.names.split }, { value: "triadic", label: tx.names.triadic }, { value: "mono", label: tx.names.mono }]} onChange={setK} />
+        <Range label={tx.base} value={h} min={0} max={359} unit="°" onChange={setH} />
       </div>
       <Live className="mt-1">
-        {HARMONY[k].text} 색조: {k === "mono" ? `${h}° 하나` : hues.map((x) => `${x}°`).join(", ")}.
+        {tx.text[k]}{tx.hue}{k === "mono" ? tx.one(h) : hues.map((x) => `${x}°`).join(", ")}.
       </Live>
     </div>
   );

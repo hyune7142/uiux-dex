@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel } from "./ui";
+
+const PAGE_TEXT = {
+  ko: { notice: "공지 ", of: " / 전체 ", unit: "개", nav: "페이지", prev: "이전 쪽", page: (p: number) => `${p}쪽`, next: "다음 쪽" },
+  en: { notice: "Notices ", of: " of ", unit: "", nav: "Pages", prev: "Previous page", page: (p: number) => `Page ${p}`, next: "Next page" },
+};
 
 const TOTAL = 42;
 const PER = 5;
@@ -22,7 +28,8 @@ const pageBtn =
   "grid h-10 min-w-8 place-items-center rounded-xl px-1.5 text-sm font-semibold text-ink hover:bg-plate aria-[current=page]:bg-accent aria-[current=page]:text-accent-ink disabled:opacity-40";
 
 /** 페이지네이션: nav 안의 이전·번호·다음, 지금 쪽은 aria-current. 쪽을 바꾸면 목록 제목으로 초점. */
-export function Pagination() {
+export function Pagination({ locale = "ko" }: { locale?: Locale }) {
+  const x = PAGE_TEXT[locale];
   const id = useId();
   const [page, setPage] = useState(1);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -36,19 +43,19 @@ export function Pagination() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <h3 ref={heading} tabIndex={-1} id={`${id}-h`} className="text-sm font-bold text-ink-muted outline-none">
-        공지 {first}–{last} / 전체 {TOTAL}개
+        {x.notice}{first}–{last}{x.of}{TOTAL}{x.unit}
       </h3>
       <ol start={first} aria-labelledby={`${id}-h`} className="mt-2 min-h-50 divide-y divide-line">
         {Array.from({ length: last - first + 1 }, (_, i) => (
           <li key={first + i} className="py-2 text-sm">
-            {first + i}번째 공지
+            {locale === "en" ? <>Notice {first + i}</> : <>{first + i}번째 공지</>}
           </li>
         ))}
       </ol>
-      <nav aria-label="페이지" className="mt-3">
+      <nav aria-label={x.nav} className="mt-3">
         <ul className="flex items-center justify-center gap-0.5">
           <li>
-            <button type="button" className={pageBtn} disabled={page === 1} aria-label="이전 쪽" onClick={() => go(page - 1)}>
+            <button type="button" className={pageBtn} disabled={page === 1} aria-label={x.prev} onClick={() => go(page - 1)}>
               ‹
             </button>
           </li>
@@ -63,7 +70,7 @@ export function Pagination() {
                   type="button"
                   className={pageBtn}
                   aria-current={p === page ? "page" : undefined}
-                  aria-label={`${p}쪽`}
+                  aria-label={x.page(p)}
                   onClick={() => go(p)}
                 >
                   {p}
@@ -72,7 +79,7 @@ export function Pagination() {
             ),
           )}
           <li>
-            <button type="button" className={pageBtn} disabled={page === PAGES} aria-label="다음 쪽" onClick={() => go(page + 1)}>
+            <button type="button" className={pageBtn} disabled={page === PAGES} aria-label={x.next} onClick={() => go(page + 1)}>
               ›
             </button>
           </li>

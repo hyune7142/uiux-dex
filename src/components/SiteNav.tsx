@@ -2,6 +2,7 @@
 
 import { categoryPath } from "@/content";
 import { browseHref } from "@/lib/browse";
+import { localePath, type Locale } from "@/lib/i18n";
 import { CategoryNav, type NavCat } from "./CategoryNav";
 
 /**
@@ -16,6 +17,7 @@ export function SiteNav({
   open,
   compareOn,
   here = null,
+  locale = "ko",
 }: {
   cats: NavCat[];
   total: number;
@@ -23,7 +25,9 @@ export function SiteNav({
   open: string | null;
   compareOn: boolean;
   here?: { c: string; s: string | null } | null;
+  locale?: Locale;
 }) {
+  const cp = (c: string, s?: string | null) => localePath(locale, categoryPath(c, s));
   return (
     <CategoryNav
       cats={cats}
@@ -35,10 +39,11 @@ export function SiteNav({
       catOn={(c) => here?.c === c && !here.s}
       subOn={(c, sub) => here?.c === c && here.s === sub}
       currentToken="page"
+      locale={locale}
       isOpen={(c) => c === open}
-      onCategory={(c) => location.assign(categoryPath(c))}
+      onCategory={(c) => location.assign(cp(c))}
       link={(to, current, className, children) => (
-        <a href={to.c ? categoryPath(to.c, to.s) : browseHref({ ...to, q: "" })} aria-current={current ? "page" : undefined} className={className}>
+        <a href={to.c ? cp(to.c, to.s) : browseHref({ ...to, q: "" }, locale)} aria-current={current ? "page" : undefined} className={className}>
           {children}
         </a>
       )}

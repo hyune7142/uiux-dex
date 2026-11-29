@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { categories, terms } from "@/content";
-import { browseHref, isList, parseBrowse } from "./browse";
+import { browseHref, isList, listScript, parseBrowse } from "./browse";
+import { koPath, localePath } from "./i18n";
 
 const parse = (s: string) => parseBrowse(s, categories, terms);
 
@@ -37,5 +38,34 @@ describe("거르기 주소", () => {
   it("만든 주소를 다시 읽으면 같은 상태", () => {
     const b = { c: "ux-principles", s: "ux-law", q: "ㅍㅊ" };
     expect(parse(browseHref(b).slice(1))).toEqual(b);
+  });
+});
+
+describe("언어별 주소(T-20)", () => {
+  it("영어 목록 주소는 /en?…", () => {
+    expect(browseHref({ c: null, s: null, q: "" }, "en")).toBe("/en?c=all");
+    expect(browseHref({ c: "motion", s: null, q: "fade" }, "en")).toBe("/en?c=motion&q=fade");
+  });
+
+  it("한국어↔영어 주소를 서로 바꾼다", () => {
+    for (const [ko, en] of [["/", "/en"], ["/?c=all", "/en?c=all"], ["/components/toggle", "/en/components/toggle"], ["/compare", "/en/compare"]]) {
+      expect(localePath("en", ko)).toBe(en);
+      expect(koPath(en)).toBe(ko);
+    }
+    expect(localePath("ko", "/compare")).toBe("/compare");
+    expect(koPath("/english")).toBe("/english"); // /en 으로 시작해도 /en 아래가 아니면 그대로
+  });
+
+  it("목록 표시 스크립트는 첫 화면(/, /en)에서만 목록 주소를 본다", () => {
+    const run = (pathname: string, search: string) => {
+      const doc = { documentElement: { dataset: {} as Record<string, string> } };
+      new Function("location", "document", listScript)({ pathname, search }, doc);
+      return "list" in doc.documentElement.dataset;
+    };
+    expect(run("/", "?c=all")).toBe(true);
+    expect(run("/en", "?q=x")).toBe(true);
+    expect(run("/en", "")).toBe(false);
+    expect(run("/en/components", "?c=all")).toBe(false);
+    expect(run("/compare", "?c=all")).toBe(false);
   });
 });

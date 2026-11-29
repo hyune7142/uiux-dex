@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import type { Locale } from "@/lib/i18n";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { secondaryBtn } from "./ui";
 
@@ -167,6 +168,61 @@ const RATE: Control = {
   ],
   fmt: (v) => (v.rate === 1 ? "배경 = 글 속도" : `배경 ${v.rate * 100}% 속도`),
 };
+
+// 영어 화면용 조절 상자(값은 같고 글만 다르다). 여기 없는 조절 상자는 한국어 그대로 쓴다.
+const CONTROL_EN = new Map<Control, Control>([
+  [
+    DURATION,
+    {
+      ...DURATION,
+      label: "Speed",
+      options: [
+        { value: 150, label: "Very fast 150ms" },
+        { value: 300, label: "Fast 300ms" },
+        { value: 600, label: "Normal 600ms" },
+        { value: 1200, label: "Slow 1200ms" },
+        { value: 2400, label: "Very slow 2400ms" },
+      ],
+    },
+  ],
+  [
+    EASING,
+    {
+      ...EASING,
+      label: "Easing",
+      options: [
+        { value: "linear", label: "linear (constant)" },
+        { value: "ease-in", label: "ease-in (slow start)" },
+        { value: "ease-out", label: "ease-out (slow stop)" },
+        { value: "ease-in-out", label: "ease-in-out (slow at both ends)" },
+      ],
+    },
+  ],
+  [
+    PER_CHAR,
+    {
+      ...PER_CHAR,
+      label: "Delay per character",
+      options: [30, 60, 150, 400].map((v) => ({ value: v, label: `${v}ms per character` })),
+      fmt: (v) => `${v.gap}ms per character`,
+    },
+  ],
+  [
+    RATE,
+    {
+      ...RATE,
+      label: "Background speed",
+      options: [
+        { value: 1, label: "Same as text (no parallax)" },
+        { value: 0.5, label: "Half speed" },
+        { value: 0.15, label: "Almost still" },
+      ],
+      fmt: (v) => (v.rate === 1 ? "Background = text speed" : `Background at ${v.rate * 100}% speed`),
+    },
+  ],
+]);
+const controlsOf = (kind: Kind, locale: Locale) =>
+  locale === "en" ? CONFIG[kind].controls.map((c) => CONTROL_EN.get(c) ?? c) : CONFIG[kind].controls;
 
 // 스프링: 감쇠 진동(감쇠비가 작을수록 목표를 지나쳤다 되돌아오는 폭이 크다). 1이면 넘치지 않고 멈춘다.
 const SPRING_ZETA = { none: 1, soft: 0.45, strong: 0.2 };
@@ -394,6 +450,8 @@ const randomGlyph = (ch: string) => {
 };
 
 const TYPED = "디자이너를 위한 용어 사전";
+const TYPED_EN = "A glossary for designers";
+const typedOf = (locale: Locale) => (locale === "en" ? TYPED_EN : TYPED);
 const COUNT_TO = 12480;
 const won = new Intl.NumberFormat("ko-KR");
 const MARQUEE_WORDS = [
@@ -434,9 +492,9 @@ const CONFIG: Record<
     /** 기본(목록 li마다 같은 효과) 대신 직접 재생: 공유 요소·스크롤 연동 */
     custom?: (list: HTMLUListElement, v: Values) => void;
     /** 재생 시간·곡선을 값에서 따로 계산할 때(타이핑: 글자 수 × 글자 간격) */
-    timing?: (v: Values) => { duration: number; easing: string };
+    timing?: (v: Values, locale: Locale) => { duration: number; easing: string };
     /** 글자·숫자 효과: 진행률(0→1, 곡선 적용)에 맞는 글 */
-    render?: (p: number) => string;
+    render?: (p: number, locale: Locale) => string;
     /** 요소마다 시작 지연을 따로 계산할 때(안무: 단계 순서) — 없으면 i × gap */
     delay?: (v: Values, i: number) => number;
     /** 길 무대에서 곡선 대신 키프레임 위치(0~1)를 표시 */
@@ -529,9 +587,9 @@ const CONFIG: Record<
     count: 1,
     frames: () => [{ opacity: 1 }, { opacity: 1 }],
     gap: () => 0,
-    timing: (v) => ({ duration: [...TYPED].length * v.gap, easing: "linear" }),
-    render: (p) =>
-      [...TYPED].slice(0, Math.floor([...TYPED].length * p)).join(""),
+    timing: (v, locale) => ({ duration: [...typedOf(locale)].length * v.gap, easing: "linear" }),
+    render: (p, locale) =>
+      [...typedOf(locale)].slice(0, Math.floor([...typedOf(locale)].length * p)).join(""),
   },
   "fade-out": {
     controls: [DURATION, EASING],
@@ -939,8 +997,8 @@ function glide(box: HTMLElement, ms = 2000) {
   gliding.set(box, requestAnimationFrame(step));
 }
 
-const timingOf = (kind: Kind, v: Values) =>
-  CONFIG[kind].timing?.(v) ?? { duration: v.duration, easing: v.easing };
+const timingOf = (kind: Kind, v: Values, locale: Locale = "ko") =>
+  CONFIG[kind].timing?.(v, locale) ?? { duration: v.duration, easing: v.easing };
 
 // 이징 곡선의 조절점(CSS 키워드 정의값) — 길 무대 아래에 곡선 모양을 함께 그린다
 const BEZIER: Record<string, [number, number, number, number]> = {
@@ -950,8 +1008,8 @@ const BEZIER: Record<string, [number, number, number, number]> = {
   "ease-in-out": [0.42, 0, 0.58, 1],
 };
 
-const describe = (kind: Kind, v: Values) =>
-  CONFIG[kind].controls
+const describe = (kind: Kind, v: Values, locale: Locale = "ko") =>
+  controlsOf(kind, locale)
     .map((c) =>
       c.fmt
         ? c.fmt(v)
@@ -968,7 +1026,7 @@ const describe = (kind: Kind, v: Values) =>
     .join(" · ");
 
 // 곡선 그림: 가로 = 시간, 세로 = 진행. 스프링처럼 목표(1)를 넘는 곡선도 보이게 위아래 여유를 둔다.
-function Curve({ easing, points }: { easing: string; points?: number[] }) {
+function Curve({ easing, points, locale = "ko" }: { easing: string; points?: number[]; locale?: Locale }) {
   // 키워드 또는 cubic-bezier(x1, y1, x2, y2) 값에서 조절점을 읽는다
   const [x1, y1, x2, y2] =
     BEZIER[easing] ??
@@ -1029,9 +1087,9 @@ function Curve({ easing, points }: { easing: string; points?: number[] }) {
         )}
       </svg>
       <p className="text-center text-xs text-ink-muted">
-        가로: 시간 · 세로: 진행
-        {tall ? " (네모 밖 = 목표를 지나치거나 뒤로 감)" : ""}
-        {handles ? " · 점 = 조절점" : ""}
+        {locale === "en" ? "Across: time · Up: progress" : "가로: 시간 · 세로: 진행"}
+        {tall ? (locale === "en" ? " (outside the box = overshoots or goes back)" : " (네모 밖 = 목표를 지나치거나 뒤로 감)") : ""}
+        {handles ? (locale === "en" ? " · dots = control points" : " · 점 = 조절점") : ""}
       </p>
     </>
   );
@@ -1045,8 +1103,10 @@ function Stage({
   points,
   marks,
   listRef,
+  locale = "ko",
 }: {
   kind: Kind;
+  locale?: Locale;
   values: string;
   easing: string;
   points?: number[];
@@ -1159,7 +1219,7 @@ function Stage({
               </p>
             </>
           ) : (
-            <Curve easing={easing} points={points} />
+            <Curve easing={easing} points={points} locale={locale} />
           )}
         </div>
       ) : shape === "drop" ? (
@@ -1241,7 +1301,7 @@ function Stage({
               data-scroller
               tabIndex={0}
               role="region"
-              aria-label="패럴랙스 체험 스크롤 상자"
+              aria-label={locale === "en" ? "Parallax demo scroll box" : "패럴랙스 체험 스크롤 상자"}
               className="relative h-56 overflow-y-auto rounded-xl bg-surface"
             >
               {/* 배경 층: 글보다 느리게 움직인다(산 그림) */}
@@ -1257,7 +1317,7 @@ function Stage({
               </div>
               {/* 앞 층: 보통 스크롤로 움직이는 글 */}
               <div className="relative space-y-24 px-4 pt-6 pb-40">
-                {["1. 산 아래에서", "2. 능선을 따라", "3. 정상에서"].map((t) => (
+                {(locale === "en" ? ["1. At the foot of the mountain", "2. Along the ridge", "3. At the summit"] : ["1. 산 아래에서", "2. 능선을 따라", "3. 정상에서"]).map((t) => (
                   <p
                     key={t}
                     className="w-fit rounded-lg border border-line bg-surface px-3 py-2 font-bold"
@@ -1336,10 +1396,10 @@ function Stage({
           <ul ref={listRef}>
             <li className="min-h-8 text-xl font-bold">
               <span aria-hidden="true">
-                <span data-text>{TYPED}</span>
+                <span data-text>{typedOf(locale)}</span>
                 <span className="ml-0.5 inline-block h-6 w-0.5 translate-y-1 bg-accent" />
               </span>
-              <span className="sr-only">{TYPED}</span>
+              <span className="sr-only">{typedOf(locale)}</span>
             </li>
           </ul>
         </div>
@@ -1350,7 +1410,7 @@ function Stage({
             {Array.from({ length: c.count }, (_, i) => (
               <li key={i} className="rounded-xl bg-surface p-3">
                 <div className="h-8 rounded-lg bg-plate" />
-                <p className="mt-2 text-sm font-semibold">카드 {i + 1}</p>
+                <p className="mt-2 text-sm font-semibold">{locale === "en" ? "Card " : "카드 "}{i + 1}</p>
               </li>
             ))}
           </ul>
@@ -1360,7 +1420,23 @@ function Stage({
   );
 }
 
-function Enter({ kind }: { kind: Kind }) {
+const ENTER_TEXT = {
+  ko: {
+    replay: "다시 재생",
+    resume: "계속 흐르게",
+    pause: "멈춤",
+    reduced: "움직임 줄이기 설정이 켜져 있어 자동으로 재생하지 않아요. 선택하거나 ‘다시 재생’을 누를 때만 보여 드려요.",
+  },
+  en: {
+    replay: "Replay",
+    resume: "Resume",
+    pause: "Pause",
+    reduced: "Reduce motion is on, so nothing plays automatically. It plays only when you choose an option or press ‘Replay’.",
+  },
+};
+
+function Enter({ kind, locale = "ko" }: { kind: Kind; locale?: Locale }) {
+  const x = ENTER_TEXT[locale];
   const id = useId();
   const c = CONFIG[kind];
   const [v, setV] = useState<Values>(c.initial);
@@ -1375,7 +1451,7 @@ function Enter({ kind }: { kind: Kind }) {
     list?.querySelectorAll("li").forEach((el, i) => {
       el.getAnimations().forEach((a) => a.cancel());
       const anim = el.animate(c.frames(val, i), {
-        ...timingOf(kind, val),
+        ...timingOf(kind, val, locale),
         delay: c.delay?.(val, i) ?? i * c.gap(val),
         iterations: c.iterations ?? 1,
         fill: c.fill ?? "backwards",
@@ -1386,7 +1462,7 @@ function Enter({ kind }: { kind: Kind }) {
       // 글자·숫자 효과: 애니메이션의 진행률(곡선 적용)을 매 프레임 읽어 글을 바꾼다. 끝나거나 취소되면 완성된 글.
       const tick = () => {
         const p = anim.effect?.getComputedTiming().progress;
-        text.textContent = render(p ?? 1);
+        text.textContent = render(p ?? 1, locale);
         if (anim.playState === "running") requestAnimationFrame(tick);
       };
       tick();
@@ -1420,7 +1496,7 @@ function Enter({ kind }: { kind: Kind }) {
   return (
     <div>
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-        {c.controls.map((ctl) => (
+        {controlsOf(kind, locale).map((ctl) => (
           <div key={ctl.key} className="max-w-full">
             <label
               htmlFor={`${id}-${ctl.key}`}
@@ -1454,29 +1530,29 @@ function Enter({ kind }: { kind: Kind }) {
           </div>
         ))}
         <button type="button" onClick={() => replay()} className={secondaryBtn}>
-          다시 재생
+          {x.replay}
         </button>
         {looping && (
           <button type="button" onClick={togglePause} className={secondaryBtn}>
-            {paused ? "계속 흐르게" : "멈춤"}
+            {paused ? x.resume : x.pause}
           </button>
         )}
       </div>
       {reduced && (
         <p className="mt-3 text-sm text-ink-muted">
-          움직임 줄이기 설정이 켜져 있어 자동으로 재생하지 않아요. 선택하거나
-          ‘다시 재생’을 누를 때만 보여 드려요.
+          {x.reduced}
         </p>
       )}
       <div className="mt-4">
         <Stage
           kind={kind}
-          values={describe(kind, v)}
-          easing={timingOf(kind, v).easing}
+          values={describe(kind, v, locale)}
+          easing={timingOf(kind, v, locale).easing}
           points={c.curve?.(v)}
           marks={c.marks?.(v)}
           panelLabel={kind === "slide-in" ? SLIDE_LABEL[v.mode as keyof typeof SLIDE_LABEL] : undefined}
           listRef={(el) => void (mine.current = el)}
+          locale={locale}
         />
       </div>
     </div>
@@ -1484,14 +1560,14 @@ function Enter({ kind }: { kind: Kind }) {
 }
 
 export const FadeUp = () => <Enter kind="fade-up" />;
-export const FadeIn = () => <Enter kind="fade-in" />;
+export const FadeIn = ({ locale }: { locale?: Locale }) => <Enter kind="fade-in" locale={locale} />;
 export const SlideUp = () => <Enter kind="slide-up" />;
 export const Stagger = () => <Enter kind="stagger" />;
-export const EaseIn = () => <Enter kind="ease-in" />;
+export const EaseIn = ({ locale }: { locale?: Locale }) => <Enter kind="ease-in" locale={locale} />;
 export const EaseOut = () => <Enter kind="ease-out" />;
 export const Marquee = () => <Enter kind="marquee" />;
 export const CountUp = () => <Enter kind="count-up" />;
-export const TypingEffect = () => <Enter kind="typing-effect" />;
+export const TypingEffect = ({ locale }: { locale?: Locale }) => <Enter kind="typing-effect" locale={locale} />;
 export const FadeOut = () => <Enter kind="fade-out" />;
 export const Crossfade = () => <Enter kind="crossfade" />;
 export const Spring = () => <Enter kind="spring" />;
@@ -1500,7 +1576,7 @@ export const ScrambleText = () => <Enter kind="scramble-text" />;
 export const SharedElementTransition = () => (
   <Enter kind="shared-element-transition" />
 );
-export const Parallax = () => <Enter kind="parallax" />;
+export const Parallax = ({ locale }: { locale?: Locale }) => <Enter kind="parallax" locale={locale} />;
 export const ScrollDrivenAnimation = () => (
   <Enter kind="scroll-driven-animation" />
 );

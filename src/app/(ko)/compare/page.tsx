@@ -3,16 +3,18 @@ import { CompareExplorer, type PairTerm } from "@/components/CompareExplorer";
 import { navCats } from "@/components/NavShell";
 import { categories, terms } from "@/content";
 import { comparePairs, comparePath, featuredPairs } from "@/content/compare";
-import { baseOpenGraph, collectionJsonLd, jsonLdString } from "@/lib/seo";
+import { alternatesFor, baseOpenGraph, collectionJsonLd, jsonLdString, ogImages, twitterCard } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 const DESCRIPTION = "헷갈리기 쉬운 UI · UX 용어 두 개를 나란히 놓고 차이를 봅니다.";
 
+const img = ogImages("/compare", "UI · UX Dex 나란히 비교 카드", "compare/opengraph-image.tsx");
 export const metadata: Metadata = {
   title: "나란히 비교",
   description: DESCRIPTION,
-  alternates: { canonical: "/compare" },
-  openGraph: { ...baseOpenGraph, type: "website", url: "/compare" },
+  alternates: alternatesFor("/compare", "ko", true),
+  openGraph: { ...baseOpenGraph, type: "website", url: "/compare", ...img },
+  twitter: { card: twitterCard, ...img },
 };
 
 export default function CompareListPage() {
@@ -46,7 +48,7 @@ export default function CompareListPage() {
         heading={<h1 className="text-[30px] leading-[36px] font-bold tracking-tight">나란히 비교</h1>}
         terms={used}
         pairs={comparePairs.map((p): [string, string] => [p.a.slug, p.b.slug])}
-        cats={categories.map((c) => ({ slug: c.slug, nameKo: c.nameKo, nameEn: c.nameEn, subs: c.subcategories.map(({ slug, nameKo }) => ({ slug, nameKo })) }))}
+        cats={categories.map((c) => ({ slug: c.slug, nameKo: c.nameKo, nameEn: c.nameEn, subs: c.subcategories.map(({ slug, nameKo, nameEn }) => ({ slug, nameKo, nameEn })) }))}
       />
     </main>
   );

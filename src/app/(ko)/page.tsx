@@ -3,13 +3,15 @@ import { Explorer } from "@/components/Explorer";
 import { Intro } from "@/components/Intro";
 import { categories, librarySearchNames, terms } from "@/content";
 import { comparePairs } from "@/content/compare";
-import { baseOpenGraph, homeJsonLd, jsonLdString } from "@/lib/seo";
+import { alternatesFor, baseOpenGraph, homeJsonLd, jsonLdString, ogImages, twitterCard } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 // 첫 화면(/)은 소개, 거르기·검색 주소(/?c=&s=&q=, 전체는 /?c=all)는 목록. 같은 페이지라 정규 주소는 모두 /
+const img = ogImages("/", "UI · UX 용어 사전 — 만져 보고 AI에게 정확히 말하기 | UI · UX Dex", "opengraph-image.tsx");
 export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-  openGraph: { ...baseOpenGraph, type: "website", url: "/" },
+  alternates: alternatesFor("/", "ko", true),
+  openGraph: { ...baseOpenGraph, type: "website", url: "/", ...img },
+  twitter: { card: twitterCard, ...img },
 };
 
 export default function Home() {

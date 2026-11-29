@@ -1,6 +1,7 @@
 // 목록 거르기 상태(주소 ?c=큰 분류&s=작은 분류&q=검색어)를 읽고 쓰는 순수 함수.
 
 import type { Category } from "@/content/schema";
+import { localePath, type Locale } from "./i18n";
 
 export type Browse = { c: string | null; s: string | null; q: string };
 type Classified = { category: string; subcategory: string };
@@ -18,14 +19,14 @@ export const LIST_RE = /[?&][csq]=/;
 export const isList = (search: string) => LIST_RE.test(search);
 
 /** <head>에서 그리기 전에 실행 — 목록 주소면 표시를 달아, 서버 HTML(소개·목록 둘 다 있음)에서 맞는 쪽만 보이게 한다. */
-export const listScript = `if(location.pathname==="/"&&${LIST_RE}.test(location.search))document.documentElement.dataset.list=""`;
+export const listScript = `if(/^\\/(en)?$/.test(location.pathname)&&${LIST_RE}.test(location.search))document.documentElement.dataset.list=""`;
 
-/** 상태를 주소로. 빈 값은 뺀다. 아무것도 없으면 전체 목록 "/?c=all"("/"는 소개 화면). */
-export function browseHref({ c, s, q }: Browse) {
+/** 상태를 주소로. 빈 값은 뺀다. 아무것도 없으면 전체 목록 "/?c=all"("/"는 소개 화면). 영어는 "/en?…". */
+export function browseHref({ c, s, q }: Browse, locale: Locale = "ko") {
   const p = new URLSearchParams();
   if (c) p.set("c", c);
   if (c && s) p.set("s", s);
   if (q) p.set("q", q);
   // all은 분류가 아니라 parseBrowse가 무시한다 = 거르기 없는 전체 목록
-  return `/?${p.toString() || "c=all"}`;
+  return localePath(locale, `/?${p.toString() || "c=all"}`);
 }

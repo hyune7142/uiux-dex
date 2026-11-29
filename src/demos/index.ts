@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import type { Locale } from "@/lib/i18n";
 import Accordion from "./Accordion";
 import { AnimationPrinciples, Anticipation, Exaggeration, FollowThrough, SecondaryAction, SquashAndStretch, Staging } from "./AnimationPrinciples";
 import { PostelsLaw } from "./Postel";
@@ -121,7 +122,7 @@ import { AccentColor, BrandColor, ColorHarmony, ColorPalette, ColorRole, Gradien
 import { Border, BlendMode, Brutalism, CornerRadius, CssFilter, Elevation, FlatDesign, Glassmorphism, Material, Minimalism, Neumorphism, PillShape, Shadow, Skeuomorphism } from "./Style";
 
 // 항목 slug → 조작 UI. 새 항목은 여기에 한 줄 추가한다.
-export const demos: Record<string, ComponentType> = {
+export const demos: Record<string, ComponentType<{ locale?: Locale }>> = {
   toggle: Toggle,
   checkbox: Checkbox,
   "radio-button": RadioButton,

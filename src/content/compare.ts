@@ -1,5 +1,7 @@
 import { terms } from ".";
+import { termsEn } from "./en";
 import type { Term } from "./schema";
+import { localePath, type Locale } from "@/lib/i18n";
 
 // 나란히 비교 페이지(/compare/<a>-vs-<b>). 내용은 두 항목의 기존 데이터만 쓴다 — 새 설명 문장을 만들지 않는다.
 // 비교 쌍 = 서로의 confusables에 slug로 연결된 모든 쌍(데이터에서 자동).
@@ -83,17 +85,24 @@ export function buildPairs(items: [string, string][], all: Term[]): ComparePair[
 }
 
 export const comparePairs = buildPairs(linkedPairs(terms, fixed), terms);
+/** 영어 비교 쌍(T-20): 두 항목 모두 영어판이 있는 쌍만, 한국어와 같은 주소 순서(a-vs-b)를 따른다 */
+const enSlugs = new Set(termsEn.map((t) => t.slug));
+export const comparePairsEn = buildPairs(
+  comparePairs.filter((p) => enSlugs.has(p.a.slug) && enSlugs.has(p.b.slug)).map((p): [string, string] => [p.a.slug, p.b.slug]),
+  termsEn,
+);
+export const pairsFor = (locale: Locale) => (locale === "en" ? comparePairsEn : comparePairs);
 
 /** 대표 쌍 = 1차 고정 30쌍(comparePairs 맨 앞, 고정 순서) */
 export const featuredPairs = comparePairs.slice(0, fixed.length);
 
-export const getPair = (slug: string) => comparePairs.find((p) => p.slug === slug);
+export const getPair = (slug: string, locale: Locale = "ko") => pairsFor(locale).find((p) => p.slug === slug);
 
 /** 두 항목(순서 무관)의 비교 페이지 */
-export const pairOf = (x: string, y: string) =>
-  comparePairs.find((p) => (p.a.slug === x && p.b.slug === y) || (p.a.slug === y && p.b.slug === x));
+export const pairOf = (x: string, y: string, locale: Locale = "ko") =>
+  pairsFor(locale).find((p) => (p.a.slug === x && p.b.slug === y) || (p.a.slug === y && p.b.slug === x));
 
-export const comparePath = (p: ComparePair) => `/compare/${p.slug}`;
+export const comparePath = (p: ComparePair, locale: Locale = "ko") => localePath(locale, `/compare/${p.slug}`);
 
 /** 검색 설명: 양쪽 차이 문장의 첫 문장을 이어 붙인다(길이는 shortDescription이 자른다). */
 export const pairDescriptionSource = (p: ComparePair) =>

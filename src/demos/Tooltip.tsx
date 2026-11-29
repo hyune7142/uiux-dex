@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel } from "./ui";
 
 const TOOLS = [
-  { key: "share", label: "공유", d: "M4 9v4h8V9M8 2v8M5 5l3-3 3 3" },
-  { key: "delete", label: "삭제", d: "M3 4h10M6 4V2.5h4V4M4.5 4l.7 9h5.6l.7-9" },
+  { key: "share", d: "M4 9v4h8V9M8 2v8M5 5l3-3 3 3" },
+  { key: "delete", d: "M3 4h10M6 4V2.5h4V4M4.5 4l.7 9h5.6l.7-9" },
 ];
 
+const TEXT = { ko: ["공유", "삭제"], en: ["Share", "Delete"] };
+
 /** APG 툴팁: 올리거나 초점이 가면 뜨고, 툴팁 위로 옮겨도 유지, Esc로 닫힘(WCAG 1.4.13). */
-export default function Tooltip() {
+export default function Tooltip({ locale = "ko" }: { locale?: Locale }) {
+  const labels = TEXT[locale];
   const id = useId();
   const [open, setOpen] = useState<string | null>(null);
 
@@ -22,7 +26,7 @@ export default function Tooltip() {
 
   return (
     <div className={`${panel} mx-auto flex max-w-md items-center justify-center gap-6 pt-14`}>
-      {TOOLS.map((t) => (
+      {TOOLS.map((t, i) => (
         <span
           key={t.key}
           className="relative"
@@ -31,7 +35,7 @@ export default function Tooltip() {
         >
           <button
             type="button"
-            aria-label={t.label}
+            aria-label={labels[i]}
             aria-describedby={`${id}-${t.key}`}
             onFocus={() => setOpen(t.key)}
             onBlur={() => setOpen(null)}
@@ -47,7 +51,7 @@ export default function Tooltip() {
             hidden={open !== t.key}
             className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-lg bg-ink px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-canvas"
           >
-            {t.label}
+            {labels[i]}
           </span>
         </span>
       ))}

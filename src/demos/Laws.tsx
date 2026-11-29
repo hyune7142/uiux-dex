@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Live, Pick, sec, useFocusOnChange, useTimers } from "./ux";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn } from "./ui";
 
 const shuffle = <T,>(a: T[]) => {
@@ -18,11 +19,43 @@ const now = () => performance.now();
 
 const FRUITS = ["사과", "배", "포도", "귤", "감", "키위", "망고", "수박", "참외", "딸기", "자두", "복숭아", "체리", "레몬", "바나나", "석류"];
 
+// 시간 표시: 한국어는 공용 sec 그대로, 영어는 "1.23s"
+const secOf = (locale: Locale) => (ms: number) => (locale === "en" ? `${(ms / 1000).toFixed(2)}s` : sec(ms));
+
+const HICK_TEXT = {
+  ko: {
+    fruits: FRUITS,
+    wrong: (f: string, t: string) => `'${f}'가 아니에요. '${t}'를 찾아 누르세요.`,
+    took: (n: number, s: string) => `보기 ${n}개에서 ${s} 걸렸어요.`,
+    count: "보기 수",
+    unit: (v: number) => `${v}개`,
+    restart: "다시 시작",
+    start: "시작",
+    hint: "보기 수를 고르고 시작을 누르면 찾을 과일이 나와요. 2개와 16개를 번갈아 해 보세요.",
+    table: "보기 수별 걸린 시간",
+    note: "보기가 2배가 될 때마다 시간이 한 칸씩 늘어나는 게 힉의 법칙이에요. 여기선 위치가 매번 바뀌어 찾는 시간도 섞여요 — 원전 실험은 이미 익힌 보기로 잽니다.",
+  },
+  en: {
+    fruits: ["Apple", "Pear", "Grape", "Tangerine", "Persimmon", "Kiwi", "Mango", "Watermelon", "Melon", "Strawberry", "Plum", "Peach", "Cherry", "Lemon", "Banana", "Pomegranate"],
+    wrong: (f: string, t: string) => `‘${f}’ isn’t it. Find and tap ‘${t}’.`,
+    took: (n: number, s: string) => `Took ${s} with ${n} options.`,
+    count: "Options",
+    unit: (v: number) => `${v}`,
+    restart: "Restart",
+    start: "Start",
+    hint: "Pick a number of options and press Start to see which fruit to find. Try 2 and 16 in turn.",
+    table: "Time by number of options",
+    note: "Hick’s law says each doubling of options adds one more step of time. Here the positions shuffle every round, so search time gets mixed in too — the original experiment used options people had already learned.",
+  },
+};
+
 /**
  * 힉의 법칙 체험: 보기 수(2·4·8·16)를 고르고 '시작'을 누르면 찾을 과일이 나온다.
  * 그 과일 버튼을 누르기까지 걸린 시간을 보기 수별로 남겨 비교한다.
  */
-export function HicksLaw() {
+export function HicksLaw({ locale = "ko" }: { locale?: Locale }) {
+  const x = HICK_TEXT[locale];
+  const s = secOf(locale);
   const [n, setN] = useState(4);
   const [round, setRound] = useState<{ target: string; options: string[] } | null>(null);
   const [results, setResults] = useState<Record<number, number>>({});
@@ -31,7 +64,7 @@ export function HicksLaw() {
   const box = useFocusOnChange(round?.target ?? "");
 
   const start = () => {
-    const options = shuffle(FRUITS.slice(0, n));
+    const options = shuffle(x.fruits.slice(0, n));
     setRound({ target: options[Math.floor(Math.random() * n)], options });
     setMsg("");
     t0.current = now();
@@ -39,12 +72,12 @@ export function HicksLaw() {
   const pick = (f: string) => {
     if (!round) return;
     if (f !== round.target) {
-      setMsg(`'${f}'가 아니에요. '${round.target}'를 찾아 누르세요.`);
+      setMsg(x.wrong(f, round.target));
       return;
     }
     const ms = now() - t0.current;
     setResults((r) => ({ ...r, [n]: ms }));
-    setMsg(`보기 ${n}개에서 ${sec(ms)} 걸렸어요.`);
+    setMsg(x.took(n, s(ms)));
     setRound(null);
   };
 
@@ -52,23 +85,31 @@ export function HicksLaw() {
     <div className={`${panel} mx-auto max-w-lg`}>
       <div className="flex flex-wrap items-end gap-3">
         <Pick
-          label="보기 수"
+          label={x.count}
           value={n}
-          options={[2, 4, 8, 16].map((v) => ({ value: v, label: `${v}개` }))}
+          options={[2, 4, 8, 16].map((v) => ({ value: v, label: x.unit(v) }))}
           onChange={(v) => {
             setN(v);
             setRound(null);
           }}
         />
         <button type="button" className={primaryBtn} onClick={start}>
-          {round ? "다시 시작" : "시작"}
+          {round ? x.restart : x.start}
         </button>
       </div>
       <div ref={box} tabIndex={-1} className="mt-3 outline-none">
         {round ? (
           <>
             <p className="text-base font-bold">
-              <span className="text-accent">{round.target}</span>를 찾아 누르세요
+              {locale === "en" ? (
+                <>
+                  Find and tap <span className="text-accent">{round.target}</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-accent">{round.target}</span>를 찾아 누르세요
+                </>
+              )}
             </p>
             <div className="mt-2 grid grid-cols-4 gap-1.5">
               {round.options.map((f) => (
@@ -79,60 +120,94 @@ export function HicksLaw() {
             </div>
           </>
         ) : (
-          <p className="text-sm text-ink-muted">보기 수를 고르고 시작을 누르면 찾을 과일이 나와요. 2개와 16개를 번갈아 해 보세요.</p>
+          <p className="text-sm text-ink-muted">{x.hint}</p>
         )}
       </div>
       <Live className="mt-2 font-semibold">{msg}</Live>
       {Object.keys(results).length > 0 && (
-        <dl className="mt-2 grid grid-cols-4 gap-1.5 text-center" aria-label="보기 수별 걸린 시간">
+        <dl className="mt-2 grid grid-cols-4 gap-1.5 text-center" aria-label={x.table}>
           {[2, 4, 8, 16].map((k) => (
             <div key={k} className="rounded-lg bg-plate p-2">
-              <dt className="text-xs text-ink-muted">{k}개</dt>
-              <dd className="text-sm font-bold tabular-nums">{results[k] ? sec(results[k]) : "—"}</dd>
+              <dt className="text-xs text-ink-muted">{locale === "en" ? k : <>{k}개</>}</dt>
+              <dd className="text-sm font-bold tabular-nums">{results[k] ? s(results[k]) : "—"}</dd>
             </div>
           ))}
         </dl>
       )}
       <p className="mt-2 text-xs text-ink-muted">
-        보기가 2배가 될 때마다 시간이 한 칸씩 늘어나는 게 힉의 법칙이에요. 여기선 위치가 매번 바뀌어 찾는 시간도 섞여요 — 원전 실험은 이미 익힌 보기로 잽니다.
+        {x.note}
       </p>
     </div>
   );
 }
 
-const SIZES = [
-  { value: 24, label: "작게 (24px)" },
-  { value: 48, label: "보통 (48px)" },
-  { value: 96, label: "크게 (96px)" },
-];
-const DISTANCES = [
-  { value: "near", label: "가깝게" },
-  { value: "far", label: "멀게" },
-] as const;
+const FITTS_TEXT = {
+  ko: {
+    sizes: [
+      { value: 24, label: "작게 (24px)" },
+      { value: 48, label: "보통 (48px)" },
+      { value: 96, label: "크게 (96px)" },
+    ],
+    distances: [
+      { value: "near" as const, label: "가깝게" },
+      { value: "far" as const, label: "멀게" },
+    ],
+    size: "목표 크기",
+    dist: "거리",
+    go: "출발",
+    target: "목표",
+    armed: "목표(동그라미)를 누르세요!",
+    idle: "출발을 누른 뒤 동그라미를 누르세요.",
+    recent: "최근 기록",
+    note: "작고 먼 목표일수록 오래 걸려요. 피츠의 법칙은 마우스·손가락 조작의 법칙이라, 키보드로는 거리 대신 Tab 횟수가 시간을 좌우해요.",
+  },
+  en: {
+    sizes: [
+      { value: 24, label: "Small (24px)" },
+      { value: 48, label: "Medium (48px)" },
+      { value: 96, label: "Large (96px)" },
+    ],
+    distances: [
+      { value: "near" as const, label: "Near" },
+      { value: "far" as const, label: "Far" },
+    ],
+    size: "Target size",
+    dist: "Distance",
+    go: "Start",
+    target: "Target",
+    armed: "Tap the target (circle)!",
+    idle: "Press Start, then tap the circle.",
+    recent: "Recent results",
+    note: "Small, far targets take longer. Fitts’s law is about mouse and finger movement — with a keyboard, the number of Tab presses decides the time instead of distance.",
+  },
+};
 
 /**
  * 피츠의 법칙 체험: 목표 크기·거리를 고르고 '출발'을 누른 뒤 목표를 누르기까지의 시간을 잰다.
  */
-export function FittsLaw() {
+export function FittsLaw({ locale = "ko" }: { locale?: Locale }) {
+  const x = FITTS_TEXT[locale];
+  const s = secOf(locale);
+  const SIZES = x.sizes;
   const [size, setSize] = useState(48);
   const [dist, setDist] = useState<"near" | "far">("far");
   const [armed, setArmed] = useState(false);
   const [results, setResults] = useState<{ key: string; ms: number }[]>([]);
   const t0 = useRef(0);
-  const label = `${SIZES.find((s) => s.value === size)!.label.split(" ")[0]} · ${dist === "near" ? "가깝게" : "멀게"}`;
+  const label = `${SIZES.find((z) => z.value === size)!.label.split(" ")[0]} · ${x.distances.find((d) => d.value === dist)!.label}`;
 
   const hit = () => {
     if (!armed) return;
     const ms = now() - t0.current;
     setArmed(false);
-    setResults((r) => [{ key: label, ms }, ...r.filter((x) => x.key !== label)].slice(0, 6));
+    setResults((r) => [{ key: label, ms }, ...r.filter((e) => e.key !== label)].slice(0, 6));
   };
 
   return (
     <div className={`${panel} mx-auto max-w-lg`}>
       <div className="flex flex-wrap items-end gap-3">
-        <Pick label="목표 크기" value={size} options={SIZES} onChange={(v) => (setSize(v), setArmed(false))} />
-        <Pick label="거리" value={dist} options={[...DISTANCES]} onChange={(v) => (setDist(v), setArmed(false))} />
+        <Pick label={x.size} value={size} options={SIZES} onChange={(v) => (setSize(v), setArmed(false))} />
+        <Pick label={x.dist} value={dist} options={x.distances} onChange={(v) => (setDist(v), setArmed(false))} />
       </div>
       <div className="relative mt-3 h-36 overflow-hidden rounded-xl bg-plate">
         <button
@@ -143,11 +218,11 @@ export function FittsLaw() {
             setArmed(true);
           }}
         >
-          출발
+          {x.go}
         </button>
         <button
           type="button"
-          aria-label="목표"
+          aria-label={x.target}
           disabled={!armed}
           onClick={hit}
           style={{ width: size, height: size, ...(dist === "near" ? { left: 96 } : { right: 8 }) }}
@@ -155,31 +230,76 @@ export function FittsLaw() {
         />
       </div>
       <Live className="mt-2 font-semibold">
-        {armed ? "목표(동그라미)를 누르세요!" : results[0] ? `${results[0].key}: ${sec(results[0].ms)}` : "출발을 누른 뒤 동그라미를 누르세요."}
+        {armed ? x.armed : results[0] ? `${results[0].key}: ${s(results[0].ms)}` : x.idle}
       </Live>
       {results.length > 1 && (
-        <ul className="mt-1 grid grid-cols-2 gap-1.5 text-sm sm:grid-cols-3" aria-label="최근 기록">
+        <ul className="mt-1 grid grid-cols-2 gap-1.5 text-sm sm:grid-cols-3" aria-label={x.recent}>
           {results.map((r) => (
             <li key={r.key} className="rounded-lg bg-plate px-2 py-1.5">
-              <span className="text-ink-muted">{r.key}</span> <b className="tabular-nums">{sec(r.ms)}</b>
+              <span className="text-ink-muted">{r.key}</span> <b className="tabular-nums">{s(r.ms)}</b>
             </li>
           ))}
         </ul>
       )}
       <p className="mt-2 text-xs text-ink-muted">
-        작고 먼 목표일수록 오래 걸려요. 피츠의 법칙은 마우스·손가락 조작의 법칙이라, 키보드로는 거리 대신 Tab 횟수가 시간을 좌우해요.
+        {x.note}
       </p>
     </div>
   );
 }
 
-const LAYOUTS = [
-  { value: "familiar", label: "익숙한 배치" },
-  { value: "novel", label: "낯선 배치" },
-] as const;
+const JAKOB_TEXT = {
+  ko: {
+    layouts: [
+      { value: "familiar" as const, label: "익숙한 배치" },
+      { value: "novel" as const, label: "낯선 배치" },
+    ],
+    result: (familiar: boolean, t: string) => `${familiar ? "익숙한" : "낯선"} 배치: ${t}`,
+    miss: "그건 장바구니가 아니에요.",
+    layout: "배치",
+    start: "시작",
+    running: "장바구니를 열어 보세요",
+    idle: "시작을 누르면 장바구니를 찾는 시간을 재요",
+    shop: "모아샵",
+    search: "검색",
+    login: "로그인",
+    cart: "🛒 장바구니",
+    account: "회원",
+    news: "◇ 소식",
+    saved: "◎ 찜",
+    picked: "▣ 담은 상품",
+    browse: "△ 둘러보기",
+    note: "낯선 배치는 장바구니가 아래쪽에 ‘담은 상품’이라는 다른 이름으로 숨어 있어요. 사람들은 다른 사이트에서 익힌 자리(오른쪽 위)부터 찾아요.",
+  },
+  en: {
+    layouts: [
+      { value: "familiar" as const, label: "Familiar layout" },
+      { value: "novel" as const, label: "Unfamiliar layout" },
+    ],
+    result: (familiar: boolean, t: string) => `${familiar ? "Familiar" : "Unfamiliar"} layout: ${t}`,
+    miss: "That’s not the cart.",
+    layout: "Layout",
+    start: "Start",
+    running: "Open the cart",
+    idle: "Press Start to time how long it takes to find the cart",
+    shop: "MoaShop",
+    search: "Search",
+    login: "Log in",
+    cart: "🛒 Cart",
+    account: "Account",
+    news: "◇ News",
+    saved: "◎ Saved",
+    picked: "▣ Picked items",
+    browse: "△ Browse",
+    note: "In the unfamiliar layout, the cart hides at the bottom under a different name, ‘Picked items’. People look first where other sites taught them to (top right).",
+  },
+};
 
 /** 제이콥의 법칙 체험: 같은 쇼핑몰 머리말을 익숙한/낯선 배치로 바꿔 '장바구니'를 찾는 시간을 잰다. */
-export function JakobsLaw() {
+export function JakobsLaw({ locale = "ko" }: { locale?: Locale }) {
+  const x = JAKOB_TEXT[locale];
+  const s = secOf(locale);
+  const LAYOUTS = x.layouts;
   const [layout, setLayout] = useState<"familiar" | "novel">("familiar");
   const [running, setRunning] = useState(false);
   const [results, setResults] = useState<Partial<Record<"familiar" | "novel", number>>>({});
@@ -192,15 +312,15 @@ export function JakobsLaw() {
     const ms = now() - t0.current;
     setResults((r) => ({ ...r, [layout]: ms }));
     setRunning(false);
-    setMsg(`${layout === "familiar" ? "익숙한" : "낯선"} 배치: ${sec(ms)}`);
+    setMsg(x.result(layout === "familiar", s(ms)));
   };
-  const miss = () => running && setMsg("그건 장바구니가 아니에요.");
+  const miss = () => running && setMsg(x.miss);
   const item = "h-9 rounded-lg px-2 text-sm font-semibold text-ink hover:bg-plate";
 
   return (
     <div className={`${panel} mx-auto max-w-lg`}>
       <div className="flex flex-wrap items-end gap-3">
-        <Pick label="배치" value={layout} options={[...LAYOUTS]} onChange={(v) => (setLayout(v), setRunning(false))} />
+        <Pick label={x.layout} value={layout} options={LAYOUTS} onChange={(v) => (setLayout(v), setRunning(false))} />
         <button
           type="button"
           className={primaryBtn}
@@ -210,49 +330,49 @@ export function JakobsLaw() {
             t0.current = now();
           }}
         >
-          시작
+          {x.start}
         </button>
       </div>
       <div ref={box} tabIndex={-1} className="mt-3 outline-none">
-        <p className="text-base font-bold">{running ? "장바구니를 열어 보세요" : "시작을 누르면 장바구니를 찾는 시간을 재요"}</p>
+        <p className="text-base font-bold">{running ? x.running : x.idle}</p>
         {running && (
           <div className="mt-2 rounded-xl border border-line bg-surface">
             {layout === "familiar" ? (
               <div className="flex items-center gap-1 p-2">
                 <button type="button" className={`${item} font-extrabold`} onClick={miss}>
-                  모아샵
+                  {x.shop}
                 </button>
-                <span className="mx-1 h-9 flex-1 rounded-lg bg-plate px-3 text-sm leading-9 text-ink-muted">검색</span>
+                <span className="mx-1 h-9 flex-1 rounded-lg bg-plate px-3 text-sm leading-9 text-ink-muted">{x.search}</span>
                 <button type="button" className={item} onClick={miss}>
-                  로그인
+                  {x.login}
                 </button>
                 <button type="button" className={item} onClick={done}>
-                  🛒 장바구니
+                  {x.cart}
                 </button>
               </div>
             ) : (
               <div className="p-2">
                 <div className="flex items-center gap-1">
                   <button type="button" className={item} onClick={miss}>
-                    회원
+                    {x.account}
                   </button>
                   <button type="button" className={item} onClick={miss}>
-                    ◇ 소식
+                    {x.news}
                   </button>
                   <span className="flex-1" />
                   <button type="button" className={`${item} font-extrabold`} onClick={miss}>
-                    모아샵
+                    {x.shop}
                   </button>
                 </div>
                 <div className="mt-6 flex items-center gap-1 border-t border-line pt-2">
                   <button type="button" className={item} onClick={miss}>
-                    ◎ 찜
+                    {x.saved}
                   </button>
                   <button type="button" className={item} onClick={done}>
-                    ▣ 담은 상품
+                    {x.picked}
                   </button>
                   <button type="button" className={item} onClick={miss}>
-                    △ 둘러보기
+                    {x.browse}
                   </button>
                 </div>
               </div>
@@ -266,13 +386,13 @@ export function JakobsLaw() {
           {LAYOUTS.map((l) => (
             <div key={l.value} className="rounded-lg bg-plate p-2">
               <dt className="text-xs text-ink-muted">{l.label}</dt>
-              <dd className="text-sm font-bold tabular-nums">{results[l.value] ? sec(results[l.value]!) : "—"}</dd>
+              <dd className="text-sm font-bold tabular-nums">{results[l.value] ? s(results[l.value]!) : "—"}</dd>
             </div>
           ))}
         </dl>
       )}
       <p className="mt-2 text-xs text-ink-muted">
-        낯선 배치는 장바구니가 아래쪽에 &lsquo;담은 상품&rsquo;이라는 다른 이름으로 숨어 있어요. 사람들은 다른 사이트에서 익힌 자리(오른쪽 위)부터 찾아요.
+        {x.note}
       </p>
     </div>
   );

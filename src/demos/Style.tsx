@@ -2,6 +2,7 @@
 
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { Live, Pick, Pills } from "./ux";
+import type { Locale } from "@/lib/i18n";
 import { panel } from "./ui";
 
 // T-13 묶음 1: 시각 스타일(글래스모피즘·뉴모피즘·플랫·스큐어모피즘·미니멀·브루탈)과
@@ -54,11 +55,39 @@ function Scenery({ children, className = "" }: { children?: ReactNode; className
 
 /* ───────── 글래스모피즘: 흐림·불투명도 조절 ───────── */
 
-export function Glassmorphism() {
+const GLASS_TEXT = {
+  ko: {
+    clear: "흐림이 없어 뒤 그림이 또렷이 비쳐요 — 글자가 그 위에 겹쳐 읽기 어려울 수 있어요.",
+    solid: "불투명에 가까워 유리라기보다 그냥 판이에요.",
+    heavy: "흐림이 세서 뒤 그림이 색만 남고 형태가 섞여요.",
+    soft: "뒤 그림의 색과 윤곽이 흐릿하게 비쳐요.",
+    weather: "오늘의 날씨",
+    temp: "맑음 21°",
+    blur: "배경 흐림 (backdrop-filter)",
+    alpha: "바탕 불투명도",
+    edge: "옅은 테두리",
+    note: "NN/g: 유리처럼 보이게 하는 두 가지는 불투명도와 배경 흐림. 배경이 복잡할수록 흐림을 더 세게.",
+  },
+  en: {
+    clear: "With no blur, the picture behind shows through sharply — text on top can be hard to read.",
+    solid: "Nearly opaque, it’s more of a plain panel than glass.",
+    heavy: "The blur is so strong that only the colors behind remain and shapes melt together.",
+    soft: "The colors and outlines behind show through softly.",
+    weather: "Today’s weather",
+    temp: "Sunny 21°",
+    blur: "Background blur (backdrop-filter)",
+    alpha: "Panel opacity",
+    edge: "Subtle border",
+    note: "NN/g: the two things that make something look like glass are opacity and background blur. The busier the background, the stronger the blur.",
+  },
+};
+
+export function Glassmorphism({ locale = "ko" }: { locale?: Locale }) {
+  const x = GLASS_TEXT[locale];
   const [blur, setBlur] = useState(16);
   const [alpha, setAlpha] = useState(30);
   const [edge, setEdge] = useState(true);
-  const look = blur === 0 ? (alpha < 60 ? "흐림이 없어 뒤 그림이 또렷이 비쳐요 — 글자가 그 위에 겹쳐 읽기 어려울 수 있어요." : "불투명에 가까워 유리라기보다 그냥 판이에요.") : blur >= 30 ? "흐림이 세서 뒤 그림이 색만 남고 형태가 섞여요." : "뒤 그림의 색과 윤곽이 흐릿하게 비쳐요.";
+  const look = blur === 0 ? (alpha < 60 ? x.clear : x.solid) : blur >= 30 ? x.heavy : x.soft;
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Scenery>
@@ -71,18 +100,18 @@ export function Glassmorphism() {
             boxShadow: edge ? "inset 0 0 0 1px color-mix(in srgb, white 45%, transparent)" : "none",
           }}
         >
-          <p className="text-sm font-semibold">오늘의 날씨</p>
-          <p className="mt-1 text-3xl font-bold">맑음 21°</p>
+          <p className="text-sm font-semibold">{x.weather}</p>
+          <p className="mt-1 text-3xl font-bold">{x.temp}</p>
         </div>
       </Scenery>
       <div className="mt-3 space-y-1">
-        <Range label="배경 흐림 (backdrop-filter)" value={blur} min={0} max={40} onChange={setBlur} />
-        <Range label="바탕 불투명도" value={alpha} min={0} max={90} step={5} unit="%" onChange={setAlpha} />
-        <Check label="옅은 테두리" checked={edge} onChange={setEdge} />
+        <Range label={x.blur} value={blur} min={0} max={40} onChange={setBlur} />
+        <Range label={x.alpha} value={alpha} min={0} max={90} step={5} unit="%" onChange={setAlpha} />
+        <Check label={x.edge} checked={edge} onChange={setEdge} />
       </div>
       <Live className="mt-1">{look}</Live>
       <code className={code}>{`background: color-mix(in srgb, var(--surface) ${alpha}%, transparent);\nbackdrop-filter: blur(${blur}px);`}</code>
-      <p className={note}>NN/g: 유리처럼 보이게 하는 두 가지는 불투명도와 배경 흐림. 배경이 복잡할수록 흐림을 더 세게.</p>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }

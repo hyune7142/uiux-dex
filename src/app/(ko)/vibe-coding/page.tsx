@@ -8,7 +8,7 @@ import { getTerm, termPath, terms } from "@/content";
 import { comparePath, pairOf } from "@/content/compare";
 import { vibeGroups, vibePairs } from "@/content/vibe-coding";
 import { browseHref } from "@/lib/browse";
-import { baseOpenGraph, collectionJsonLd, jsonLdString } from "@/lib/seo";
+import { baseOpenGraph, collectionJsonLd, jsonLdString, ogImages, twitterCard } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 const PATH = "/vibe-coding";
@@ -18,11 +18,13 @@ const pairs = vibePairs.map(([a, b]) => pairOf(a, b)!);
 const H1 = "바이브 코딩 UI 용어 — AI에게 화면을 정확히 말하는 법";
 const DESCRIPTION = `바이브코딩으로 AI에게 화면을 시킬 때 자주 쓰는 UI 용어 ${items.length}개를 ${groups.map((g) => g.title).join(", ")}으로 묶고, 용어마다 AI에게 그대로 말할 수 있는 문장을 붙였어요.`;
 
+const img = ogImages(PATH, "UI · UX Dex 바이브 코딩 UI 용어 카드", "vibe-coding/opengraph-image.tsx");
 export const metadata: Metadata = {
   title: `바이브 코딩 UI 용어 ${items.length}개: AI에게 화면을 정확히 말하는 법`,
   description: DESCRIPTION,
   alternates: { canonical: PATH },
-  openGraph: { ...baseOpenGraph, type: "article", url: PATH },
+  openGraph: { ...baseOpenGraph, type: "article", url: PATH, ...img },
+  twitter: { card: twitterCard, ...img },
 };
 
 const textLink = "font-semibold text-accent underline-offset-4 hover:underline";

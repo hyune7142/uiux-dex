@@ -4,13 +4,16 @@ import sitemap from "@/app/sitemap";
 import { getTerm, terms } from "@/content";
 import { categoryPages } from "@/content/category-pages";
 import { comparePairs, getPair } from "@/content/compare";
-import { collectionJsonLd, compareJsonLd, homeJsonLd, jsonLdString, shortDescription, termJsonLd } from "./seo";
+import { enKoPaths } from "@/content/en-paths";
+import { getTermEn } from "@/content/en";
+import { alternatesFor, ogImages, collectionJsonLd, compareJsonLd, homeJsonLd, jsonLdString, shortDescription, termJsonLd } from "./seo";
 import { SITE_URL } from "./site";
 
 describe("검색·AI 노출", () => {
   it("sitemap: 첫 화면 + 분류 페이지 + 바이브 코딩 안내 + 항목 전부 + 비교 목록·전체 쌍, 거르기 주소·마크다운 없음, 주소 중복 없음", () => {
     const urls = sitemap().map((e) => e.url);
-    expect(urls).toHaveLength(terms.length + 2 + comparePairs.length + categoryPages.length + 1);
+    // 한국어 1400 + 영어(번역된 페이지만, T-20)
+    expect(urls).toHaveLength(terms.length + 2 + comparePairs.length + categoryPages.length + 1 + enKoPaths.size);
     expect(urls).toContain(`${SITE_URL}/ux-principles`);
     expect(urls).toContain(`${SITE_URL}/ux-principles/cognitive-bias`);
     expect(urls).toContain(`${SITE_URL}/vibe-coding`);
@@ -20,6 +23,51 @@ describe("검색·AI 노출", () => {
     expect(urls).toContain(`${SITE_URL}/compare/toast-vs-snackbar`);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.some((u) => u.includes("?") || u.includes("/md/"))).toBe(false);
+  });
+
+  it("sitemap 영어(T-20): 번역된 페이지만, 짝이 있으면 양쪽에 ko·en·x-default", () => {
+    const map = sitemap();
+    const urls = map.map((e) => e.url);
+    expect(urls).toContain(`${SITE_URL}/en`);
+    expect(urls).toContain(`${SITE_URL}/en/components/toggle`);
+    expect(urls).toContain(`${SITE_URL}/en/compare/toggle-vs-checkbox`);
+    expect(urls).not.toContain(`${SITE_URL}/en/components/backdrop`); // 영어판 없음
+    expect(urls).not.toContain(`${SITE_URL}/en/vibe-coding`);
+    const langs = { ko: `${SITE_URL}/components/toggle`, en: `${SITE_URL}/en/components/toggle`, "x-default": `${SITE_URL}/components/toggle` };
+    expect(map.find((e) => e.url === langs.ko)?.alternates?.languages).toEqual(langs);
+    expect(map.find((e) => e.url === langs.en)?.alternates?.languages).toEqual(langs);
+    expect(map.find((e) => e.url === `${SITE_URL}/components/backdrop`)?.alternates).toBeUndefined();
+  });
+
+  it("언어 짝·정규 주소(T-20): 짝이 있을 때만 hreflang, 영어 정규 주소는 자기 주소", () => {
+    expect(alternatesFor("/components/toggle", "ko", true)).toEqual({
+      canonical: "/components/toggle",
+      languages: { ko: "/components/toggle", en: "/en/components/toggle", "x-default": "/components/toggle" },
+    });
+    expect(alternatesFor("/components/toggle", "en", true).canonical).toBe("/en/components/toggle");
+    expect(alternatesFor("/components/backdrop", "ko", false)).toEqual({ canonical: "/components/backdrop" });
+    expect(alternatesFor("/", "en", true).canonical).toBe("/en");
+  });
+
+  it("영어 JSON-LD(T-20): inLanguage en, 영어 이름·영어 주소", () => {
+    const home = homeJsonLd("https://x.com", "en")["@graph"];
+    expect(home.map((g) => g.inLanguage)).toEqual(["en", "en"]);
+    expect(home[0].url).toBe("https://x.com/en");
+    const t = termJsonLd(getTermEn("toggle")!, "https://x.com", "en")["@graph"];
+    expect(t[0]).toMatchObject({ name: getTermEn("toggle")!.nameEn, url: "https://x.com/en/components/toggle" });
+    expect(t[0].alternateName).toContain("토글");
+    expect(JSON.stringify(t)).toContain('"inLanguage":"en"');
+    expect(homeJsonLd("https://x.com")["@graph"][0].inLanguage).toBe("ko");
+  });
+
+  it("한국어 공유 그림: 경로 그대로 + 버전 꼬리(그림 파일 내용 해시) + type·크기·대체 글", () => {
+    const [img] = ogImages("/components/toggle", "카드", "[category]/[slug]/opengraph-image.tsx").images;
+    expect(img).toMatchObject({ type: "image/png", width: 1200, height: 630, alt: "카드" });
+    expect(img.url).toMatch(/^\/components\/toggle\/opengraph-image\?[0-9a-f]{16}$/);
+    // 같은 그림 파일이면 같은 꼬리, 다른 파일이면 다른 꼬리
+    expect(ogImages("/motion/fade-in", "x", "[category]/[slug]/opengraph-image.tsx").images[0].url.split("?")[1]).toBe(img.url.split("?")[1]);
+    expect(ogImages("/", "x", "opengraph-image.tsx").images[0].url).toMatch(/^\/opengraph-image\?[0-9a-f]{16}$/);
+    expect(ogImages("/", "x", "opengraph-image.tsx").images[0].url.split("?")[1]).not.toBe(img.url.split("?")[1]);
   });
 
   it("robots: 모두 허용, AI 수집기도 이름으로 허용, sitemap 주소 안내", () => {

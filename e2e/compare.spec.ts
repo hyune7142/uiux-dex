@@ -92,7 +92,7 @@ const uniquePairs = async (page: Page) =>
 
 /** sitemap에 실린 비교 쌍 주소(= 데이터에서 만든 쌍 전부) */
 const pairPaths = async (page: Page) =>
-  [...(await (await page.request.get("/sitemap.xml")).text()).matchAll(/<loc>[^<]*(\/compare\/[^<]+)<\/loc>/g)].map((m) => m[1]);
+  [...(await (await page.request.get("/sitemap.xml")).text()).matchAll(/<loc>https?:\/\/[^/<]+(\/compare\/[^<]+)<\/loc>/g)].map((m) => m[1]);
 
 test("/compare 목록: 큰 분류별 + 분류가 다른 짝 묶음, 쌍 전부·개수가 메뉴와 같다", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });

@@ -1,5 +1,7 @@
 import { categories, categoryPath, terms } from ".";
+import { termsEn } from "./en";
 import type { Category, Term } from "./schema";
+import { localePath, type Locale } from "@/lib/i18n";
 
 // 분류 페이지(/<큰 분류>, /<큰 분류>/<작은 분류>)의 제목·소개. 개수는 데이터에서 센다.
 // heading: 검색되는 이름(h1·title 앞부분), tail: 큰 분류 h1의 대표 작은 분류(3~4개), intro: 그 분류가 무엇인지 한두 문장(categories.ts 주석·항목 요약에서, 사실만).
@@ -110,6 +112,114 @@ const copy: Record<string, { heading: string; tail?: string; intro: string }> = 
   },
 };
 
+// 영어 분류 페이지 문구(T-20). 위 한국어 문구를 그대로 옮긴 것 — 영어판은 번역된 항목만 모으므로 개수는 영어 항목 수.
+const copyEn: typeof copy = {
+  components: {
+    heading: "UI Component Terms",
+    tail: "Buttons, Inputs, Overlays, Charts",
+    intro: "Names of the parts that make up a screen, such as buttons, input fields, menus and overlays. Chart types, chart parts, and interaction states such as hover and disabled are here too.",
+  },
+  "components/input": { heading: "Types of Input Components", intro: "UI components for entering or choosing a value, such as toggles, checkboxes, dropdowns and text fields, and the frames that group input fields, such as forms and fieldsets." },
+  "components/action": { heading: "Types of Buttons", intro: "UI that runs an action when pressed or swiped, such as buttons, icon buttons, split buttons and kebab menus, and the toolbars and button groups that gather them." },
+  "components/navigation": { heading: "Types of Navigation UI", intro: "UI for moving between screens or showing where you are, such as tabs, hamburger menus, bottom tab bars and breadcrumbs." },
+  "components/feedback": { heading: "Types of Feedback UI", intro: "UI that tells the user about status, progress and results, such as toasts, snackbars, spinners, skeletons and progress bars." },
+  "components/overlay": { heading: "Types of Overlays (Modal, Popup, Tooltip)", intro: "UI that appears on top of the screen, such as modals, dialogs, bottom sheets, popovers and tooltips, and the backdrop that covers what is behind them." },
+  "components/content": { heading: "Types of Content Components", intro: "UI that holds and shows multiple pieces of content, such as carousels, accordions, data tables, cards and timelines." },
+  "components/data-viz": { heading: "Chart Types", intro: "The shapes of charts that draw data, such as bar, line, pie, scatter plot and heatmap." },
+  "components/chart-parts": {
+    heading: "Chart Parts",
+    intro: "The parts inside a chart, such as axes, gridlines, legends, data labels, tooltips and reference lines, and the aids for reading and exploring a chart, such as text alternatives, zoom and drill-down.",
+  },
+  "components/states": {
+    heading: "Types of UI States (Hover, Disabled, etc.)",
+    intro: "Interaction states such as hover, pressed, disabled, read-only, selected and loading that apply to many components rather than one particular widget.",
+  },
+  "layout-patterns": {
+    heading: "Layout & Pattern Terms",
+    tail: "Page Sections, Arrangements, Screen Types",
+    intro: "Names of page sections such as headers and heroes, arrangements such as card grids, flows such as pagination, and screen types such as empty states and onboarding. Rules and units of the screen frame, such as safe areas and containers, are here too.",
+  },
+  "layout-patterns/section": { heading: "Types of Page Sections", intro: "Names of the sections that make up a page, such as the header, hero, footer, pricing table and FAQ section." },
+  "layout-patterns/arrangement": { heading: "Types of Layout Arrangements", intro: "Ways of laying out elements on the screen, such as card grids, bento grids, the Z-pattern and split screens." },
+  "layout-patterns/flow": { heading: "Types of UX Flow Patterns", intro: "Flows for paging through lists or finishing a task over several steps, such as pagination, infinite scroll, wizards and checkout flows, and interaction patterns such as undo and pull to refresh." },
+  "layout-patterns/screen-type": { heading: "Types of Screens", intro: "The role a whole screen plays, such as an empty state, onboarding, splash screen or dashboard." },
+  "layout-patterns/layout-foundation": {
+    heading: "Layout Foundation Terms",
+    intro: "Not visible sections but the rules and units of the screen frame, such as safe areas, containers, aspect ratio, RTL and virtual lists.",
+  },
+  motion: {
+    heading: "Motion Terms",
+    tail: "Enter/Exit, Easing, Transitions",
+    intro: "Names for the motion of elements appearing, disappearing or changing, and for the speed curves (easing) of that motion. Text effects, scroll effects, principles such as duration and keyframes, and techniques for making motion are here too.",
+  },
+  "motion/enter-exit": { heading: "Types of Enter/Exit Animations", intro: "Motion for elements appearing and disappearing, such as fade in, fade up, slide up and scale in, and stagger, which brings several elements in one after another." },
+  "motion/easing": { heading: "Types of Easing", intro: "Curves that set how speed changes during a motion, such as ease in, ease out, spring and bounce, and motion that carries over velocity, such as inertia." },
+  "motion/text-effect": { heading: "Types of Text Animation Effects", intro: "Effects where letters or numbers move by flowing or changing, such as marquee, count up, typing effect and scramble text." },
+  "motion/transition": {
+    heading: "Types of Screen Transition Animations",
+    intro: "Motion that connects before and after when a screen or content changes, such as crossfade, shared element transition and view transition, and motion where shape or position changes, such as morphing, motion paths and card flips.",
+  },
+  "motion/scroll": { heading: "Types of Scroll Effects", intro: "Effects that happen along with scrolling, such as parallax, scroll-driven animation, scroll snap and smooth scrolling." },
+  "motion/principles": { heading: "Motion Principle & Timing Terms", intro: "Concepts that set the time and structure of motion rather than the shape of an effect, such as duration, keyframes, interpolation and motion choreography, and principles such as reduced motion and Disney's 12 principles of animation (anticipation, follow through, etc.)." },
+  "motion/feedback-motion": { heading: "Types of Feedback Animations", intro: "Motion that signals something is in progress or wrong, such as pulse, spin and shake, and microinteractions, the immediate responses to small triggers." },
+  "motion/technique": { heading: "Motion Techniques", intro: "Techniques and file formats for making motion rather than the shape of an effect, such as layout animation (FLIP) and Lottie." },
+  "ux-principles": {
+    heading: "UX Principle Terms",
+    tail: "Cognitive Biases, UX Laws, Gestalt Principles",
+    intro: "Laws and biases that come from how people look at, choose from and remember a screen. Interaction and accessibility principles, and deceptive patterns to avoid, are here too.",
+  },
+  "ux-principles/cognitive-bias": {
+    heading: "Types of Cognitive Biases",
+    intro: "Effects that tilt judgment and choice one way, such as anchoring, loss aversion, the default effect and social proof, and persuasion principles such as reciprocity and authority.",
+  },
+  "ux-principles/ux-law": { heading: "UX Laws", intro: "Rules of thumb you can apply directly to design, such as Hick's law, Fitts's law, Miller's law, Jakob's law and Postel's law." },
+  "ux-principles/memory-perception": {
+    heading: "Memory & Perception Principles",
+    intro: "Principles about how people remember and perceive experiences, such as the peak-end rule, the von Restorff effect and the Zeigarnik effect.",
+  },
+  "ux-principles/gestalt": { heading: "Gestalt Principles", intro: "Principles of perception by which we see elements as groups and wholes rather than one by one, such as proximity, similarity, common region and uniform connectedness." },
+  "ux-principles/attention": {
+    heading: "Attention & Cognition Terms",
+    intro: "Concepts about what we pay attention to and what we miss, and how much load we put on the mind, such as cognitive load, working memory, change blindness and visual hierarchy.",
+  },
+  "ux-principles/interaction": {
+    heading: "Interaction Principles",
+    intro: "Principles that let people recognize what they can do and handle it without errors, such as Nielsen's usability heuristics, affordances and signifiers.",
+  },
+  "ux-principles/accessibility": {
+    heading: "Accessibility Principles",
+    intro: "Principles that let anyone perceive, operate and understand, such as POUR, minimum touch target size, contrast and focus indicators.",
+  },
+  "ux-principles/deceptive-pattern": {
+    heading: "Types of Deceptive Patterns",
+    intro: "Designs that deceive or push users into choices that benefit the company, such as obstructed cancellation, preselection, hidden costs and confirmshaming — things to avoid.",
+  },
+  style: {
+    heading: "UI Style Terms",
+    tail: "Color, Typography, Spacing",
+    intro: "Visual styles such as glassmorphism, and the words that set how a screen looks, such as color, typography, spacing, shadows, icons and design tokens.",
+  },
+  "style/visual-style": {
+    heading: "Types of UI Design Styles",
+    intro: "Names for the overall look of a screen, such as glassmorphism, neumorphism, flat design and skeuomorphism.",
+  },
+  "style/color": { heading: "UI Color Terms", intro: "The roles color plays on a screen, such as primary color, semantic color, accent color, neutral color and color palette, and ways of handling color, such as opacity, color harmony and gradients." },
+  "style/typography": { heading: "Typography Terms", intro: "Words for choosing and setting type, such as type scale, line height, letter spacing, kerning and font weight." },
+  "style/spacing": { heading: "Spacing & Whitespace Terms", intro: "Words that set the space between elements and the composition of a screen, such as spacing scale, base spacing unit, whitespace and density." },
+  "style/depth-shape": {
+    heading: "Depth & Shape Terms (Shadows, Corners)",
+    intro: "Ways of showing the depth and shape of a surface, such as elevation, shadow, corner radius, border and material, and effects such as blend modes and CSS filters.",
+  },
+  "style/iconography": {
+    heading: "Icon & Imagery Terms",
+    intro: "Words for handling icons and pictures, such as icons, outlined and filled icons, icon stroke weight, illustration and optical alignment.",
+  },
+  "style/tokens-theme": {
+    heading: "Design Token & Theme Terms",
+    intro: "Ways of naming and managing values such as color and spacing, and of changing the look of the whole screen by swapping sets of values, such as design tokens, token tiers, themes and dark mode.",
+  },
+};
+
 export type CategoryPage = {
   path: string;
   cat: Category;
@@ -123,8 +233,9 @@ export type CategoryPage = {
   items: Term[];
 };
 
-/** 항목이 있는 분류마다 한 페이지. 문구가 빠졌거나 남으면 빌드가 멈춘다. */
-export function buildCategoryPages(cats: Category[], all: Term[]): CategoryPage[] {
+/** 항목이 있는 분류마다 한 페이지. 문구가 빠졌거나 남으면 빌드가 멈춘다(영어는 번역된 분류만 페이지가 되므로 남는 문구는 허용). */
+export function buildCategoryPages(cats: Category[], all: Term[], locale: Locale = "ko"): CategoryPage[] {
+  const en = locale === "en";
   const pages: CategoryPage[] = [];
   for (const cat of cats) {
     const catItems = all.filter((t) => t.category === cat.slug);
@@ -133,27 +244,45 @@ export function buildCategoryPages(cats: Category[], all: Term[]): CategoryPage[
       const items = sub ? catItems.filter((t) => t.subcategory === sub.slug) : catItems;
       if (!items.length) continue;
       const key = sub ? `${cat.slug}/${sub.slug}` : cat.slug;
-      const c = copy[key];
+      const c = (en ? copyEn : copy)[key];
       if (!c) throw new Error(`분류 페이지 문구 없음: ${key}`);
       const n = items.length;
-      pages.push({
-        path: categoryPath(cat.slug, sub?.slug),
-        cat,
-        sub,
-        // 숫자는 분류 전체에 붙인다: "UX 원리 용어 79개 — 인지 편향·…"
-        h1: sub ? `${c.heading} ${n}가지` : `${c.heading} ${n}개 — ${c.tail}`,
-        title: sub ? `${c.heading} ${n}가지 뜻과 예시` : `${c.heading} ${n}개 — ${c.tail}`,
-        intro: `${c.intro} 이 분류의 ${n}개 용어를 한글·영문 이름과 한 줄 요약으로 모았어요.`,
-        items,
-      });
+      pages.push(
+        en
+          ? {
+              path: localePath("en", categoryPath(cat.slug, sub?.slug)),
+              cat,
+              sub,
+              h1: sub ? `${c.heading} (${n})` : `${c.heading} (${n}) — ${c.tail}`,
+              title: sub ? `${c.heading} (${n}): Meanings and Examples` : `${c.heading} (${n}) — ${c.tail}`,
+              intro: `${c.intro} This page gathers the ${n} term${n === 1 ? "" : "s"} of this category translated into English so far, each with a one-line summary.`,
+              items,
+            }
+          : {
+              path: categoryPath(cat.slug, sub?.slug),
+              cat,
+              sub,
+              // 숫자는 분류 전체에 붙인다: "UX 원리 용어 79개 — 인지 편향·…"
+              h1: sub ? `${c.heading} ${n}가지` : `${c.heading} ${n}개 — ${c.tail}`,
+              title: sub ? `${c.heading} ${n}가지 뜻과 예시` : `${c.heading} ${n}개 — ${c.tail}`,
+              intro: `${c.intro} 이 분류의 ${n}개 용어를 한글·영문 이름과 한 줄 요약으로 모았어요.`,
+              items,
+            },
+      );
     }
   }
   const used = new Set(pages.map((p) => p.path.slice(1)));
-  for (const k of Object.keys(copy)) if (!used.has(k)) throw new Error(`분류 페이지 문구가 남음(없는 분류): ${k}`);
+  if (!en) for (const k of Object.keys(copy)) if (!used.has(k)) throw new Error(`분류 페이지 문구가 남음(없는 분류): ${k}`);
+  // 영어 문구는 한국어 문구와 같은 열쇠여야 한다(오타 방지)
+  for (const k of Object.keys(copyEn)) if (!(k in copy)) throw new Error(`영어 분류 페이지 문구가 한국어에 없음: ${k}`);
   return pages;
 }
 
 export const categoryPages = buildCategoryPages(categories, terms);
+/** 영어 분류 페이지(T-20): 번역된 항목이 있는 분류만. 주소는 /en/<c>[/<s>] */
+export const categoryPagesEn = buildCategoryPages(categories, termsEn, "en");
 
-export const getCategoryPage = (c: string, s: string | null = null) =>
-  categoryPages.find((p) => p.cat.slug === c && (p.sub?.slug ?? null) === s);
+export const categoryPagesFor = (locale: Locale) => (locale === "en" ? categoryPagesEn : categoryPages);
+
+export const getCategoryPage = (c: string, s: string | null = null, locale: Locale = "ko") =>
+  categoryPagesFor(locale).find((p) => p.cat.slug === c && (p.sub?.slug ?? null) === s);

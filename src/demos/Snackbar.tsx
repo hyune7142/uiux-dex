@@ -1,11 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel, secondaryBtn } from "./ui";
 
-const MEMOS = ["회의 메모", "장보기 목록"];
+const TEXT = {
+  ko: { memos: ["회의 메모", "장보기 목록"], empty: "메모 없음", del: "삭제", delOf: (m: string) => `${m} 삭제`, removed: (m: string) => `‘${m}’ 메모를 삭제했어요`, undo: "실행 취소" },
+  en: { memos: ["Meeting notes", "Shopping list"], empty: "No notes", del: "Delete", delOf: (m: string) => `Delete ${m}`, removed: (m: string) => `Deleted ‘${m}’`, undo: "Undo" },
+};
 
-export default function Snackbar() {
+export default function Snackbar({ locale = "ko" }: { locale?: Locale }) {
+  const x = TEXT[locale];
+  const MEMOS = x.memos;
   const [memos, setMemos] = useState(MEMOS);
   const [removed, setRemoved] = useState<{ id: number; memo: string } | null>(null);
   const [held, setHeld] = useState(false);
@@ -20,20 +26,20 @@ export default function Snackbar() {
   return (
     <div>
       <ul className={`${panel} mx-auto max-w-md divide-y divide-line py-1`}>
-        {memos.length === 0 && <li className="py-3 text-ink-muted">메모 없음</li>}
+        {memos.length === 0 && <li className="py-3 text-ink-muted">{x.empty}</li>}
         {memos.map((m) => (
           <li key={m} className="flex items-center justify-between gap-3 py-2">
             <span className="font-semibold">{m}</span>
             <button
               type="button"
-              aria-label={`${m} 삭제`}
+              aria-label={x.delOf(m)}
               onClick={() => {
-                setMemos(memos.filter((x) => x !== m));
+                setMemos(memos.filter((n) => n !== m));
                 setRemoved({ id: Date.now(), memo: m });
               }}
               className={secondaryBtn}
             >
-              삭제
+              {x.del}
             </button>
           </li>
         ))}
@@ -48,7 +54,7 @@ export default function Snackbar() {
             onBlur={() => setHeld(false)}
             className="flex min-h-14 w-full max-w-md items-center justify-between gap-4 rounded-xl bg-ink py-2 pr-2 pl-4 text-sm font-semibold text-canvas shadow-lg transition-[opacity,translate] duration-200 starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none"
           >
-            <span>‘{removed.memo}’ 메모를 삭제했어요</span>
+            <span>{x.removed(removed.memo)}</span>
             <button
               type="button"
               onClick={() => {
@@ -58,7 +64,7 @@ export default function Snackbar() {
               }}
               className="h-10 rounded-lg px-3 font-bold text-canvas underline underline-offset-4"
             >
-              실행 취소
+              {x.undo}
             </button>
           </div>
         )}

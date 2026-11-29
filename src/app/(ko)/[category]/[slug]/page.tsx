@@ -6,7 +6,8 @@ import { NavShell } from "@/components/NavShell";
 import { TermDetail } from "@/components/TermDetail";
 import { getTerm, termPath, terms } from "@/content";
 import { categoryPages, getCategoryPage } from "@/content/category-pages";
-import { baseOpenGraph, jsonLdString, shortDescription, termJsonLd } from "@/lib/seo";
+import { hasEn } from "@/content/en";
+import { alternatesFor, baseOpenGraph, jsonLdString, ogImages, twitterCard, shortDescription, termJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 // 같은 주소 모양에 항목 상세와 작은 분류 페이지(/<큰 분류>/<작은 분류>)를 함께 둔다(slug 겹침은 단위 시험이 막는다)
@@ -34,12 +35,14 @@ export async function generateMetadata({ params }: PageProps<"/[category]/[slug]
   if (sub) return categoryMetadata(sub);
   const t = await load(params);
   const path = termPath(t);
+  const img = ogImages(path, "UI · UX Dex 용어 카드", "[category]/[slug]/opengraph-image.tsx");
   return {
     title: `${t.nameKo} (${t.nameEn}) 뜻`,
     description: shortDescription(t.summary),
     // 정규 주소 = 이 주소(목록에서 열리는 창도 같은 주소). 같은 내용의 마크다운 사본도 알린다(llmstxt.org).
-    alternates: { canonical: path, types: { "text/markdown": `/md/${t.slug}.md` } },
-    openGraph: { ...baseOpenGraph, type: "article", url: path },
+    alternates: { ...alternatesFor(path, "ko", hasEn(t.slug)), types: { "text/markdown": `/md/${t.slug}.md` } },
+    openGraph: { ...baseOpenGraph, type: "article", url: path, ...img },
+    twitter: { card: twitterCard, ...img },
   };
 }
 

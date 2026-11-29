@@ -2,11 +2,18 @@
 
 import { useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import type { Locale } from "@/lib/i18n";
 import { panel } from "./ui";
 
+const TEXT = {
+  ko: { note: "메모", list: "메모 목록 (스크롤)", add: "새 메모", hint: "목록을 내려 보세요 — 버튼이 아이콘만 남게 줄어들어요. 눌러서 메모를 추가해 보세요." },
+  en: { note: "Note", list: "Note list (scrollable)", add: "New note", hint: "Scroll the list down — the button shrinks to just its icon. Tap it to add a note." },
+};
+
 /** 목록 위에 떠 있는 확장 플로팅 버튼: 아래로 내리면 아이콘만, 올리면 다시 펼친다. 누르면 새 메모가 생긴다. */
-export default function FloatingActionButton() {
-  const [notes, setNotes] = useState(() => Array.from({ length: 8 }, (_, i) => `메모 ${8 - i}`));
+export default function FloatingActionButton({ locale = "ko" }: { locale?: Locale }) {
+  const x = TEXT[locale];
+  const [notes, setNotes] = useState(() => Array.from({ length: 8 }, (_, i) => `${x.note} ${8 - i}`));
   const [extended, setExtended] = useState(true);
   const last = useRef(0);
   const reduced = useReducedMotion();
@@ -24,7 +31,7 @@ export default function FloatingActionButton() {
         <div
           tabIndex={0}
           role="region"
-          aria-label="메모 목록 (스크롤)"
+          aria-label={x.list}
           onScroll={onScroll}
           className="h-64 overflow-y-auto bg-canvas"
         >
@@ -38,8 +45,8 @@ export default function FloatingActionButton() {
         </div>
         <button
           type="button"
-          aria-label="새 메모"
-          onClick={() => setNotes((ns) => [`메모 ${ns.length + 1}`, ...ns])}
+          aria-label={x.add}
+          onClick={() => setNotes((ns) => [`${x.note} ${ns.length + 1}`, ...ns])}
           className={`absolute right-3 bottom-3 flex h-14 items-center gap-2 overflow-hidden rounded-2xl bg-accent text-accent-ink shadow-lg ${
             reduced ? "" : "transition-[width] duration-200"
           } ${extended ? "w-32 px-4" : "w-14 justify-center"}`}
@@ -49,12 +56,12 @@ export default function FloatingActionButton() {
           </span>
           {extended && (
             <span aria-hidden="true" className="text-sm font-bold whitespace-nowrap">
-              새 메모
+              {x.add}
             </span>
           )}
         </button>
       </div>
-      <p className="mt-3 text-xs text-ink-muted">목록을 내려 보세요 — 버튼이 아이콘만 남게 줄어들어요. 눌러서 메모를 추가해 보세요.</p>
+      <p className="mt-3 text-xs text-ink-muted">{x.hint}</p>
     </div>
   );
 }

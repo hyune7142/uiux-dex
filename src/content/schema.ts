@@ -79,3 +79,32 @@ export const categorySchema = z.object({
 });
 
 export type Category = z.infer<typeof categorySchema>;
+
+// 영어판 항목(T-20, docs/adr/0003-i18n.md). 한국어 항목의 글 필드만 영어로 옮긴 것 — 파일 하나 = 항목 하나(terms-en/<slug>.ts).
+// 구조 필드(이름·분류·별칭·연결 slug·prompts.en·출처)는 한국어 파일에서 가져온다. 배열 길이·순서·연결 slug는 한국어와 같아야 한다(content/en.ts가 검사).
+const confusableEn = z
+  .object({ slug: slug.optional(), term: text.optional(), diff: text })
+  .strict()
+  .refine((c) => !!c.slug !== !!c.term, "slug와 term 중 하나만");
+
+export const termEnSchema = z
+  .object({
+    slug,
+    tagline: z.string().trim().min(1).max(90),
+    summary: text,
+    kinds: z
+      .object({ parent: text, children: z.array(z.object({ name: text, note: text }).strict()).min(2) })
+      .strict()
+      .optional(),
+    table: z.object({ head: z.array(text).min(2), rows: z.array(z.array(text)).min(1) }).strict().optional(),
+    usage: z.array(text).min(1),
+    confusables: z.array(confusableEn).min(1),
+    // prompts.wrong의 번역(같은 순서). 영어 'AI에게 말하기' 문장은 한국어 파일의 prompts.en을 쓴다
+    wrong: z.array(z.object({ text, why: text, slug: slug.optional() }).strict()).min(1),
+    anatomy: z.object({ markup: z.array(text).min(1), aria: z.array(text).min(1), keyboard: z.array(text).min(1) }).strict(),
+    // 라이브러리 대조 메모(libraries.ts의 note)의 번역. 열쇠는 "<lib>:<name>"
+    libraryNotes: z.record(z.string(), text).optional(),
+  })
+  .strict();
+
+export type TermEn = z.infer<typeof termEnSchema>;

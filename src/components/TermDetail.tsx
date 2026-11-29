@@ -2,8 +2,12 @@ import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { categoryOf, categoryPath, getTerm, subcategoryOf, termPath } from "@/content";
 import { comparePath, pairOf } from "@/content/compare";
+import { termFor } from "@/content/en";
+import { showPreview } from "@/content/previews";
 import type { Term } from "@/content/schema";
 import { demos } from "@/demos";
+import { dict } from "@/lib/dict";
+import { localePath, type Locale } from "@/lib/i18n";
 import { CopyButton } from "./CopyButton";
 import { LibraryNames } from "./LibraryNames";
 import { NewTabLink } from "./NewTabLink";
@@ -54,10 +58,16 @@ export const bullets = "list-disc space-y-2 pl-5 marker:text-ink-muted";
 export function TermDetail({
   term: t,
   variant,
+  locale = "ko",
 }: {
   term: Term;
   variant: "page" | "modal";
+  locale?: Locale;
 }) {
+  const en = locale === "en";
+  const d = dict(locale).term;
+  const nm = (x: { nameKo: string; nameEn: string }) => (en ? x.nameEn : x.nameKo);
+  const lp = (path: string) => localePath(locale, path);
   const Title = variant === "page" ? "h1" : "h2";
   const H = variant === "page" ? "h2" : "h3";
   const Demo = demos[t.slug];
@@ -68,17 +78,17 @@ export function TermDetail({
         {variant === "page" ? (
           // 전체 페이지에서만 분류 페이지로 가는 길(창 안에서는 닫기가 돌아가는 길). 분류 페이지는 상세 창 가로채기를 피해 일반 <a>
           <>
-            <a href={categoryPath(t.category)} className="hover:text-ink hover:underline underline-offset-4">
-              {categoryOf(t).nameKo}
+            <a href={lp(categoryPath(t.category))} className="hover:text-ink hover:underline underline-offset-4">
+              {nm(categoryOf(t))}
             </a>{" "}
             ›{" "}
-            <a href={categoryPath(t.category, t.subcategory)} className="hover:text-ink hover:underline underline-offset-4">
-              {subcategoryOf(t).nameKo}
+            <a href={lp(categoryPath(t.category, t.subcategory))} className="hover:text-ink hover:underline underline-offset-4">
+              {nm(subcategoryOf(t))}
             </a>
           </>
         ) : (
           <>
-            {categoryOf(t).nameKo} › {subcategoryOf(t).nameKo}
+            {nm(categoryOf(t))} › {nm(subcategoryOf(t))}
           </>
         )}
       </p>
@@ -87,9 +97,9 @@ export function TermDetail({
         tabIndex={-1}
         className="mt-1 text-[28px] leading-[34px] font-bold tracking-tight outline-none"
       >
-        {t.nameKo}
+        {nm(t)}
       </Title>
-      <p className="mt-1 font-medium text-ink-muted">{t.nameEn}</p>
+      {!en && <p className="mt-1 font-medium text-ink-muted">{t.nameEn}</p>}
       <p className="mt-4 text-[17px]">{t.summary}</p>
 
       {t.kinds && (
@@ -107,7 +117,7 @@ export function TermDetail({
       )}
 
       {t.table && (
-        <div tabIndex={0} role="region" aria-label={`${t.nameKo} 표`} className="mt-5 overflow-x-auto rounded-xl border border-line">
+        <div tabIndex={0} role="region" aria-label={d.table(nm(t))} className="mt-5 overflow-x-auto rounded-xl border border-line">
           <table className="w-full min-w-[480px] text-left text-sm">
             <thead className="bg-plate">
               <tr>
@@ -136,13 +146,13 @@ export function TermDetail({
         </div>
       )}
 
-      <Section id={`${t.slug}-try`} title="직접 해 보기" H={H}>
+      <Section id={`${t.slug}-try`} title={d.try} H={H}>
         <div className="rounded-[14px] bg-plate p-4 sm:p-6">
-          <Demo />
+          <Demo locale={locale} />
         </div>
       </Section>
 
-      <Section id={`${t.slug}-usage`} title="언제 쓰나요" H={H}>
+      <Section id={`${t.slug}-usage`} title={d.usage} H={H}>
         <ul className={bullets}>
           {t.usage.map((u) => (
             <li key={u}>{u}</li>
@@ -150,21 +160,22 @@ export function TermDetail({
         </ul>
       </Section>
 
-      <Section id={`${t.slug}-confusables`} title="헷갈릴 수 있는 UI" H={H}>
+      <Section id={`${t.slug}-confusables`} title={d.confusables} H={H}>
         <ul className="space-y-3">
           {t.confusables.map((c) => {
-            const other = c.slug ? getTerm(c.slug) : undefined;
-            const pair = other && pairOf(t.slug, other.slug);
+            const other = c.slug ? termFor(locale, c.slug) : undefined;
+            const pair = other && pairOf(t.slug, other.slug, locale);
             if (!other) {
+              // 사전에 없는 이름(term), 또는 영어판이 아직 없는 항목(영어 이름만, 링크 없이)
               return (
                 <li
-                  key={c.term}
+                  key={c.term ?? c.slug}
                   className="rounded-xl border border-line px-4 py-3"
                 >
                   <p className="font-bold">
-                    {c.term}{" "}
+                    {c.term ?? getTerm(c.slug!)!.nameEn}{" "}
                     <span className="text-sm font-medium text-ink-muted">
-                      · 사전에 곧 추가돼요
+                      {c.term ? d.soon : "· English page coming soon"}
                     </span>
                   </p>
                   <p className="mt-1 text-ink-muted">{c.diff}</p>
@@ -174,45 +185,47 @@ export function TermDetail({
             return (
               <li
                 key={other.slug}
-                className="grid gap-4 rounded-[20px] border border-line p-3 sm:grid-cols-[minmax(0,220px)_1fr] sm:p-4"
+                className={`grid gap-4 rounded-[20px] border border-line p-3 sm:p-4 ${showPreview(other.slug, locale) ? "sm:grid-cols-[minmax(0,220px)_1fr]" : ""}`}
               >
-                <PreviewVideo slug={other.slug} />
+                {showPreview(other.slug, locale) && <PreviewVideo slug={other.slug} />}
                 <div>
                   <p className="text-[13px] font-medium text-ink-muted">
-                    {subcategoryOf(other).nameKo}
+                    {nm(subcategoryOf(other))}
                   </p>
                   <p className="text-[17px] font-bold">
-                    {other.nameKo}{" "}
-                    <span className="text-sm font-medium text-ink-muted">
-                      {other.nameEn}
-                    </span>
+                    {nm(other)}{" "}
+                    {!en && (
+                      <span className="text-sm font-medium text-ink-muted">
+                        {other.nameEn}
+                      </span>
+                    )}
                   </p>
                   <p className="mt-2">
-                    <span className="font-semibold">이것과 다른 점 </span>
+                    <span className="font-semibold">{d.diff}</span>
                     {c.diff}
                   </p>
                   <dl className="mt-3 space-y-1 rounded-xl bg-plate px-3 py-2 text-sm">
                     {[t, other].map((x) => (
                       <div key={x.slug} className="flex gap-3">
-                        <dt className="w-16 shrink-0 font-bold">{x.nameKo}</dt>
+                        <dt className={`${en ? "w-28" : "w-16"} shrink-0 font-bold`}>{nm(x)}</dt>
                         <dd>{x.tagline}</dd>
                       </div>
                     ))}
                   </dl>
                   <Link
-                    href={termPath(other)}
+                    href={lp(termPath(other))}
                     className="mt-3 inline-flex text-sm font-semibold text-accent underline-offset-4 hover:underline"
                   >
-                    {other.nameKo} 자세히 보기 →
+                    {d.more(nm(other))}
                   </Link>
                   {pair && (
                     // 일반 <a>(전체 이동): next/link로 가면 상세 창 가로채기((.)[category]/[slug])가 /compare/<쌍>을 잡아 404 창이 뜬다
                     <a
-                      href={comparePath(pair)}
-                      aria-label={`${pair.a.nameKo} vs ${pair.b.nameKo} 나란히 비교 →`}
+                      href={comparePath(pair, locale)}
+                      aria-label={d.compareAria(nm(pair.a), nm(pair.b))}
                       className="mt-3 ml-4 inline-flex text-sm font-semibold text-accent underline-offset-4 hover:underline"
                     >
-                      나란히 비교 →
+                      {d.compare}
                     </a>
                   )}
                 </div>
@@ -222,12 +235,16 @@ export function TermDetail({
         </ul>
       </Section>
 
-      <Section id={`${t.slug}-prompts`} title="AI에게 이렇게 말하세요" H={H}>
+      <Section id={`${t.slug}-prompts`} title={d.prompts} H={H}>
         <ul className="space-y-3">
-          {[
-            { lang: "한국어", text: t.prompts.ko },
-            { lang: "English", text: t.prompts.en },
-          ].map((p) => (
+          {/* 영어판은 영어 문장만(한국어판 prompts.ko 자리에 prompts.en) */}
+          {(en
+            ? [{ lang: "English", text: t.prompts.en }]
+            : [
+                { lang: "한국어", text: t.prompts.ko },
+                { lang: "English", text: t.prompts.en },
+              ]
+          ).map((p) => (
             <li
               key={p.lang}
               className="rounded-xl border border-line bg-surface px-4 py-3"
@@ -236,7 +253,7 @@ export function TermDetail({
                 <span className="text-sm font-bold text-ink-muted">
                   {p.lang}
                 </span>
-                <CopyButton text={p.text} label={`${p.lang} 문장`} />
+                <CopyButton text={p.text} label={d.sentence(p.lang)} locale={locale} />
               </div>
               <p className="mt-2" lang={p.lang === "English" ? "en" : "ko"}>
                 {p.text}
@@ -244,26 +261,30 @@ export function TermDetail({
             </li>
           ))}
         </ul>
-        <p className="mt-5 font-bold">이렇게 말하면 엉뚱한 게 나와요</p>
+        <p className="mt-5 font-bold">{d.wrong}</p>
         <ul className="mt-2 space-y-2">
-          {t.prompts.wrong.map((w) => (
-            <li key={w.text}>
-              <span className="font-semibold">“{w.text}”</span>
-              <span className="text-ink-muted"> — {w.why}</span>
-              {w.slug && (
-                <Link
-                  href={termPath(getTerm(w.slug)!)}
-                  className="ml-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
-                >
-                  {getTerm(w.slug)!.nameKo} 보기
-                </Link>
-              )}
-            </li>
-          ))}
+          {t.prompts.wrong.map((w) => {
+            // 영어판은 영어판이 있는 항목만 잇는다
+            const to = w.slug ? termFor(locale, w.slug) : undefined;
+            return (
+              <li key={w.text}>
+                <span className="font-semibold">“{w.text}”</span>
+                <span className="text-ink-muted"> — {w.why}</span>
+                {to && (
+                  <Link
+                    href={lp(termPath(to))}
+                    className="ml-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+                  >
+                    {d.see(nm(to))}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </Section>
 
-      <LibraryNames term={t} H={H} />
+      <LibraryNames term={t} H={H} locale={locale} />
 
       {/* 핵심 구조 요점은 개발자용 세부라 기본은 접어 둔다(대장님 지시) */}
       <section aria-labelledby={`${t.slug}-anatomy`} className="mt-10">
@@ -273,7 +294,7 @@ export function TermDetail({
               id={`${t.slug}-anatomy`}
               className="text-lg leading-[26px] font-bold"
             >
-              핵심 구조 요점
+              {d.anatomy}
             </H>
             <span
               aria-hidden="true"
@@ -285,9 +306,9 @@ export function TermDetail({
           <div className="px-5 pb-5">
             <dl className="space-y-4">
               {[
-                ["태그", t.anatomy.markup],
-                ["접근성 속성", t.anatomy.aria],
-                ["키보드", t.anatomy.keyboard],
+                [d.markup, t.anatomy.markup],
+                [d.aria, t.anatomy.aria],
+                [d.keyboard, t.anatomy.keyboard],
               ].map(([name, items]) => (
                 <div key={name as string}>
                   <dt className="font-bold">{name}</dt>
@@ -305,20 +326,20 @@ export function TermDetail({
         </details>
       </section>
 
-      <Section id={`${t.slug}-sources`} title="출처" H={H}>
+      <Section id={`${t.slug}-sources`} title={d.sources} H={H}>
         <ul className={bullets}>
           {t.sources.map((s) => (
             <li key={s.url}>
-              <NewTabLink href={s.url} className="text-accent underline underline-offset-4">
+              <NewTabLink href={s.url} locale={locale} className="text-accent underline underline-offset-4">
                 {s.title}
               </NewTabLink>
             </li>
           ))}
         </ul>
         <p className="mt-6 text-sm text-ink-muted">
-          AI 도구용 원문:{" "}
-          <NewTabLink href={`/md/${t.slug}.md`} className="text-accent underline underline-offset-4">
-            마크다운으로 보기
+          {d.md}{" "}
+          <NewTabLink href={`/md/${t.slug}.md`} locale={locale} className="text-accent underline underline-offset-4">
+            {d.mdLink}
           </NewTabLink>
         </p>
       </Section>

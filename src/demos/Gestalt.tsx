@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Live, Pills } from "./ux";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 // 게슈탈트 원리 체험: 같은 점에 단서(간격·겉모습·경계·선·움직임)만 바꿔 묶음이 달라지는 것을 본다.
@@ -41,7 +42,31 @@ const CUE_TEXT: Record<Cue, string> = {
   connect: "연결성: 두 칸씩 선으로 이어, 이어진 둘씩 묶여 보이기 쉬워요.",
 };
 
-export function GestaltPrinciples() {
+const GESTALT_TEXT = {
+  ko: {
+    cues: CUE_TEXT,
+    legend: "묶는 단서",
+    options: { none: "없음", proximity: "간격", similarity: "모양", region: "바탕", connect: "선" },
+    caption: "같은 점 2줄 × 6칸 — 단서만 바꿔요",
+    note: "점은 그대로예요. 간격·모양·바탕·선 하나만 바꿔도 묶음이 달라 보여요 — 원리마다 자세한 체험은 각 항목에서 해 볼 수 있어요.",
+  },
+  en: {
+    cues: {
+      none: "With no cue, all 12 dots tend to look like one clump.",
+      proximity: "Proximity: wider gaps every two columns make them look like three groups of two columns.",
+      similarity: "Similarity: changing the shape (circle, square, diamond) every two columns makes same shapes look like three groups.",
+      region: "Common region: a backdrop behind every two columns makes dots on the same backdrop look like three groups.",
+      connect: "Connectedness: lines joining every two dots make the joined pairs look grouped.",
+    } as Record<Cue, string>,
+    legend: "Grouping cue",
+    options: { none: "None", proximity: "Spacing", similarity: "Shape", region: "Backdrop", connect: "Line" },
+    caption: "The same dots, 2 rows × 6 columns — only the cue changes",
+    note: "The dots never change. Changing just the spacing, shape, backdrop or lines makes them group differently — each principle has its own detailed demo on its page.",
+  },
+};
+
+export function GestaltPrinciples({ locale = "ko" }: { locale?: Locale }) {
+  const tx = GESTALT_TEXT[locale];
   const [cue, setCue] = useState<Cue>("none");
   const step = 36; // 점 20px + 간격 16px (390 폭에서도 상자 안에 들어가게)
   const extra = cue === "proximity" ? 24 : 0;
@@ -50,18 +75,18 @@ export function GestaltPrinciples() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Pills
-        legend="묶는 단서"
+        legend={tx.legend}
         value={cue}
         options={[
-          { value: "none", label: "없음" },
-          { value: "proximity", label: "간격" },
-          { value: "similarity", label: "모양" },
-          { value: "region", label: "바탕" },
-          { value: "connect", label: "선" },
+          { value: "none", label: tx.options.none },
+          { value: "proximity", label: tx.options.proximity },
+          { value: "similarity", label: tx.options.similarity },
+          { value: "region", label: tx.options.region },
+          { value: "connect", label: tx.options.connect },
         ]}
         onChange={setCue}
       />
-      <Stage caption="같은 점 2줄 × 6칸 — 단서만 바꿔요" result={CUE_TEXT[cue]}>
+      <Stage caption={tx.caption} result={tx.cues[cue]}>
         <div className="relative" style={{ width: x(5) + 20, height: 20 + step }}>
           {cue === "region" &&
             [0, 2, 4].map((c) => <span key={c} className={`absolute rounded-lg ${REGION_BG}`} style={{ left: x(c) - 7, top: -7, width: step + 20 + 14, height: step + 20 + 14 }} />)}
@@ -74,7 +99,7 @@ export function GestaltPrinciples() {
           )}
         </div>
       </Stage>
-      <p className="mt-2 text-sm text-ink-muted">점은 그대로예요. 간격·모양·바탕·선 하나만 바꿔도 묶음이 달라 보여요 — 원리마다 자세한 체험은 각 항목에서 해 볼 수 있어요.</p>
+      <p className="mt-2 text-sm text-ink-muted">{tx.note}</p>
     </div>
   );
 }

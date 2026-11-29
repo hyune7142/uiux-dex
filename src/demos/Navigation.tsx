@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 // 탐색 묶음(T-05 묶음 3)의 조작 UI. 페이지를 실제로 옮기지 않고 체험 영역 안의 작은 모형에서만 움직인다.
@@ -21,8 +22,40 @@ const iconBtn = "grid size-9 place-items-center rounded-lg text-lg hover:bg-plat
 
 const MESSAGES = ["김하나", "박두리", "이세찬"];
 
+const NAVBAR_TEXT = {
+  ko: {
+    messages: MESSAGES,
+    back: "뒤로",
+    share: "공유",
+    shared: (m: string) => `'${m}' 대화를 공유했어요 (체험)`,
+    title: "메시지",
+    search: "검색",
+    searchOff: "검색은 체험에서 빠졌어요",
+    q: "내일 회의 몇 시예요?",
+    a: "오전 10시요!",
+    list: "대화 목록",
+    opened: "위 줄이 '뒤로 · 이 화면 제목 · 동작'으로 바뀌었어요",
+    idle: "대화를 눌러 들어가 보세요",
+  },
+  en: {
+    messages: ["Hana Kim", "Duri Park", "Sechan Lee"],
+    back: "Back",
+    share: "Share",
+    shared: (m: string) => `Shared the chat with ${m} (demo)`,
+    title: "Messages",
+    search: "Search",
+    searchOff: "Search isn’t part of this demo",
+    q: "What time is the meeting tomorrow?",
+    a: "10 a.m.!",
+    list: "Conversations",
+    opened: "The top bar changed to ‘Back · screen title · action’",
+    idle: "Tap a conversation to open it",
+  },
+};
+
 /** 내비게이션 바: 화면이 바뀌면 같은 자리의 제목·뒤로 가기·동작이 바뀐다. 뒤로 가면 누른 줄로 초점. */
-export function NavigationBar() {
+export function NavigationBar({ locale = "ko" }: { locale?: Locale }) {
+  const x = NAVBAR_TEXT[locale];
   const [open, setOpen] = useState<string | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const items = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -40,20 +73,20 @@ export function NavigationBar() {
         <header className="flex h-14 items-center gap-1 border-b border-line bg-surface px-2">
           {open ? (
             <>
-              <button type="button" aria-label="뒤로" onClick={() => setOpen(null)} className={iconBtn}>
+              <button type="button" aria-label={x.back} onClick={() => setOpen(null)} className={iconBtn}>
                 <span aria-hidden="true">‹</span>
               </button>
               <h4 ref={title} tabIndex={-1} className="min-w-0 flex-1 truncate text-center font-bold outline-none">
                 {open}
               </h4>
-              <button type="button" aria-label="공유" onClick={() => setMsg(`'${open}' 대화를 공유했어요 (체험)`)} className={iconBtn}>
+              <button type="button" aria-label={x.share} onClick={() => setMsg(x.shared(open))} className={iconBtn}>
                 <span aria-hidden="true">⤴</span>
               </button>
             </>
           ) : (
             <>
-              <h4 className="flex-1 px-2 text-xl font-bold">메시지</h4>
-              <button type="button" aria-label="검색" onClick={() => setMsg("검색은 체험에서 빠졌어요")} className={iconBtn}>
+              <h4 className="flex-1 px-2 text-xl font-bold">{x.title}</h4>
+              <button type="button" aria-label={x.search} onClick={() => setMsg(x.searchOff)} className={iconBtn}>
                 <span aria-hidden="true">⌕</span>
               </button>
             </>
@@ -62,12 +95,12 @@ export function NavigationBar() {
         <div className="h-44 bg-surface">
           {open ? (
             <div className="space-y-2 p-3 text-sm">
-              <p className="w-3/4 rounded-xl bg-plate px-3 py-2">내일 회의 몇 시예요?</p>
-              <p className="ml-auto w-2/3 rounded-xl bg-accent-soft px-3 py-2">오전 10시요!</p>
+              <p className="w-3/4 rounded-xl bg-plate px-3 py-2">{x.q}</p>
+              <p className="ml-auto w-2/3 rounded-xl bg-accent-soft px-3 py-2">{x.a}</p>
             </div>
           ) : (
-            <ul aria-label="대화 목록" className="divide-y divide-line">
-              {MESSAGES.map((m) => (
+            <ul aria-label={x.list} className="divide-y divide-line">
+              {x.messages.map((m) => (
                 <li key={m}>
                   <button
                     ref={(el) => {
@@ -90,7 +123,7 @@ export function NavigationBar() {
           )}
         </div>
       </div>
-      <Status>{msg || (open ? "위 줄이 '뒤로 · 이 화면 제목 · 동작'으로 바뀌었어요" : "대화를 눌러 들어가 보세요")}</Status>
+      <Status>{msg || (open ? x.opened : x.idle)}</Status>
     </div>
   );
 }

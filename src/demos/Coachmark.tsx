@@ -1,16 +1,45 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 const TOOLS = [
-  { key: "search", label: "검색", tip: "찾는 메모를 글자로 바로 찾아요.", d: "M7 12A5 5 0 107 2a5 5 0 000 10zM11 11l3 3" },
-  { key: "filter", label: "필터", tip: "중요 표시한 메모만 골라 봐요.", d: "M2 4h12M4.5 8h7M7 12h2" },
-  { key: "save", label: "저장", tip: "다른 기기에서도 이어서 써요.", d: "M3 3h8l2 2v8H3zM5 3v3h5V3" },
+  { key: "search", d: "M7 12A5 5 0 107 2a5 5 0 000 10zM11 11l3 3" },
+  { key: "filter", d: "M2 4h12M4.5 8h7M7 12h2" },
+  { key: "save", d: "M3 3h8l2 2v8H3zM5 3v3h5V3" },
 ];
 
+const TEXT = {
+  ko: {
+    tools: [
+      { label: "검색", tip: "찾는 메모를 글자로 바로 찾아요." },
+      { label: "필터", tip: "중요 표시한 메모만 골라 봐요." },
+      { label: "저장", tip: "다른 기기에서도 이어서 써요." },
+    ],
+    app: "메모",
+    start: "사용법 보기",
+    skip: "건너뛰기",
+    next: "다음",
+    done: "완료",
+  },
+  en: {
+    tools: [
+      { label: "Search", tip: "Find a note right away by typing." },
+      { label: "Filter", tip: "Show only notes you starred." },
+      { label: "Save", tip: "Pick up where you left off on other devices." },
+    ],
+    app: "Notes",
+    start: "Show me how",
+    skip: "Skip",
+    next: "Next",
+    done: "Done",
+  },
+};
+
 /** 코치마크: 화면을 어둡게 덮고 버튼 하나를 밝혀 짚는다. 말풍선은 role="dialog", 초점은 안에서만 돌고 Esc는 건너뛰기. */
-export default function Coachmark() {
+export default function Coachmark({ locale = "ko" }: { locale?: Locale }) {
+  const x = TEXT[locale];
   const id = useId();
   const [step, setStep] = useState<number | null>(null);
   const start = useRef<HTMLButtonElement>(null);
@@ -41,18 +70,18 @@ export default function Coachmark() {
     }
   };
 
-  const t = step === null ? null : TOOLS[step];
+  const t = step === null ? null : x.tools[step];
 
   return (
     <div className={`${panel} relative mx-auto max-w-md overflow-hidden`}>
       <div className="flex items-center justify-between rounded-xl bg-plate px-3 py-2">
-        <span className="font-bold">메모</span>
+        <span className="font-bold">{x.app}</span>
         <div className="flex gap-2">
           {TOOLS.map((tool, i) => (
             <button
               key={tool.key}
               type="button"
-              aria-label={tool.label}
+              aria-label={x.tools[i].label}
               tabIndex={step === null ? 0 : -1}
               className={`grid size-10 place-items-center rounded-xl border border-line bg-surface ${
                 step === i ? "relative z-20 outline-3 outline-offset-2 outline-accent" : ""
@@ -70,7 +99,7 @@ export default function Coachmark() {
         <div className="h-3 w-3/5 rounded bg-plate" />
       </div>
       <button ref={start} type="button" onClick={() => setStep(0)} className={`${secondaryBtn} mt-4`}>
-        사용법 보기
+        {x.start}
       </button>
 
       {t && step !== null && (
@@ -95,10 +124,10 @@ export default function Coachmark() {
             </p>
             <div className="mt-3 flex justify-end gap-2">
               <button type="button" onClick={end} className="h-10 rounded-xl px-3 text-sm font-semibold text-ink-muted">
-                건너뛰기
+                {x.skip}
               </button>
               <button ref={next} type="button" onClick={() => setStep(step + 1 < TOOLS.length ? step + 1 : null)} className={primaryBtn}>
-                {step + 1 < TOOLS.length ? "다음" : "완료"}
+                {step + 1 < TOOLS.length ? x.next : x.done}
               </button>
             </div>
           </div>

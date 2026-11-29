@@ -1,20 +1,45 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel, secondaryBtn } from "./ui";
 
-const SLIDES = [
-  { title: "머그컵", note: "흰색 · 350ml" },
-  { title: "텀블러", note: "보온 · 500ml" },
-  { title: "컵받침", note: "코르크 · 2개" },
-];
+const TEXT = {
+  ko: {
+    slides: [
+      { title: "머그컵", note: "흰색 · 350ml" },
+      { title: "텀블러", note: "보온 · 500ml" },
+      { title: "컵받침", note: "코르크 · 2개" },
+    ],
+    label: "상품 사진",
+    stop: "자동 넘김 멈추기",
+    start: "자동 넘김 시작",
+    prev: "이전 사진",
+    next: "다음 사진",
+  },
+  en: {
+    slides: [
+      { title: "Mug", note: "White · 350ml" },
+      { title: "Tumbler", note: "Insulated · 500ml" },
+      { title: "Coaster", note: "Cork · set of 2" },
+    ],
+    label: "Product photos",
+    stop: "Stop auto-rotate",
+    start: "Start auto-rotate",
+    prev: "Previous photo",
+    next: "Next photo",
+  },
+};
+const N = TEXT.ko.slides.length; // 두 언어 모두 같은 장 수
 
 /** WAI-ARIA APG 캐러셀: 자동 넘김 버튼이 먼저, 초점·마우스가 있으면 멈춤, 자동 넘김 중에는 읽기를 끈다. */
-export default function Carousel() {
+export default function Carousel({ locale = "ko" }: { locale?: Locale }) {
+  const x = TEXT[locale];
+  const SLIDES = x.slides;
   const [i, setI] = useState(0);
   const [rotating, setRotating] = useState(false);
   const [held, setHeld] = useState(false);
-  const go = (d: number) => setI((n) => (n + d + SLIDES.length) % SLIDES.length);
+  const go = (d: number) => setI((n) => (n + d + N) % N);
 
   useEffect(() => {
     if (!rotating || held) return;
@@ -25,7 +50,7 @@ export default function Carousel() {
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="상품 사진"
+      aria-label={x.label}
       className={`${panel} mx-auto max-w-md`}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
@@ -34,13 +59,13 @@ export default function Carousel() {
     >
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => setRotating(!rotating)} className={secondaryBtn}>
-          {rotating ? "자동 넘김 멈추기" : "자동 넘김 시작"}
+          {rotating ? x.stop : x.start}
         </button>
         <span className="flex-1" />
-        <button type="button" aria-label="이전 사진" onClick={() => go(-1)} className={secondaryBtn}>
+        <button type="button" aria-label={x.prev} onClick={() => go(-1)} className={secondaryBtn}>
           ←
         </button>
-        <button type="button" aria-label="다음 사진" onClick={() => go(1)} className={secondaryBtn}>
+        <button type="button" aria-label={x.next} onClick={() => go(1)} className={secondaryBtn}>
           →
         </button>
       </div>
