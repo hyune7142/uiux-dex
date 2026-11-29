@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Keyframes",
   category: "motion",
   subcategory: "principles",
-  aliases: ["키 프레임", "중간 지점", "@keyframes", "keyframe", "keyframes", "waypoints", "from to"],
+  aliases: ["키 프레임", "중간 지점", "@keyframes", "keyframe", "keyframes", "waypoints", "from to", "포즈 투 포즈", "pose to pose", "pose-to-pose"],
   tagline: "'이 시각엔 이 모습'을 정해 두는 움직임의 지점",
   summary:
     "움직임의 특정 시각에 '이때는 이 모습'이라고 정해 두는 지점. web.dev는 대부분의 애니메이션 도구에서 타임라인의 시각에 상태를 지정하는 방법이라고 설명한다. CSS에서는 @keyframes 규칙에 0%(from)부터 100%(to)까지 비율로 적고, 그 사이에 원하는 만큼 지점을 더할 수 있다. 지점과 지점 사이의 값은 브라우저가 채운다(보간). MDN에 따르면 @keyframes는 전환(transition)보다 중간 단계를 더 세밀하게 다룰 수 있다.",
@@ -15,6 +15,7 @@ const term: Term = {
     "0%·100%를 빼면 요소의 원래 스타일이 처음·끝이 된다. 모든 지점에 같은 속성을 다 적지 않아도 되며, 빠진 속성은 가능하면 보간하고 안 되면 그 속성은 애니메이션에서 빠진다(MDN).",
     "이징은 지점 사이를 어떻게 지날지 정한다(animation-timing-function, MDN). 스텝 이징의 칸 수도 구간마다 적용된다.",
     "같은 이름의 @keyframes가 여럿이면 마지막 것만 쓰인다(MDN).",
+    "디즈니 애니메이션 12원칙의 '포즈 투 포즈'가 이 방식이다 — 스매싱 매거진: 중요한 그림(키프레임)을 먼저 정하고 그 사이 그림(인비트윈)으로 움직임을 채우며, 모바일 경험의 애니메이션·전환 대부분이 이 방식을 쓴다. IxDF: UI에서는 컴포넌트 상태를 만들 때처럼 대개 포즈 투 포즈를 쓴다. 모든 그림을 처음부터 차례로 그리는 반대 방식은 '스트레이트 어헤드'다.",
   ],
   confusables: [
     { slug: "interpolation", diff: "키프레임은 사람이 정하는 지점(처음·중간·끝 모습)이고, 보간은 그 지점들 사이의 값을 브라우저가 계산해 채우는 일이다." },
@@ -40,6 +41,8 @@ const term: Term = {
     { title: "MDN — @keyframes", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@keyframes" },
     { title: "web.dev — Learn CSS: Animations", url: "https://web.dev/learn/css/animations" },
     { title: "web.dev — Learn CSS: Transitions", url: "https://web.dev/learn/css/transitions" },
+    { title: "IxDF — UI Animation: How to Apply Disney's 12 Principles of Animation to UI Design", url: "https://ixdf.org/literature/article/ui-animation-how-to-apply-disney-s-12-principles-of-animation-to-ui-design" },
+    { title: "Smashing Magazine — Motion & Animation: A New Mobile UX Design Material (Rachel Hinman)", url: "https://www.smashingmagazine.com/2012/10/motion-and-animation-a-new-mobile-ux-design-material/" },
   ],
 };
 

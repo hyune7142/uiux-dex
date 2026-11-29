@@ -203,6 +203,18 @@ describe("검색", () => {
     expect(find("focus state")).toEqual(["focus-visible"]);
   });
 
+  it("애니메이션 원칙과 기존 항목에 돌린 원칙 이름, 포스텔의 법칙 (T-19)", () => {
+    expect(find("슬로우 인 슬로우 아웃")).toEqual(["ease-in-out"]); // 새 항목 대신 별칭
+    expect(find("포즈 투 포즈")).toEqual(["keyframes"]);
+    expect(find("아크")).toEqual(["motion-path"]);
+    expect(find("arc")).toContain("motion-path"); // 영문 한 낱말 별칭. 검색은 순위 없이 사전 순서로 거르므로 search·arch 등을 품은 다른 항목도 함께 나온다
+    expect(find("타이밍").sort()).toEqual(["asymmetric-timing", "duration"]); // 비대칭 타이밍도 이름에 품는다
+    expect(find("오버래핑 액션")).toEqual(["follow-through"]);
+    expect(find("스테이징")).toEqual(["staging"]);
+    expect(find("과장")).toEqual(["exaggeration"]);
+    expect(find("견고성 원칙")).toEqual(["postels-law"]);
+  });
+
   it("모션 보강 항목과 옮긴 별칭 (T-16)", () => {
     expect(find("스크롤 트리거")).toEqual(["scroll-triggered-animation"]); // 스크롤 연동에서 옮김
     expect(getTerm("scroll-driven-animation")!.aliases).not.toContain("스크롤 트리거");

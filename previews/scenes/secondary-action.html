@@ -1,0 +1,26 @@
+<!-- 보조 동작: '가입하기'가 체크로 바뀌고(주 동작) 둘레로 작은 점 여섯 개가 퍼졌다 사라진다(보조 동작). data-poster = 정지 그림 시각(초) -->
+<style>
+  #w { left: 170px; top: 50px; width: 300px; height: 230px; }
+  #btn { position: absolute; left: 50%; top: 50%; width: 180px; height: 62px; margin: -31px 0 0 -90px; font-size: 22px; border-radius: 16px; }
+  .d { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent); opacity: 0; }
+  #ok { opacity: 0; }
+  #c { left: 520px; top: 330px; }
+  #cap { position: absolute; left: 0; right: 0; top: 320px; text-align: center; font-size: 20px; font-weight: 800; }
+</style>
+<div id="w" class="card" data-poster="1.5">
+  <div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div>
+  <div id="btn" class="btn"><span id="go">가입하기</span><span id="ok" style="position:absolute">✓ 가입했어요</span></div>
+</div>
+<div id="c" class="cursor"></div>
+<div id="cap">체크가 주인공, 점은 받쳐 줄 뿐</div>
+<script>
+  tl.to("#c", { x: -190, y: -155, duration: 0.7, ease }, 0.2);
+  tl.to("#go", { opacity: 0, duration: 0.15 }, 1.0);
+  tl.to("#ok", { opacity: 1, duration: 0.2 }, 1.1);
+  document.querySelectorAll("#w .d").forEach((d, i) => {
+    const a = (i / 6) * Math.PI * 2;
+    tl.set(d, { opacity: 1 }, 1.1);
+    tl.to(d, { x: Math.cos(a) * 120, y: Math.sin(a) * 74, opacity: 0, scale: 0.5, duration: 0.6, ease: "power2.out" }, 1.1);
+  });
+  tl.to("#c", { opacity: 0, duration: 0.2 }, 1.4);
+</script>

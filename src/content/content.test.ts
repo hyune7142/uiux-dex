@@ -10,7 +10,7 @@ const checkbox = getTerm("checkbox")!;
 
 describe("항목 데이터 검증", () => {
   it("모든 항목이 스키마를 통과한다", () => {
-    expect(terms.length).toBe(434); // T-18: 묶음 1 차트 종류 13 + 묶음 2 16
+    expect(terms.length).toBe(442); // T-19: 애니메이션 원칙 7 + 포스텔의 법칙
     expect(validate([valid])).toHaveLength(1);
   });
 

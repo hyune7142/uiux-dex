@@ -436,6 +436,14 @@ import smallMultiples from "./terms/small-multiples";
 import waterfallChart from "./terms/waterfall-chart";
 import sankeyDiagram from "./terms/sankey-diagram";
 import drillDown from "./terms/drill-down";
+import animationPrinciples from "./terms/animation-principles";
+import squashAndStretch from "./terms/squash-and-stretch";
+import anticipation from "./terms/anticipation";
+import staging from "./terms/staging";
+import followThrough from "./terms/follow-through";
+import secondaryAction from "./terms/secondary-action";
+import exaggeration from "./terms/exaggeration";
+import postelsLaw from "./terms/postels-law";
 
 // 새 항목은 terms/에 파일을 만들고 여기에 한 줄 추가한다.
 const raw: Term[] = [
@@ -873,6 +881,14 @@ const raw: Term[] = [
   waterfallChart,
   sankeyDiagram,
   drillDown,
+  animationPrinciples,
+  squashAndStretch,
+  anticipation,
+  staging,
+  followThrough,
+  secondaryAction,
+  exaggeration,
+  postelsLaw,
 ];
 
 /** 형식·분류·서로 연결을 검사한다. 하나라도 틀리면 빌드가 멈춘다. */

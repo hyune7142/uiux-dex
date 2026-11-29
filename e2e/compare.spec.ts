@@ -198,7 +198,7 @@ test.describe("목록 밖 페이지의 왼쪽 분류 메뉴", () => {
     await page.goto("/components/toast");
     await nav(page).getByRole("link", { name: /^전체/ }).click();
     await expect(page).toHaveURL("/?c=all");
-    await expect(cards(page)).toHaveCount(434);
+    await expect(cards(page)).toHaveCount(442);
   });
 
   test("메뉴의 '나란히 비교' → /compare (소개·목록·상세에서)", async ({ page }) => {

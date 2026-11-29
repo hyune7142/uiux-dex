@@ -64,7 +64,7 @@ export const categories: Category[] = [
     subcategories: [
       // 판단·선택이 한쪽으로 치우치는 현상(앵커링·손실 회피·디폴트·희소성·사회적 증거·후광·설득 원리 등)
       { slug: "cognitive-bias", nameKo: "인지 편향", nameEn: "Cognitive bias" },
-      // 설계에 바로 옮겨 쓰는 경험칙(힉·피츠·밀러·도허티·제이콥·테슬러·오컴·파레토)
+      // 설계에 바로 옮겨 쓰는 경험칙(힉·피츠·밀러·도허티·제이콥·테슬러·오컴·파레토·포스텔)
       { slug: "ux-law", nameKo: "UX 법칙", nameEn: "UX laws" },
       // 경험을 어떻게 기억하고 지각하느냐(피크엔드·폰 레스토프·자이가르닉·심미적 사용성)
       { slug: "memory-perception", nameKo: "기억·지각", nameEn: "Memory & perception" },

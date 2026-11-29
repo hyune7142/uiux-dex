@@ -6,7 +6,7 @@ const term: Term = {
   nameEn: "Duration",
   category: "motion",
   subcategory: "principles",
-  aliases: ["애니메이션 시간", "재생 시간", "전환 시간", "모션 시간", "몇 ms", "duration", "animation duration", "animation-duration", "transition-duration"],
+  aliases: ["애니메이션 시간", "재생 시간", "전환 시간", "모션 시간", "몇 ms", "duration", "animation duration", "animation-duration", "transition-duration", "타이밍", "timing"],
   tagline: "움직임이 시작부터 끝까지 걸리는 시간",
   summary:
     "움직임 하나가 시작부터 끝까지 걸리는 시간(애틀래시안 \"how long a motion event takes from start to finish\"). 이징(시간에 따른 빠르기 변화)과 함께 움직임의 속도를 정한다(머티리얼 2). 닐슨 노먼 그룹은 너무 빠르면 알아보기 어렵거나 어지럽고, 너무 느리면 방해가 되고 기다리는 것처럼 느껴진다며, 너무 짧은 경우보다 너무 긴 경우가 훨씬 흔하다고 한다. 권하는 값은 출처마다 다르다(아래 표).",
@@ -24,6 +24,7 @@ const term: Term = {
     "크기·거리에 맞춘다 — 클수록, 멀리 갈수록 길게(닐슨 노먼 그룹·카본·플루언트 2·애틀래시안·머티리얼 2).",
     "자주 보는 움직임일수록 짧게(닐슨 노먼 그룹, 애틀래시안). 나갈 때는 들어올 때보다 짧게 주는 출처가 많다 — 비대칭 타이밍 항목.",
     "개발 팀에 넘길 때는 프레임이 아니라 밀리초로 적는다(닐슨 노먼 그룹 \"durations (in milliseconds, not frames)\").",
+    "디즈니 애니메이션 12원칙의 '타이밍'은 지속 시간보다 넓은 생각이다 — 스매싱 매거진: 애니메이션에서 타이밍은 한 동작의 그림(프레임) 수, 곧 그 동작의 빠르기이며 무게·크기 같은 성질과 기분·성격을 전한다. IxDF의 UI 예: 파일 올리기 애니메이션의 빠르기를 파일 크기에 맞춰, 걸릴 시간을 짐작하게 한다.",
   ],
   confusables: [
     { slug: "doherty-threshold", diff: "도허티 임계는 사용자가 누른 뒤 시스템이 응답하기까지의 시간 기준이고, 지속 시간은 응답으로 나온 움직임 하나가 재생되는 길이다." },
@@ -59,6 +60,8 @@ const term: Term = {
     { title: "Material Design 2 — Speed", url: "https://m2.material.io/design/motion/speed.html" },
     { title: "Fluent 2 — Motion", url: "https://fluent2.microsoft.design/motion" },
     { title: "web.dev — Learn CSS: Transitions", url: "https://web.dev/learn/css/transitions" },
+    { title: "IxDF — UI Animation: How to Apply Disney's 12 Principles of Animation to UI Design", url: "https://ixdf.org/literature/article/ui-animation-how-to-apply-disney-s-12-principles-of-animation-to-ui-design" },
+    { title: "Smashing Magazine — Motion & Animation: A New Mobile UX Design Material (Rachel Hinman)", url: "https://www.smashingmagazine.com/2012/10/motion-and-animation-a-new-mobile-ux-design-material/" },
   ],
 };
 

@@ -1,0 +1,25 @@
+<!-- 애니메이션 12원칙: 위는 원칙 없이 직선·같은 빠르기로 미끄러지는 공, 아래는 예비 동작·아크·슬로우 인아웃·스쿼시 앤 스트레치를 살린 공. data-poster = 정지 그림 시각(초) -->
+<style>
+  .lane { position: absolute; left: 60px; width: 520px; height: 120px; }
+  #a { top: 40px; } #b { top: 208px; }
+  .ground { position: absolute; left: 20px; right: 20px; bottom: 22px; height: 2px; background: var(--line); }
+  .ball { position: absolute; left: 60px; bottom: 24px; width: 34px; height: 34px; border-radius: 50%; background: var(--ink-muted); transform-origin: 50% 100%; }
+  #b .ball { background: var(--accent); }
+  .tag { position: absolute; left: 66px; font-size: 17px; font-weight: 800; color: var(--ink-muted); }
+  #tb { color: var(--ink); }
+  #cap { position: absolute; left: 0; right: 0; top: 348px; text-align: center; font-size: 20px; font-weight: 800; }
+</style>
+<div class="tag" style="top:12px">원칙 없음</div>
+<div id="a" class="lane card"><div class="ground"></div><div id="ba" class="ball"></div></div>
+<div id="tb" class="tag" style="top:180px">예비 동작 · 아크 · 슬로우 인아웃 · 스쿼시</div>
+<div id="b" class="lane card" data-poster="1.9"><div class="ground"></div><div id="bb" class="ball"></div></div>
+<div id="cap">같은 이동, 원칙이 더해지면 살아 있는 움직임</div>
+<script>
+  tl.to("#ba", { x: 360, duration: 1.6, ease: "none" }, 0.6);
+  tl.to("#bb", { x: -18, scaleX: 1.15, scaleY: 0.85, duration: 0.35, ease: "power2.out" }, 0.6);
+  tl.to("#bb", { x: 180, y: -56, scaleX: 0.88, scaleY: 1.14, duration: 0.6, ease: "power2.out" }, 0.95);
+  tl.to("#bb", { x: 360, y: 0, scaleX: 1, scaleY: 1, duration: 0.6, ease: "power2.in" }, 1.55);
+  tl.to("#bb", { scaleX: 1.3, scaleY: 0.7, duration: 0.1, ease: "none" }, 2.15);
+  tl.to("#bb", { scaleX: 1, scaleY: 1, duration: 0.3, ease: "back.out(3)" }, 2.25);
+  tl.to(["#ba", "#bb"], { x: 0, duration: 0.01 }, 3.9);
+</script>

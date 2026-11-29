@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
 import Accordion from "./Accordion";
+import { AnimationPrinciples, Anticipation, Exaggeration, FollowThrough, SecondaryAction, SquashAndStretch, Staging } from "./AnimationPrinciples";
+import { PostelsLaw } from "./Postel";
 import { ChartAnnotation, ChartAxis, ChartColorPalette, ChartLegend, ChartTextAlternative, ChartTooltip, ChartZoom, DataLabel, DrillDown, ErrorBars, Gridlines, ReferenceLine, SankeyDiagram, SmallMultiples, Sparkline, WaterfallChart } from "./ChartParts";
 import { AreaChart, BarChart, BoxPlot, BulletChart, ComboChart, GanttChart, Heatmap, Histogram, LineChart, PieChart, RadarChart, ScatterPlot, Treemap } from "./DataViz";
 import { AboveTheFold, AspectRatio, Container, Feed, RtlLayout, SafeArea, Scrollbar, Stack, StickySectionHeader, VirtualList } from "./LayoutFoundation";
@@ -554,4 +556,12 @@ export const demos: Record<string, ComponentType> = {
   "waterfall-chart": WaterfallChart,
   "sankey-diagram": SankeyDiagram,
   "drill-down": DrillDown,
+  "animation-principles": AnimationPrinciples,
+  "squash-and-stretch": SquashAndStretch,
+  anticipation: Anticipation,
+  staging: Staging,
+  "follow-through": FollowThrough,
+  "secondary-action": SecondaryAction,
+  exaggeration: Exaggeration,
+  "postels-law": PostelsLaw,
 };

@@ -50,7 +50,7 @@ const copy: Record<string, { heading: string; tail?: string; intro: string }> = 
     intro: "크로스페이드·공유 요소 전환·뷰 전환처럼 화면이나 내용이 바뀔 때 앞뒤를 잇는 움직임과, 모핑·모션 경로·카드 뒤집기처럼 모양·자리가 바뀌는 움직임이에요.",
   },
   "motion/scroll": { heading: "스크롤 효과 종류", intro: "패럴랙스·스크롤 연동 애니메이션·스크롤 스냅·부드러운 스크롤처럼 스크롤과 함께 일어나는 효과예요." },
-  "motion/principles": { heading: "모션 원칙·타이밍 용어", intro: "지속 시간·키프레임·보간·모션 안무처럼 효과의 모양이 아니라 움직임의 시간과 짜임을 정하는 개념과, 움직임 줄이기 같은 원칙이에요." },
+  "motion/principles": { heading: "모션 원칙·타이밍 용어", intro: "지속 시간·키프레임·보간·모션 안무처럼 효과의 모양이 아니라 움직임의 시간과 짜임을 정하는 개념과, 움직임 줄이기·디즈니 애니메이션 12원칙(예비 동작·팔로우 스루 등) 같은 원칙이에요." },
   "motion/feedback-motion": { heading: "피드백 애니메이션 종류", intro: "펄스·스핀·흔들기처럼 진행 중이거나 문제가 있음을 알리는 움직임과, 작은 계기에 바로 돌아오는 반응인 마이크로인터랙션이에요." },
   "motion/technique": { heading: "모션 기법", intro: "레이아웃 애니메이션(FLIP)·로티처럼 효과의 모양이 아니라 움직임을 만드는 기법과 파일 형식이에요." },
   "ux-principles": {
@@ -62,7 +62,7 @@ const copy: Record<string, { heading: string; tail?: string; intro: string }> = 
     heading: "인지 편향 종류",
     intro: "앵커링·손실 회피·디폴트 효과·사회적 증거처럼 판단과 선택이 한쪽으로 기우는 현상과, 상호성·권위 같은 설득 원리예요.",
   },
-  "ux-principles/ux-law": { heading: "UX 법칙", intro: "힉의 법칙·피츠의 법칙·밀러의 법칙·제이콥의 법칙처럼 설계에 바로 옮겨 쓰는 경험칙이에요." },
+  "ux-principles/ux-law": { heading: "UX 법칙", intro: "힉의 법칙·피츠의 법칙·밀러의 법칙·제이콥의 법칙·포스텔의 법칙처럼 설계에 바로 옮겨 쓰는 경험칙이에요." },
   "ux-principles/memory-perception": {
     heading: "기억·지각 원리",
     intro: "피크엔드 법칙·폰 레스토프 효과·자이가르닉 효과처럼 사람이 경험을 어떻게 기억하고 지각하는지에 관한 원리예요.",

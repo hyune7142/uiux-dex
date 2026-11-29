@@ -1,0 +1,23 @@
+<!-- 팔로우 스루와 오버래핑 액션: 위 카드는 한 덩어리로, 아래 카드는 이미지가 먼저 오고 제목·가격이 늦게 따라와 살짝 넘쳤다 선다. data-poster = 정지 그림 시각(초) -->
+<style>
+  .c { left: 150px; width: 340px; height: 120px; padding: 18px; display: flex; gap: 16px; align-items: center; overflow: hidden; }
+  #a { top: 30px; } #b { top: 180px; }
+  .img { width: 84px; height: 84px; border-radius: 12px; background: var(--ink-muted); flex: none; }
+  #b .img { background: var(--accent); }
+  .ti { font-size: 21px; font-weight: 800; } .pr { margin-top: 6px; font-size: 18px; color: var(--ink-muted); }
+  .tag { position: absolute; left: 40px; font-size: 15px; font-weight: 800; color: var(--ink-muted); width: 100px; }
+  #cap { position: absolute; left: 0; right: 0; top: 334px; text-align: center; font-size: 20px; font-weight: 800; }
+</style>
+<div class="tag" style="top:80px">한 덩어리</div>
+<div class="tag" style="top:220px">부분마다<br>따로</div>
+<div id="a" class="c card"><div class="img"></div><div class="g"><div class="ti">캔버스 토트백</div><div class="pr">29,000원</div></div></div>
+<div id="b" class="c card" data-poster="2.2"><div id="bi" class="img"></div><div><div id="bt" class="ti">캔버스 토트백</div><div id="bp" class="pr">29,000원</div></div></div>
+<div id="cap">이미지가 이끌고 제목·가격이 따라온다</div>
+<script>
+  tl.set(["#a .img", "#a .g", "#bi", "#bt", "#bp"], { x: -140, opacity: 0 }, 0);
+  tl.to(["#a .img", "#a .g"], { x: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.6);
+  tl.to("#bi", { x: 0, opacity: 1, duration: 0.6, ease: "back.out(2.2)" }, 0.6);
+  tl.to("#bt", { x: 0, opacity: 1, duration: 0.6, ease: "back.out(2.2)" }, 0.78);
+  tl.to("#bp", { x: 0, opacity: 1, duration: 0.6, ease: "back.out(2.2)" }, 0.96);
+  tl.to(["#a .img", "#a .g", "#bi", "#bt", "#bp"], { opacity: 0, duration: 0.3 }, 3.6);
+</script>

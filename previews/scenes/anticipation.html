@@ -1,0 +1,20 @@
+<!-- 예비 동작: '지우기'를 누르면 알림 카드가 왼쪽으로 살짝 물러났다가 오른쪽으로 미끄러져 나간다. data-poster = 정지 그림 시각(초) -->
+<style>
+  #box { left: 80px; top: 70px; width: 480px; height: 170px; overflow: hidden; }
+  #n { position: absolute; left: 24px; top: 46px; width: 432px; height: 78px; border-radius: 14px; background: var(--plate); display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 19px; }
+  #n b { font-weight: 800; }
+  .x { height: 40px; padding: 0 14px; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--line); display: flex; align-items: center; font-size: 16px; font-weight: 700; }
+  #arrow { position: absolute; left: 60px; top: 260px; font-size: 32px; font-weight: 800; color: var(--accent); opacity: 0; }
+  #cap { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 20px; font-weight: 800; }
+</style>
+<div id="box" class="card"><div id="n" data-poster="1.25"><span><b>배송 출발</b> 상품이 출발했어요</span><span class="x">지우기</span></div></div>
+<div id="arrow">← 먼저 살짝 뒤로</div>
+<div id="cap">나가기 전에 반대로 한 번 — 곧 오른쪽으로 간다는 신호</div>
+<script>
+  tl.to("#arrow", { opacity: 1, duration: 0.2 }, 1.0);
+  tl.to("#n", { x: -26, duration: 0.3, ease: "power2.out" }, 1.0);
+  tl.to("#n", { x: 520, opacity: 0, duration: 0.5, ease: "power2.in" }, 1.4);
+  tl.to("#arrow", { opacity: 0, duration: 0.2 }, 2.0);
+  tl.set("#n", { x: 0 }, 2.6);
+  tl.to("#n", { opacity: 1, duration: 0.3 }, 2.6);
+</script>
