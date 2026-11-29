@@ -3,8 +3,8 @@ import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { getTerm, terms } from "@/content";
 import { categoryPages } from "@/content/category-pages";
-import { comparePairs } from "@/content/compare";
-import { collectionJsonLd, homeJsonLd, jsonLdString, shortDescription, termJsonLd } from "./seo";
+import { comparePairs, getPair } from "@/content/compare";
+import { collectionJsonLd, compareJsonLd, homeJsonLd, jsonLdString, shortDescription, termJsonLd } from "./seo";
 import { SITE_URL } from "./site";
 
 describe("검색·AI 노출", () => {
@@ -100,6 +100,30 @@ describe("검색·AI 노출", () => {
       { "@type": "ListItem", position: 1, name: "UI · UX Dex", item: "https://example.com/" },
       { "@type": "ListItem", position: 2, name: "UX 원리", item: "https://example.com/ux-principles" },
       { "@type": "ListItem", position: 3, name: "인지 편향" },
+    ]);
+  });
+
+  it("나란히 비교 쌍: WebPage(두 항목 about = 상세의 DefinedTerm @id)와 홈 › 나란히 비교 › 쌍", () => {
+    const p = getPair("toast-vs-snackbar")!;
+    const [page, crumbs] = compareJsonLd(p, "설명", "https://example.com")["@graph"];
+    expect(page).toMatchObject({
+      "@type": "WebPage",
+      "@id": "https://example.com/compare/toast-vs-snackbar",
+      name: "토스트 vs 스낵바 차이",
+      description: "설명",
+      url: "https://example.com/compare/toast-vs-snackbar",
+      isPartOf: { "@type": "DefinedTermSet", "@id": "https://example.com/#terms" },
+    });
+    expect(page.about).toEqual([
+      { "@type": "DefinedTerm", "@id": "https://example.com/components/toast", name: "토스트" },
+      { "@type": "DefinedTerm", "@id": "https://example.com/components/snackbar", name: "스낵바" },
+    ]);
+    // 상세 페이지의 DefinedTerm과 같은 @id
+    expect(page.about?.[0]["@id"]).toBe(termJsonLd(getTerm("toast")!, "https://example.com")["@graph"][0]["@id"]);
+    expect(crumbs.itemListElement).toEqual([
+      { "@type": "ListItem", position: 1, name: "UI · UX Dex", item: "https://example.com/" },
+      { "@type": "ListItem", position: 2, name: "나란히 비교", item: "https://example.com/compare" },
+      { "@type": "ListItem", position: 3, name: "토스트 vs 스낵바" },
     ]);
   });
 });

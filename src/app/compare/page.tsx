@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { CompareExplorer, type PairTerm } from "@/components/CompareExplorer";
 import { navCats } from "@/components/NavShell";
 import { categories, terms } from "@/content";
-import { comparePairs } from "@/content/compare";
-import { baseOpenGraph } from "@/lib/seo";
+import { comparePairs, comparePath, featuredPairs } from "@/content/compare";
+import { baseOpenGraph, collectionJsonLd, jsonLdString } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
+
+const DESCRIPTION = "헷갈리기 쉬운 UI · UX 용어 두 개를 나란히 놓고 차이를 봅니다.";
 
 export const metadata: Metadata = {
   title: "나란히 비교",
-  description: "헷갈리기 쉬운 UI · UX 용어 두 개를 나란히 놓고 차이를 봅니다.",
+  description: DESCRIPTION,
   alternates: { canonical: "/compare" },
   openGraph: { ...baseOpenGraph, type: "website", url: "/compare" },
 };
@@ -19,6 +22,24 @@ export default function CompareListPage() {
   );
   return (
     <main>
+      {/* 쌍이 900개가 넘어 목록 구조화 데이터에는 대표 30쌍만 넣는다(전체는 사이트맵과 화면 목록에 있다) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdString(
+            collectionJsonLd(
+              {
+                path: "/compare",
+                name: "나란히 비교",
+                description: DESCRIPTION,
+                crumbs: [{ name: "나란히 비교", path: "/compare" }],
+                items: featuredPairs.map((p) => ({ name: `${p.a.nameKo} vs ${p.b.nameKo}`, path: comparePath(p) })),
+              },
+              SITE_URL,
+            ),
+          ),
+        }}
+      />
       {/* 틀(왼쪽 메뉴 + 본문)째 CompareExplorer가 그린다 */}
       <CompareExplorer
         nav={{ cats: navCats, total: terms.length }}

@@ -12,10 +12,16 @@ import { themeScript } from "@/lib/theme";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "UI · UX Dex — 바이브코딩·프론트엔드를 위한 UI · UX 용어 사전",
+    default: "UI · UX 용어 사전 — 만져 보고 AI에게 정확히 말하기 | UI · UX Dex",
     template: "%s — UI · UX Dex",
   },
   description: SITE_DESCRIPTION,
+  // 검색 결과·AI 개요에서 글 인용 길이·큰 그림 미리보기를 제한 없이 허용(없는 페이지의 noindex는 Next.js가 따로 넣는다)
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 },
+  },
   // 제목·설명은 위 값을 이어받고, X(트위터) 카드는 openGraph 값과 공유 이미지를 이어받는다
   openGraph: { ...baseOpenGraph, type: "website" },
   twitter: { card: "summary_large_image" },

@@ -7,7 +7,8 @@ import { PreviewVideo } from "@/components/PreviewVideo";
 import { bullets } from "@/components/TermDetail";
 import { categoryOf, categoryPath, termPath } from "@/content";
 import { comparePairs, comparePath, getPair, pairDescriptionSource } from "@/content/compare";
-import { baseOpenGraph, shortDescription } from "@/lib/seo";
+import { baseOpenGraph, compareJsonLd, jsonLdString, shortDescription } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export function generateStaticParams() {
   return comparePairs.map((p) => ({ pair: p.slug }));
@@ -37,6 +38,10 @@ export default async function ComparePage({ params }: PageProps<"/compare/[pair]
     <main>
       <NavShell compareOn>
         <div className="mx-auto max-w-5xl pt-4">
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: jsonLdString(compareJsonLd(p, shortDescription(pairDescriptionSource(p)), SITE_URL)) }}
+          />
           <Link href="/compare" className="text-sm font-semibold text-accent underline-offset-4 hover:underline">
             ← 나란히 비교 목록
           </Link>

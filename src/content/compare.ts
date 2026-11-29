@@ -84,6 +84,9 @@ export function buildPairs(items: [string, string][], all: Term[]): ComparePair[
 
 export const comparePairs = buildPairs(linkedPairs(terms, fixed), terms);
 
+/** 대표 쌍 = 1차 고정 30쌍(comparePairs 맨 앞, 고정 순서) */
+export const featuredPairs = comparePairs.slice(0, fixed.length);
+
 export const getPair = (slug: string) => comparePairs.find((p) => p.slug === slug);
 
 /** 두 항목(순서 무관)의 비교 페이지 */

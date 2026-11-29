@@ -1,4 +1,5 @@
 import { categoryOf, categoryPath, subcategoryOf, termPath } from "@/content";
+import type { ComparePair } from "@/content/compare";
 import type { Term } from "@/content/schema";
 
 export const SITE_NAME = "UI · UX Dex";
@@ -126,6 +127,35 @@ export function collectionJsonLd(
               ? { "@type": "ListItem", position: i + 2, name: c.name }
               : { "@type": "ListItem", position: i + 2, name: c.name, item: `${origin}${c.path}` },
           ),
+        ],
+      },
+    ],
+  };
+}
+
+/** 나란히 비교 한 쌍: WebPage(두 항목을 about으로, 항목 상세의 DefinedTerm @id와 같은 주소)와 홈 › 나란히 비교 › 쌍 경로. */
+export function compareJsonLd(p: ComparePair, description: string, origin: string) {
+  const url = `${origin}/compare/${p.slug}`;
+  const name = `${p.a.nameKo} vs ${p.b.nameKo}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": url,
+        name: `${name} 차이`,
+        description,
+        url,
+        inLanguage: "ko",
+        about: [p.a, p.b].map((t) => ({ "@type": "DefinedTerm", "@id": `${origin}${termPath(t)}`, name: t.nameKo })),
+        isPartOf: { "@type": "DefinedTermSet", "@id": termSetId(origin), name: "UI · UX 용어 사전", url: `${origin}/` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name: "나란히 비교", item: `${origin}/compare` },
+          { "@type": "ListItem", position: 3, name },
         ],
       },
     ],

@@ -198,3 +198,15 @@ test.describe("목록 밖 페이지의 왼쪽 메뉴 → 분류 페이지", () =
     await expect(page).toHaveURL("/?c=motion");
   });
 });
+
+test("첫 화면 거르기 주소는 모두 첫 화면(/)이 정규 주소(첫 화면은 완전 정적)", async ({ page }) => {
+  for (const url of ["/?c=ux-principles", "/?c=components&s=overlay", "/?c=all"]) {
+    await page.goto(url);
+    await expect(page.locator('head link[rel="canonical"]'), url).toHaveAttribute("href", /^https?:\/\/[^/]+\/?$/);
+  }
+});
+
+test("/md/<항목>.md는 HTML 상세를 정규 주소로 알린다(Link 헤더)", async ({ request }) => {
+  const res = await request.get("/md/toggle.md");
+  expect(res.headers()["link"]).toMatch(/^<https?:\/\/[^/]+\/components\/toggle>; rel="canonical"$/);
+});

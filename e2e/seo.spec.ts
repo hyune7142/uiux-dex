@@ -51,3 +51,37 @@ test("robots.txt·sitemap.xml·공유 이미지(1200×630)", async ({ request })
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
   }
 });
+
+test("나란히 비교 JSON-LD: 목록은 CollectionPage(대표 쌍)·이동 경로, 쌍은 WebPage(두 항목 about)·이동 경로", async ({ page }) => {
+  await page.goto("/compare");
+  const list = await expectSeoHead(page, "/compare");
+  expect(list.map((g) => g["@type"])).toEqual(["CollectionPage", "BreadcrumbList"]);
+  const items = (list[0] as unknown as { mainEntity: { itemListElement: { url: string }[] } }).mainEntity.itemListElement;
+  expect(items.length).toBe(30);
+  expect(new URL(items[0].url).pathname).toBe("/compare/toggle-vs-checkbox");
+
+  for (const [slug, a, b] of [["toast-vs-snackbar", "/components/toast", "/components/snackbar"], ["anchoring-vs-framing-effect", "/ux-principles/anchoring", "/ux-principles/framing-effect"]]) {
+    await page.goto(`/compare/${slug}`);
+    const graph = await expectSeoHead(page, `/compare/${slug}`);
+    expect(graph.map((g) => g["@type"])).toEqual(["WebPage", "BreadcrumbList"]);
+    const about = (graph[0] as unknown as { about: { "@id": string }[] }).about.map((x) => new URL(x["@id"]).pathname);
+    expect(about).toEqual([a, b]);
+    expect((graph[1] as unknown as { itemListElement: unknown[] }).itemListElement).toHaveLength(3);
+  }
+});
+
+test("robots 메타: 대표 페이지는 색인·인용 길이·큰 그림 제한 없음, 없는 페이지는 noindex", async ({ page }) => {
+  for (const path of ["/", "/components/toggle", "/ux-principles", "/ux-principles/cognitive-bias", "/compare", "/compare/toast-vs-snackbar", "/vibe-coding"]) {
+    await page.goto(path);
+    await expect(page.locator('head meta[name="robots"]'), path).toHaveAttribute("content", "index, follow");
+    await expect(page.locator('head meta[name="googlebot"]'), path).toHaveAttribute(
+      "content",
+      "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    );
+  }
+  (page as Page & { errors?: string[] }).errors = []; // 404 응답의 콘솔 오류는 따지지 않는다
+  page.removeAllListeners("console");
+  const res = await page.goto("/components/nope");
+  expect(res?.status()).toBe(404);
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
+});

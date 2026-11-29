@@ -403,7 +403,7 @@ test.describe("/compare 목록 검색·분류 칩", () => {
     await expect(page).toHaveURL("/compare");
     await expect(search(page)).toHaveValue("");
     await expect(chips(page).getByRole("link", { name: /^전체/ })).toHaveAttribute("aria-current", "true");
-    expect(await chipCount(page, /^전체/)).toBeGreaterThan(all);
+    await expect.poll(() => chipCount(page, /^전체/)).toBeGreaterThan(all);
     await expect.poll(() => uniquePairs(page)).toBe((await pairPaths(page)).length);
     await page.goBack();
     await expect(page).toHaveURL("/compare?c=components&s=feedback&q=%ED%86%A0%EC%8A%A4%ED%8A%B8");
