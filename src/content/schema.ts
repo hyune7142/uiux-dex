@@ -104,6 +104,8 @@ export const termEnSchema = z
     anatomy: z.object({ markup: z.array(text).min(1), aria: z.array(text).min(1), keyboard: z.array(text).min(1) }).strict(),
     // 라이브러리 대조 메모(libraries.ts의 note)의 번역. 열쇠는 "<lib>:<name>"
     libraryNotes: z.record(z.string(), text).optional(),
+    // 출처 제목에 한글이 있는 줄의 영어 제목. 열쇠는 그 출처의 url
+    sourceTitles: z.record(z.string(), text).optional(),
   })
   .strict();
 

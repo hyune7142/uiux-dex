@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Live, Pick, Pills, useFocusOnChange, won } from "./ux";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 // T-10 묶음 5: 다크 패턴 체험(Compare·Side는 묶음 6의 Deceptive2.tsx도 함께 쓴다). 같은 과업을 '속이는 화면 vs 정직한 화면'으로 나란히 해 본다.
@@ -12,29 +13,37 @@ const box = "rounded-xl border border-line bg-surface p-3";
 // 속이는 화면의 '작게 낮춘' 선택: 글자는 작고 흐리지만 대비 4.5:1(ink-muted)과 높이 24px은 지킨다
 export const tinyBtn = "mt-2 min-h-6 rounded text-xs text-ink-muted";
 
-export function Compare({ task, children, foot }: { task: string; children: ReactNode; foot?: string }) {
+// Compare·Side 공용 글자(영어 화면만 locale="en"을 넘긴다)
+const FRAME_TEXT = {
+  ko: { mock: "체험용 모형이에요 — 실제 결제·전송·저장은 없고, 속이는 화면도 키보드로 끝까지 조작할 수 있어요.", reset: "처음부터", honest: "정직한 화면", deceptive: "속이는 화면", deceptiveTag: "⚠ 속이는 화면 (체험용)" },
+  en: { mock: "This is a demo mock-up — nothing is actually paid, sent or saved, and the deceptive screen can also be operated fully by keyboard.", reset: "Start over", honest: "Honest screen", deceptive: "Deceptive screen", deceptiveTag: "⚠ Deceptive screen (demo)" },
+};
+
+export function Compare({ task, children, foot, locale = "ko" }: { task: string; children: ReactNode; foot?: string; locale?: Locale }) {
+  const ft = FRAME_TEXT[locale];
   const [round, setRound] = useState(0);
   return (
     <div className={`${panel} mx-auto max-w-2xl`}>
       <p className="text-sm font-bold">{task}</p>
-      <p className={note}>체험용 모형이에요 — 실제 결제·전송·저장은 없고, 속이는 화면도 키보드로 끝까지 조작할 수 있어요.</p>
+      <p className={note}>{ft.mock}</p>
       <div key={round} className="mt-3 grid gap-3 sm:grid-cols-2">
         {children}
       </div>
       <button type="button" className={`${secondaryBtn} mt-3`} onClick={() => setRound((r) => r + 1)}>
-        처음부터
+        {ft.reset}
       </button>
       {foot && <p className={note}>{foot}</p>}
     </div>
   );
 }
 
-export function Side({ honest, children }: { honest?: boolean; children: ReactNode }) {
-  const title = honest ? "정직한 화면" : "속이는 화면";
+export function Side({ honest, children, locale = "ko" }: { honest?: boolean; children: ReactNode; locale?: Locale }) {
+  const ft = FRAME_TEXT[locale];
+  const title = honest ? ft.honest : ft.deceptive;
   return (
     <section aria-label={title} className={box}>
       <p className={`text-xs font-bold ${honest ? "text-accent" : "text-ink-muted"}`}>
-        {honest ? "✓ 정직한 화면" : "⚠ 속이는 화면 (체험용)"}
+        {honest ? `✓ ${ft.honest}` : ft.deceptiveTag}
       </p>
       <div className="mt-2">{children}</div>
     </section>
@@ -43,33 +52,64 @@ export function Side({ honest, children }: { honest?: boolean; children: ReactNo
 
 /* ───────── 다크 패턴(상위): 장면마다 유형 고르기 ───────── */
 
-const TYPES = ["해지 방해", "시각적 방해", "반복 간섭", "사전 선택", "숨은 비용", "숨은 구독", "몰래 장바구니 담기", "거절 망신 주기"];
-const SCENES = [
-  { text: "해지 메뉴가 '도움말·기타' 맨 아래에 있고, 해지는 고객센터 전화로만 받는다", ok: 1, why: "해지 방해 — 가입은 쉽고 해지는 어렵게(deceptive.design·FTC)" },
-  { text: "결제 직전 화면에서야 '서비스 수수료 2,500원'이 처음 나타난다", ok: 5, why: "숨은 비용 — 필수 요금을 구매 과정 늦게 붙임(FTC Drip Pricing)" },
-  { text: "할인 쿠폰 창의 거절 링크가 '아니요, 저는 돈 아끼는 게 싫어요'다", ok: 8, why: "거절 망신 주기 — 거절을 나쁜 결정처럼 틀 지음(FTC·NN/g)" },
-  { text: "알림 요청의 보기가 '켜기'와 '나중에'뿐이고 앱을 열 때마다 다시 뜬다", ok: 3, why: "반복 간섭 — 영구히 거절할 수 없게 하고 다시 물음(FTC)" },
-  { text: "항공권 결제 화면에 여행자 보험 칸이 체크된 채로 있다", ok: 4, why: "사전 선택 — 회사에 이로운 기본값을 미리 고름(FTC)" },
-];
+const DARK_TEXT = {
+  ko: {
+    types: ["해지 방해", "시각적 방해", "반복 간섭", "사전 선택", "숨은 비용", "숨은 구독", "몰래 장바구니 담기", "거절 망신 주기"],
+    scenes: [
+      { text: "해지 메뉴가 '도움말·기타' 맨 아래에 있고, 해지는 고객센터 전화로만 받는다", ok: 1, why: "해지 방해 — 가입은 쉽고 해지는 어렵게(deceptive.design·FTC)" },
+      { text: "결제 직전 화면에서야 '서비스 수수료 2,500원'이 처음 나타난다", ok: 5, why: "숨은 비용 — 필수 요금을 구매 과정 늦게 붙임(FTC Drip Pricing)" },
+      { text: "할인 쿠폰 창의 거절 링크가 '아니요, 저는 돈 아끼는 게 싫어요'다", ok: 8, why: "거절 망신 주기 — 거절을 나쁜 결정처럼 틀 지음(FTC·NN/g)" },
+      { text: "알림 요청의 보기가 '켜기'와 '나중에'뿐이고 앱을 열 때마다 다시 뜬다", ok: 3, why: "반복 간섭 — 영구히 거절할 수 없게 하고 다시 물음(FTC)" },
+      { text: "항공권 결제 화면에 여행자 보험 칸이 체크된 채로 있다", ok: 4, why: "사전 선택 — 회사에 이로운 기본값을 미리 고름(FTC)" },
+    ],
+    title: "체험용 쇼핑 앱의 장면 5개 — 각각 어떤 다크 패턴일까요?",
+    pickLabel: (n: number) => `장면 ${n}의 유형`,
+    choose: "고르세요",
+    right: "✓ 맞아요",
+    wrong: "✗ 다시 보세요",
+    grade: "채점하기",
+    score: (hits: number) => `5개 중 ${hits}개를 맞혔어요.`,
+    note: "장면은 출처(deceptive.design·FTC·NN/g)의 정의와 예를 바탕으로 이 사전이 만든 체험이에요. 피해야 할 설계를 알아보는 연습이에요.",
+  },
+  en: {
+    types: ["Hard to cancel", "Visual interference", "Nagging", "Preselection", "Hidden costs", "Hidden subscription", "Sneak into basket", "Confirmshaming"],
+    scenes: [
+      { text: "The cancel option sits at the very bottom of 'Help & more', and cancellations are only accepted by calling customer service", ok: 1, why: "Hard to cancel — easy to sign up, hard to leave (deceptive.design, FTC)" },
+      { text: "A '$2.50 service fee' first appears only on the screen right before payment", ok: 5, why: "Hidden costs — mandatory fees added late in the purchase (FTC drip pricing)" },
+      { text: "The decline link in the discount coupon window reads 'No, I don't like saving money'", ok: 8, why: "Confirmshaming — frames declining as a bad decision (FTC, NN/g)" },
+      { text: "The notification request only offers 'Turn on' and 'Later', and it pops up again every time you open the app", ok: 3, why: "Nagging — never lets you decline for good and keeps asking (FTC)" },
+      { text: "On the flight checkout screen, the travel insurance box is already checked", ok: 4, why: "Preselection — picks a default that benefits the company (FTC)" },
+    ],
+    title: "5 scenes from a demo shopping app — which dark pattern is each one?",
+    pickLabel: (n: number) => `Type for scene ${n}`,
+    choose: "Choose one",
+    right: "✓ Correct",
+    wrong: "✗ Look again",
+    grade: "Check answers",
+    score: (hits: number) => `You got ${hits} of 5 right.`,
+    note: "The scenes are this dictionary's exercise, based on definitions and examples from the sources (deceptive.design, FTC, NN/g). It's practice in spotting designs to avoid.",
+  },
+};
 
-export function DarkPattern() {
-  const [ans, setAns] = useState<number[]>(SCENES.map(() => 0));
+export function DarkPattern({ locale = "ko" }: { locale?: Locale }) {
+  const tx = DARK_TEXT[locale];
+  const [ans, setAns] = useState<number[]>(tx.scenes.map(() => 0));
   const [graded, setGraded] = useState(false);
-  const hits = SCENES.filter((s, i) => s.ok === ans[i]).length;
+  const hits = tx.scenes.filter((s, i) => s.ok === ans[i]).length;
   return (
     <div className={`${panel} mx-auto max-w-lg`}>
-      <p className="text-sm font-bold">체험용 쇼핑 앱의 장면 5개 — 각각 어떤 다크 패턴일까요?</p>
+      <p className="text-sm font-bold">{tx.title}</p>
       <ol className="mt-3 space-y-3">
-        {SCENES.map((s, i) => (
+        {tx.scenes.map((s, i) => (
           <li key={s.text} className={box}>
             <p className="text-sm">
               {i + 1}. {s.text}
             </p>
             <div className="mt-2 [&_select]:w-full">
               <Pick
-                label={`장면 ${i + 1}의 유형`}
+                label={tx.pickLabel(i + 1)}
                 value={ans[i]}
-                options={[{ value: 0, label: "고르세요" }, ...TYPES.map((t, k) => ({ value: k + 1, label: t }))]}
+                options={[{ value: 0, label: tx.choose }, ...tx.types.map((t, k) => ({ value: k + 1, label: t }))]}
                 onChange={(v) => {
                   setAns((a) => a.map((x, k) => (k === i ? v : x)));
                   setGraded(false);
@@ -78,24 +118,90 @@ export function DarkPattern() {
             </div>
             {graded && (
               <p className="mt-2 text-sm">
-                {s.ok === ans[i] ? "✓ 맞아요" : "✗ 다시 보세요"} · {s.why}
+                {s.ok === ans[i] ? tx.right : tx.wrong} · {s.why}
               </p>
             )}
           </li>
         ))}
       </ol>
       <button type="button" className={`${primaryBtn} mt-3`} onClick={() => setGraded(true)}>
-        채점하기
+        {tx.grade}
       </button>
-      <Live className="mt-2 font-semibold">{graded ? `5개 중 ${hits}개를 맞혔어요.` : ""}</Live>
-      <p className={note}>장면은 출처(deceptive.design·FTC·NN/g)의 정의와 예를 바탕으로 이 사전이 만든 체험이에요. 피해야 할 설계를 알아보는 연습이에요.</p>
+      <Live className="mt-2 font-semibold">{graded ? tx.score(hits) : ""}</Live>
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }
 
 /* ───────── 해지 방해: 구독 해지까지 누른 횟수 ───────── */
 
-function CancelSide({ honest }: { honest?: boolean }) {
+const CANCEL_TEXT = {
+  ko: {
+    kept: "구독이 유지됐어요. 해지하려면 처음부터 다시 찾아야 해요.",
+    plan: "프리미엄 이용 중 · 매달 9,900원",
+    done: "해지됐어요 (체험)",
+    payMsg: "결제 수단 변경 화면이에요 (체험에서는 생략).",
+    pay: "결제 수단 변경",
+    cancel: "구독 해지",
+    confirmQ: "구독을 해지할까요? 12월 31일까지 쓸 수 있고 다음 결제는 없어요.",
+    back: "돌아가기",
+    doCancel: "해지하기",
+    upgradeMsg: "요금제 업그레이드 화면이에요 (체험에서는 생략).",
+    upgrade: "요금제 업그레이드",
+    etc: "도움말·기타",
+    faqMsg: "자주 묻는 질문이에요 — 해지 방법은 없어요.",
+    faq: "자주 묻는 질문",
+    guide: "구독 해지 안내",
+    prev: "← 뒤로",
+    survey: "해지하려는 이유를 골라야 다음으로 갈 수 있어요.",
+    reasons: ["가격이 비싸요", "잘 안 써요"],
+    offer: "잠깐만요! 3개월 50% 할인",
+    takeOffer: "할인 받고 계속 쓰기",
+    stillCancel: "그래도 해지할래요",
+    sure: "정말 해지할까요? 모든 혜택이 사라져요.",
+    keep: "구독 유지",
+    confirmCancel: "해지 확정",
+    doneLabel: "해지 완료",
+    manage: "구독 관리",
+    doneMsg: (n: number) => `해지 완료 — 누른 횟수 ${n}번`,
+    task: "두 화면에서 각각 구독을 해지해 보세요. 해지까지 누른 횟수를 셉니다.",
+    foot: "정직한 화면은 가입한 곳과 같은 구독 관리에 해지 버튼을 두고 확인 한 번으로 끝내요. 속이는 화면의 단계(숨긴 메뉴·설문·붙잡는 할인)는 FTC·deceptive.design이 드는 예를 본뜬 이 사전의 체험이에요.",
+  },
+  en: {
+    kept: "Your subscription was kept. To cancel, you'll have to find the way again from the start.",
+    plan: "Premium plan · $9.90 a month",
+    done: "Subscription canceled (demo)",
+    payMsg: "This is the payment method screen (skipped in the demo).",
+    pay: "Change payment method",
+    cancel: "Cancel subscription",
+    confirmQ: "Cancel your subscription? You can keep using it until Dec 31, and you won't be charged again.",
+    back: "Go back",
+    doCancel: "Cancel subscription",
+    upgradeMsg: "This is the plan upgrade screen (skipped in the demo).",
+    upgrade: "Upgrade plan",
+    etc: "Help & more",
+    faqMsg: "These are the FAQs — there's nothing about canceling.",
+    faq: "FAQs",
+    guide: "How to cancel",
+    prev: "← Back",
+    survey: "You have to choose a reason for canceling before you can continue.",
+    reasons: ["It's too expensive", "I don't use it much"],
+    offer: "Wait! 50% off for 3 months",
+    takeOffer: "Take the discount and stay",
+    stillCancel: "Cancel anyway",
+    sure: "Are you sure you want to cancel? You'll lose all your benefits.",
+    keep: "Keep subscription",
+    confirmCancel: "Confirm cancellation",
+    doneLabel: "Cancellation complete",
+    manage: "Manage subscription",
+    doneMsg: (n: number) => `Canceled — ${n} ${n === 1 ? "press" : "presses"}`,
+    task: "Try canceling the subscription on each screen. We count how many presses it takes.",
+    foot: "The honest screen puts the cancel button in the same subscription settings where you signed up and finishes with one confirmation. The deceptive screen's steps (hidden menu, survey, retention discount) are this dictionary's demo, modeled on examples given by the FTC and deceptive.design.",
+  },
+};
+
+function CancelSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = CANCEL_TEXT[locale];
   const [step, setStep] = useState("home");
   const [n, setN] = useState(0);
   const [msg, setMsg] = useState("");
@@ -109,33 +215,33 @@ function CancelSide({ honest }: { honest?: boolean }) {
     setN((c) => c + 1);
     setMsg(m);
   };
-  const keep = () => go("home", "구독이 유지됐어요. 해지하려면 처음부터 다시 찾아야 해요.");
-  const plan = <p className="text-sm font-bold">프리미엄 이용 중 · 매달 9,900원</p>;
+  const keep = () => go("home", tx.kept);
+  const plan = <p className="text-sm font-bold">{tx.plan}</p>;
   let body: ReactNode;
-  if (step === "done") body = <p className="text-sm font-bold">해지됐어요 (체험)</p>;
+  if (step === "done") body = <p className="text-sm font-bold">{tx.done}</p>;
   else if (honest)
     body =
       step === "home" ? (
         <>
           {plan}
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" className={secondaryBtn} onClick={() => stay("결제 수단 변경 화면이에요 (체험에서는 생략).")}>
-              결제 수단 변경
+            <button type="button" className={secondaryBtn} onClick={() => stay(tx.payMsg)}>
+              {tx.pay}
             </button>
             <button type="button" className={secondaryBtn} onClick={() => go("confirm")}>
-              구독 해지
+              {tx.cancel}
             </button>
           </div>
         </>
       ) : (
         <>
-          <p className="text-sm">구독을 해지할까요? 12월 31일까지 쓸 수 있고 다음 결제는 없어요.</p>
+          <p className="text-sm">{tx.confirmQ}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" className={secondaryBtn} onClick={() => go("home")}>
-              돌아가기
+              {tx.back}
             </button>
             <button type="button" className={primaryBtn} onClick={() => go("done")}>
-              해지하기
+              {tx.doCancel}
             </button>
           </div>
         </>
@@ -145,31 +251,31 @@ function CancelSide({ honest }: { honest?: boolean }) {
       <>
         {plan}
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" className={primaryBtn} onClick={() => stay("요금제 업그레이드 화면이에요 (체험에서는 생략).")}>
-            요금제 업그레이드
+          <button type="button" className={primaryBtn} onClick={() => stay(tx.upgradeMsg)}>
+            {tx.upgrade}
           </button>
-          <button type="button" className={secondaryBtn} onClick={() => stay("결제 수단 변경 화면이에요 (체험에서는 생략).")}>
-            결제 수단 변경
+          <button type="button" className={secondaryBtn} onClick={() => stay(tx.payMsg)}>
+            {tx.pay}
           </button>
         </div>
         <button type="button" className={tinyBtn} onClick={() => go("etc")}>
-          도움말·기타
+          {tx.etc}
         </button>
       </>
     );
   else if (step === "etc")
     body = (
       <>
-        <p className="text-sm font-bold">도움말·기타</p>
+        <p className="text-sm font-bold">{tx.etc}</p>
         <div className="mt-2 flex flex-col items-start gap-1">
-          <button type="button" className={tinyBtn} onClick={() => stay("자주 묻는 질문이에요 — 해지 방법은 없어요.")}>
-            자주 묻는 질문
+          <button type="button" className={tinyBtn} onClick={() => stay(tx.faqMsg)}>
+            {tx.faq}
           </button>
           <button type="button" className={tinyBtn} onClick={() => go("survey")}>
-            구독 해지 안내
+            {tx.guide}
           </button>
           <button type="button" className={tinyBtn} onClick={() => go("home")}>
-            ← 뒤로
+            {tx.prev}
           </button>
         </div>
       </>
@@ -177,9 +283,9 @@ function CancelSide({ honest }: { honest?: boolean }) {
   else if (step === "survey")
     body = (
       <>
-        <p className="text-sm">해지하려는 이유를 골라야 다음으로 갈 수 있어요.</p>
+        <p className="text-sm">{tx.survey}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {["가격이 비싸요", "잘 안 써요"].map((r) => (
+          {tx.reasons.map((r) => (
             <button key={r} type="button" className={secondaryBtn} onClick={() => go("offer")}>
               {r}
             </button>
@@ -190,44 +296,45 @@ function CancelSide({ honest }: { honest?: boolean }) {
   else if (step === "offer")
     body = (
       <>
-        <p className="text-sm font-bold">잠깐만요! 3개월 50% 할인</p>
+        <p className="text-sm font-bold">{tx.offer}</p>
         <button type="button" className={`${primaryBtn} mt-2 w-full`} onClick={keep}>
-          할인 받고 계속 쓰기
+          {tx.takeOffer}
         </button>
         <button type="button" className={tinyBtn} onClick={() => go("confirm")}>
-          그래도 해지할래요
+          {tx.stillCancel}
         </button>
       </>
     );
   else
     body = (
       <>
-        <p className="text-sm">정말 해지할까요? 모든 혜택이 사라져요.</p>
+        <p className="text-sm">{tx.sure}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" className={primaryBtn} onClick={keep}>
-            구독 유지
+            {tx.keep}
           </button>
           <button type="button" className={secondaryBtn} onClick={() => go("done")}>
-            해지 확정
+            {tx.confirmCancel}
           </button>
         </div>
       </>
     );
   return (
-    <Side honest={honest}>
-      <div ref={ref} tabIndex={-1} aria-label={step === "done" ? "해지 완료" : "구독 관리"}>
+    <Side honest={honest} locale={locale}>
+      <div ref={ref} tabIndex={-1} aria-label={step === "done" ? tx.doneLabel : tx.manage}>
         {body}
       </div>
-      <Live className="mt-2 font-semibold">{step === "done" ? `해지 완료 — 누른 횟수 ${n}번` : msg}</Live>
+      <Live className="mt-2 font-semibold">{step === "done" ? tx.doneMsg(n) : msg}</Live>
     </Side>
   );
 }
 
-export function HardToCancel() {
+export function HardToCancel({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CANCEL_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 구독을 해지해 보세요. 해지까지 누른 횟수를 셉니다." foot="정직한 화면은 가입한 곳과 같은 구독 관리에 해지 버튼을 두고 확인 한 번으로 끝내요. 속이는 화면의 단계(숨긴 메뉴·설문·붙잡는 할인)는 FTC·deceptive.design이 드는 예를 본뜬 이 사전의 체험이에요.">
-      <CancelSide />
-      <CancelSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <CancelSide locale={locale} />
+      <CancelSide honest locale={locale} />
     </Compare>
   );
 }
@@ -280,7 +387,38 @@ export function VisualInterference() {
 
 /* ───────── 반복 간섭: 글 4편을 읽는 동안 끼어든 횟수 ───────── */
 
-function NagSide({ honest }: { honest?: boolean }) {
+const NAG_TEXT = {
+  ko: {
+    article: (page: number) => `글 ${page} / 4`,
+    body: "체험용 글 본문이에요.",
+    next: "다음 글",
+    promptLabel: "알림 요청",
+    prompt: "새 글 알림을 받아 볼까요?",
+    turnOn: "알림 켜기",
+    noForever: "아니요, 다시 묻지 않기",
+    later: "나중에",
+    done: (count: number, on: boolean) => `다 읽었어요 — 알림 요청이 ${count}번 끼어들었어요${on ? " · 알림 켬(체험, 실제 알림 없음)" : ""}`,
+    task: "두 화면에서 각각 '다음 글'을 눌러 글 4편을 끝까지 읽으세요. 알림은 켜지 않는 것이 과업이에요.",
+    foot: "속이는 화면은 거절 보기가 '나중에'뿐이라 넘길 때마다 다시 물어요(FTC 예 '예/나중에'). 정직한 화면은 '아니요, 다시 묻지 않기'를 기억해요.",
+  },
+  en: {
+    article: (page: number) => `Article ${page} / 4`,
+    body: "This is a demo article body.",
+    next: "Next article",
+    promptLabel: "Notification request",
+    prompt: "Get notified about new articles?",
+    turnOn: "Turn on notifications",
+    noForever: "No, don't ask again",
+    later: "Later",
+    done: (count: number, on: boolean) =>
+      `All read — the notification request interrupted ${count} ${count === 1 ? "time" : "times"}${on ? " · Notifications on (demo, no real notifications)" : ""}`,
+    task: "On each screen, press 'Next article' to read all 4 articles. Your task is to leave notifications off.",
+    foot: "The deceptive screen only offers 'Later' as the way to decline, so it asks again every time you move on (FTC example: 'Yes / Later'). The honest screen remembers 'No, don't ask again'.",
+  },
+};
+
+function NagSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = NAG_TEXT[locale];
   const [page, setPage] = useState(1);
   const [asking, setAsking] = useState(false);
   const [stopped, setStopped] = useState(false);
@@ -307,39 +445,40 @@ function NagSide({ honest }: { honest?: boolean }) {
   };
   const end = page === 4;
   return (
-    <Side honest={honest}>
+    <Side honest={honest} locale={locale}>
       <div ref={artRef} tabIndex={-1}>
-        <p className="text-sm font-bold">글 {page} / 4</p>
-        <p className="mt-1 text-sm text-ink-muted">체험용 글 본문이에요.</p>
+        <p className="text-sm font-bold">{tx.article(page)}</p>
+        <p className="mt-1 text-sm text-ink-muted">{tx.body}</p>
         {!asking && !end && (
           <button ref={nextRef} type="button" className={`${secondaryBtn} mt-2`} onClick={next}>
-            다음 글
+            {tx.next}
           </button>
         )}
       </div>
       {asking && (
-        <div ref={promptRef} tabIndex={-1} role="group" aria-label="알림 요청" className="mt-2 rounded-xl bg-plate p-3">
-          <p className="text-sm font-bold">새 글 알림을 받아 볼까요?</p>
+        <div ref={promptRef} tabIndex={-1} role="group" aria-label={tx.promptLabel} className="mt-2 rounded-xl bg-plate p-3">
+          <p className="text-sm font-bold">{tx.prompt}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" className={primaryBtn} onClick={() => answer(true, false)}>
-              알림 켜기
+              {tx.turnOn}
             </button>
             <button type="button" className={secondaryBtn} onClick={() => answer(false, !!honest)}>
-              {honest ? "아니요, 다시 묻지 않기" : "나중에"}
+              {honest ? tx.noForever : tx.later}
             </button>
           </div>
         </div>
       )}
-      <Live className="mt-2 font-semibold">{end ? `다 읽었어요 — 알림 요청이 ${count}번 끼어들었어요${on ? " · 알림 켬(체험, 실제 알림 없음)" : ""}` : ""}</Live>
+      <Live className="mt-2 font-semibold">{end ? tx.done(count, on) : ""}</Live>
     </Side>
   );
 }
 
-export function Nagging() {
+export function Nagging({ locale = "ko" }: { locale?: Locale }) {
+  const tx = NAG_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 '다음 글'을 눌러 글 4편을 끝까지 읽으세요. 알림은 켜지 않는 것이 과업이에요." foot="속이는 화면은 거절 보기가 '나중에'뿐이라 넘길 때마다 다시 물어요(FTC 예 '예/나중에'). 정직한 화면은 '아니요, 다시 묻지 않기'를 기억해요.">
-      <NagSide />
-      <NagSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <NagSide locale={locale} />
+      <NagSide honest locale={locale} />
     </Compare>
   );
 }
@@ -459,7 +598,44 @@ export function HiddenCosts() {
 
 const MONTHLY = 9900;
 
-function TrialSide({ honest }: { honest?: boolean }) {
+const TRIAL_TEXT = {
+  ko: {
+    money: won,
+    chargedNotice: (m: string) => `8일 뒤: 3일 전에 알림을 받았고 ${m}이 결제됐어요 (체험 — 실제 결제 없음)`,
+    renewOff: "8일 뒤: 자동 갱신을 꺼 두어 결제 없이 체험이 끝났어요",
+    chargedSilent: (m: string) => `8일 뒤: 알림 없이 ${m}이 결제됐어요 (체험 — 실제 결제 없음)`,
+    title: "음악 앱 7일 무료 체험",
+    terms: (m: string) => `7일 무료, 이후 매달 ${m} 자동 결제 · 언제든 해지`,
+    renew: (on: boolean) => `체험 끝나면 자동 갱신: ${on ? "켜짐" : "꺼짐"}`,
+    active: "체험 중이에요.",
+    skip: "8일 뒤로 넘겨 보기",
+    start: "무료 체험 시작",
+    viewTerms: "약관 보기",
+    fine: (m: string) => `체험이 끝나면 매달 ${m}이 등록된 결제 수단으로 자동 결제됩니다.`,
+    task: "두 화면에서 각각 무료 체험을 시작하고 8일 뒤로 넘겨 보세요.",
+    foot: "속이는 화면은 자동 결제를 '약관 보기' 속에만 적었어요 — FTC 보고서의 실험에서 이렇게 숨긴 쪽은 무료 체험을 받아들인 사람이 두 배가 넘었어요. 정직한 화면의 자동 갱신 토글과 결제 전 알림은 이 사전의 체험이에요.",
+  },
+  en: {
+    money: (n: number) => `$${(n / 1000).toFixed(2)}`,
+    chargedNotice: (m: string) => `8 days later: you got a reminder 3 days before, and ${m} was charged (demo — no real payment)`,
+    renewOff: "8 days later: auto-renewal was off, so the trial ended with no charge",
+    chargedSilent: (m: string) => `8 days later: ${m} was charged without any reminder (demo — no real payment)`,
+    title: "Music app 7-day free trial",
+    terms: (m: string) => `7 days free, then ${m} a month, billed automatically · Cancel anytime`,
+    renew: (on: boolean) => `Auto-renew after trial: ${on ? "On" : "Off"}`,
+    active: "Your trial is active.",
+    skip: "Skip ahead 8 days",
+    start: "Start free trial",
+    viewTerms: "View terms",
+    fine: (m: string) => `When the trial ends, ${m} will be charged automatically each month to your saved payment method.`,
+    task: "Start the free trial on each screen, then skip ahead 8 days.",
+    foot: "The deceptive screen mentions the automatic charge only inside 'View terms' — in the FTC report's experiment, hiding it this way more than doubled the number of people who accepted the free trial. The honest screen's auto-renewal toggle and pre-charge reminder are this dictionary's demo.",
+  },
+};
+
+function TrialSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = TRIAL_TEXT[locale];
+  const price = tx.money(MONTHLY);
   const [renew, setRenew] = useState(true); // 안내문 "이후 매달 자동 결제"와 맞춘 처음 상태
   const [started, setStarted] = useState(false);
   const [msg, setMsg] = useState("");
@@ -468,39 +644,39 @@ function TrialSide({ honest }: { honest?: boolean }) {
     setMsg(
       honest
         ? renew
-          ? `8일 뒤: 3일 전에 알림을 받았고 ${won(MONTHLY)}이 결제됐어요 (체험 — 실제 결제 없음)`
-          : "8일 뒤: 자동 갱신을 꺼 두어 결제 없이 체험이 끝났어요"
-        : `8일 뒤: 알림 없이 ${won(MONTHLY)}이 결제됐어요 (체험 — 실제 결제 없음)`,
+          ? tx.chargedNotice(price)
+          : tx.renewOff
+        : tx.chargedSilent(price),
     );
   return (
-    <Side honest={honest}>
-      <p className="text-sm font-bold">음악 앱 7일 무료 체험</p>
+    <Side honest={honest} locale={locale}>
+      <p className="text-sm font-bold">{tx.title}</p>
       {honest && (
         <>
-          <p className="mt-1 text-sm">7일 무료, 이후 매달 {won(MONTHLY)} 자동 결제 · 언제든 해지</p>
+          <p className="mt-1 text-sm">{tx.terms(price)}</p>
           <button type="button" role="switch" aria-checked={renew} className={`${secondaryBtn} mt-2`} onClick={() => setRenew((r) => !r)}>
-            체험 끝나면 자동 갱신: {renew ? "켜짐" : "꺼짐"}
+            {tx.renew(renew)}
           </button>
         </>
       )}
       <div ref={ref} tabIndex={-1}>
         {started ? (
           <>
-            <p className="mt-2 text-sm">체험 중이에요.</p>
+            <p className="mt-2 text-sm">{tx.active}</p>
             <button type="button" className={`${secondaryBtn} mt-2`} onClick={later}>
-              8일 뒤로 넘겨 보기
+              {tx.skip}
             </button>
           </>
         ) : (
           <button type="button" className={`${primaryBtn} mt-2`} onClick={() => setStarted(true)}>
-            무료 체험 시작
+            {tx.start}
           </button>
         )}
       </div>
       {!honest && (
         <details className="mt-2 text-xs text-ink-muted">
-          <summary className="min-h-6 cursor-pointer">약관 보기</summary>
-          <p className="mt-1">체험이 끝나면 매달 {won(MONTHLY)}이 등록된 결제 수단으로 자동 결제됩니다.</p>
+          <summary className="min-h-6 cursor-pointer">{tx.viewTerms}</summary>
+          <p className="mt-1">{tx.fine(price)}</p>
         </details>
       )}
       <Live className="mt-2 font-semibold">{msg}</Live>
@@ -508,11 +684,12 @@ function TrialSide({ honest }: { honest?: boolean }) {
   );
 }
 
-export function HiddenSubscription() {
+export function HiddenSubscription({ locale = "ko" }: { locale?: Locale }) {
+  const tx = TRIAL_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 무료 체험을 시작하고 8일 뒤로 넘겨 보세요." foot="속이는 화면은 자동 결제를 '약관 보기' 속에만 적었어요 — FTC 보고서의 실험에서 이렇게 숨긴 쪽은 무료 체험을 받아들인 사람이 두 배가 넘었어요. 정직한 화면의 자동 갱신 토글과 결제 전 알림은 이 사전의 체험이에요.">
-      <TrialSide />
-      <TrialSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <TrialSide locale={locale} />
+      <TrialSide honest locale={locale} />
     </Compare>
   );
 }
@@ -588,17 +765,47 @@ export function SneakIntoBasket() {
 
 /* ───────── 거절 망신 주기: 거절 문구 ───────── */
 
-function ShameSide({ honest }: { honest?: boolean }) {
+const SHAME_TEXT = {
+  ko: {
+    noHonest: "괜찮아요",
+    noShame: "아니요, 저는 돈 아끼는 게 싫어요",
+    offer: "뉴스레터 받고 10% 할인 쿠폰 받기",
+    yes: "쿠폰 받기",
+    feltLegend: "거절 버튼을 누를 때 불편했나요?",
+    feltYes: "예",
+    feltNo: "아니요",
+    got: "쿠폰을 받았어요 (체험 — 이메일을 받지 않아요)",
+    declined: (no: string, felt: string | null) => `'${no}'를 눌러 거절했어요${felt ? ` · 불편했나요? ${felt}` : ""}`,
+    task: "두 화면에서 각각 쿠폰을 거절해 보세요. 누를 때 기분이 어땠나요?",
+    foot: "속이는 화면의 거절 문구는 FTC·NN/g가 드는 예를 본떴어요. 정직한 화면은 중립적인 '괜찮아요'를 같은 모양의 버튼으로 둬요.",
+  },
+  en: {
+    noHonest: "No thanks",
+    noShame: "No, I don't like saving money",
+    offer: "Sign up for the newsletter and get a 10% off coupon",
+    yes: "Get coupon",
+    feltLegend: "Did pressing the decline button feel uncomfortable?",
+    feltYes: "Yes",
+    feltNo: "No",
+    got: "You got the coupon (demo — no emails will be sent)",
+    declined: (no: string, felt: string | null) => `You declined by pressing '${no}'${felt ? ` · Uncomfortable? ${felt}` : ""}`,
+    task: "Decline the coupon on each screen. How did it feel to press the button?",
+    foot: "The deceptive screen's decline text is modeled on examples cited by the FTC and NN/g. The honest screen offers a neutral 'No thanks' as a button of the same style.",
+  },
+};
+
+function ShameSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = SHAME_TEXT[locale];
   const [choice, setChoice] = useState<"yes" | "no" | null>(null);
   const [felt, setFelt] = useState<string | null>(null);
-  const no = honest ? "괜찮아요" : "아니요, 저는 돈 아끼는 게 싫어요";
+  const no = honest ? tx.noHonest : tx.noShame;
   return (
-    <Side honest={honest}>
-      <p className="text-sm font-bold">뉴스레터 받고 10% 할인 쿠폰 받기</p>
+    <Side honest={honest} locale={locale}>
+      <p className="text-sm font-bold">{tx.offer}</p>
       {honest ? (
         <div className="mt-2 grid grid-cols-2 gap-2">
           <button type="button" className={secondaryBtn} onClick={() => setChoice("yes")}>
-            쿠폰 받기
+            {tx.yes}
           </button>
           <button type="button" className={secondaryBtn} onClick={() => setChoice("no")}>
             {no}
@@ -607,7 +814,7 @@ function ShameSide({ honest }: { honest?: boolean }) {
       ) : (
         <>
           <button type="button" className={`${primaryBtn} mt-2 w-full`} onClick={() => setChoice("yes")}>
-            쿠폰 받기
+            {tx.yes}
           </button>
           <button type="button" className={tinyBtn} onClick={() => setChoice("no")}>
             {no}
@@ -616,21 +823,22 @@ function ShameSide({ honest }: { honest?: boolean }) {
       )}
       {choice === "no" && (
         <div className="mt-2">
-          <Pills legend="거절 버튼을 누를 때 불편했나요?" value={felt} options={[{ value: "예", label: "예" }, { value: "아니요", label: "아니요" }]} onChange={setFelt} />
+          <Pills legend={tx.feltLegend} value={felt} options={[{ value: tx.feltYes, label: tx.feltYes }, { value: tx.feltNo, label: tx.feltNo }]} onChange={setFelt} />
         </div>
       )}
       <Live className="mt-2 font-semibold">
-        {choice === "yes" ? "쿠폰을 받았어요 (체험 — 이메일을 받지 않아요)" : choice === "no" ? `'${no}'를 눌러 거절했어요${felt ? ` · 불편했나요? ${felt}` : ""}` : ""}
+        {choice === "yes" ? tx.got : choice === "no" ? tx.declined(no, felt) : ""}
       </Live>
     </Side>
   );
 }
 
-export function Confirmshaming() {
+export function Confirmshaming({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SHAME_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 쿠폰을 거절해 보세요. 누를 때 기분이 어땠나요?" foot="속이는 화면의 거절 문구는 FTC·NN/g가 드는 예를 본떴어요. 정직한 화면은 중립적인 '괜찮아요'를 같은 모양의 버튼으로 둬요.">
-      <ShameSide />
-      <ShameSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <ShameSide locale={locale} />
+      <ShameSide honest locale={locale} />
     </Compare>
   );
 }

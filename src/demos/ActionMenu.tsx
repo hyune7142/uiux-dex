@@ -1,15 +1,31 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel } from "./ui";
 
-const ITEMS = ["이름 바꾸기", "복제", "삭제"];
+const TEXT = {
+  ko: { items: ["이름 바꾸기", "복제", "삭제"], file: "회의록.txt", done: (item: string) => `'${item}'을(를) 실행했어요`, more: "더보기", fileMore: "회의록 더보기" },
+  en: { items: ["Rename", "Duplicate", "Delete"], file: "meeting-notes.txt", done: (item: string) => `Ran '${item}'`, more: "More", fileMore: "More options for meeting notes" },
+};
 
 /**
  * WAI-ARIA APG 메뉴 버튼: 열면 첫 항목에 초점, ↑/↓·Home/End 이동, Enter 실행, Esc 닫고 버튼으로 초점, Tab은 닫고 넘어감.
  * 메뉴 버튼과 케밥 메뉴가 함께 쓴다(버튼 모양만 다르다).
  */
-function ActionMenu({ trigger, label, triggerClass }: { trigger: ReactNode; label: string; triggerClass: string }) {
+function ActionMenu({
+  trigger,
+  label,
+  triggerClass,
+  locale = "ko",
+}: {
+  trigger: ReactNode;
+  label: string;
+  triggerClass: string;
+  locale?: Locale;
+}) {
+  const x = TEXT[locale];
+  const ITEMS = x.items;
   const id = useId();
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState("");
@@ -34,7 +50,7 @@ function ActionMenu({ trigger, label, triggerClass }: { trigger: ReactNode; labe
     button.current?.focus();
   };
   const run = (item: string) => {
-    setDone(`'${item}'을(를) 실행했어요`);
+    setDone(x.done(item));
     close();
   };
   const onMenuKey = (e: KeyboardEvent) => {
@@ -54,7 +70,7 @@ function ActionMenu({ trigger, label, triggerClass }: { trigger: ReactNode; labe
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="flex items-center justify-between gap-3">
-        <span className="font-semibold">회의록.txt</span>
+        <span className="font-semibold">{x.file}</span>
         <div ref={wrap} className="relative">
           <button
             ref={button}
@@ -107,12 +123,13 @@ function ActionMenu({ trigger, label, triggerClass }: { trigger: ReactNode; labe
   );
 }
 
-export const MenuButton = () => (
+export const MenuButton = ({ locale = "ko" }: { locale?: Locale }) => (
   <ActionMenu
-    label="더보기"
+    locale={locale}
+    label={TEXT[locale].more}
     trigger={
       <>
-        더보기
+        {TEXT[locale].more}
         <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
           <path d="M3 4.5l3 3 3-3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" />
         </svg>
@@ -122,9 +139,10 @@ export const MenuButton = () => (
   />
 );
 
-export const KebabMenu = () => (
+export const KebabMenu = ({ locale = "ko" }: { locale?: Locale }) => (
   <ActionMenu
-    label="회의록 더보기"
+    locale={locale}
+    label={TEXT[locale].fileMore}
     trigger={
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16">
         <circle cx="8" cy="3" r="1.5" fill="currentColor" />

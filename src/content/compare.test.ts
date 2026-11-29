@@ -50,13 +50,13 @@ describe("나란히 비교 데이터", () => {
     expect(() => buildPairs([["toggle", "checkbox"], ["checkbox", "toggle"]], terms)).toThrow(/중복/);
   });
 
-  it("쌍 찾기는 순서와 무관하고, 설명은 양쪽 첫 문장을 잇는다", () => {
+  it("쌍 찾기는 순서와 무관하고, 설명은 a 쪽 차이 문장 하나다(같은 뜻 두 번 말하지 않기)", () => {
     expect(pairOf("snackbar", "toast")?.slug).toBe("toast-vs-snackbar");
     expect(pairOf("toast", "hero")).toBeUndefined();
     expect(getPair("toast-vs-alert")?.b.slug).toBe("alert");
     const p = getPair("toggle-vs-checkbox")!;
     const desc = pairDescriptionSource(p);
-    expect(desc.startsWith(p.aDiff.split(/(?<=[.!?])\s+/)[0])).toBe(true);
-    expect(desc.endsWith(p.bDiff.split(/(?<=[.!?])\s+/)[0])).toBe(true);
+    expect(desc).toBe(p.aDiff);
+    expect(desc).not.toContain(p.bDiff.split(/(?<=[.!?])\s+/)[0]);
   });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 // 피드백 묶음(T-05 묶음 3)의 조작 UI. 실제 전송·업로드 없이 체험만 한다.
@@ -14,11 +15,35 @@ const Status = ({ children }: { children: ReactNode }) => (
   </p>
 );
 
-const emailError = (v: string) =>
-  !v.trim() ? "이메일을 넣어 주세요" : !v.includes("@") ? "이메일에 @를 넣어 주세요" : !/@[^@\s]+\.[^@\s]+$/.test(v) ? "@ 뒤에 주소를 넣어 주세요 (예: mail.com)" : "";
+const INLINE_ERROR_TEXT = {
+  ko: {
+    empty: "이메일을 넣어 주세요",
+    noAt: "이메일에 @를 넣어 주세요",
+    noDomain: "@ 뒤에 주소를 넣어 주세요 (예: mail.com)",
+    done: "가입 신청을 받았어요 (체험이라 보내지 않아요)",
+    label: "이메일",
+    hint: "로그인할 때 써요",
+    errPrefix: "오류:",
+    submit: "가입하기",
+  },
+  en: {
+    empty: "Enter your email",
+    noAt: "Include an @ in your email",
+    noDomain: "Enter the part after @ (e.g. mail.com)",
+    done: "Sign-up received (this is a demo, so nothing is sent)",
+    label: "Email",
+    hint: "You'll use it to sign in",
+    errPrefix: "Error:",
+    submit: "Sign up",
+  },
+};
+
+const emailError = (v: string, x: (typeof INLINE_ERROR_TEXT)["ko"]) =>
+  !v.trim() ? x.empty : !v.includes("@") ? x.noAt : !/@[^@\s]+\.[^@\s]+$/.test(v) ? x.noDomain : "";
 
 /** 인라인 오류: 칸을 떠날 때 검사, 고쳐지면 입력 중 바로 지움. 라벨 아래·칸 위, aria-invalid + aria-describedby. 값은 지우지 않는다. */
-export function InlineError() {
+export function InlineError({ locale = "ko" }: { locale?: Locale }) {
+  const x = INLINE_ERROR_TEXT[locale];
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [v, setV] = useState("");
@@ -29,27 +54,27 @@ export function InlineError() {
       noValidate
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
-        const next = emailError(v);
+        const next = emailError(v, x);
         setErr(next);
         if (next) {
           setMsg("");
           input.current?.focus();
-        } else setMsg("가입 신청을 받았어요 (체험이라 보내지 않아요)");
+        } else setMsg(x.done);
       }}
       className={`${panel} mx-auto max-w-md`}
     >
       <label htmlFor={id} className={labelCls}>
-        이메일
+        {x.label}
       </label>
       <p id={`${id}-hint`} className="mt-1 text-sm text-ink-muted">
-        로그인할 때 써요
+        {x.hint}
       </p>
       {err && (
         <p id={`${id}-err`} className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-ink">
           <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-ink text-xs text-surface">
             !
           </span>
-          <span className="sr-only">오류:</span>
+          <span className="sr-only">{x.errPrefix}</span>
           {err}
         </p>
       )}
@@ -63,13 +88,13 @@ export function InlineError() {
         aria-describedby={err ? `${id}-err ${id}-hint` : `${id}-hint`}
         onChange={(e) => {
           setV(e.target.value);
-          if (err) setErr(emailError(e.target.value)); // 이미 틀렸던 칸만 고치는 즉시 다시 본다
+          if (err) setErr(emailError(e.target.value, x)); // 이미 틀렸던 칸만 고치는 즉시 다시 본다
         }}
-        onBlur={() => v && setErr(emailError(v))}
+        onBlur={() => v && setErr(emailError(v, x))}
         className={`${field} mt-2 aria-invalid:border-2 aria-invalid:border-ink`}
       />
       <button type="submit" className={`${primaryBtn} mt-3`}>
-        가입하기
+        {x.submit}
       </button>
       <Status>{msg}</Status>
     </form>
@@ -79,8 +104,32 @@ export function InlineError() {
 const R = 18;
 const C = 2 * Math.PI * R;
 
+const CIRCULAR_TEXT = {
+  ko: {
+    label: "사진 올리는 중",
+    file: "여행 사진.jpg",
+    measuring: "크기를 재는 중… (불확정)",
+    uploaded: (p: number) => `${p}% 올림 (확정)`,
+    again: "다시 올리기",
+    upload: "올리기",
+    done: "다 올렸어요",
+    busy: "올리는 중",
+  },
+  en: {
+    label: "Uploading photo",
+    file: "trip-photo.jpg",
+    measuring: "Measuring size… (indeterminate)",
+    uploaded: (p: number) => `${p}% uploaded (determinate)`,
+    again: "Upload again",
+    upload: "Upload",
+    done: "Upload complete",
+    busy: "Uploading",
+  },
+};
+
 /** 원형 진행 표시: 처음엔 비율을 몰라 도는 모양(aria-valuenow 없음), 알게 되면 고리가 0→100% 채워진다. */
-export function CircularProgress() {
+export function CircularProgress({ locale = "ko" }: { locale?: Locale }) {
+  const x = CIRCULAR_TEXT[locale];
   const [pct, setPct] = useState<number | null>(null);
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
@@ -118,7 +167,7 @@ export function CircularProgress() {
           {state !== "idle" && (
             <div
               role="progressbar"
-              aria-label="사진 올리는 중"
+              aria-label={x.label}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={pct ?? undefined}
@@ -144,14 +193,14 @@ export function CircularProgress() {
           )}
         </div>
         <div>
-          <p className="font-semibold">여행 사진.jpg</p>
-          <p className="text-sm text-ink-muted">{pct === null ? (busy ? "크기를 재는 중… (불확정)" : "4.2MB") : `${pct}% 올림 (확정)`}</p>
+          <p className="font-semibold">{x.file}</p>
+          <p className="text-sm text-ink-muted">{pct === null ? (busy ? x.measuring : "4.2MB") : x.uploaded(pct)}</p>
         </div>
       </div>
       <button type="button" className={`${secondaryBtn} mt-4`} onClick={start} disabled={busy}>
-        {state === "done" ? "다시 올리기" : "올리기"}
+        {state === "done" ? x.again : x.upload}
       </button>
-      <Status>{state === "done" ? "다 올렸어요" : busy ? "올리는 중" : ""}</Status>
+      <Status>{state === "done" ? x.done : busy ? x.busy : ""}</Status>
     </div>
   );
 }
@@ -206,36 +255,64 @@ export function StatusDot() {
   );
 }
 
+const CALLOUT_TEXT = {
+  ko: {
+    tones: { note: "참고", warn: "주의" },
+    legend: "콜아웃 종류",
+    title: "환불 신청",
+    reason: "사유: 크기가 맞지 않아요 · 사진 2장",
+    warnHead: "주의: 제출하면 고칠 수 없어요",
+    noteHead: "참고: 사진이 있으면 더 빨라요",
+    warnBody: "사유와 사진을 한 번 더 확인해 주세요.",
+    noteBody: "평균 하루 안에 처리돼요.",
+    done: "신청했어요 (체험)",
+    submit: "제출",
+  },
+  en: {
+    tones: { note: "Note", warn: "Warning" },
+    legend: "Callout type",
+    title: "Refund request",
+    reason: "Reason: Wrong size · 2 photos",
+    warnHead: "Warning: You can't edit this after submitting",
+    noteHead: "Note: Photos speed things up",
+    warnBody: "Please double-check your reason and photos.",
+    noteBody: "Most requests are processed within a day.",
+    done: "Request submitted (demo)",
+    submit: "Submit",
+  },
+};
+
 /** 콜아웃: 처음부터 본문 속에 있는 안내 상자(role="note"). 닫기·실시간 알림 없음. 참고·주의 두 가지 모양. */
-export function Callout() {
+export function Callout({ locale = "ko" }: { locale?: Locale }) {
+  const x = CALLOUT_TEXT[locale];
   const id = useId();
-  const [tone, setTone] = useState<"참고" | "주의">("주의");
+  const [tone, setTone] = useState<"note" | "warn">("warn");
   const [msg, setMsg] = useState("");
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <fieldset className="flex gap-4 text-sm">
-        <legend className="sr-only">콜아웃 종류</legend>
-        {(["참고", "주의"] as const).map((t) => (
+        <legend className="sr-only">{x.legend}</legend>
+        {(["note", "warn"] as const).map((t) => (
           <label key={t} className="flex items-center gap-1.5">
             <input type="radio" name={id} checked={tone === t} onChange={() => setTone(t)} className="size-4 accent-[var(--accent)]" />
-            {t}
+            {x.tones[t]}
           </label>
         ))}
       </fieldset>
       <div className="mt-3 rounded-xl border border-line bg-surface p-4">
-        <p className="font-bold">환불 신청</p>
-        <p className="mt-1 text-sm text-ink-muted">사유: 크기가 맞지 않아요 · 사진 2장</p>
-        <div role="note" aria-label={tone} className={`mt-3 flex gap-2.5 rounded-lg border-l-4 p-3 text-sm ${tone === "주의" ? "border-ink bg-plate" : "border-accent bg-accent-soft"}`}>
+        <p className="font-bold">{x.title}</p>
+        <p className="mt-1 text-sm text-ink-muted">{x.reason}</p>
+        <div role="note" aria-label={x.tones[tone]} className={`mt-3 flex gap-2.5 rounded-lg border-l-4 p-3 text-sm ${tone === "warn" ? "border-ink bg-plate" : "border-accent bg-accent-soft"}`}>
           <span aria-hidden="true" className="font-bold">
-            {tone === "주의" ? "⚠" : "ℹ"}
+            {tone === "warn" ? "⚠" : "ℹ"}
           </span>
           <div>
-            <p className="font-bold">{tone === "주의" ? "주의: 제출하면 고칠 수 없어요" : "참고: 사진이 있으면 더 빨라요"}</p>
-            <p className="mt-0.5 text-ink-muted">{tone === "주의" ? "사유와 사진을 한 번 더 확인해 주세요." : "평균 하루 안에 처리돼요."}</p>
+            <p className="font-bold">{tone === "warn" ? x.warnHead : x.noteHead}</p>
+            <p className="mt-0.5 text-ink-muted">{tone === "warn" ? x.warnBody : x.noteBody}</p>
           </div>
         </div>
-        <button type="button" className={`${primaryBtn} mt-3`} onClick={() => setMsg("신청했어요 (체험)")}>
-          제출
+        <button type="button" className={`${primaryBtn} mt-3`} onClick={() => setMsg(x.done)}>
+          {x.submit}
         </button>
       </div>
       <Status>{msg}</Status>

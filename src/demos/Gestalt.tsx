@@ -106,39 +106,68 @@ export function GestaltPrinciples({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 근접성 ───────── */
 
-export function Proximity() {
+const PROXIMITY_TEXT = {
+  ko: {
+    result: {
+      even: (gap: number) => `간격이 모두 ${gap}px로 같아 12개가 한 덩어리로 보이기 쉬워요.`,
+      cols: (wide: number, gap: number) => `가운데 세로 틈(${wide}px)이 다른 틈(${gap}px)보다 넓어, 왼쪽 6개·오른쪽 6개 두 묶음으로 보이기 쉬워요.`,
+      rows: (wide: number, gap: number) => `줄 사이(${wide}px)가 점 사이(${gap}px)보다 넓어, 가로 4개씩 세 묶음으로 보이기 쉬워요.`,
+    },
+    legend: "간격",
+    options: { even: "고르게", cols: "가운데 세로 틈", rows: "줄 사이 넓게" },
+    mix: "모양(원·네모) 섞기",
+    caption: "점 3줄 × 4칸",
+    mixed: " 모양이 섞여도 묶음은 간격대로예요 — 근접성은 모양의 유사성을 이길 수 있어요(NN/g).",
+    inner: "묶음 안 간격",
+    between: "묶음 사이 간격",
+    same: "(같음)",
+  },
+  en: {
+    result: {
+      even: (gap: number) => `Every gap is the same ${gap}px, so all 12 dots tend to look like one clump.`,
+      cols: (wide: number, gap: number) => `The middle vertical gap (${wide}px) is wider than the others (${gap}px), so they tend to look like two groups: 6 on the left, 6 on the right.`,
+      rows: (wide: number, gap: number) => `The space between rows (${wide}px) is wider than between dots (${gap}px), so they tend to look like three rows of 4.`,
+    },
+    legend: "Spacing",
+    options: { even: "Even", cols: "Middle vertical gap", rows: "Wider row gaps" },
+    mix: "Mix shapes (circles and squares)",
+    caption: "Dots, 3 rows × 4 columns",
+    mixed: " Even with mixed shapes, the groups follow the spacing — proximity can beat similarity of shape (NN/g).",
+    inner: "Gap within groups",
+    between: "Gap between groups",
+    same: "(same)",
+  },
+};
+
+export function Proximity({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PROXIMITY_TEXT[locale];
   const [mode, setMode] = useState<"even" | "cols" | "rows">("even");
   const [mixed, setMixed] = useState(false);
   const wide = 42;
   const gap = 10;
-  const result =
-    mode === "even"
-      ? `간격이 모두 ${gap}px로 같아 12개가 한 덩어리로 보이기 쉬워요.`
-      : mode === "cols"
-        ? `가운데 세로 틈(${wide}px)이 다른 틈(${gap}px)보다 넓어, 왼쪽 6개·오른쪽 6개 두 묶음으로 보이기 쉬워요.`
-        : `줄 사이(${wide}px)가 점 사이(${gap}px)보다 넓어, 가로 4개씩 세 묶음으로 보이기 쉬워요.`;
+  const result = mode === "even" ? tx.result.even(gap) : mode === "cols" ? tx.result.cols(wide, gap) : tx.result.rows(wide, gap);
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Pills
-        legend="간격"
+        legend={tx.legend}
         value={mode}
         options={[
-          { value: "even", label: "고르게" },
-          { value: "cols", label: "가운데 세로 틈" },
-          { value: "rows", label: "줄 사이 넓게" },
+          { value: "even", label: tx.options.even },
+          { value: "cols", label: tx.options.cols },
+          { value: "rows", label: tx.options.rows },
         ]}
         onChange={setMode}
       />
       <label className="mt-3 flex items-center gap-2 text-sm">
         <input type="checkbox" checked={mixed} onChange={(e) => setMixed(e.target.checked)} className="size-4 accent-[var(--accent)]" />
-        모양(원·네모) 섞기
+        {tx.mix}
       </label>
       <Stage
-        caption="점 3줄 × 4칸"
+        caption={tx.caption}
         result={
           <>
             {result}
-            {mixed && mode !== "even" && " 모양이 섞여도 묶음은 간격대로예요 — 근접성은 모양의 유사성을 이길 수 있어요(NN/g)."}
+            {mixed && mode !== "even" && tx.mixed}
           </>
         }
       >
@@ -153,7 +182,7 @@ export function Proximity() {
         </div>
       </Stage>
       <p className="mt-2 text-sm text-ink-muted tabular-nums">
-        묶음 안 간격 {gap}px · 묶음 사이 간격 {mode === "even" ? `${gap}px (같음)` : `${wide}px`}
+        {tx.inner} {gap}px · {tx.between} {mode === "even" ? `${gap}px ${tx.same}` : `${wide}px`}
       </p>
     </div>
   );
@@ -205,28 +234,45 @@ export function Similarity() {
 
 /* ───────── 공통 영역 ───────── */
 
-export function CommonRegion() {
+const REGION_TEXT = {
+  ko: {
+    none: "가운데 두 점이 가장 가까워(18px) 한 쌍으로 보이기 쉬워요 — 근접성.",
+    split: (border: boolean) =>
+      `${border ? "테두리가" : "바탕색이"} 가운데 두 점을 갈라, 거리는 그대로인데 바깥 점과 짝지은 두 쌍으로 보이기 쉬워요 — 공통 영역은 근접성을 이길 수 있어요(NN/g).`,
+    legend: "영역",
+    options: { none: "없음", border: "테두리", fill: "바탕색" },
+    caption: "점 4개 — 점 사이 거리는 바꾸지 않아요",
+  },
+  en: {
+    none: "The middle two dots are closest (18px), so they tend to look like a pair — proximity.",
+    split: (border: boolean) =>
+      `${border ? "The borders split" : "The background fills split"} the middle two dots; the distances are unchanged, yet they tend to look like two pairs, each with an outer dot — common region can beat proximity (NN/g).`,
+    legend: "Region",
+    options: { none: "None", border: "Border", fill: "Background fill" },
+    caption: "4 dots — the distances between them never change",
+  },
+};
+
+export function CommonRegion({ locale = "ko" }: { locale?: Locale }) {
+  const tx = REGION_TEXT[locale];
   const [region, setRegion] = useState<"none" | "border" | "fill">("none");
   // 점 4개: 가운데 둘이 가장 가깝다(18px), 바깥 틈은 36px
   const xs = [0, 56, 94, 150];
   const box = (from: number, to: number) => ({ left: xs[from] - 6, width: xs[to] + 20 - xs[from] + 12 });
-  const text =
-    region === "none"
-      ? "가운데 두 점이 가장 가까워(18px) 한 쌍으로 보이기 쉬워요 — 근접성."
-      : `${region === "border" ? "테두리가" : "바탕색이"} 가운데 두 점을 갈라, 거리는 그대로인데 바깥 점과 짝지은 두 쌍으로 보이기 쉬워요 — 공통 영역은 근접성을 이길 수 있어요(NN/g).`;
+  const text = region === "none" ? tx.none : tx.split(region === "border");
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Pills
-        legend="영역"
+        legend={tx.legend}
         value={region}
         options={[
-          { value: "none", label: "없음" },
-          { value: "border", label: "테두리" },
-          { value: "fill", label: "바탕색" },
+          { value: "none", label: tx.options.none },
+          { value: "border", label: tx.options.border },
+          { value: "fill", label: tx.options.fill },
         ]}
         onChange={setRegion}
       />
-      <Stage caption="점 4개 — 점 사이 거리는 바꾸지 않아요" result={text}>
+      <Stage caption={tx.caption} result={text}>
         <div className="relative h-8" style={{ width: 170 }}>
           {region !== "none" &&
             [box(0, 1), box(2, 3)].map((b, i) => (
@@ -287,25 +333,45 @@ const PIECES = [
   { d: `M${T} A40 40 0 1 1 ${B} A40 40 0 0 0 ${T}Z`, dx: 18 }, // 오른쪽 초승달
 ];
 
-export function Pragnanz() {
+const PRAGNANZ_TEXT = {
+  ko: {
+    legend: "같은 선을 읽는 법",
+    whole: "보이는 그대로",
+    pieces: "조각으로 나눠 보기",
+    caption: "겹친 선 그림",
+    splitResult: "같은 선을 초승달 둘과 가운데 렌즈 하나로도 나눌 수 있어요. 하지만 이건 더 복잡한 해석이에요 — IxDF는 오륜기를 C자·렌즈 조각이 아니라 고리로 본다고 설명해요.",
+    wholeResult: "원 두 개가 겹쳤다고 보기 쉬워요 — 가장 단순한 해석이에요(프래그넌츠).",
+  },
+  en: {
+    legend: "How to read the same lines",
+    whole: "As it looks",
+    pieces: "Split into pieces",
+    caption: "Overlapping line drawing",
+    splitResult: "The same lines can also be split into two crescents and a lens in the middle. But that's a more complex reading — IxDF explains that we see the Olympic rings as rings, not as C-shapes and lens pieces.",
+    wholeResult: "It's easy to see two overlapping circles — the simplest reading (Prägnanz).",
+  },
+};
+
+export function Pragnanz({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PRAGNANZ_TEXT[locale];
   const [split, setSplit] = useState(false);
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Pills
-        legend="같은 선을 읽는 법"
+        legend={tx.legend}
         value={split ? "pieces" : "whole"}
         options={[
-          { value: "whole", label: "보이는 그대로" },
-          { value: "pieces", label: "조각으로 나눠 보기" },
+          { value: "whole", label: tx.whole },
+          { value: "pieces", label: tx.pieces },
         ]}
         onChange={(v) => setSplit(v === "pieces")}
       />
       <Stage
-        caption="겹친 선 그림"
+        caption={tx.caption}
         result={
           split
-            ? "같은 선을 초승달 둘과 가운데 렌즈 하나로도 나눌 수 있어요. 하지만 이건 더 복잡한 해석이에요 — IxDF는 오륜기를 C자·렌즈 조각이 아니라 고리로 본다고 설명해요."
-            : "원 두 개가 겹쳤다고 보기 쉬워요 — 가장 단순한 해석이에요(프래그넌츠)."
+            ? tx.splitResult
+            : tx.wholeResult
         }
       >
         <svg viewBox="0 0 200 120" className="h-32 w-full max-w-64 overflow-visible">
@@ -327,28 +393,63 @@ export function Pragnanz() {
 
 /* ───────── 폐쇄성 ───────── */
 
-const GAPS = [
-  { value: 0, label: "없음", text: "선이 닫힌 원과 네모예요." },
-  { value: 6, label: "조금", text: "선이 끊겨도 원과 네모로 메워 보기 쉬워요." },
-  { value: 13, label: "많이", text: "빈틈이 커도 아직 원과 네모로 메워 보기 쉬워요." },
-  { value: 21, label: "아주 많이", text: "남은 조각이 너무 적어요 — 정보가 너무 적으면 빈칸을 메우기 어렵다(NN/g)." },
-];
+const CLOSURE_TEXT = {
+  ko: {
+    gaps: [
+      { value: 0, label: "없음", text: "선이 닫힌 원과 네모예요." },
+      { value: 6, label: "조금", text: "선이 끊겨도 원과 네모로 메워 보기 쉬워요." },
+      { value: 13, label: "많이", text: "빈틈이 커도 아직 원과 네모로 메워 보기 쉬워요." },
+      { value: 21, label: "아주 많이", text: "남은 조각이 너무 적어요 — 정보가 너무 적으면 빈칸을 메우기 어렵다(NN/g)." },
+    ],
+    peeks: {
+      none: "카드가 상자에 딱 맞아 옆에 더 있다는 단서가 없어요 — 완결 착각이 생길 수 있어요(NN/g).",
+      part: "다음 카드가 한 장의 40% 정도 걸쳐 보여, 옆에 더 있다는 신호가 돼요(NN/g).",
+      sliver: "걸친 조각이 너무 작아 놓치기 쉬워요(NN/g).",
+    },
+    gapLegend: "선의 빈틈",
+    shapesCaption: "끊긴 선으로 그린 원과 네모",
+    peekLegend: "캐러셀의 다음 카드",
+    peekOptions: { none: "안 보이게", part: "40% 걸치게", sliver: "끝만 살짝" },
+    railCaption: "가로로 넘기는 카드 줄(모형)",
+    cards: ["추천 1", "추천 2", "추천 3"],
+  },
+  en: {
+    gaps: [
+      { value: 0, label: "None", text: "The lines form a closed circle and square." },
+      { value: 6, label: "A little", text: "Even with broken lines, it's easy to fill them in as a circle and a square." },
+      { value: 13, label: "A lot", text: "Even with large gaps, they still read easily as a circle and a square." },
+      { value: 21, label: "Very large", text: "Too few pieces remain — with too little information, the gaps are hard to fill in (NN/g)." },
+    ],
+    peeks: {
+      none: "The card fits the box exactly, so there's no hint that more lie to the side — this can create an illusion of completeness (NN/g).",
+      part: "About 40% of the next card peeks in, signaling that there's more to the side (NN/g).",
+      sliver: "The peeking sliver is too small and easy to miss (NN/g).",
+    },
+    gapLegend: "Gaps in the lines",
+    shapesCaption: "A circle and a square drawn with broken lines",
+    peekLegend: "Next card in the carousel",
+    peekOptions: { none: "Hidden", part: "40% peek", sliver: "Just the edge" },
+    railCaption: "A horizontally swiping card row (mock-up)",
+    cards: ["Pick 1", "Pick 2", "Pick 3"],
+  },
+};
 const PEEKS = {
-  none: { w: "100%", text: "카드가 상자에 딱 맞아 옆에 더 있다는 단서가 없어요 — 완결 착각이 생길 수 있어요(NN/g)." },
-  part: { w: "68%", text: "다음 카드가 한 장의 40% 정도 걸쳐 보여, 옆에 더 있다는 신호가 돼요(NN/g)." },
-  sliver: { w: "94%", text: "걸친 조각이 너무 작아 놓치기 쉬워요(NN/g)." },
+  none: { w: "100%" },
+  part: { w: "68%" },
+  sliver: { w: "94%" },
 };
 
-export function Closure() {
+export function Closure({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CLOSURE_TEXT[locale];
   const [gap, setGap] = useState(6);
   const [peek, setPeek] = useState<keyof typeof PEEKS>("part");
-  const g = GAPS.find((x) => x.value === gap)!;
+  const g = tx.gaps.find((x) => x.value === gap)!;
   // 4조각 + 4빈틈 = 100. 원은 3·6·9·12시, 네모는 변 가운데에 빈틈이 오게 민다
   const dash = { strokeDasharray: `${25 - gap} ${gap}`, strokeDashoffset: -gap / 2 };
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <Pills legend="선의 빈틈" value={gap} options={GAPS} onChange={setGap} />
-      <Stage caption="끊긴 선으로 그린 원과 네모" result={g.text}>
+      <Pills legend={tx.gapLegend} value={gap} options={tx.gaps} onChange={setGap} />
+      <Stage caption={tx.shapesCaption} result={g.text}>
         <svg viewBox="0 0 200 90" className="h-24 w-full max-w-60">
           <circle cx={50} cy={45} r={36} pathLength={100} className="fill-none stroke-ink" strokeWidth={4} style={dash} />
           <rect x={114} y={9} width={72} height={72} pathLength={100} className="fill-none stroke-ink" strokeWidth={4} style={{ ...dash, strokeDashoffset: 12.5 - gap / 2 }} />
@@ -357,19 +458,19 @@ export function Closure() {
 
       <div className="mt-5">
         <Pills
-          legend="캐러셀의 다음 카드"
+          legend={tx.peekLegend}
           value={peek}
           options={[
-            { value: "none", label: "안 보이게" },
-            { value: "part", label: "40% 걸치게" },
-            { value: "sliver", label: "끝만 살짝" },
+            { value: "none", label: tx.peekOptions.none },
+            { value: "part", label: tx.peekOptions.part },
+            { value: "sliver", label: tx.peekOptions.sliver },
           ]}
           onChange={setPeek}
         />
-        <Stage caption="가로로 넘기는 카드 줄(모형)" result={PEEKS[peek].text}>
+        <Stage caption={tx.railCaption} result={tx.peeks[peek]}>
           {/* 넘기는 줄: 뒤 카드는 일부러 상자 밖으로 나가 잘린다 */}
           <div data-peek className="flex w-full max-w-72 gap-2 overflow-hidden">
-            {["추천 1", "추천 2", "추천 3"].map((t) => (
+            {tx.cards.map((t) => (
               <span key={t} className="flex h-20 shrink-0 items-end rounded-lg bg-plate p-2 text-sm font-bold" style={{ width: PEEKS[peek].w }}>
                 {t}
               </span>
@@ -384,12 +485,49 @@ export function Closure() {
 /* ───────── 전경-배경 ───────── */
 
 const SCRIMS = {
-  none: { cls: "", text: "뒤 화면이 그대로라 창과 뒤가 같은 밝기예요 — 무엇이 앞인지 덜 또렷해요." },
-  dim: { cls: "bg-black/45", text: "뒤를 어둡게 덮어 창이 전경으로 또렷해졌어요(The Decision Lab)." },
-  blur: { cls: "backdrop-blur-[3px] bg-black/10", text: "뒤를 흐리게 해 창이 전경으로 또렷해졌어요(The Decision Lab)." },
+  none: { cls: "" },
+  dim: { cls: "bg-black/45" },
+  blur: { cls: "backdrop-blur-[3px] bg-black/10" },
+};
+const FIGURE_TEXT = {
+  ko: {
+    scrims: {
+      none: "뒤 화면이 그대로라 창과 뒤가 같은 밝기예요 — 무엇이 앞인지 덜 또렷해요.",
+      dim: "뒤를 어둡게 덮어 창이 전경으로 또렷해졌어요(The Decision Lab).",
+      blur: "뒤를 흐리게 해 창이 전경으로 또렷해졌어요(The Decision Lab).",
+    },
+    legend: "창 뒤 화면",
+    options: { none: "그대로", dim: "어둡게", blur: "흐리게" },
+    caption: "작은 화면 모형 — 창은 이 상자 안에서만 떠요",
+    cart: "장바구니",
+    item: "무선 이어폰 1개 · 89,000원",
+    order: "주문하기",
+    dialogTitle: "주문을 확정할까요? (체험)",
+    dialogBody: "실제 주문은 되지 않아요. Esc로도 닫혀요.",
+    close: "닫기",
+    idle: "주문하기를 누르면 창이 떠요. 뒤 화면을 어떻게 둘지 골라 비교해 보세요.",
+  },
+  en: {
+    scrims: {
+      none: "The screen behind is untouched, so the dialog and background share the same brightness — it's less clear what's in front.",
+      dim: "Dimming the background makes the dialog stand out clearly as the figure (The Decision Lab).",
+      blur: "Blurring the background makes the dialog stand out clearly as the figure (The Decision Lab).",
+    },
+    legend: "Screen behind the dialog",
+    options: { none: "As is", dim: "Dim", blur: "Blur" },
+    caption: "A small screen mock-up — the dialog only opens inside this box",
+    cart: "Cart",
+    item: "Wireless earbuds × 1 · $89.00",
+    order: "Place order",
+    dialogTitle: "Confirm your order? (demo)",
+    dialogBody: "No real order is placed. Esc also closes it.",
+    close: "Close",
+    idle: "Press Place order to open the dialog. Choose how to treat the screen behind and compare.",
+  },
 };
 
-export function FigureGround() {
+export function FigureGround({ locale = "ko" }: { locale?: Locale }) {
+  const tx = FIGURE_TEXT[locale];
   const id = useId();
   const [scrim, setScrim] = useState<keyof typeof SCRIMS>("dim");
   const [open, setOpen] = useState(false);
@@ -403,44 +541,44 @@ export function FigureGround() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Pills
-        legend="창 뒤 화면"
+        legend={tx.legend}
         value={scrim}
         options={[
-          { value: "none", label: "그대로" },
-          { value: "dim", label: "어둡게" },
-          { value: "blur", label: "흐리게" },
+          { value: "none", label: tx.options.none },
+          { value: "dim", label: tx.options.dim },
+          { value: "blur", label: tx.options.blur },
         ]}
         onChange={setScrim}
       />
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className="text-sm font-medium text-ink-muted">작은 화면 모형 — 창은 이 상자 안에서만 떠요</figcaption>
+        <figcaption className="text-sm font-medium text-ink-muted">{tx.caption}</figcaption>
         <div className="relative mt-2 overflow-hidden rounded-xl border border-line bg-surface" onKeyDown={(e) => e.key === "Escape" && open && setOpen(false)}>
           <div inert={open} className="p-4">
-            <p className="font-bold">장바구니</p>
-            <p className="mt-1 text-sm text-ink-muted">무선 이어폰 1개 · 89,000원</p>
+            <p className="font-bold">{tx.cart}</p>
+            <p className="mt-1 text-sm text-ink-muted">{tx.item}</p>
             <div aria-hidden="true" className="mt-3 space-y-2">
               <div className="h-3 w-4/5 rounded bg-plate" />
               <div className="h-3 w-3/5 rounded bg-plate" />
             </div>
             <button ref={opener} type="button" className={`${primaryBtn} mt-4`} onClick={() => setOpen(true)}>
-              주문하기
+              {tx.order}
             </button>
           </div>
           {open && (
             <div className={`absolute inset-0 flex items-center justify-center p-4 ${SCRIMS[scrim].cls}`}>
               <div role="group" aria-labelledby={`${id}-t`} className="w-full max-w-64 rounded-2xl bg-surface p-4 shadow-xl ring-1 ring-line">
                 <h4 id={`${id}-t`} ref={title} tabIndex={-1} className="font-bold outline-none">
-                  주문을 확정할까요? (체험)
+                  {tx.dialogTitle}
                 </h4>
-                <p className="mt-1 text-sm text-ink-muted">실제 주문은 되지 않아요. Esc로도 닫혀요.</p>
+                <p className="mt-1 text-sm text-ink-muted">{tx.dialogBody}</p>
                 <button type="button" className={`${secondaryBtn} mt-3`} onClick={() => setOpen(false)}>
-                  닫기
+                  {tx.close}
                 </button>
               </div>
             </div>
           )}
         </div>
-        <Live className="mt-2">{open ? SCRIMS[scrim].text : "주문하기를 누르면 창이 떠요. 뒤 화면을 어떻게 둘지 골라 비교해 보세요."}</Live>
+        <Live className="mt-2">{open ? tx.scrims[scrim] : tx.idle}</Live>
       </figure>
     </div>
   );
@@ -450,31 +588,61 @@ export function FigureGround() {
 
 // 두 직선이 X자로 엇갈린다: A는 (20,20)→(180,100), B는 (20,100)→(180,20). 점은 x 20px마다
 const XS = [20, 40, 60, 80, 100, 120, 140, 160, 180];
-const MENU = ["홈", "소식", "상품", "문의", "내 정보"];
+const CONTINUITY_TEXT = {
+  ko: {
+    menu: ["홈", "소식", "상품", "문의", "내 정보"],
+    result: {
+      none: "엇갈린 점들이 매끄럽게 이어지는 두 직선(X)으로 보이기 쉬워요 — 가운데서 꺾이는 두 꺾쇠(> <)보다요.",
+      lines: "두 직선으로 칠했어요(파랑·회색). 눈은 이렇게 가장 매끄러운 길을 따라가요(IxDF).",
+      v: "가운데서 꺾이는 두 꺾쇠(> <)로 칠했어요. 이렇게 나눌 수도 있지만 길이 갑자기 꺾여 덜 자연스러워요.",
+    },
+    paintLegend: "점 칠하기",
+    paint: { none: "칠하지 않기", lines: "두 직선으로", v: "꺾쇠 둘로" },
+    caption: "엇갈린 두 줄의 점",
+    menuLegend: "메뉴 줄",
+    menuOptions: { line: "한 줄 정렬", jagged: "들쭉날쭉" },
+    menuCaption: "가로 메뉴 모형",
+    menuLine: "한 줄로 늘어서 눈이 왼쪽에서 오른쪽으로 이어서 훑어요(The Decision Lab — 한 줄 내비게이션).",
+    menuJagged: "높이가 들쭉날쭉해 이어지는 선이 끊겼어요(이 사전의 체험).",
+  },
+  en: {
+    menu: ["Home", "News", "Shop", "Contact", "My account"],
+    result: {
+      none: "The crossing dots tend to look like two smoothly continuing straight lines (X) — rather than two chevrons that bend in the middle (> <).",
+      lines: "Painted as two straight lines (blue and gray). The eye follows the smoothest path like this (IxDF).",
+      v: "Painted as two chevrons that bend in the middle (> <). You can split them this way, but the sudden bend feels less natural.",
+    },
+    paintLegend: "Paint the dots",
+    paint: { none: "Don't paint", lines: "As two lines", v: "As two chevrons" },
+    caption: "Two crossing rows of dots",
+    menuLegend: "Menu row",
+    menuOptions: { line: "Aligned in a row", jagged: "Jagged" },
+    menuCaption: "Horizontal menu mock-up",
+    menuLine: "Lined up in one row, the eye scans continuously from left to right (The Decision Lab — single-row navigation).",
+    menuJagged: "The uneven heights break the continuous line (this dictionary's demo).",
+  },
+};
 
-export function Continuity() {
+export function Continuity({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CONTINUITY_TEXT[locale];
   const [paint, setPaint] = useState<"none" | "lines" | "v">("none");
   const [menu, setMenu] = useState<"line" | "jagged">("line");
   const color = (line: "A" | "B", x: number) =>
     x === 100 || paint === "none" ? "fill-ink" : paint === "lines" ? (line === "A" ? "fill-accent" : "fill-ink-muted") : x < 100 ? "fill-accent" : "fill-ink-muted";
-  const text = {
-    none: "엇갈린 점들이 매끄럽게 이어지는 두 직선(X)으로 보이기 쉬워요 — 가운데서 꺾이는 두 꺾쇠(> <)보다요.",
-    lines: "두 직선으로 칠했어요(파랑·회색). 눈은 이렇게 가장 매끄러운 길을 따라가요(IxDF).",
-    v: "가운데서 꺾이는 두 꺾쇠(> <)로 칠했어요. 이렇게 나눌 수도 있지만 길이 갑자기 꺾여 덜 자연스러워요.",
-  }[paint];
+  const text = tx.result[paint];
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Pills
-        legend="점 칠하기"
+        legend={tx.paintLegend}
         value={paint}
         options={[
-          { value: "none", label: "칠하지 않기" },
-          { value: "lines", label: "두 직선으로" },
-          { value: "v", label: "꺾쇠 둘로" },
+          { value: "none", label: tx.paint.none },
+          { value: "lines", label: tx.paint.lines },
+          { value: "v", label: tx.paint.v },
         ]}
         onChange={setPaint}
       />
-      <Stage caption="엇갈린 두 줄의 점" result={text}>
+      <Stage caption={tx.caption} result={text}>
         <svg viewBox="0 0 200 120" className="h-32 w-full max-w-64">
           {XS.map((x) => (
             <g key={x}>
@@ -487,24 +655,17 @@ export function Continuity() {
 
       <div className="mt-5">
         <Pills
-          legend="메뉴 줄"
+          legend={tx.menuLegend}
           value={menu}
           options={[
-            { value: "line", label: "한 줄 정렬" },
-            { value: "jagged", label: "들쭉날쭉" },
+            { value: "line", label: tx.menuOptions.line },
+            { value: "jagged", label: tx.menuOptions.jagged },
           ]}
           onChange={setMenu}
         />
-        <Stage
-          caption="가로 메뉴 모형"
-          result={
-            menu === "line"
-              ? "한 줄로 늘어서 눈이 왼쪽에서 오른쪽으로 이어서 훑어요(The Decision Lab — 한 줄 내비게이션)."
-              : "높이가 들쭉날쭉해 이어지는 선이 끊겼어요(이 사전의 체험)."
-          }
-        >
+        <Stage caption={tx.menuCaption} result={menu === "line" ? tx.menuLine : tx.menuJagged}>
           <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-sm font-bold">
-            {MENU.map((m, i) => (
+            {tx.menu.map((m, i) => (
               <span key={m} style={{ transform: menu === "jagged" ? `translateY(${[0, 14, -10, 8, -14][i]}px)` : undefined }}>
                 {m}
               </span>

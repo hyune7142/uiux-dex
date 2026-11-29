@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, type CSSProperties } from "react";
+import type { Locale } from "@/lib/i18n";
 import { setTheme, useTheme } from "@/lib/theme";
 import { Range } from "./Color";
 import { Live, Pills } from "./ux";
@@ -49,24 +50,44 @@ export function SpacingScale() {
 
 /* ───────── 기본 간격 단위 ───────── */
 
-export function BaseUnit() {
+const BASE_TEXT = {
+  ko: {
+    title: (u: number) => `기본 단위 ${u}px`,
+    cta: "계속",
+    legend: "기본 단위",
+    options: ["4px (플루언트)", "8px (애틀래시안·USWDS)"],
+    live: (pad: number, gap: number, btn: number, u: number) => `카드 안쪽 ${pad}px(×2), 간격 ${gap}px(×1), 버튼 높이 ${btn}px(×5) — 모두 ${u}의 배수예요.`,
+    note: "기본 단위는 출처마다 8(애틀래시안·USWDS) 또는 4(플루언트). 배경의 가는 줄이 단위 간격이에요.",
+  },
+  en: {
+    title: (u: number) => `Base unit ${u}px`,
+    cta: "Continue",
+    legend: "Base unit",
+    options: ["4px (Fluent)", "8px (Atlassian · USWDS)"],
+    live: (pad: number, gap: number, btn: number, u: number) => `Card padding ${pad}px (×2), gap ${gap}px (×1), button height ${btn}px (×5) — all multiples of ${u}.`,
+    note: "The base unit is 8 (Atlassian · USWDS) or 4 (Fluent), depending on the source. The thin lines in the background mark the unit spacing.",
+  },
+};
+
+export function BaseUnit({ locale = "ko" }: { locale?: Locale }) {
+  const x = BASE_TEXT[locale];
   const [u, setU] = useState(8);
   const v = { pad: u * 2, gap: u, btn: u * 5 };
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className={stage} style={{ backgroundImage: `linear-gradient(color-mix(in srgb, var(--accent) 14%, transparent) 1px, transparent 1px)`, backgroundSize: `100% ${u}px` }}>
         <div className="rounded-lg bg-surface shadow-[0_0_0_1px_var(--line)]" style={{ padding: v.pad }}>
-          <p className="text-sm font-bold">기본 단위 {u}px</p>
+          <p className="text-sm font-bold">{x.title(u)}</p>
           <span className="mt-2 inline-flex items-center rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink" style={{ height: v.btn, marginTop: v.gap }}>
-            계속
+            {x.cta}
           </span>
         </div>
       </div>
       <div className="mt-3">
-        <Pills legend="기본 단위" value={u} options={[{ value: 4, label: "4px (플루언트)" }, { value: 8, label: "8px (애틀래시안·USWDS)" }]} onChange={setU} />
+        <Pills legend={x.legend} value={u} options={[{ value: 4, label: x.options[0] }, { value: 8, label: x.options[1] }]} onChange={setU} />
       </div>
-      <Live className="mt-2">카드 안쪽 {v.pad}px(×2), 간격 {v.gap}px(×1), 버튼 높이 {v.btn}px(×5) — 모두 {u}의 배수예요.</Live>
-      <p className={note}>기본 단위는 출처마다 8(애틀래시안·USWDS) 또는 4(플루언트). 배경의 가는 줄이 단위 간격이에요.</p>
+      <Live className="mt-2">{x.live(v.pad, v.gap, v.btn, u)}</Live>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }
@@ -381,24 +402,46 @@ const TOKENS = {
   dark: { "color.background.surface": "#1c1c1f", "color.text.primary": "#f5f5f7", "color.text.subtle": "#a1a1a8", "color.background.brand": "#5aa2ff", "space.200": "16px", "radius.medium": "6px" },
 };
 
-export function DesignTokens() {
+const TOKENS_TEXT = {
+  ko: {
+    title: "결제 완료",
+    body: "영수증을 메일로 보냈어요.",
+    cta: "주문 보기",
+    legend: "토큰 값 묶음",
+    light: "라이트",
+    dark: "다크",
+    live: (mode: string) => `카드는 토큰 이름만 써요 — 값 묶음을 ${mode}로 바꾸니 이름은 그대로, 색 값만 바뀌었어요(간격·모서리 토큰은 같은 값).`,
+  },
+  en: {
+    title: "Payment complete",
+    body: "We emailed your receipt.",
+    cta: "View order",
+    legend: "Token value set",
+    light: "Light",
+    dark: "Dark",
+    live: (mode: string) => `The card uses token names only — switching the value set to ${mode} keeps the names and changes only the color values (spacing and radius tokens keep the same values).`,
+  },
+};
+
+export function DesignTokens({ locale = "ko" }: { locale?: Locale }) {
+  const x = TOKENS_TEXT[locale];
   const [m, setM] = useState<keyof typeof TOKENS>("light");
   const t = TOKENS[m];
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" style={{ background: t["color.background.surface"], color: t["color.text.primary"], padding: t["space.200"], borderRadius: t["radius.medium"], boxShadow: "0 0 0 1px #8f909a66" }}>
-        <p className="font-bold">결제 완료</p>
+        <p className="font-bold">{x.title}</p>
         <p className="text-sm" style={{ color: t["color.text.subtle"] }}>
-          영수증을 메일로 보냈어요.
+          {x.body}
         </p>
         <span className="mt-2 inline-block px-3 py-1.5 text-sm font-semibold" style={{ background: t["color.background.brand"], color: m === "light" ? "#ffffff" : "#0b1220", borderRadius: t["radius.medium"] }}>
-          주문 보기
+          {x.cta}
         </span>
       </div>
       <div className="mt-3">
-        <Pills legend="토큰 값 묶음" value={m} options={[{ value: "light", label: "라이트" }, { value: "dark", label: "다크" }]} onChange={setM} />
+        <Pills legend={x.legend} value={m} options={[{ value: "light", label: x.light }, { value: "dark", label: x.dark }]} onChange={setM} />
       </div>
-      <Live className="mt-2">카드는 토큰 이름만 써요 — 값 묶음을 {m === "light" ? "라이트" : "다크"}로 바꾸니 이름은 그대로, 색 값만 바뀌었어요(간격·모서리 토큰은 같은 값).</Live>
+      <Live className="mt-2">{x.live(m === "light" ? x.light : x.dark)}</Live>
       <code className={code}>{Object.entries(t).map(([k, v]) => `${k}: ${v}`).join("\n")}</code>
     </div>
   );
@@ -408,15 +451,41 @@ export function DesignTokens() {
 
 const REF = { blue: "#2563eb", green: "#15803d", purple: "#7c3aed" } as const;
 
-export function TokenTiers() {
+const TIERS_TEXT = {
+  ko: {
+    reference: "reference (원시 값)",
+    system: "system (쓰임)",
+    component: "component (부품)",
+    button: "버튼",
+    legend: "system 토큰이 가리키는 원시 값",
+    blue: "파랑",
+    green: "초록",
+    purple: "보라",
+    live: "쓰임 층(system) 한 곳만 다른 원시 값을 가리키게 바꿨는데 버튼까지 따라 바뀌었어요 — 머티리얼 3: 테마는 system 층에서 일어난다.",
+  },
+  en: {
+    reference: "reference (raw value)",
+    system: "system (role)",
+    component: "component (part)",
+    button: "Button",
+    legend: "Raw value the system token points to",
+    blue: "Blue",
+    green: "Green",
+    purple: "Purple",
+    live: "Only the system tier was changed to point to a different raw value, and the button followed — Material 3: theming happens at the system tier.",
+  },
+};
+
+export function TokenTiers({ locale = "ko" }: { locale?: Locale }) {
+  const x = TIERS_TEXT[locale];
   const [ref, setRef] = useState<keyof typeof REF>("blue");
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className={`${stage} space-y-2 text-xs font-semibold`}>
         {[
-          { k: "reference (원시 값)", v: `--ref-${ref}-600: ${REF[ref]}` },
-          { k: "system (쓰임)", v: `--sys-color-primary: var(--ref-${ref}-600)` },
-          { k: "component (부품)", v: "--button-bg: var(--sys-color-primary)" },
+          { k: x.reference, v: `--ref-${ref}-600: ${REF[ref]}` },
+          { k: x.system, v: `--sys-color-primary: var(--ref-${ref}-600)` },
+          { k: x.component, v: "--button-bg: var(--sys-color-primary)" },
         ].map((r, i) => (
           <div key={r.k} className="flex items-center gap-2" style={{ marginLeft: i * 16 }}>
             <span className="size-4 shrink-0 rounded" style={{ background: REF[ref] }} />
@@ -425,13 +494,13 @@ export function TokenTiers() {
           </div>
         ))}
         <span className="mt-1 inline-block rounded-lg px-3 py-2 text-sm text-white" style={{ background: REF[ref] }}>
-          버튼
+          {x.button}
         </span>
       </div>
       <div className="mt-3">
-        <Pills legend="system 토큰이 가리키는 원시 값" value={ref} options={[{ value: "blue", label: "파랑" }, { value: "green", label: "초록" }, { value: "purple", label: "보라" }]} onChange={setRef} />
+        <Pills legend={x.legend} value={ref} options={[{ value: "blue", label: x.blue }, { value: "green", label: x.green }, { value: "purple", label: x.purple }]} onChange={setRef} />
       </div>
-      <Live className="mt-2">쓰임 층(system) 한 곳만 다른 원시 값을 가리키게 바꿨는데 버튼까지 따라 바뀌었어요 — 머티리얼 3: 테마는 system 층에서 일어난다.</Live>
+      <Live className="mt-2">{x.live}</Live>
     </div>
   );
 }

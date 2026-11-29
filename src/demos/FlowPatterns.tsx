@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Seg } from "./Layouts";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 // 흐름 조작 UI (T-08 묶음 2). 모두 체험 영역 안의 모형이다 — 실제 결제·전송·권한 요청은 없고, 개인정보를 받지 않는다.
@@ -488,8 +489,30 @@ export function FilterPanel() {
 const LM_TOTAL = 20;
 const LM_PER = 6;
 
+const LOAD_MORE_TEXT = {
+  ko: {
+    loading: "불러오는 중…",
+    loaded: (added: number, next: number, total: number) => `${added}개를 더 불러왔어요. ${next === total ? `${total}개를 모두 봤어요.` : `${total}개 중 ${next}개.`}`,
+    list: "상품 목록",
+    item: (n: number) => `상품 ${n}`,
+    showing: (count: number, total: number) => `${total}개 중 ${count}개 보는 중`,
+    all: (total: number) => `${total}개를 모두 봤어요.`,
+    more: "더 보기",
+  },
+  en: {
+    loading: "Loading…",
+    loaded: (added: number, next: number, total: number) => `Loaded ${added} more. ${next === total ? `You've seen all ${total}.` : `${next} of ${total}.`}`,
+    list: "Products",
+    item: (n: number) => `Product ${n}`,
+    showing: (count: number, total: number) => `Showing ${count} of ${total}`,
+    all: (total: number) => `You've seen all ${total}.`,
+    more: "Load more",
+  },
+};
+
 /** 더 보기: 눌러야 다음 묶음이 붙는다. 전체·본 수를 보이고, 다 보면 버튼을 없앤다. 새로 붙은 첫 항목으로 초점. */
-export function LoadMore() {
+export function LoadMore({ locale = "ko" }: { locale?: Locale }) {
+  const tx = LOAD_MORE_TEXT[locale];
   const [count, setCount] = useState(LM_PER);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState("");
@@ -501,32 +524,32 @@ export function LoadMore() {
   const more = () => {
     if (loading) return;
     setLoading(true);
-    setMsg("불러오는 중…");
+    setMsg(tx.loading);
     timer.current = setTimeout(() => {
       const next = Math.min(LM_TOTAL, count + LM_PER);
       setCount(next);
       setLoading(false);
-      setMsg(`${next - count}개를 더 불러왔어요. ${next === LM_TOTAL ? `${LM_TOTAL}개를 모두 봤어요.` : `${LM_TOTAL}개 중 ${next}개.`}`);
+      setMsg(tx.loaded(next - count, next, LM_TOTAL));
       focusRef.current = () => list.current?.querySelectorAll("li")[count] as HTMLElement | undefined;
     }, 400);
   };
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <ul ref={list} aria-label="상품 목록" aria-busy={loading} className="grid grid-cols-2 gap-2">
+      <ul ref={list} aria-label={tx.list} aria-busy={loading} className="grid grid-cols-2 gap-2">
         {Array.from({ length: count }, (_, i) => (
           <li key={i} tabIndex={-1} className="rounded-lg bg-plate p-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent">
             <div aria-hidden="true" className="mb-1 h-8 rounded bg-accent-soft" />
-            상품 {i + 1}
+            {tx.item(i + 1)}
           </li>
         ))}
       </ul>
       <p className="mt-3 text-center text-sm text-ink-muted">
-        {count < LM_TOTAL ? `${LM_TOTAL}개 중 ${count}개 보는 중` : `${LM_TOTAL}개를 모두 봤어요.`}
+        {count < LM_TOTAL ? tx.showing(count, LM_TOTAL) : tx.all(LM_TOTAL)}
       </p>
       {count < LM_TOTAL && (
         <button type="button" className={`${secondaryBtn} mt-2 w-full`} onClick={more}>
-          {loading ? "불러오는 중…" : "더 보기"}
+          {loading ? tx.loading : tx.more}
         </button>
       )}
       <Status msg={msg} />
@@ -534,8 +557,48 @@ export function LoadMore() {
   );
 }
 
+const DISCLOSURE_TEXT = {
+  ko: {
+    scale: "배율",
+    fit: "쪽에 맞추기",
+    duplex: "양면 인쇄",
+    reverse: "거꾸로 인쇄",
+    view: "보기",
+    progressive: "점진적 공개",
+    all: "모두 한 화면",
+    print: "인쇄",
+    copies: "매수",
+    range: "범위",
+    rangeAll: "전체",
+    rangeCurrent: "지금 쪽",
+    toggle: "고급 설정: 배율·양면·거꾸로",
+    changed: (n: number) => ` · 바꾼 설정 ${n}개`,
+    advanced: "고급 설정",
+    printed: (n: number) => `${n}부 인쇄했어요 — 체험이라 아무것도 인쇄하지 않았어요.`,
+  },
+  en: {
+    scale: "Scale",
+    fit: "Fit to page",
+    duplex: "Print on both sides",
+    reverse: "Print in reverse order",
+    view: "View",
+    progressive: "Progressive disclosure",
+    all: "All on one screen",
+    print: "Print",
+    copies: "Copies",
+    range: "Pages",
+    rangeAll: "All",
+    rangeCurrent: "Current page",
+    toggle: "Advanced: scale, two-sided, reverse order",
+    changed: (n: number) => ` · ${n} ${n === 1 ? "setting" : "settings"} changed`,
+    advanced: "Advanced settings",
+    printed: (n: number) => `Printed ${n} ${n === 1 ? "copy" : "copies"} — it's a demo, so nothing was actually printed.`,
+  },
+};
+
 /** 점진적 공개: 자주 쓰는 설정만 먼저, '고급 설정'은 펼쳐야 보인다. 바꾼 채 접으면 버튼에 바꾼 수. */
-export function ProgressiveDisclosure() {
+export function ProgressiveDisclosure({ locale = "ko" }: { locale?: Locale }) {
+  const tx = DISCLOSURE_TEXT[locale];
   const id = useId();
   const [mode, setMode] = useState<"progressive" | "all">("progressive");
   const [open, setOpen] = useState(false);
@@ -549,19 +612,19 @@ export function ProgressiveDisclosure() {
   const advanced = (
     <div id={`${id}-adv`} className="space-y-2 rounded-lg bg-surface p-2">
       <label className="flex items-center justify-between gap-2 text-sm">
-        배율
+        {tx.scale}
         <select value={scale} onChange={(e) => setScale(e.target.value)} className={field}>
           <option value="100">100%</option>
-          <option value="fit">쪽에 맞추기</option>
+          <option value="fit">{tx.fit}</option>
         </select>
       </label>
       <label className={radioRow}>
         <input type="checkbox" checked={duplex} onChange={(e) => setDuplex(e.target.checked)} className="size-4 accent-accent" />
-        양면 인쇄
+        {tx.duplex}
       </label>
       <label className={radioRow}>
         <input type="checkbox" checked={reverse} onChange={(e) => setReverse(e.target.checked)} className="size-4 accent-accent" />
-        거꾸로 인쇄
+        {tx.reverse}
       </label>
     </div>
   );
@@ -569,25 +632,25 @@ export function ProgressiveDisclosure() {
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
       <Seg
-        legend="보기"
+        legend={tx.view}
         value={mode}
         onChange={setMode}
         options={[
-          ["progressive", "점진적 공개"],
-          ["all", "모두 한 화면"],
+          ["progressive", tx.progressive],
+          ["all", tx.all],
         ]}
       />
       <div className={`${screen} space-y-2`}>
-        <h4 className={heading}>인쇄</h4>
+        <h4 className={heading}>{tx.print}</h4>
         <label className="flex items-center justify-between gap-2 text-sm">
-          매수
+          {tx.copies}
           <input type="number" min={1} max={99} value={copies} onChange={(e) => setCopies(Number(e.target.value) || 1)} className={`${field} w-20`} />
         </label>
         <label className="flex items-center justify-between gap-2 text-sm">
-          범위
+          {tx.range}
           <select className={field} defaultValue="all">
-            <option value="all">전체</option>
-            <option value="current">지금 쪽</option>
+            <option value="all">{tx.rangeAll}</option>
+            <option value="current">{tx.rangeCurrent}</option>
           </select>
         </label>
         {mode === "progressive" ? (
@@ -599,19 +662,19 @@ export function ProgressiveDisclosure() {
               className="text-left text-sm font-semibold text-accent underline underline-offset-2"
               onClick={() => setOpen(!open)}
             >
-              {open ? "▾" : "▸"} 고급 설정: 배율·양면·거꾸로
-              {!open && changed > 0 && <span className="text-ink-muted no-underline"> · 바꾼 설정 {changed}개</span>}
+              {open ? "▾" : "▸"} {tx.toggle}
+              {!open && changed > 0 && <span className="text-ink-muted no-underline">{tx.changed(changed)}</span>}
             </button>
             {open && advanced}
           </>
         ) : (
           <>
-            <p className="text-xs font-bold text-ink-muted">고급 설정</p>
+            <p className="text-xs font-bold text-ink-muted">{tx.advanced}</p>
             {advanced}
           </>
         )}
-        <button type="button" className={`${primaryBtn} w-full`} onClick={() => setMsg(`${copies}부 인쇄했어요 — 체험이라 아무것도 인쇄하지 않았어요.`)}>
-          인쇄
+        <button type="button" className={`${primaryBtn} w-full`} onClick={() => setMsg(tx.printed(copies))}>
+          {tx.print}
         </button>
       </div>
       <Status msg={msg} />
@@ -1077,8 +1140,60 @@ export function PullToRefresh() {
   );
 }
 
+const PERMISSION_TEXT = {
+  ko: {
+    style: "방식",
+    apple: "애플식(버튼 하나)",
+    android: "안드로이드식",
+    title: "대화방 · 알림",
+    status: "답장 알림: ",
+    on: "켜짐",
+    off: "꺼짐",
+    turnedOff: "답장 알림을 껐어요.",
+    turnOff: "답장 알림 끄기",
+    turnOn: "답장 알림 켜기",
+    primeTitle: "팀이 답장하면 알려 드릴까요?",
+    primeBody: "알림을 허용하면 팀이 답장할 때 바로 알려 드려요.",
+    primeNext: "다음에 기기의 알림 권한 창이 열려요.",
+    cont: "계속",
+    laterMsg: "알림 없이 계속 써요. 나중에 다시 켤 수 있어요.",
+    later: "나중에",
+    mock: "시스템 권한 창 모형 — 실제로 묻지 않아요",
+    systemTitle: "‘모아’에서 알림을 보내려고 해요",
+    deniedMsg: "알림 없이 계속 써요. 설정에서 언제든 켤 수 있어요.",
+    deny: "허용 안 함",
+    allowedMsg: "답장 알림을 켰어요 — 체험이라 실제 권한을 묻지 않았어요.",
+    allow: "허용",
+  },
+  en: {
+    style: "Style",
+    apple: "Apple (one button)",
+    android: "Android",
+    title: "Chat · Notifications",
+    status: "Reply notifications: ",
+    on: "On",
+    off: "Off",
+    turnedOff: "Reply notifications turned off.",
+    turnOff: "Turn off reply notifications",
+    turnOn: "Turn on reply notifications",
+    primeTitle: "Get notified when your team replies?",
+    primeBody: "Allow notifications and we'll let you know as soon as your team replies.",
+    primeNext: "Next, your device's notification permission prompt will open.",
+    cont: "Continue",
+    laterMsg: "Continuing without notifications. You can turn them on later.",
+    later: "Not now",
+    mock: "Mock system permission prompt — nothing is actually requested",
+    systemTitle: "“Moa” would like to send you notifications",
+    deniedMsg: "Continuing without notifications. You can turn them on anytime in settings.",
+    deny: "Don’t Allow",
+    allowedMsg: "Reply notifications turned on — it's a demo, so no real permission was requested.",
+    allow: "Allow",
+  },
+};
+
 /** 권한 요청 사전 안내: 기능을 쓰려 할 때 앱 화면으로 이유를 먼저, '계속'을 눌러야 시스템 권한 창(모형). 애플식은 버튼 하나, 안드로이드식은 '나중에'도. */
-export function PermissionPriming() {
+export function PermissionPriming({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PERMISSION_TEXT[locale];
   const id = useId();
   const [mode, setMode] = useState<"apple" | "android">("apple");
   const [view, setView] = useState<"app" | "prime" | "system">("app");
@@ -1096,7 +1211,7 @@ export function PermissionPriming() {
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
       <Seg
-        legend="방식"
+        legend={tx.style}
         value={mode}
         onChange={(m) => {
           setMode(m);
@@ -1104,16 +1219,17 @@ export function PermissionPriming() {
           setMsg("");
         }}
         options={[
-          ["apple", "애플식(버튼 하나)"],
-          ["android", "안드로이드식"],
+          ["apple", tx.apple],
+          ["android", tx.android],
         ]}
       />
       <div className={screen}>
         {view === "app" && (
           <>
-            <h4 className={heading}>대화방 · 알림</h4>
+            <h4 className={heading}>{tx.title}</h4>
             <p className="mt-1 text-sm">
-              답장 알림: <strong>{on ? "켜짐" : "꺼짐"}</strong>
+              {tx.status}
+              <strong>{on ? tx.on : tx.off}</strong>
             </p>
             <button
               ref={feature}
@@ -1122,7 +1238,7 @@ export function PermissionPriming() {
               onClick={() => {
                 if (on) {
                   setOn(false);
-                  setMsg("답장 알림을 껐어요.");
+                  setMsg(tx.turnedOff);
                   return;
                 }
                 setView("prime");
@@ -1130,17 +1246,17 @@ export function PermissionPriming() {
                 focusRef.current = () => h.current;
               }}
             >
-              {on ? "답장 알림 끄기" : "답장 알림 켜기"}
+              {on ? tx.turnOff : tx.turnOn}
             </button>
           </>
         )}
         {view === "prime" && (
           <section aria-labelledby={`${id}-p`}>
             <h4 id={`${id}-p`} ref={h} tabIndex={-1} className={heading}>
-              팀이 답장하면 알려 드릴까요?
+              {tx.primeTitle}
             </h4>
-            <p className="mt-1 text-sm">알림을 허용하면 팀이 답장할 때 바로 알려 드려요.</p>
-            <p className="mt-1 text-xs text-ink-muted">다음에 기기의 알림 권한 창이 열려요.</p>
+            <p className="mt-1 text-sm">{tx.primeBody}</p>
+            <p className="mt-1 text-xs text-ink-muted">{tx.primeNext}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
@@ -1150,11 +1266,11 @@ export function PermissionPriming() {
                   focusRef.current = () => h.current;
                 }}
               >
-                계속
+                {tx.cont}
               </button>
               {mode === "android" && (
-                <button type="button" className={secondaryBtn} onClick={() => back("알림 없이 계속 써요. 나중에 다시 켤 수 있어요.")}>
-                  나중에
+                <button type="button" className={secondaryBtn} onClick={() => back(tx.laterMsg)}>
+                  {tx.later}
                 </button>
               )}
             </div>
@@ -1162,23 +1278,23 @@ export function PermissionPriming() {
         )}
         {view === "system" && (
           <div role="dialog" aria-labelledby={`${id}-s`} className="mx-auto max-w-64 rounded-2xl border border-line bg-surface p-3 text-center shadow">
-            <p className="text-[11px] font-bold text-ink-muted">시스템 권한 창 모형 — 실제로 묻지 않아요</p>
+            <p className="text-[11px] font-bold text-ink-muted">{tx.mock}</p>
             <h4 id={`${id}-s`} ref={h} tabIndex={-1} className={`${heading} mt-1 text-sm`}>
-              ‘모아’에서 알림을 보내려고 해요
+              {tx.systemTitle}
             </h4>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" className={secondaryBtn} onClick={() => back("알림 없이 계속 써요. 설정에서 언제든 켤 수 있어요.")}>
-                허용 안 함
+              <button type="button" className={secondaryBtn} onClick={() => back(tx.deniedMsg)}>
+                {tx.deny}
               </button>
               <button
                 type="button"
                 className={secondaryBtn}
                 onClick={() => {
                   setOn(true);
-                  back("답장 알림을 켰어요 — 체험이라 실제 권한을 묻지 않았어요.");
+                  back(tx.allowedMsg);
                 }}
               >
-                허용
+                {tx.allow}
               </button>
             </div>
           </div>

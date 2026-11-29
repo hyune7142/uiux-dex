@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { TwoRounds } from "./Memory";
+import type { Locale } from "@/lib/i18n";
 import { Live, Pick, Pills, Scale, sec, useFocusOnChange, won } from "./ux";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
@@ -801,11 +802,34 @@ export function ReciprocityPrinciple() {
 
 /* ───────── 권위 원리: 같은 추천, 다른 분야 직함 ───────── */
 
-function Quote({ by, title }: { by: string; title?: string }) {
+const AUTHORITY_TEXT = {
+  ko: {
+    quote: "이 비밀번호 관리 앱을 3년째 쓰고 있어요. 비밀번호를 하나만 기억하면 돼서 편해요.",
+    question: "이 추천을 얼마나 믿을 만하다고 느끼나요? (1 = 전혀, 5 = 아주)",
+    userLabel: "사용자 추천",
+    userBy: "김○○ · 앱 사용자",
+    drLabel: "의학 박사 추천",
+    drBy: "김○○ · 가정의학과",
+    drTitle: "의학 박사",
+    summary: "두 추천은 글이 똑같고, 두 번째에는 다른 분야(의학)의 직함만 붙었어요. NN/g는 다른 분야의 권위는 사실이어도 제품 품질에 대한 전문 평가가 아니라고 써요. 제복만 바꿔도 요청에 따른 사람이 42%에서 92%로 늘었던 연구도 있어요(Bickman, 1974 — NN/g). 점수 차이는 사람마다 다를 수 있어요.",
+  },
+  en: {
+    quote: "I've been using this password manager for three years. It's easy because I only have to remember one password.",
+    question: "How trustworthy does this recommendation feel? (1 = not at all, 5 = very)",
+    userLabel: "User review",
+    userBy: "H. Kim · App user",
+    drLabel: "Doctor's review",
+    drBy: "H. Kim · Family medicine",
+    drTitle: "MD",
+    summary: "The two recommendations have the same text; the second only adds a title from an unrelated field (medicine). NN/g writes that authority in another field, even when real, is not an expert judgment of product quality. One study found that just changing into a uniform raised compliance with a request from 42% to 92% (Bickman, 1974 — NN/g). Score differences can vary from person to person.",
+  },
+};
+
+function Quote({ by, title, locale = "ko" }: { by: string; title?: string; locale?: Locale }) {
   return (
     <figure className="rounded-xl border border-line bg-surface p-4">
       <blockquote className="text-base font-semibold">
-        &ldquo;이 비밀번호 관리 앱을 3년째 쓰고 있어요. 비밀번호를 하나만 기억하면 돼서 편해요.&rdquo;
+        &ldquo;{AUTHORITY_TEXT[locale].quote}&rdquo;
       </blockquote>
       <figcaption className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         {title && <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">{title}</span>}
@@ -815,19 +839,17 @@ function Quote({ by, title }: { by: string; title?: string }) {
   );
 }
 
-export function AuthorityPrinciple() {
+export function AuthorityPrinciple({ locale = "ko" }: { locale?: Locale }) {
+  const tx = AUTHORITY_TEXT[locale];
   return (
     <TwoRounds
-      question="이 추천을 얼마나 믿을 만하다고 느끼나요? (1 = 전혀, 5 = 아주)"
+      question={tx.question}
       rounds={[
-        { label: "사용자 추천", body: () => <Quote by="김○○ · 앱 사용자" /> },
-        { label: "의학 박사 추천", body: () => <Quote by="김○○ · 가정의학과" title="의학 박사" /> },
+        { label: tx.userLabel, body: () => <Quote by={tx.userBy} locale={locale} /> },
+        { label: tx.drLabel, body: () => <Quote by={tx.drBy} title={tx.drTitle} locale={locale} /> },
       ]}
-      summary={
-        <p>
-          두 추천은 글이 똑같고, 두 번째에는 다른 분야(의학)의 직함만 붙었어요. NN/g는 다른 분야의 권위는 사실이어도 제품 품질에 대한 전문 평가가 아니라고 써요. 제복만 바꿔도 요청에 따른 사람이 42%에서 92%로 늘었던 연구도 있어요(Bickman, 1974 — NN/g). 점수 차이는 사람마다 다를 수 있어요.
-        </p>
-      }
+      summary={<p>{tx.summary}</p>}
+      locale={locale}
     />
   );
 }

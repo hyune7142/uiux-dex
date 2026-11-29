@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import type { Locale } from "@/lib/i18n";
 import { Live, Pills, useTimers } from "./ux";
 import { panel } from "./ui";
 
@@ -168,21 +169,55 @@ export function PressedState() {
 
 /* ───────── 비활성 상태: disabled vs aria-disabled ───────── */
 
-export function DisabledState() {
+const DISABLED_TEXT = {
+  ko: {
+    notRun: "실행되지 않았어요 — 약관에 동의하면 가입할 수 있어요.",
+    joined: "가입했어요(체험).",
+    legend: "비활성 구현",
+    disabledAttr: "disabled 속성",
+    agreeFocus: "약관 동의",
+    agree: "약관에 동의해요",
+    join: "가입하기",
+    nextFocus: "다음 칸(취소)",
+    cancel: "취소",
+    reason: "약관에 동의하면 가입할 수 있어요.",
+    focusNow: "지금 초점: ",
+    outside: "체험 밖",
+    note: "동의 칸에서 Tab을 눌러 보세요. disabled 속성이면 ‘가입하기’를 건너뛰고(탭 순서에서 빠짐), aria-disabled면 멈추지만 눌러도 실행되지 않아요(USWDS).",
+  },
+  en: {
+    notRun: "Nothing happened — agree to the terms to sign up.",
+    joined: "Signed up (demo).",
+    legend: "Disabled implementation",
+    disabledAttr: "disabled attribute",
+    agreeFocus: "Terms checkbox",
+    agree: "I agree to the terms",
+    join: "Sign up",
+    nextFocus: "Next control (Cancel)",
+    cancel: "Cancel",
+    reason: "Agree to the terms to sign up.",
+    focusNow: "Current focus: ",
+    outside: "Outside the demo",
+    note: "Press Tab from the checkbox. With the disabled attribute, focus skips ‘Sign up’ (it leaves the tab order); with aria-disabled, focus stops on it but pressing it does nothing (USWDS).",
+  },
+};
+
+export function DisabledState({ locale = "ko" }: { locale?: Locale }) {
+  const x = DISABLED_TEXT[locale];
   const [agreed, setAgreed] = useState(false);
   const [how, setHow] = useState<"disabled" | "aria">("aria");
   const [msg, setMsg] = useState("");
   const [focused, setFocused] = useState("");
   const reason = useId();
   const off = !agreed;
-  const tryJoin = () => setMsg(off ? "실행되지 않았어요 — 약관에 동의하면 가입할 수 있어요." : "가입했어요(체험).");
+  const tryJoin = () => setMsg(off ? x.notRun : x.joined);
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <Pills legend="비활성 구현" value={how} options={[{ value: "aria", label: "aria-disabled" }, { value: "disabled", label: "disabled 속성" }]} onChange={(v) => (setHow(v), setMsg(""))} />
+      <Pills legend={x.legend} value={how} options={[{ value: "aria", label: "aria-disabled" }, { value: "disabled", label: x.disabledAttr }]} onChange={(v) => (setHow(v), setMsg(""))} />
       <div className={`${box} mt-3`}>
         <label className="flex items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" checked={agreed} onChange={(e) => (setAgreed(e.target.checked), setMsg(""))} onFocus={() => setFocused("약관 동의")} onBlur={() => setFocused("")} className="size-4" />
-          약관에 동의해요
+          <input type="checkbox" checked={agreed} onChange={(e) => (setAgreed(e.target.checked), setMsg(""))} onFocus={() => setFocused(x.agreeFocus)} onBlur={() => setFocused("")} className="size-4" />
+          {x.agree}
         </label>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
@@ -191,25 +226,28 @@ export function DisabledState() {
             aria-disabled={how === "aria" && off ? true : undefined}
             aria-describedby={off ? reason : undefined}
             onClick={tryJoin}
-            onFocus={() => setFocused("가입하기")}
+            onFocus={() => setFocused(x.join)}
             onBlur={() => setFocused("")}
             className={`${btn} ${off ? "cursor-not-allowed bg-[#c6c6cc] text-[#4b4b52]" : `${BLUE} hover:bg-[#2f42a8]`}`}
           >
-            가입하기
+            {x.join}
           </button>
-          <button type="button" onFocus={() => setFocused("다음 칸(취소)")} onBlur={() => setFocused("")} className={`h-11 rounded-lg border border-line px-4 text-sm font-semibold ${ring}`}>
-            취소
+          <button type="button" onFocus={() => setFocused(x.nextFocus)} onBlur={() => setFocused("")} className={`h-11 rounded-lg border border-line px-4 text-sm font-semibold ${ring}`}>
+            {x.cancel}
           </button>
         </div>
         {off && (
           <p id={reason} className="mt-2 text-sm">
-            약관에 동의하면 가입할 수 있어요.
+            {x.reason}
           </p>
         )}
       </div>
-      <p className="mt-2 min-h-5 text-sm font-semibold">지금 초점: {focused || "체험 밖"}</p>
+      <p className="mt-2 min-h-5 text-sm font-semibold">
+        {x.focusNow}
+        {focused || x.outside}
+      </p>
       <Live>{msg}</Live>
-      <p className={note}>동의 칸에서 Tab을 눌러 보세요. disabled 속성이면 ‘가입하기’를 건너뛰고(탭 순서에서 빠짐), aria-disabled면 멈추지만 눌러도 실행되지 않아요(USWDS).</p>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }
@@ -310,7 +348,35 @@ export function SelectedState() {
 
 /* ───────── 로딩 상태: aria-busy + 글 바꾸기 + 다시 누르기 막기 ───────── */
 
-export function LoadingState() {
+const LOADING_TEXT = {
+  ko: {
+    saving: "저장하는 중…",
+    saved: "저장했어요.",
+    legend: "처리 중 다시 누르기",
+    block: "막기",
+    allow: "막지 않기",
+    save: "저장",
+    sent: "보낸 저장 요청 ",
+    sentUnit: "번 · 무시한 누름 ",
+    ignoredUnit: "번",
+    note: "저장 중에 여러 번 눌러 보세요. 닐슨 노먼 그룹: 로딩은 기본 상태 모습에 이름 왼쪽 스피너를 더한다. 버튼에는 aria-busy, 결과는 role=status 글로 알려요(이 사전의 체험). 움직임 줄이기면 스피너가 돌지 않아요.",
+  },
+  en: {
+    saving: "Saving…",
+    saved: "Saved.",
+    legend: "Pressing again while busy",
+    block: "Block",
+    allow: "Allow",
+    save: "Save",
+    sent: "Save requests sent: ",
+    sentUnit: " · Presses ignored: ",
+    ignoredUnit: "",
+    note: "Try pressing it several times while it saves. Nielsen Norman Group: a loading state is the default look plus a spinner to the left of the label. The button gets aria-busy and the result is announced as role=status text (this glossary's demo). With reduced motion on, the spinner doesn't spin.",
+  },
+};
+
+export function LoadingState({ locale = "ko" }: { locale?: Locale }) {
+  const x = LOADING_TEXT[locale];
   const [guard, setGuard] = useState<"on" | "off">("on");
   const [busy, setBusy] = useState(false);
   const [requests, setRequests] = useState(0);
@@ -324,27 +390,31 @@ export function LoadingState() {
     }
     setRequests((n) => n + 1);
     setBusy(true);
-    setMsg("저장하는 중…");
+    setMsg(x.saving);
     t.clear();
     t.after(2000, () => {
       setBusy(false);
-      setMsg("저장했어요.");
+      setMsg(x.saved);
     });
   };
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <Pills legend="처리 중 다시 누르기" value={guard} options={[{ value: "on", label: "막기" }, { value: "off", label: "막지 않기" }]} onChange={(v) => (setGuard(v), setRequests(0), setIgnored(0))} />
+      <Pills legend={x.legend} value={guard} options={[{ value: "on", label: x.block }, { value: "off", label: x.allow }]} onChange={(v) => (setGuard(v), setRequests(0), setIgnored(0))} />
       <div className="mt-3 flex h-24 items-center justify-center rounded-xl bg-white">
         <button type="button" aria-busy={busy} onClick={save} className={`${btn} ${BLUE} min-w-40 hover:bg-[#2f42a8]`}>
           {busy && <Spinner />}
-          {busy ? "저장하는 중…" : "저장"}
+          {busy ? x.saving : x.save}
         </button>
       </div>
       <p className="mt-2 text-sm">
-        보낸 저장 요청 <span className="tabular-nums">{requests}</span>번 · 무시한 누름 <span className="tabular-nums">{ignored}</span>번
+        {x.sent}
+        <span className="tabular-nums">{requests}</span>
+        {x.sentUnit}
+        <span className="tabular-nums">{ignored}</span>
+        {x.ignoredUnit}
       </p>
       <Live>{msg}</Live>
-      <p className={note}>저장 중에 여러 번 눌러 보세요. 닐슨 노먼 그룹: 로딩은 기본 상태 모습에 이름 왼쪽 스피너를 더한다. 버튼에는 aria-busy, 결과는 role=status 글로 알려요(이 사전의 체험). 움직임 줄이기면 스피너가 돌지 않아요.</p>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }

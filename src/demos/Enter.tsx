@@ -221,6 +221,7 @@ const CONTROL_EN = new Map<Control, Control>([
     },
   ],
 ]);
+CONTROL_EN.set(DISTANCE, { ...DISTANCE, label: "Distance" });
 const controlsOf = (kind: Kind, locale: Locale) =>
   locale === "en" ? CONFIG[kind].controls.map((c) => CONTROL_EN.get(c) ?? c) : CONFIG[kind].controls;
 
@@ -425,6 +426,44 @@ const SCALE_FROM: Control = {
     return dir === "out" ? "나가기 100% → 95%" : `들어오기 ${Number(at) * 100}% → 100%`;
   },
 };
+// 영어 조절 상자(위 표보다 뒤에 선언된 조절 상자)
+CONTROL_EN.set(DURATION_MS, { ...DURATION_MS, label: "Duration" });
+CONTROL_EN.set(SCALE_FROM, {
+  ...SCALE_FROM,
+  label: "Starting size",
+  options: [
+    { value: "in-0.95", label: "95% → 100% (Atlassian)" },
+    { value: "in-0.8", label: "80% → 100% (Material Design 2)" },
+    { value: "in-1.15", label: "115% → 100% (web.dev)" },
+    { value: "in-0", label: "0% → 100% (comparison: excessive zoom)" },
+    { value: "out-0.95", label: "Exit 100% → 95%" },
+  ],
+  fmt: (v) => {
+    const [dir, at] = v.mode.split("-");
+    return dir === "out" ? "Exit 100% → 95%" : `Enter ${Number(at) * 100}% → 100%`;
+  },
+});
+CONTROL_EN.set(LOOP, {
+  ...LOOP,
+  label: "Loop duration",
+  options: [
+    { value: 4000, label: "Fast 4s" },
+    { value: 8000, label: "Normal 8s" },
+    { value: 16000, label: "Slow 16s" },
+  ],
+  fmt: (v) => `${v.duration / 1000}s per loop`,
+});
+CONTROL_EN.set(OVERLAP, {
+  ...OVERLAP,
+  label: "New screen starts",
+  options: [
+    { value: 0, label: "At the same time (crossfade)" },
+    { value: 0.5, label: "When halfway faded" },
+    { value: 1, label: "After it fully disappears (fade through)" },
+  ],
+  fmt: (v) =>
+    v.gap === 0 ? "At the same time" : v.gap === 1 ? "After it fully disappears" : "Half overlapped",
+});
 // 슬라이드 인: 들어오는 방향 — 감싼 영역 바깥에서 제자리로
 const SLIDE_FROM = { bottom: "translateY(110%)", left: "translateX(-110%)", right: "translateX(110%)" } as const;
 const SLIDE_LABEL = { bottom: "하단 패널", left: "왼쪽 패널", right: "오른쪽 패널" } as const;
@@ -440,6 +479,8 @@ const SLIDE_DIR: Control = {
 };
 
 const SCRAMBLED = "DESIGN 용어 사전";
+const SCRAMBLED_EN = "DESIGN GLOSSARY";
+const scrambledOf = (locale: Locale) => (locale === "en" ? SCRAMBLED_EN : SCRAMBLED);
 const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=?/<>";
 const randomGlyph = (ch: string) => {
   if (ch === " ") return " ";
@@ -462,6 +503,7 @@ const MARQUEE_WORDS = [
   "캐러셀",
   "스켈레톤",
 ];
+const MARQUEE_WORDS_EN = ["Toggle", "Modal", "Bottom sheet", "Tooltip", "Carousel", "Skeleton"];
 
 // 처음 값의 바탕: 실무에서 흔한 값
 const BASE: Values = {
@@ -650,8 +692,8 @@ const CONFIG: Record<
     frames: () => [{ opacity: 1 }, { opacity: 1 }],
     gap: () => 0,
     // 앞에서부터 진행률만큼 제 글자로 확정되고, 나머지 자리는 매 프레임 아무 글자로 바뀐다
-    render: (p) => {
-      const chars = [...SCRAMBLED];
+    render: (p, locale) => {
+      const chars = [...scrambledOf(locale)];
       const done = Math.floor(chars.length * p);
       return chars.map((ch, i) => (i < done ? ch : randomGlyph(ch))).join("");
     },
@@ -1242,12 +1284,12 @@ function Stage({
         <div className="mt-2 rounded-xl bg-surface p-3">
           <ul ref={listRef} className="grid h-36">
             <li className="col-start-1 row-start-1 flex flex-col justify-end rounded-xl bg-plate p-4 opacity-0">
-              <p className="text-sm text-ink-muted">이전 화면</p>
-              <p className="text-xl font-bold">어제의 사진</p>
+              <p className="text-sm text-ink-muted">{locale === "en" ? "Previous screen" : "이전 화면"}</p>
+              <p className="text-xl font-bold">{locale === "en" ? "Yesterday's photo" : "어제의 사진"}</p>
             </li>
             <li className="col-start-1 row-start-1 flex flex-col justify-end rounded-xl bg-accent-soft p-4">
-              <p className="text-sm text-ink-muted">새 화면</p>
-              <p className="text-xl font-bold">오늘의 사진</p>
+              <p className="text-sm text-ink-muted">{locale === "en" ? "New screen" : "새 화면"}</p>
+              <p className="text-xl font-bold">{locale === "en" ? "Today's photo" : "오늘의 사진"}</p>
             </li>
           </ul>
         </div>
@@ -1257,9 +1299,9 @@ function Stage({
             <li className="min-h-8 font-mono text-2xl font-bold">
               {/* 뒤섞이는 글자는 숨기고, 화면 낭독기에는 완성된 글만 */}
               <span aria-hidden="true" data-text>
-                {SCRAMBLED}
+                {scrambledOf(locale)}
               </span>
-              <span className="sr-only">{SCRAMBLED}</span>
+              <span className="sr-only">{scrambledOf(locale)}</span>
             </li>
           </ul>
         </div>
@@ -1342,11 +1384,11 @@ function Stage({
               data-scroller
               tabIndex={0}
               role="region"
-              aria-label="스크롤 연동 체험 스크롤 상자"
+              aria-label={locale === "en" ? "Scroll-driven demo scroll box" : "스크롤 연동 체험 스크롤 상자"}
               className="h-56 space-y-3 overflow-y-auto p-4 pt-5"
             >
-              <p className="font-bold">아래로 굴려 보세요</p>
-              {["토글", "모달", "바텀시트", "툴팁", "캐러셀", "스켈레톤"].map((t) => (
+              <p className="font-bold">{locale === "en" ? "Scroll down" : "아래로 굴려 보세요"}</p>
+              {(locale === "en" ? MARQUEE_WORDS_EN : ["토글", "모달", "바텀시트", "툴팁", "캐러셀", "스켈레톤"]).map((t) => (
                 <div key={t} data-reveal className="rounded-xl bg-plate p-4 font-semibold">
                   {t}
                 </div>
@@ -1365,7 +1407,7 @@ function Stage({
                   aria-hidden={copy === 1 || undefined}
                   className="flex shrink-0"
                 >
-                  {MARQUEE_WORDS.map((w) => (
+                  {(locale === "en" ? MARQUEE_WORDS_EN : MARQUEE_WORDS).map((w) => (
                     <span
                       key={w}
                       className="mr-3 rounded-full bg-plate px-3 py-1 text-sm font-semibold whitespace-nowrap"
@@ -1382,12 +1424,12 @@ function Stage({
         <div className="mt-2 rounded-xl bg-surface p-4">
           <ul ref={listRef}>
             <li>
-              <p className="text-sm text-ink-muted">누적 이용자</p>
+              <p className="text-sm text-ink-muted">{locale === "en" ? "Total users" : "누적 이용자"}</p>
               {/* 바뀌는 숫자는 숨기고, 화면 낭독기에는 최종 숫자만 */}
               <p className="text-3xl font-bold tabular-nums" aria-hidden="true">
-                <span data-text>{won.format(COUNT_TO)}</span>명
+                <span data-text>{won.format(COUNT_TO)}</span>{locale === "en" ? " users" : "명"}
               </p>
-              <p className="sr-only">{won.format(COUNT_TO)}명</p>
+              <p className="sr-only">{won.format(COUNT_TO)}{locale === "en" ? " users" : "명"}</p>
             </li>
           </ul>
         </div>
@@ -1559,33 +1601,33 @@ function Enter({ kind, locale = "ko" }: { kind: Kind; locale?: Locale }) {
   );
 }
 
-export const FadeUp = () => <Enter kind="fade-up" />;
+export const FadeUp = ({ locale }: { locale?: Locale }) => <Enter kind="fade-up" locale={locale} />;
 export const FadeIn = ({ locale }: { locale?: Locale }) => <Enter kind="fade-in" locale={locale} />;
 export const SlideUp = () => <Enter kind="slide-up" />;
 export const Stagger = () => <Enter kind="stagger" />;
 export const EaseIn = ({ locale }: { locale?: Locale }) => <Enter kind="ease-in" locale={locale} />;
 export const EaseOut = () => <Enter kind="ease-out" />;
-export const Marquee = () => <Enter kind="marquee" />;
-export const CountUp = () => <Enter kind="count-up" />;
+export const Marquee = ({ locale }: { locale?: Locale }) => <Enter kind="marquee" locale={locale} />;
+export const CountUp = ({ locale }: { locale?: Locale }) => <Enter kind="count-up" locale={locale} />;
 export const TypingEffect = ({ locale }: { locale?: Locale }) => <Enter kind="typing-effect" locale={locale} />;
-export const FadeOut = () => <Enter kind="fade-out" />;
-export const Crossfade = () => <Enter kind="crossfade" />;
+export const FadeOut = ({ locale }: { locale?: Locale }) => <Enter kind="fade-out" locale={locale} />;
+export const Crossfade = ({ locale }: { locale?: Locale }) => <Enter kind="crossfade" locale={locale} />;
 export const Spring = () => <Enter kind="spring" />;
 export const Bounce = () => <Enter kind="bounce" />;
-export const ScrambleText = () => <Enter kind="scramble-text" />;
+export const ScrambleText = ({ locale }: { locale?: Locale }) => <Enter kind="scramble-text" locale={locale} />;
 export const SharedElementTransition = () => (
   <Enter kind="shared-element-transition" />
 );
 export const Parallax = ({ locale }: { locale?: Locale }) => <Enter kind="parallax" locale={locale} />;
-export const ScrollDrivenAnimation = () => (
-  <Enter kind="scroll-driven-animation" />
+export const ScrollDrivenAnimation = ({ locale }: { locale?: Locale }) => (
+  <Enter kind="scroll-driven-animation" locale={locale} />
 );
 export const EaseInOut = () => <Enter kind="ease-in-out" />;
-export const Linear = () => <Enter kind="linear" />;
+export const Linear = ({ locale }: { locale?: Locale }) => <Enter kind="linear" locale={locale} />;
 export const CubicBezier = () => <Enter kind="cubic-bezier" />;
 export const StepEasing = () => <Enter kind="step-easing" />;
 export const StandardEasing = () => <Enter kind="standard-easing" />;
-export const Duration = () => <Enter kind="duration" />;
+export const Duration = ({ locale }: { locale?: Locale }) => <Enter kind="duration" locale={locale} />;
 export const Keyframes = () => <Enter kind="keyframes" />;
 export const Interpolation = () => <Enter kind="interpolation" />;
 export const AsymmetricTiming = () => <Enter kind="asymmetric-timing" />;
@@ -1593,6 +1635,6 @@ export const Choreography = () => <Enter kind="choreography" />;
 export const ProductiveExpressiveMotion = () => (
   <Enter kind="productive-expressive-motion" />
 );
-export const FadeThrough = () => <Enter kind="fade-through" />;
-export const ScaleIn = () => <Enter kind="scale-in" />;
+export const FadeThrough = ({ locale }: { locale?: Locale }) => <Enter kind="fade-through" locale={locale} />;
+export const ScaleIn = ({ locale }: { locale?: Locale }) => <Enter kind="scale-in" locale={locale} />;
 export const SlideIn = () => <Enter kind="slide-in" />;

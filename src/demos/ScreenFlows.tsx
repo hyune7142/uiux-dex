@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Seg } from "./Layouts";
 import { Controls, Select } from "./MotionMore";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 // T-17 묶음 2 화면·구역·흐름 조작 UI. 모두 체험 영역 안의 모형이다 — 실제 전송·문자·메일은 없고(흉내), 그렇다고 밝힌다.
@@ -330,31 +331,67 @@ export function ContactSection() {
 
 /* ───────── CTA 구역 ───────── */
 
-export function CtaSection() {
+const CTA_TEXT = {
+  ko: {
+    start: "무료로 시작하기",
+    newsletter: "뉴스레터 구독",
+    legend: "CTA 버튼",
+    same: "히어로와 같게",
+    diff: "다른 행동",
+    region: "랜딩 페이지 모형",
+    heroTitle: "팀 일정을 한곳에",
+    hero: "↑ 히어로",
+    sections: ["기능 소개", "고객 후기", "요금"],
+    ctaTitle: "지금 바로 시작해 보세요",
+    cta: "↑ CTA 구역",
+    footer: "푸터",
+    sameMsg: "끝에서 히어로와 같은 행동을 다시 권해요 — 주요 행동을 기억하게 한다(프라이머).",
+    diffMsg: "끝 버튼이 맨 위와 다르면 무엇이 주요 행동인지 흐려져요(프라이머는 보통 히어로와 같은 행동).",
+  },
+  en: {
+    start: "Start for free",
+    newsletter: "Subscribe to newsletter",
+    legend: "CTA button",
+    same: "Same as hero",
+    diff: "Different action",
+    region: "Landing page mock-up",
+    heroTitle: "Your team's schedule in one place",
+    hero: "↑ Hero",
+    sections: ["Features", "Testimonials", "Pricing"],
+    ctaTitle: "Get started today",
+    cta: "↑ CTA section",
+    footer: "Footer",
+    sameMsg: "The end repeats the hero's action — it keeps the primary action top of mind (Primer).",
+    diffMsg: "When the closing button differs from the top one, the primary action gets blurry (Primer usually repeats the hero's action).",
+  },
+};
+
+export function CtaSection({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CTA_TEXT[locale];
   const [same, setSame] = useState<"same" | "diff">("same");
-  const label2 = same === "same" ? "무료로 시작하기" : "뉴스레터 구독";
+  const label2 = same === "same" ? tx.start : tx.newsletter;
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
-      <Seg legend="CTA 버튼" value={same} onChange={setSame} options={[["same", "히어로와 같게"], ["diff", "다른 행동"]]} />
-      <div role="region" aria-label="랜딩 페이지 모형" tabIndex={0} className="h-64 space-y-2 overflow-y-auto rounded-xl border border-line bg-plate p-2 text-sm">
+      <Seg legend={tx.legend} value={same} onChange={setSame} options={[["same", tx.same], ["diff", tx.diff]]} />
+      <div role="region" aria-label={tx.region} tabIndex={0} className="h-64 space-y-2 overflow-y-auto rounded-xl border border-line bg-plate p-2 text-sm">
         <div className="rounded-lg bg-surface p-3">
-          <p className="font-bold">팀 일정을 한곳에</p>
-          <span className="mt-2 inline-block rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-accent-ink">무료로 시작하기</span>
-          <p className="mt-1 text-xs text-ink-muted">↑ 히어로</p>
+          <p className="font-bold">{tx.heroTitle}</p>
+          <span className="mt-2 inline-block rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-accent-ink">{tx.start}</span>
+          <p className="mt-1 text-xs text-ink-muted">{tx.hero}</p>
         </div>
-        {["기능 소개", "고객 후기", "요금"].map((t) => (
+        {tx.sections.map((t) => (
           <div key={t} className="h-16 rounded-lg bg-surface p-2 text-xs text-ink-muted">
             {t}
           </div>
         ))}
         <div data-cta className="rounded-lg bg-accent-soft p-3 text-center">
-          <p className="font-bold">지금 바로 시작해 보세요</p>
+          <p className="font-bold">{tx.ctaTitle}</p>
           <span className="mt-2 inline-block rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-accent-ink">{label2}</span>
-          <p className="mt-1 text-xs text-ink-muted">↑ CTA 구역</p>
+          <p className="mt-1 text-xs text-ink-muted">{tx.cta}</p>
         </div>
-        <div className="rounded-lg bg-surface p-2 text-xs text-ink-muted">푸터</div>
+        <div className="rounded-lg bg-surface p-2 text-xs text-ink-muted">{tx.footer}</div>
       </div>
-      <Status msg={same === "same" ? "끝에서 히어로와 같은 행동을 다시 권해요 — 주요 행동을 기억하게 한다(프라이머)." : "끝 버튼이 맨 위와 다르면 무엇이 주요 행동인지 흐려져요(프라이머는 보통 히어로와 같은 행동)."} />
+      <Status msg={same === "same" ? tx.sameMsg : tx.diffMsg} />
     </div>
   );
 }
@@ -364,32 +401,60 @@ export function CtaSection() {
 // 일부러 크기가 들쭉날쭉한 '원본' 로고(흉내)
 const LOGOS = Array.from({ length: 14 }, (_, i) => ({ name: `회사 ${String.fromCharCode(65 + i)}`, w: [40, 90, 60, 110, 50, 75][i % 6], h: [28, 14, 22, 12, 30, 18][i % 6] }));
 
-export function LogoWall() {
+const LOGO_TEXT = {
+  ko: {
+    company: (c: string) => `회사 ${c}`,
+    inRange: "프라이머 권장 범위(4개 초과 12개 미만) 안이에요.",
+    tooFew: "4개 이하는 프라이머 권장보다 적어요.",
+    tooMany: "12개 이상은 프라이머 권장보다 많아요.",
+    count: "로고 수",
+    countOpt: (v: number) => `${v}개`,
+    even: "비슷한 면적으로 크기 맞추기",
+    heading: "1,200개 팀이 쓰고 있어요",
+    uneven: " 크기가 들쭉날쭉하면 큰 로고만 눈에 띄어요.",
+    status: (n: number, verdict: string, tail: string) => `${n}개 — ${verdict}${tail}`,
+  },
+  en: {
+    company: (c: string) => `Company ${c}`,
+    inRange: "Within Primer's recommended range (more than 4, fewer than 12).",
+    tooFew: "4 or fewer is below Primer's recommendation.",
+    tooMany: "12 or more is above Primer's recommendation.",
+    count: "Number of logos",
+    countOpt: (v: number) => `${v}`,
+    even: "Match sizes to a similar area",
+    heading: "Used by 1,200 teams",
+    uneven: " With uneven sizes, only the big logos stand out.",
+    status: (n: number, verdict: string, tail: string) => `${n} ${n === 1 ? "logo" : "logos"} — ${verdict}${tail}`,
+  },
+};
+
+export function LogoWall({ locale = "ko" }: { locale?: Locale }) {
+  const tx = LOGO_TEXT[locale];
   const [n, setN] = useState(8);
   const [even, setEven] = useState(true);
-  const verdict = n > 4 && n < 12 ? "프라이머 권장 범위(4개 초과 12개 미만) 안이에요." : n <= 4 ? "4개 이하는 프라이머 권장보다 적어요." : "12개 이상은 프라이머 권장보다 많아요.";
+  const verdict = n > 4 && n < 12 ? tx.inRange : n <= 4 ? tx.tooFew : tx.tooMany;
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
       <Controls>
-        <Select label="로고 수" value={n} options={[3, 5, 8, 11, 14].map((v) => ({ value: v, label: `${v}개` }))} onChange={setN} />
+        <Select label={tx.count} value={n} options={[3, 5, 8, 11, 14].map((v) => ({ value: v, label: tx.countOpt(v) }))} onChange={setN} />
       </Controls>
-      <Check label="비슷한 면적으로 크기 맞추기" checked={even} onChange={setEven} />
+      <Check label={tx.even} checked={even} onChange={setEven} />
       <section aria-labelledby="logo-h" className="rounded-xl border border-line bg-surface p-3">
         <h3 id="logo-h" className="text-center text-sm font-semibold text-ink-muted">
-          1,200개 팀이 쓰고 있어요
+          {tx.heading}
         </h3>
         <ul data-logos className="mt-3 flex flex-wrap items-center justify-center gap-3">
-          {LOGOS.slice(0, n).map((l) => (
+          {LOGOS.slice(0, n).map((l, i) => (
             <li key={l.name}>
               {/* 흉내 로고: 실제로는 <img alt="회사 이름"> */}
-              <span role="img" aria-label={l.name} className="grid place-items-center rounded bg-ink-muted/60 text-[9px] font-black text-surface" style={even ? { width: 56, height: 22 } : { width: l.w, height: l.h }}>
+              <span role="img" aria-label={tx.company(String.fromCharCode(65 + i))} className="grid place-items-center rounded bg-ink-muted/60 text-[9px] font-black text-surface" style={even ? { width: 56, height: 22 } : { width: l.w, height: l.h }}>
                 LOGO
               </span>
             </li>
           ))}
         </ul>
       </section>
-      <Status msg={`${n}개 — ${verdict}${even ? "" : " 크기가 들쭉날쭉하면 큰 로고만 눈에 띄어요."}`} />
+      <Status msg={tx.status(n, verdict, even ? "" : tx.uneven)} />
     </div>
   );
 }

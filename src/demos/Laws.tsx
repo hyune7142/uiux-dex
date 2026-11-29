@@ -491,15 +491,42 @@ export function MillersLaw() {
 }
 
 const DELAYS = [100, 400, 1000, 3000];
-const FEEL: Record<number, string> = {
-  100: "0.1초 — 즉시 반응한다고 느껴요.",
-  400: "0.4초 — 흐름이 끊기지 않아요(도허티 임계).",
-  1000: "1초 — 멈칫하지만 생각은 이어져요.",
-  3000: "3초 — 기다린다고 느껴요. 기다림 표시가 필요해요.",
+const DOHERTY_TEXT = {
+  ko: {
+    feel: {
+      100: "0.1초 — 즉시 반응한다고 느껴요.",
+      400: "0.4초 — 흐름이 끊기지 않아요(도허티 임계).",
+      1000: "1초 — 멈칫하지만 생각은 이어져요.",
+      3000: "3초 — 기다린다고 느껴요. 기다림 표시가 필요해요.",
+    } as Record<number, string>,
+    delay: "응답 지연",
+    secUnit: "초",
+    search: <>&lsquo;우산&rsquo; 검색</>,
+    loading: "불러오는 중…",
+    results: ["접이식 우산", "장우산", "우산 꽂이"],
+    idle: "지연을 바꿔 가며 검색을 여러 번 눌러 보세요.",
+    done: (t: string) => `결과 3개 · 응답 ${t}`,
+  },
+  en: {
+    feel: {
+      100: "0.1s — feels instant.",
+      400: "0.4s — your flow stays unbroken (the Doherty threshold).",
+      1000: "1s — a noticeable pause, but your train of thought holds.",
+      3000: "3s — feels like waiting. A loading indicator is needed.",
+    } as Record<number, string>,
+    delay: "Response delay",
+    secUnit: "s",
+    search: <>Search &lsquo;umbrella&rsquo;</>,
+    loading: "Loading…",
+    results: ["Folding umbrella", "Long umbrella", "Umbrella stand"],
+    idle: "Change the delay and press Search a few times.",
+    done: (t: string) => `3 results · responded in ${t}`,
+  },
 };
 
 /** 도허티 임계 체험: 응답 지연(100/400/1000/3000ms)을 골라 검색 버튼을 눌러 보며 체감 차이를 느낀다. */
-export function DohertyThreshold() {
+export function DohertyThreshold({ locale = "ko" }: { locale?: Locale }) {
+  const t = DOHERTY_TEXT[locale];
   const [delay, setDelay] = useState(400);
   const [state, setState] = useState<"idle" | "wait" | "slow" | "done">("idle");
   const [took, setTook] = useState(0);
@@ -521,28 +548,28 @@ export function DohertyThreshold() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="flex flex-wrap items-end gap-3">
         <Pick
-          label="응답 지연"
+          label={t.delay}
           value={delay}
-          options={DELAYS.map((d) => ({ value: d, label: d < 1000 ? `${d}ms` : `${d / 1000}초` }))}
+          options={DELAYS.map((d) => ({ value: d, label: d < 1000 ? `${d}ms` : `${d / 1000}${t.secUnit}` }))}
           onChange={(v) => (timers.clear(), setDelay(v), setState("idle"))}
         />
         <button type="button" className={primaryBtn} onClick={search}>
-          &lsquo;우산&rsquo; 검색
+          {t.search}
         </button>
       </div>
       <div className="mt-3 min-h-28 rounded-xl bg-plate p-3" aria-busy={state === "wait" || state === "slow"}>
-        {state === "slow" && <p className="text-sm font-semibold text-ink-muted">불러오는 중…</p>}
+        {state === "slow" && <p className="text-sm font-semibold text-ink-muted">{t.loading}</p>}
         {state === "done" && (
           <ul className="space-y-1.5 text-sm font-semibold">
-            <li>접이식 우산</li>
-            <li>장우산</li>
-            <li>우산 꽂이</li>
+            {t.results.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
           </ul>
         )}
-        {state === "idle" && <p className="text-sm text-ink-muted">지연을 바꿔 가며 검색을 여러 번 눌러 보세요.</p>}
+        {state === "idle" && <p className="text-sm text-ink-muted">{t.idle}</p>}
       </div>
-      <Live className="mt-2 font-semibold">{state === "done" ? `결과 3개 · 응답 ${sec(took)}` : ""}</Live>
-      <p className="mt-1 text-sm text-ink-muted">{FEEL[delay]}</p>
+      <Live className="mt-2 font-semibold">{state === "done" ? t.done(secOf(locale)(took)) : ""}</Live>
+      <p className="mt-1 text-sm text-ink-muted">{t.feel[delay]}</p>
     </div>
   );
 }

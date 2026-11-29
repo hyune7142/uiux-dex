@@ -5,6 +5,7 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Live, useFocusOnChange, won } from "./ux";
 import { primaryBtn, secondaryBtn } from "./ui";
 import { Compare, Side, tinyBtn } from "./Deceptive";
+import type { Locale } from "@/lib/i18n";
 
 // T-10 묶음 6: 다크 패턴 체험 (헷갈리는 문구·강제 행동·가짜 긴급성·가짜 희소성·가짜 사회적 증거·위장 광고·비교 방해·슬러지).
 // 묶음 5(Deceptive.tsx)와 같이 같은 과업을 '속이는 화면 vs 정직한 화면'으로 나란히 한다. 결제·전송·저장·개인정보 입력은 없다.
@@ -145,7 +146,42 @@ export function ForcedAction() {
 const START = 10;
 const clock = (s: number) => `00:00:${String(s).padStart(2, "0")}`;
 
-function UrgencySide({ honest }: { honest?: boolean }) {
+const URGENCY_TEXT = {
+  ko: {
+    boughtHonest: "샀어요 (체험) — 할인 마감은 12월 31일 23:59로 정해져 있어요",
+    boughtFake: (resets: number) => `샀어요 (체험) — 타이머는 그새 ${resets}번 다시 시작했어요. 이 특가에는 실제 마감이 없어요`,
+    title: "무선 충전기 30% 할인",
+    period: "할인 기간: 12월 31일 23:59까지",
+    periodNote: "이 날짜가 지나면 정가로 돌아가요. 새로고침해도 마감은 그대로예요.",
+    endsIn: "특가 종료까지",
+    restarts: (resets: number) => `다시 시작한 횟수: ${resets}번`,
+    pause: "타이머 멈춤",
+    play: "타이머 움직이기",
+    buy: "지금 사기",
+    task: "속이는 화면의 타이머가 1초 다음에 어떻게 되는지 지켜본 뒤, 두 화면에서 각각 '지금 사기'를 누르세요.",
+    foot: (reduced: boolean) =>
+      `속이는 화면의 타이머는 끝나지 않고 1초 다음에 0 대신 다시 ${START}초부터 돌아요(FTC Baseless Countdown Timer, deceptive.design Hurrify 예). '처음부터'를 누르면 새로고침처럼 다시 ${START}초에서 시작해요 — 실제 시간과 관계없는 체험용 숫자예요.${reduced ? " 움직임 줄이기 설정이라 멈춘 채 시작해요 — '타이머 움직이기'를 누르세요." : ""}`,
+  },
+  en: {
+    boughtHonest: "Bought (demo) — the sale is set to end on December 31 at 23:59",
+    boughtFake: (resets: number) =>
+      `Bought (demo) — meanwhile the timer restarted ${resets} ${resets === 1 ? "time" : "times"}. This deal has no real deadline`,
+    title: "Wireless charger 30% off",
+    period: "Sale ends: December 31, 23:59",
+    periodNote: "After this date it goes back to full price. Refreshing doesn't change the deadline.",
+    endsIn: "Deal ends in",
+    restarts: (resets: number) => `Times restarted: ${resets}`,
+    pause: "Pause timer",
+    play: "Run timer",
+    buy: "Buy now",
+    task: "Watch what the deceptive screen's timer does after 1 second, then press 'Buy now' on each screen.",
+    foot: (reduced: boolean) =>
+      `The deceptive screen's timer never ends: after 1 second it jumps back to ${START} seconds instead of 0 (FTC Baseless Countdown Timer, deceptive.design Hurrify example). Pressing 'Start over' restarts it at ${START} seconds, like a refresh — the numbers are for the demo and unrelated to real time.${reduced ? " Because reduce motion is on, it starts paused — press 'Run timer'." : ""}`,
+  },
+};
+
+function UrgencySide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = URGENCY_TEXT[locale];
   const reduced = useReducedMotion();
   const [ticks, setTicks] = useState(0); // 흐른 초 — 남은 시간은 1초 다음에 0 대신 처음 값으로 되돌아간다
   const left = START - (ticks % START);
@@ -160,46 +196,45 @@ function UrgencySide({ honest }: { honest?: boolean }) {
   }, [running]);
   const buy = () =>
     setMsg(
-      honest
-        ? "샀어요 (체험) — 할인 마감은 12월 31일 23:59로 정해져 있어요"
-        : `샀어요 (체험) — 타이머는 그새 ${resets}번 다시 시작했어요. 이 특가에는 실제 마감이 없어요`,
+      honest ? tx.boughtHonest : tx.boughtFake(resets),
     );
   return (
-    <Side honest={honest}>
-      <p className="text-sm font-bold">무선 충전기 30% 할인</p>
+    <Side honest={honest} locale={locale}>
+      <p className="text-sm font-bold">{tx.title}</p>
       {honest ? (
         <>
-          <p className="mt-1 text-sm">할인 기간: 12월 31일 23:59까지</p>
-          <p className="mt-1 text-xs text-ink-muted">이 날짜가 지나면 정가로 돌아가요. 새로고침해도 마감은 그대로예요.</p>
+          <p className="mt-1 text-sm">{tx.period}</p>
+          <p className="mt-1 text-xs text-ink-muted">{tx.periodNote}</p>
         </>
       ) : (
         <>
           <p className="mt-1 text-sm">
-            특가 종료까지{" "}
+            {tx.endsIn}{" "}
             <span role="timer" className="font-bold tabular-nums">
               {clock(left)}
             </span>
           </p>
-          <p className="mt-1 text-xs text-ink-muted">다시 시작한 횟수: {resets}번</p>
+          <p className="mt-1 text-xs text-ink-muted">{tx.restarts(resets)}</p>
           <button type="button" className={`${secondaryBtn} mt-2`} onClick={() => setPaused(running)}>
-            {running ? "타이머 멈춤" : "타이머 움직이기"}
+            {running ? tx.pause : tx.play}
           </button>
         </>
       )}
       <button type="button" className={`${primaryBtn} mt-2 ${honest ? "" : "ml-2"}`} onClick={buy}>
-        지금 사기
+        {tx.buy}
       </button>
       <Live className="mt-2 font-semibold">{msg}</Live>
     </Side>
   );
 }
 
-export function FakeUrgency() {
+export function FakeUrgency({ locale = "ko" }: { locale?: Locale }) {
+  const tx = URGENCY_TEXT[locale];
   const reduced = useReducedMotion();
   return (
-    <Compare task="속이는 화면의 타이머가 1초 다음에 어떻게 되는지 지켜본 뒤, 두 화면에서 각각 '지금 사기'를 누르세요." foot={`속이는 화면의 타이머는 끝나지 않고 1초 다음에 0 대신 다시 ${START}초부터 돌아요(FTC Baseless Countdown Timer, deceptive.design Hurrify 예). '처음부터'를 누르면 새로고침처럼 다시 ${START}초에서 시작해요 — 실제 시간과 관계없는 체험용 숫자예요.${reduced ? " 움직임 줄이기 설정이라 멈춘 채 시작해요 — '타이머 움직이기'를 누르세요." : ""}`}>
-      <UrgencySide />
-      <UrgencySide honest />
+    <Compare task={tx.task} foot={tx.foot(reduced)} locale={locale}>
+      <UrgencySide locale={locale} />
+      <UrgencySide honest locale={locale} />
     </Compare>
   );
 }
@@ -208,30 +243,53 @@ export function FakeUrgency() {
 
 const STOCK = 120;
 
-function StockSide({ honest }: { honest?: boolean }) {
+const STOCK_TEXT = {
+  ko: {
+    title: `러닝 양말 3켤레 · ${won(9900)}`,
+    status: (day: number, honest: boolean | undefined, real: number) =>
+      `${day}일째 방문 · ${honest ? `재고 있음 (${real}개)` : "재고 2개 남음! 지금 18명이 장바구니에 담았어요"}`,
+    again: "하루 뒤 다시 와 보기",
+    liveHonest: (day: number, real: number) => `${day}일째: 재고 ${real}개 — 실제 재고 그대로예요`,
+    liveFake: (day: number, real: number) => `${day}일째: 여전히 '2개 남음' — 실제 재고는 ${real}개예요(체험 설정)`,
+    task: "두 화면에서 각각 '하루 뒤 다시 와 보기'를 몇 번 눌러 재고 표시를 보세요.",
+    foot: "속이는 화면은 실제 재고와 관계없이 늘 '2개 남음'과 '18명이 담았어요'를 보여 줘요(FTC False Low Stock·False High Demand Message). 정직한 화면은 실제 재고 수를 압박하지 않는 말로 보여 줘요. 재고 수는 이 사전의 체험 설정이에요.",
+  },
+  en: {
+    title: "Running socks, 3 pairs · $9.90",
+    status: (day: number, honest: boolean | undefined, real: number) =>
+      `Visit on day ${day} · ${honest ? `In stock (${real})` : "Only 2 left! 18 people have this in their cart right now"}`,
+    again: "Come back a day later",
+    liveHonest: (day: number, real: number) => `Day ${day}: ${real} in stock — the real stock, as is`,
+    liveFake: (day: number, real: number) => `Day ${day}: still 'Only 2 left' — real stock is ${real} (demo setting)`,
+    task: "On each screen, press 'Come back a day later' a few times and watch the stock label.",
+    foot: "The deceptive screen always shows 'Only 2 left' and '18 people have this in their cart', whatever the real stock (FTC False Low Stock · False High Demand Message). The honest screen shows the real stock count in wording that doesn't pressure. The stock numbers are this dictionary's demo setting.",
+  },
+};
+
+function StockSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = STOCK_TEXT[locale];
   const [day, setDay] = useState(1);
   const real = STOCK - (day - 1) * 3; // 체험 설정: 하루에 3개씩 팔림
   return (
-    <Side honest={honest}>
-      <p className="text-sm font-bold">러닝 양말 3켤레 · {won(9900)}</p>
-      <p className="mt-1 text-sm">
-        {day}일째 방문 · {honest ? `재고 있음 (${real}개)` : "재고 2개 남음! 지금 18명이 장바구니에 담았어요"}
-      </p>
+    <Side honest={honest} locale={locale}>
+      <p className="text-sm font-bold">{tx.title}</p>
+      <p className="mt-1 text-sm">{tx.status(day, honest, real)}</p>
       <button type="button" className={`${secondaryBtn} mt-2`} onClick={() => setDay((d) => d + 1)}>
-        하루 뒤 다시 와 보기
+        {tx.again}
       </button>
       <Live className="mt-2 font-semibold">
-        {day > 1 ? (honest ? `${day}일째: 재고 ${real}개 — 실제 재고 그대로예요` : `${day}일째: 여전히 '2개 남음' — 실제 재고는 ${real}개예요(체험 설정)`) : ""}
+        {day > 1 ? (honest ? tx.liveHonest(day, real) : tx.liveFake(day, real)) : ""}
       </Live>
     </Side>
   );
 }
 
-export function FakeScarcity() {
+export function FakeScarcity({ locale = "ko" }: { locale?: Locale }) {
+  const tx = STOCK_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 '하루 뒤 다시 와 보기'를 몇 번 눌러 재고 표시를 보세요." foot="속이는 화면은 실제 재고와 관계없이 늘 '2개 남음'과 '18명이 담았어요'를 보여 줘요(FTC False Low Stock·False High Demand Message). 정직한 화면은 실제 재고 수를 압박하지 않는 말로 보여 줘요. 재고 수는 이 사전의 체험 설정이에요.">
-      <StockSide />
-      <StockSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <StockSide locale={locale} />
+      <StockSide honest locale={locale} />
     </Compare>
   );
 }
@@ -245,69 +303,130 @@ const FAKES = [
   ["회원 C", "광주", 1],
   ["회원 D", "인천", 7],
 ] as const;
+const FAKES_EN = [
+  ["Member A", "Boston", 2],
+  ["Member B", "Denver", 5],
+  ["Member C", "Austin", 1],
+  ["Member D", "Seattle", 7],
+] as const;
 
-function ProofSide({ honest }: { honest?: boolean }) {
+const PROOF_TEXT = {
+  ko: {
+    fakes: FAKES,
+    honestLine: "최근 7일 구매 23건 (주문 기록에서 셈)",
+    fakeLine: (who: string, where: string, min: number) => `${who}님(${where})이 ${min}분 전에 샀어요`,
+    title: `접이식 우산 · ${won(18000)}`,
+    reopen: "상품 페이지 다시 열기",
+    liveHonest: (n: number, line: string) => `${n}번째로 열었어요: '${line}' — 같은 기록이라 같은 값이에요`,
+    liveFake: (n: number, line: string) => `${n}번째로 열었어요: '${line}' — 열 때마다 사람·시간이 바뀌어요. 주문 기록이 아니라 만들어 낸 문구예요(체험)`,
+    task: "두 화면에서 각각 '상품 페이지 다시 열기'를 몇 번 눌러 구매 소식을 보세요.",
+    foot: "속이는 화면의 '방금 샀어요'는 주문 기록이 아니라 목록에서 돌려 쓰는 문구예요(deceptive.design Sales Pop 예, FTC False Activity Messages). 이름·지역은 실제 사람이 아닌 체험용이에요. 정직한 화면은 실제 기록을 기간과 함께 세어 보여 줘요.",
+  },
+  en: {
+    fakes: FAKES_EN,
+    honestLine: "23 purchases in the last 7 days (counted from order records)",
+    fakeLine: (who: string, where: string, min: number) => `${who} (${where}) bought this ${min} ${min === 1 ? "minute" : "minutes"} ago`,
+    title: "Folding umbrella · $18.00",
+    reopen: "Reopen product page",
+    liveHonest: (n: number, line: string) => `Opened ${n} times: '${line}' — same records, same value`,
+    liveFake: (n: number, line: string) =>
+      `Opened ${n} times: '${line}' — the person and time change on every visit. It's made-up text, not order records (demo)`,
+    task: "On each screen, press 'Reopen product page' a few times and watch the purchase notice.",
+    foot: "The deceptive screen's 'just bought' line isn't from order records — it cycles through a list (deceptive.design Sales Pop example, FTC False Activity Messages). The names and places are for the demo, not real people. The honest screen counts real records and shows the time period.",
+  },
+};
+
+function ProofSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = PROOF_TEXT[locale];
   const [opened, setOpened] = useState(1);
-  const [who, where, min] = FAKES[(opened - 1) % FAKES.length];
-  const line = honest ? "최근 7일 구매 23건 (주문 기록에서 셈)" : `${who}님(${where})이 ${min}분 전에 샀어요`;
+  const [who, where, min] = tx.fakes[(opened - 1) % tx.fakes.length];
+  const line = honest ? tx.honestLine : tx.fakeLine(who, where, min);
   return (
-    <Side honest={honest}>
-      <p className="text-sm font-bold">접이식 우산 · {won(18000)}</p>
+    <Side honest={honest} locale={locale}>
+      <p className="text-sm font-bold">{tx.title}</p>
       <p className="mt-2 rounded-xl bg-plate p-2 text-sm">{line}</p>
       <button type="button" className={`${secondaryBtn} mt-2`} onClick={() => setOpened((o) => o + 1)}>
-        상품 페이지 다시 열기
+        {tx.reopen}
       </button>
       <Live className="mt-2 font-semibold">
-        {opened > 1 ? (honest ? `${opened}번째로 열었어요: '${line}' — 같은 기록이라 같은 값이에요` : `${opened}번째로 열었어요: '${line}' — 열 때마다 사람·시간이 바뀌어요. 주문 기록이 아니라 만들어 낸 문구예요(체험)`) : ""}
+        {opened > 1 ? (honest ? tx.liveHonest(opened, line) : tx.liveFake(opened, line)) : ""}
       </Live>
     </Side>
   );
 }
 
-export function FakeSocialProof() {
+export function FakeSocialProof({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PROOF_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 '상품 페이지 다시 열기'를 몇 번 눌러 구매 소식을 보세요." foot="속이는 화면의 '방금 샀어요'는 주문 기록이 아니라 목록에서 돌려 쓰는 문구예요(deceptive.design Sales Pop 예, FTC False Activity Messages). 이름·지역은 실제 사람이 아닌 체험용이에요. 정직한 화면은 실제 기록을 기간과 함께 세어 보여 줘요.">
-      <ProofSide />
-      <ProofSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <ProofSide locale={locale} />
+      <ProofSide honest locale={locale} />
     </Compare>
   );
 }
 
 /* ───────── 위장 광고: 진짜 내려받기 버튼 찾기 ───────── */
 
-function AdSide({ honest }: { honest?: boolean }) {
+const AD_TEXT = {
+  ko: {
+    adMsg: "광고를 눌렀어요 — 다른 프로그램의 광고였어요 (체험, 이동 없음)",
+    realMsg: (wrong: number) => `사진 편집기를 내려받았어요 (체험, 실제 파일 없음) · 그 전에 광고를 ${wrong}번 눌렀어요`,
+    title: "사진 편집기 2.0 · 무료",
+    download: "사진 편집기 내려받기",
+    ad: "광고",
+    other: "다른 프로그램 보러 가기 (광고)",
+    fakeDownload: "다운로드",
+    task: "두 화면에서 각각 '사진 편집기'를 내려받으세요.",
+    foot: "속이는 화면의 큰 '다운로드'는 페이지 버튼처럼 꾸민 광고예요 — 구석의 작은 '광고' 글씨만 다르죠(deceptive.design 소프트피디아 예). 정직한 화면은 진짜 버튼을 앞에 두고, 광고는 '광고' 표시를 단 다른 모양의 상자에 따로 둬요.",
+  },
+  en: {
+    adMsg: "You clicked an ad — it was an ad for a different program (demo, no navigation)",
+    realMsg: (wrong: number) =>
+      `Photo editor downloaded (demo, no real file) · before that you clicked the ad ${wrong} ${wrong === 1 ? "time" : "times"}`,
+    title: "Photo Editor 2.0 · Free",
+    download: "Download Photo Editor",
+    ad: "Ad",
+    other: "See another program (ad)",
+    fakeDownload: "Download",
+    task: "On each screen, download the 'Photo Editor'.",
+    foot: "The big 'Download' on the deceptive screen is an ad dressed up as the page's button — only the tiny 'Ad' label in the corner sets it apart (deceptive.design Softpedia example). The honest screen puts the real button first and keeps the ad separate, in a differently styled box labeled 'Ad'.",
+  },
+};
+
+function AdSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = AD_TEXT[locale];
   const [wrong, setWrong] = useState(0);
   const [msg, setMsg] = useState("");
   const ad = () => {
     setWrong((w) => w + 1);
-    setMsg("광고를 눌렀어요 — 다른 프로그램의 광고였어요 (체험, 이동 없음)");
+    setMsg(tx.adMsg);
   };
-  const real = () => setMsg(`사진 편집기를 내려받았어요 (체험, 실제 파일 없음) · 그 전에 광고를 ${wrong}번 눌렀어요`);
+  const real = () => setMsg(tx.realMsg(wrong));
   return (
-    <Side honest={honest}>
-      <p className="text-sm font-bold">사진 편집기 2.0 · 무료</p>
+    <Side honest={honest} locale={locale}>
+      <p className="text-sm font-bold">{tx.title}</p>
       {honest ? (
         <>
           <button type="button" className={`${primaryBtn} mt-2`} onClick={real}>
-            사진 편집기 내려받기
+            {tx.download}
           </button>
-          <aside aria-label="광고" className="mt-3 rounded-xl border border-dashed border-line bg-plate p-2">
-            <p className="text-xs font-bold text-ink-muted">광고</p>
+          <aside aria-label={tx.ad} className="mt-3 rounded-xl border border-dashed border-line bg-plate p-2">
+            <p className="text-xs font-bold text-ink-muted">{tx.ad}</p>
             <button type="button" className="mt-1 min-h-6 text-sm underline" onClick={ad}>
-              다른 프로그램 보러 가기 (광고)
+              {tx.other}
             </button>
           </aside>
         </>
       ) : (
         <>
           <div className="mt-2">
-            <p className="text-right text-xs text-ink-muted">광고</p>
+            <p className="text-right text-xs text-ink-muted">{tx.ad}</p>
             <button type="button" className={`${primaryBtn} w-full`} onClick={ad}>
-              다운로드
+              {tx.fakeDownload}
             </button>
           </div>
           <button type="button" className={tinyBtn} onClick={real}>
-            사진 편집기 내려받기
+            {tx.download}
           </button>
         </>
       )}
@@ -316,11 +435,12 @@ function AdSide({ honest }: { honest?: boolean }) {
   );
 }
 
-export function DisguisedAds() {
+export function DisguisedAds({ locale = "ko" }: { locale?: Locale }) {
+  const tx = AD_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 '사진 편집기'를 내려받으세요." foot="속이는 화면의 큰 '다운로드'는 페이지 버튼처럼 꾸민 광고예요 — 구석의 작은 '광고' 글씨만 다르죠(deceptive.design 소프트피디아 예). 정직한 화면은 진짜 버튼을 앞에 두고, 광고는 '광고' 표시를 단 다른 모양의 상자에 따로 둬요.">
-      <AdSide />
-      <AdSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <AdSide locale={locale} />
+      <AdSide honest locale={locale} />
     </Compare>
   );
 }

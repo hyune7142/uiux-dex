@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent } from "react";
+import type { Locale } from "@/lib/i18n";
 import { Status, field, labelCls } from "./Inputs";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
@@ -10,52 +11,77 @@ const linkCls = "font-semibold text-accent underline underline-offset-4";
 
 /* ───────── 백드롭 ───────── */
 
+const BACKDROP_TEXT = {
+  ko: {
+    clear: "막 색 없애기",
+    open: "메모 삭제",
+    title: "메모를 삭제할까요?",
+    clearNote: "막 색을 없앴지만 뒤 화면은 여전히 누를 수 없어요.",
+    layerNote: "뒤 화면을 덮은 반투명 막이 백드롭이에요.",
+    howClose: "막을 누르거나 Esc로 닫혀요.",
+    close: "닫기",
+    closed: { layer: "막을 눌러 닫았어요", esc: "Esc로 닫았어요", button: "닫기 버튼으로 닫았어요" },
+  },
+  en: {
+    clear: "Remove layer color",
+    open: "Delete note",
+    title: "Delete this note?",
+    clearNote: "The layer color is gone, but the screen behind still can't be clicked.",
+    layerNote: "The translucent layer covering the screen behind is the backdrop.",
+    howClose: "Click the layer or press Esc to close.",
+    close: "Close",
+    closed: { layer: "Closed by clicking the layer", esc: "Closed with Esc", button: "Closed with the Close button" },
+  },
+};
+
 /** 백드롭: showModal()의 ::backdrop. 막 색을 없애도 뒤 화면은 inert로 막힌다(MDN). 막 누르기·Esc로 닫는다. */
-export function Backdrop() {
+export function Backdrop({ locale = "ko" }: { locale?: Locale }) {
+  const x = BACKDROP_TEXT[locale];
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
-  const how = useRef("");
+  const how = useRef<keyof typeof x.closed>("esc");
   const [clear, setClear] = useState(false);
   const [msg, setMsg] = useState("");
   const onClick = (e: MouseEvent<HTMLDialogElement>) => {
     // 창 안(여백 포함)을 누른 것과 막을 누른 것을 좌표로 가른다
     const r = e.currentTarget.getBoundingClientRect();
     if (e.target !== e.currentTarget || (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) return;
-    how.current = "막을 눌러";
+    how.current = "layer";
     e.currentTarget.close();
   };
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={clear} onChange={(e) => setClear(e.target.checked)} className="size-4 accent-[var(--accent)]" />막 색 없애기
+        <input type="checkbox" checked={clear} onChange={(e) => setClear(e.target.checked)} className="size-4 accent-[var(--accent)]" />
+        {x.clear}
       </label>
       <button
         type="button"
         onClick={() => {
           setMsg("");
-          how.current = "Esc로";
+          how.current = "esc";
           dialog.current?.showModal();
         }}
         className={`${primaryBtn} mt-3`}
       >
-        메모 삭제
+        {x.open}
       </button>
       <dialog
         ref={dialog}
         aria-labelledby={`${id}-t`}
         onClick={onClick}
-        onClose={() => setMsg(`${how.current} 닫았어요`)}
+        onClose={() => setMsg(x.closed[how.current])}
         className={`m-auto w-[min(360px,calc(100%-32px))] rounded-[20px] bg-surface p-6 text-ink ${clear ? "backdrop:bg-transparent" : "backdrop:bg-black/45"}`}
       >
         <h4 id={`${id}-t`} className="text-lg font-bold">
-          메모를 삭제할까요?
+          {x.title}
         </h4>
         <p className="mt-2 text-ink-muted">
-          {clear ? "막 색을 없앴지만 뒤 화면은 여전히 누를 수 없어요." : "뒤 화면을 덮은 반투명 막이 백드롭이에요."} 막을 누르거나 Esc로 닫혀요.
+          {clear ? x.clearNote : x.layerNote} {x.howClose}
         </p>
         <form method="dialog" className="mt-6 flex justify-end">
-          <button onClick={() => (how.current = "닫기 버튼으로")} className={secondaryBtn}>
-            닫기
+          <button onClick={() => (how.current = "button")} className={secondaryBtn}>
+            {x.close}
           </button>
         </form>
       </dialog>
@@ -66,8 +92,28 @@ export function Backdrop() {
 
 /* ───────── 토글팁 ───────── */
 
+const TOGGLETIP_TEXT = {
+  ko: {
+    label: "보안 코드",
+    info: "보안 코드 설명",
+    tip: "카드 뒷면 서명란 옆 숫자 3자리예요.",
+    otherMsg: "다른 카드 안내를 열어요 (체험)",
+    other: "다른 카드 안내",
+    hint: "ⓘ를 눌러야 열려요. 다시 누르거나 바깥을 누르거나 Esc로 닫혀요.",
+  },
+  en: {
+    label: "Security code",
+    info: "About the security code",
+    tip: "It's the 3 digits next to the signature strip on the back of your card.",
+    otherMsg: "Opening help for other cards (demo)",
+    other: "Help for other cards",
+    hint: "Press ⓘ to open it. Press it again, click outside, or press Esc to close.",
+  },
+};
+
 /** 토글팁: 눌러야 열리고 다시 누르기·바깥 누르기·Esc로 닫힌다(카본). 상자는 버튼 바로 뒤라 Tab이 안으로 이어진다. */
-export function Toggletip() {
+export function Toggletip({ locale = "ko" }: { locale?: Locale }) {
+  const x = TOGGLETIP_TEXT[locale];
   const id = useId();
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
@@ -95,12 +141,12 @@ export function Toggletip() {
       {/* 상자는 줄 왼쪽에 맞춰 좁은 화면에서도 넘치지 않게 */}
       <div ref={wrap} className="relative flex items-center gap-1">
         <label htmlFor={`${id}-cvc`} className={labelCls}>
-          보안 코드
+          {x.label}
         </label>
         <button
           ref={btn}
           type="button"
-          aria-label="보안 코드 설명"
+          aria-label={x.info}
           aria-expanded={open}
           aria-controls={`${id}-tip`}
           onClick={() => setOpen(!open)}
@@ -109,15 +155,15 @@ export function Toggletip() {
           <span aria-hidden="true">ⓘ</span>
         </button>
         <div id={`${id}-tip`} hidden={!open} className="absolute top-full left-0 z-10 mt-1 w-60 max-w-full rounded-xl border border-line bg-surface p-3 text-sm text-ink shadow-xl">
-          <p>카드 뒷면 서명란 옆 숫자 3자리예요.</p>
-          <button type="button" onClick={() => setMsg("다른 카드 안내를 열어요 (체험)")} className={`mt-2 text-sm ${linkCls}`}>
-            다른 카드 안내
+          <p>{x.tip}</p>
+          <button type="button" onClick={() => setMsg(x.otherMsg)} className={`mt-2 text-sm ${linkCls}`}>
+            {x.other}
           </button>
         </div>
       </div>
       <input id={`${id}-cvc`} inputMode="numeric" maxLength={4} className={`${field} mt-1 w-32`} />
       <Status>{msg}</Status>
-      <p className="mt-16 text-xs text-ink-muted">ⓘ를 눌러야 열려요. 다시 누르거나 바깥을 누르거나 Esc로 닫혀요.</p>
+      <p className="mt-16 text-xs text-ink-muted">{x.hint}</p>
     </div>
   );
 }
@@ -176,8 +222,32 @@ export function Meter() {
 
 type FieldError = { field: "name" | "email"; msg: string };
 
+const ERROR_SUMMARY_TEXT = {
+  ko: {
+    nameEmpty: "이름을 넣어 주세요",
+    emailEmpty: "이메일을 넣어 주세요",
+    emailAt: "이메일에 @를 넣어 주세요",
+    sent: "가입 신청을 보냈어요 (체험)",
+    title: "문제가 있어요",
+    name: "이름",
+    email: "이메일",
+    submit: "보내기",
+  },
+  en: {
+    nameEmpty: "Enter your name",
+    emailEmpty: "Enter your email address",
+    emailAt: "Include an @ in the email address",
+    sent: "Sign-up request sent (demo)",
+    title: "There is a problem",
+    name: "Name",
+    email: "Email",
+    submit: "Submit",
+  },
+};
+
 /** 오류 요약: 보내면 틀린 곳을 위에 모으고 초점을 옮긴다(GOV.UK·NHS). 링크는 그 칸으로 초점을 옮긴다(이 사전의 체험). */
-export function ErrorSummary() {
+export function ErrorSummary({ locale = "ko" }: { locale?: Locale }) {
+  const t = ERROR_SUMMARY_TEXT[locale];
   const id = useId();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -191,11 +261,11 @@ export function ErrorSummary() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const list: FieldError[] = [];
-    if (!name.trim()) list.push({ field: "name", msg: "이름을 넣어 주세요" });
-    const emailMsg = !email.trim() ? "이메일을 넣어 주세요" : !email.includes("@") ? "이메일에 @를 넣어 주세요" : "";
+    if (!name.trim()) list.push({ field: "name", msg: t.nameEmpty });
+    const emailMsg = !email.trim() ? t.emailEmpty : !email.includes("@") ? t.emailAt : "";
     if (emailMsg) list.push({ field: "email", msg: emailMsg });
     setErrors(list);
-    setMsg(list.length ? "" : "가입 신청을 보냈어요 (체험)");
+    setMsg(list.length ? "" : t.sent);
   };
   const errOf = (f: FieldError["field"]) => errors.find((x) => x.field === f)?.msg;
   const input = (f: FieldError["field"], label: string, value: string, set: (v: string) => void) => (
@@ -231,7 +301,7 @@ export function ErrorSummary() {
           className="mb-2 rounded-xl border-2 border-ink p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <h4 id={`${id}-t`} className="font-bold">
-            문제가 있어요
+            {t.title}
           </h4>
           <ul className="mt-2 space-y-1 text-sm">
             {errors.map((x) => (
@@ -252,10 +322,10 @@ export function ErrorSummary() {
         </div>
       )}
       <form noValidate onSubmit={submit}>
-        {input("name", "이름", name, setName)}
-        {input("email", "이메일", email, setEmail)}
+        {input("name", t.name, name, setName)}
+        {input("email", t.email, email, setEmail)}
         <button type="submit" className={`${primaryBtn} mt-4`}>
-          보내기
+          {t.submit}
         </button>
       </form>
       <Status>{msg}</Status>
@@ -267,8 +337,40 @@ export function ErrorSummary() {
 
 type Consent = "ask" | "accepted" | "rejected" | "hidden";
 
+const COOKIE_TEXT = {
+  ko: {
+    showAgain: "배너 다시 보기",
+    title: "체험 서비스의 쿠키",
+    body: "서비스가 동작하는 데 꼭 필요한 쿠키를 써요. 서비스를 고치는 데 쓸 방문 분석 쿠키도 쓰고 싶어요.",
+    accept: "분석 쿠키 받기",
+    reject: "분석 쿠키 거절",
+    viewMsg: "쿠키 페이지로 가요 (체험이라 이동하지 않아요)",
+    view: "쿠키 보기",
+    accepted: "분석 쿠키를 받았어요",
+    rejected: "분석 쿠키를 거절했어요",
+    change: ". 언제든 쿠키 설정을 바꿀 수 있어요.",
+    hide: "쿠키 메시지 숨기기",
+    page: "여기부터 페이지 본문이에요 — 배너가 있어도 막히지 않아요. 실제 쿠키는 쓰지 않아요.",
+  },
+  en: {
+    showAgain: "Show banner again",
+    title: "Cookies on this demo service",
+    body: "We use some essential cookies to make this service work. We'd also like to use analytics cookies so we can improve the service.",
+    accept: "Accept analytics cookies",
+    reject: "Reject analytics cookies",
+    viewMsg: "Going to the cookies page (it's a demo, so nothing happens)",
+    view: "View cookies",
+    accepted: "You've accepted analytics cookies",
+    rejected: "You've rejected analytics cookies",
+    change: ". You can change your cookie settings at any time.",
+    hide: "Hide cookie message",
+    page: "Page content starts here — the banner doesn't block it. No real cookies are used.",
+  },
+};
+
 /** 쿠키 동의 배너: GOV.UK 구성(받기·거절·쿠키 보기 → 확인 글 role=alert에 초점 → 숨기기). 실제 쿠키는 쓰지 않는다. */
-export function CookieBanner() {
+export function CookieBanner({ locale = "ko" }: { locale?: Locale }) {
+  const x = COOKIE_TEXT[locale];
   const [state, setState] = useState<Consent>("ask");
   const [msg, setMsg] = useState("");
   const target = useRef<HTMLElement | null>(null);
@@ -289,46 +391,47 @@ export function CookieBanner() {
     <div className={`${panel} mx-auto max-w-md`}>
       {state === "hidden" ? (
         <button ref={focusMe} type="button" onClick={() => go("ask")} className={secondaryBtn}>
-          배너 다시 보기
+          {x.showAgain}
         </button>
       ) : (
-        <div role="region" aria-label="체험 서비스의 쿠키" className="rounded-xl bg-plate p-3">
+        <div role="region" aria-label={x.title} className="rounded-xl bg-plate p-3">
           {state === "ask" ? (
             <>
-              <h4 className="font-bold">체험 서비스의 쿠키</h4>
-              <p className="mt-1 text-sm">서비스가 동작하는 데 꼭 필요한 쿠키를 써요. 서비스를 고치는 데 쓸 방문 분석 쿠키도 쓰고 싶어요.</p>
+              <h4 className="font-bold">{x.title}</h4>
+              <p className="mt-1 text-sm">{x.body}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button ref={focusMe} type="button" onClick={() => go("accepted")} className={primaryBtn}>
-                  분석 쿠키 받기
+                  {x.accept}
                 </button>
                 <button type="button" onClick={() => go("rejected")} className={primaryBtn}>
-                  분석 쿠키 거절
+                  {x.reject}
                 </button>
                 <a
                   href="#cookies"
                   onClick={(e) => {
                     e.preventDefault(); // 체험이라 이동하지 않는다
-                    setMsg("쿠키 페이지로 가요 (체험이라 이동하지 않아요)");
+                    setMsg(x.viewMsg);
                   }}
                   className={`text-sm ${linkCls.replace("text-accent", "text-ink")}`}
                 >
-                  쿠키 보기
+                  {x.view}
                 </a>
               </div>
             </>
           ) : (
             <>
               <p ref={focusMe} tabIndex={-1} role="alert" className="text-sm focus:outline-none">
-                {state === "accepted" ? "분석 쿠키를 받았어요" : "분석 쿠키를 거절했어요"}. 언제든 쿠키 설정을 바꿀 수 있어요.
+                {state === "accepted" ? x.accepted : x.rejected}
+                {x.change}
               </p>
               <button type="button" onClick={() => go("hidden")} className={`${secondaryBtn} mt-3`}>
-                쿠키 메시지 숨기기
+                {x.hide}
               </button>
             </>
           )}
         </div>
       )}
-      <p className="mt-3 text-sm text-ink-muted">여기부터 페이지 본문이에요 — 배너가 있어도 막히지 않아요. 실제 쿠키는 쓰지 않아요.</p>
+      <p className="mt-3 text-sm text-ink-muted">{x.page}</p>
       <Status>{msg}</Status>
     </div>
   );
@@ -336,14 +439,36 @@ export function CookieBanner() {
 
 /* ───────── 뒤로 가기 링크 ───────── */
 
-const ORDER_STEPS = ["받는 주소를 알려 주세요", "배송 방법을 골라 주세요", "결제할 준비가 됐어요"];
+const BACK_LINK_TEXT = {
+  ko: {
+    steps: ["받는 주소를 알려 주세요", "배송 방법을 골라 주세요", "결제할 준비가 됐어요"],
+    ships: ["택배", "퀵", "직접 받기"],
+    back: "뒤로",
+    stepOf: (n: number) => `${n} / 3 단계`,
+    addr: "도로명 주소",
+    ship: "배송 방법",
+    noAddr: "(주소 없음)",
+    next: "다음",
+  },
+  en: {
+    steps: ["Where should we deliver?", "Choose a delivery method", "Ready to pay"],
+    ships: ["Standard", "Express", "Pickup"],
+    back: "Back",
+    stepOf: (n: number) => `Step ${n} of 3`,
+    addr: "Street address",
+    ship: "Delivery method",
+    noAddr: "(No address)",
+    next: "Next",
+  },
+};
 
 /** 뒤로 가기 링크: 절차의 앞 쪽으로 가는 <a>, 넣었던 값은 그대로(GOV.UK). 돌아오면 그 쪽 제목에 초점(이 사전의 체험). */
-export function BackLink() {
+export function BackLink({ locale = "ko" }: { locale?: Locale }) {
+  const x = BACK_LINK_TEXT[locale];
   const id = useId();
   const [step, setStep] = useState(0);
   const [addr, setAddr] = useState("");
-  const [ship, setShip] = useState("택배");
+  const [ship, setShip] = useState(x.ships[0]);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   useEffect(() => {
@@ -366,28 +491,28 @@ export function BackLink() {
             }}
             className="inline-flex items-center gap-1 text-sm font-semibold text-ink underline underline-offset-4"
           >
-            <span aria-hidden="true">‹</span>뒤로
+            <span aria-hidden="true">‹</span>{x.back}
           </a>
         )}
       </div>
       <div className="mt-3">
-        <p className="text-xs text-ink-muted">{step + 1} / 3 단계</p>
+        <p className="text-xs text-ink-muted">{x.stepOf(step + 1)}</p>
         <h4 ref={heading} tabIndex={-1} className="text-lg font-bold focus:outline-none">
-          {ORDER_STEPS[step]}
+          {x.steps[step]}
         </h4>
         {step === 0 && (
           <div className="mt-2">
             <label htmlFor={`${id}-addr`} className={labelCls}>
-              도로명 주소
+              {x.addr}
             </label>
             <input id={`${id}-addr`} value={addr} onChange={(e) => setAddr(e.target.value)} className={`${field} mt-1`} />
           </div>
         )}
         {step === 1 && (
           <fieldset className="mt-2">
-            <legend className="sr-only">배송 방법</legend>
+            <legend className="sr-only">{x.ship}</legend>
             <div className="flex flex-wrap gap-x-4 gap-y-2">
-              {["택배", "퀵", "직접 받기"].map((o) => (
+              {x.ships.map((o) => (
                 <label key={o} className="flex items-center gap-1.5 text-sm">
                   <input type="radio" name={`${id}-ship`} checked={ship === o} onChange={() => setShip(o)} className="size-4 accent-[var(--accent)]" />
                   {o}
@@ -398,12 +523,12 @@ export function BackLink() {
         )}
         {step === 2 && (
           <p data-summary className="mt-2 text-sm">
-            {addr.trim() || "(주소 없음)"} · {ship}
+            {addr.trim() || x.noAddr} · {ship}
           </p>
         )}
         {step < 2 && (
           <button type="button" onClick={() => go(step + 1)} className={`${primaryBtn} mt-4`}>
-            다음
+            {x.next}
           </button>
         )}
       </div>
@@ -474,24 +599,42 @@ export function LanguageSwitcher() {
 
 /* ───────── 디스클로저 ───────── */
 
+const DISCLOSURE_TEXT = {
+  ko: {
+    label: "생년월일",
+    value: "1990년 5월 12일",
+    why: "생년월일을 왜 묻나요?",
+    answer: "나이에 따라 받을 수 있는 지원이 달라서 확인해요. 생년월일은 이 신청에만 써요.",
+    note: "펼치면 이 글이 아래로 밀려나요 — 위에 겹쳐 뜨지 않아요.",
+  },
+  en: {
+    label: "Date of birth",
+    value: "May 12, 1990",
+    why: "Why do we ask for your date of birth?",
+    answer: "The support you can get depends on your age, so we check it. Your date of birth is used only for this application.",
+    note: "When it expands, this text gets pushed down — nothing floats on top.",
+  },
+};
+
 /** 디스클로저: 버튼 하나 + 내용 하나, aria-expanded(APG). 그 자리 아래로 펼쳐 뒤 글을 민다. */
-export function Disclosure() {
+export function Disclosure({ locale = "ko" }: { locale?: Locale }) {
+  const x = DISCLOSURE_TEXT[locale];
   const id = useId();
   const [open, setOpen] = useState(false);
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <p className={labelCls}>생년월일</p>
-      <p className="mt-1 text-sm">1990년 5월 12일</p>
+      <p className={labelCls}>{x.label}</p>
+      <p className="mt-1 text-sm">{x.value}</p>
       <button type="button" aria-expanded={open} aria-controls={`${id}-p`} onClick={() => setOpen(!open)} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent">
         <span aria-hidden="true" className={`inline-block transition-transform motion-reduce:transition-none ${open ? "rotate-90" : ""}`}>
           ▸
         </span>
-        <span className="underline underline-offset-4">생년월일을 왜 묻나요?</span>
+        <span className="underline underline-offset-4">{x.why}</span>
       </button>
       <div id={`${id}-p`} hidden={!open} className="mt-2 border-l-4 border-line pl-3 text-sm">
-        나이에 따라 받을 수 있는 지원이 달라서 확인해요. 생년월일은 이 신청에만 써요.
+        {x.answer}
       </div>
-      <p className="mt-3 text-sm text-ink-muted">펼치면 이 글이 아래로 밀려나요 — 위에 겹쳐 뜨지 않아요.</p>
+      <p className="mt-3 text-sm text-ink-muted">{x.note}</p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import type { Locale } from "@/lib/i18n";
 import { Status, field, labelCls } from "./Inputs";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
@@ -408,16 +409,47 @@ export function Quote() {
 /* ───────── 첨부 파일 ───────── */
 
 type Att = { id: number; name: string; meta: string; icon: string; state: "done" | "uploading" | "error"; pct: number };
-const START: Att[] = [
-  { id: 1, name: "견적서.pdf", meta: "PDF · 2.4MB", icon: "📄", state: "done", pct: 100 },
-  { id: 2, name: "현장 사진.jpg", meta: "JPG · 3.1MB", icon: "🖼", state: "uploading", pct: 64 },
-  { id: 3, name: "계약서 스캔.png", meta: "PNG · 1.8MB", icon: "🖼", state: "error", pct: 0 },
+const startOf = (names: readonly [string, string, string]): Att[] => [
+  { id: 1, name: names[0], meta: "PDF · 2.4MB", icon: "📄", state: "done", pct: 100 },
+  { id: 2, name: names[1], meta: "JPG · 3.1MB", icon: "🖼", state: "uploading", pct: 64 },
+  { id: 3, name: names[2], meta: "PNG · 1.8MB", icon: "🖼", state: "error", pct: 0 },
 ];
+const ATTACHMENT_TEXT = {
+  ko: {
+    files: ["견적서.pdf", "현장 사진.jpg", "계약서 스캔.png"] as const,
+    removed: (n: string) => `${n}을(를) 뺐어요`,
+    retrying: (n: string) => `${n}을(를) 다시 올려요`,
+    uploading: (p: number) => `올리는 중 · ${p}%`,
+    failed: "연결이 끊겨 올리지 못했어요",
+    list: "붙인 파일",
+    open: (n: string) => `${n} 열기`,
+    opened: (n: string) => `${n}을(를) 열어요 (체험)`,
+    retryLabel: (n: string) => `${n} 다시 시도`,
+    retry: "다시 시도",
+    remove: (n: string) => `${n} 빼기`,
+    message: "메시지",
+  },
+  en: {
+    files: ["quote.pdf", "site-photo.jpg", "contract-scan.png"] as const,
+    removed: (n: string) => `Removed ${n}`,
+    retrying: (n: string) => `Uploading ${n} again`,
+    uploading: (p: number) => `Uploading · ${p}%`,
+    failed: "Connection lost, couldn't upload",
+    list: "Attached files",
+    open: (n: string) => `Open ${n}`,
+    opened: (n: string) => `Opening ${n} (demo)`,
+    retryLabel: (n: string) => `Retry ${n}`,
+    retry: "Retry",
+    remove: (n: string) => `Remove ${n}`,
+    message: "Message",
+  },
+};
 
 /** 첨부 파일: 카드 전체 트리거 + 따로 눌리는 동작(섀드씨엔). 빼면 다음 카드(없으면 입력칸)로 초점이 가는 것은 이 사전의 체험. */
-export function Attachment() {
+export function Attachment({ locale = "ko" }: { locale?: Locale }) {
+  const t = ATTACHMENT_TEXT[locale];
   const id = useId();
-  const [items, setItems] = useState(START);
+  const [items, setItems] = useState(() => startOf(t.files));
   const [msg, setMsg] = useState("");
   const triggers = useRef(new Map<number, HTMLButtonElement | null>());
   const input = useRef<HTMLTextAreaElement>(null);
@@ -442,18 +474,18 @@ export function Attachment() {
     const i = items.findIndex((x) => x.id === a.id);
     const next = items[i + 1] ?? items[i - 1];
     setItems(items.filter((x) => x.id !== a.id));
-    setMsg(`${a.name}을(를) 뺐어요`);
+    setMsg(t.removed(a.name));
     (next ? triggers.current.get(next.id) : input.current)?.focus();
   };
   const retry = (a: Att) => {
     setItems(items.map((x) => (x.id === a.id ? { ...x, state: "uploading", pct: 0 } : x)));
-    setMsg(`${a.name}을(를) 다시 올려요`);
+    setMsg(t.retrying(a.name));
   };
-  const desc = (a: Att) => (a.state === "uploading" ? `올리는 중 · ${a.pct}%` : a.state === "error" ? "연결이 끊겨 올리지 못했어요" : a.meta);
+  const desc = (a: Att) => (a.state === "uploading" ? t.uploading(a.pct) : a.state === "error" ? t.failed : a.meta);
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <ul aria-label="붙인 파일" className="space-y-2">
+      <ul aria-label={t.list} className="space-y-2">
         {items.map((a) => (
           <li key={a.id} className={`relative flex items-center gap-3 rounded-xl border p-2.5 ${a.state === "error" ? "border-ink" : "border-line"}`}>
             <button
@@ -461,8 +493,8 @@ export function Attachment() {
                 triggers.current.set(a.id, el);
               }}
               type="button"
-              aria-label={`${a.name} 열기`}
-              onClick={() => setMsg(`${a.name}을(를) 열어요 (체험)`)}
+              aria-label={t.open(a.name)}
+              onClick={() => setMsg(t.opened(a.name))}
               className="absolute inset-0 rounded-xl hover:bg-plate/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             />
             <span aria-hidden="true" className="pointer-events-none relative grid size-10 shrink-0 place-items-center rounded-lg bg-plate text-lg">
@@ -475,13 +507,13 @@ export function Attachment() {
                 {desc(a)}
               </span>
               {a.state === "error" && (
-                <button type="button" aria-label={`${a.name} 다시 시도`} onClick={() => retry(a)} className={`${smallBtn} pointer-events-auto mt-1 -ml-2 text-accent`}>
-                  다시 시도
+                <button type="button" aria-label={t.retryLabel(a.name)} onClick={() => retry(a)} className={`${smallBtn} pointer-events-auto mt-1 -ml-2 text-accent`}>
+                  {t.retry}
                 </button>
               )}
             </span>
             <span className="relative flex shrink-0 gap-1">
-              <button type="button" aria-label={`${a.name} 빼기`} onClick={() => remove(a)} className={`${smallBtn} w-8 bg-surface text-base`}>
+              <button type="button" aria-label={t.remove(a.name)} onClick={() => remove(a)} className={`${smallBtn} w-8 bg-surface text-base`}>
                 <span aria-hidden="true">×</span>
               </button>
             </span>
@@ -489,7 +521,7 @@ export function Attachment() {
         ))}
       </ul>
       <label htmlFor={`${id}-m`} className={`${labelCls} mt-4`}>
-        메시지
+        {t.message}
       </label>
       <textarea id={`${id}-m`} ref={input} rows={2} className={`${field} mt-1 h-auto py-2`} />
       <Status>{msg}</Status>

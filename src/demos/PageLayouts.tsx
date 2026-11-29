@@ -3,35 +3,62 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Seg } from "./Layouts";
+import type { Locale } from "@/lib/i18n";
 import { panel, secondaryBtn } from "./ui";
 
 const box = "rounded-lg bg-surface px-2 py-1.5 text-xs font-bold";
 
+const MAGAZINE_TEXT = {
+  ko: {
+    stories: ["물가 오른 이유", "주말 날씨", "새 지하철 노선", "도서관 야간 개방"],
+    legend: "배치",
+    magazine: "매거진",
+    list: "같은 크기 목록",
+    today: "오늘의 기사",
+    lead: "머리기사: 동네 시장이 돌아왔다",
+    leadSub: "주말마다 열리는 시장에 사람이 몰린다.",
+    noteMag: "편집자가 정한 머리기사가 가장 넓은 자리를 차지해요.",
+    noteList: "모두 같은 크기면 무엇이 중요한지 보이지 않아요.",
+  },
+  en: {
+    stories: ["Why prices went up", "Weekend weather", "New subway line", "Library opens late"],
+    legend: "Layout",
+    magazine: "Magazine",
+    list: "Equal-size list",
+    today: "Today's stories",
+    lead: "Top story: The neighborhood market is back",
+    leadSub: "Crowds flock to the market every weekend.",
+    noteMag: "The top story the editors picked takes the widest spot.",
+    noteList: "When everything is the same size, you can't tell what matters.",
+  },
+};
+
 /** 매거진 레이아웃: 머리기사 하나를 크게, 나머지를 단에 나눈다. 문서 순서 = 머리기사 먼저. */
-export function MagazineLayout() {
+export function MagazineLayout({ locale = "ko" }: { locale?: Locale }) {
+  const tx = MAGAZINE_TEXT[locale];
   const [mode, setMode] = useState<"magazine" | "list">("magazine");
   const mag = mode === "magazine";
-  const STORIES = ["물가 오른 이유", "주말 날씨", "새 지하철 노선", "도서관 야간 개방"];
+  const STORIES = tx.stories;
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Seg
-        legend="배치"
+        legend={tx.legend}
         value={mode}
         onChange={setMode}
         options={[
-          ["magazine", "매거진"],
-          ["list", "같은 크기 목록"],
+          ["magazine", tx.magazine],
+          ["list", tx.list],
         ]}
       />
       <ul
-        aria-label="오늘의 기사"
+        aria-label={tx.today}
         className="mt-3 grid gap-2 rounded-xl bg-plate p-2"
         style={mag ? { gridTemplateColumns: "2fr 1fr 1fr", gridTemplateAreas: '"lead lead a" "lead lead b" "c d d"' } : { gridTemplateColumns: "1fr 1fr" }}
       >
         <li className="flex flex-col justify-end rounded-lg bg-surface p-2" style={mag ? { gridArea: "lead" } : undefined}>
           <div aria-hidden="true" className={`mb-2 rounded-md bg-accent-soft ${mag ? "h-20" : "h-8"}`} />
-          <span className={`font-bold ${mag ? "text-lg leading-6" : "text-xs"}`}>머리기사: 동네 시장이 돌아왔다</span>
-          {mag && <span className="mt-1 text-xs text-ink-muted">주말마다 열리는 시장에 사람이 몰린다.</span>}
+          <span className={`font-bold ${mag ? "text-lg leading-6" : "text-xs"}`}>{tx.lead}</span>
+          {mag && <span className="mt-1 text-xs text-ink-muted">{tx.leadSub}</span>}
         </li>
         {STORIES.map((s, i) => (
           <li key={s} className={box} style={mag ? { gridArea: "abcd"[i] } : undefined}>
@@ -39,15 +66,44 @@ export function MagazineLayout() {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-ink-muted">{mag ? "편집자가 정한 머리기사가 가장 넓은 자리를 차지해요." : "모두 같은 크기면 무엇이 중요한지 보이지 않아요."}</p>
+      <p className="mt-2 text-xs text-ink-muted">{mag ? tx.noteMag : tx.noteList}</p>
     </div>
   );
 }
 
 const BRICKS = [64, 36, 80, 48, 58, 40, 74, 32, 52];
+const MASONRY_TEXT = {
+  ko: {
+    notes: {
+      js: "1·2·3이 위쪽에 왼→오로 놓이고, 다음 카드는 가장 짧은 단 아래로 가요. 세로 빈틈이 없어요.",
+      columns: "CSS columns는 1단을 위→아래로 채운 뒤 2단으로 넘어가요. 빈틈은 없지만 읽는 순서가 바뀌어요.",
+      grid: "줄 맞춘 격자는 줄마다 가장 긴 카드에 맞춰 짧은 카드 아래가 비어요.",
+    },
+    method: "방식",
+    js: "짧은 단에",
+    grid: "줄 맞춤",
+    cols: "단 수",
+    colN: (n: number) => `${n}단`,
+    group: "카드 배치 (번호 = 문서 순서)",
+  },
+  en: {
+    notes: {
+      js: "1, 2 and 3 sit across the top from left to right, and each next card goes under the shortest column. No vertical gaps.",
+      columns: "CSS columns fills column 1 top to bottom before moving to column 2. No gaps, but the reading order changes.",
+      grid: "An aligned grid sizes each row to its tallest card, leaving gaps under the shorter ones.",
+    },
+    method: "Method",
+    js: "Shortest column",
+    grid: "Aligned rows",
+    cols: "Columns",
+    colN: (n: number) => `${n} columns`,
+    group: "Card layout (number = document order)",
+  },
+};
 
 /** 마소너리: 자바스크립트식(가장 짧은 단에 넣기) · CSS columns(단 위→아래) · 줄 맞춘 격자를 번호로 비교한다. */
-export function MasonryLayout() {
+export function MasonryLayout({ locale = "ko" }: { locale?: Locale }) {
+  const tx = MASONRY_TEXT[locale];
   const id = useId();
   const [mode, setMode] = useState<"js" | "columns" | "grid">("js");
   const [cols, setCols] = useState(3);
@@ -85,33 +141,29 @@ export function MasonryLayout() {
       </ul>
     );
   }
-  const notes = {
-    js: "1·2·3이 위쪽에 왼→오로 놓이고, 다음 카드는 가장 짧은 단 아래로 가요. 세로 빈틈이 없어요.",
-    columns: "CSS columns는 1단을 위→아래로 채운 뒤 2단으로 넘어가요. 빈틈은 없지만 읽는 순서가 바뀌어요.",
-    grid: "줄 맞춘 격자는 줄마다 가장 긴 카드에 맞춰 짧은 카드 아래가 비어요.",
-  };
+  const notes = tx.notes;
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Seg
-        legend="방식"
+        legend={tx.method}
         value={mode}
         onChange={setMode}
         options={[
-          ["js", "짧은 단에"],
+          ["js", tx.js],
           ["columns", "columns"],
-          ["grid", "줄 맞춤"],
+          ["grid", tx.grid],
         ]}
       />
       <div className="mt-2 flex items-center gap-2">
         <label htmlFor={id} className="text-sm font-bold text-ink-muted">
-          단 수
+          {tx.cols}
         </label>
         <select id={id} value={cols} onChange={(e) => setCols(Number(e.target.value))} className="h-9 rounded-lg border border-line bg-surface px-2 text-sm">
-          <option value={2}>2단</option>
-          <option value={3}>3단</option>
+          <option value={2}>{tx.colN(2)}</option>
+          <option value={3}>{tx.colN(3)}</option>
         </select>
       </div>
-      <div className="mt-3 min-h-60 rounded-xl bg-plate p-2" aria-label="카드 배치 (번호 = 문서 순서)" role="group">
+      <div className="mt-3 min-h-60 rounded-xl bg-plate p-2" aria-label={tx.group} role="group">
         {body}
       </div>
       <p className="mt-2 min-h-8 text-xs text-ink-muted" aria-live="polite">
@@ -255,7 +307,31 @@ export function SidebarLayout() {
 const SPANS: Record<number, [number, number]> = { 12: [8, 4], 8: [5, 3], 4: [4, 4] };
 
 /** 그리드 시스템: 단 수(12·8·4)를 바꾸면 본문·옆 칸이 차지하는 단 수가 바뀐다. 단 보기로 기준선을 겹친다. */
-export function GridSystem() {
+const GRID_TEXT = {
+  ko: {
+    label: "단 수",
+    opt: { 12: "12단 (데스크톱)", 8: "8단 (태블릿)", 4: "4단 (휴대폰)" } as Record<number, string>,
+    toggle: "단 보기",
+    header: (n: number) => `헤더 · ${n}단 전체`,
+    main: (n: number) => `본문 · ${n}단`,
+    side: (n: number) => `옆 칸 · ${n}단`,
+    result: (cols: number, main: number, side: number, stacked: boolean) =>
+      `${cols}단 그리드: 본문 ${main}단 + 옆 칸 ${side}단${stacked ? " — 한 줄에 다 안 들어가 아래로 쌓여요." : "."}`,
+  },
+  en: {
+    label: "Columns",
+    opt: { 12: "12 columns (desktop)", 8: "8 columns (tablet)", 4: "4 columns (phone)" } as Record<number, string>,
+    toggle: "Show columns",
+    header: (n: number) => `Header · all ${n} columns`,
+    main: (n: number) => `Main · ${n} columns`,
+    side: (n: number) => `Sidebar · ${n} columns`,
+    result: (cols: number, main: number, side: number, stacked: boolean) =>
+      `${cols}-column grid: main ${main} + sidebar ${side}${stacked ? " — they don't fit on one row, so they stack." : "."}`,
+  },
+};
+
+export function GridSystem({ locale = "ko" }: { locale?: Locale }) {
+  const tx = GRID_TEXT[locale];
   const id = useId();
   const [cols, setCols] = useState(12);
   const [lines, setLines] = useState(true);
@@ -265,15 +341,15 @@ export function GridSystem() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor={id} className="text-sm font-bold text-ink-muted">
-          단 수
+          {tx.label}
         </label>
         <select id={id} value={cols} onChange={(e) => setCols(Number(e.target.value))} className="h-9 rounded-lg border border-line bg-surface px-2 text-sm">
-          <option value={12}>12단 (데스크톱)</option>
-          <option value={8}>8단 (태블릿)</option>
-          <option value={4}>4단 (휴대폰)</option>
+          <option value={12}>{tx.opt[12]}</option>
+          <option value={8}>{tx.opt[8]}</option>
+          <option value={4}>{tx.opt[4]}</option>
         </select>
         <button type="button" aria-pressed={lines} onClick={() => setLines(!lines)} className={`${secondaryBtn} ml-auto`}>
-          단 보기
+          {tx.toggle}
         </button>
       </div>
       <div className="relative mt-3 rounded-xl bg-plate px-3 py-3">
@@ -285,17 +361,17 @@ export function GridSystem() {
           </div>
         )}
         <div className="relative grid gap-2" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
-          <div className={`${box} col-span-full`}>헤더 · {cols}단 전체</div>
+          <div className={`${box} col-span-full`}>{tx.header(cols)}</div>
           <div className={`${box} h-24`} style={{ gridColumn: `span ${main}` }}>
-            본문 · {main}단
+            {tx.main(main)}
           </div>
           <div className={`${box} h-24`} style={{ gridColumn: `span ${side}` }}>
-            옆 칸 · {side}단
+            {tx.side(side)}
           </div>
         </div>
       </div>
       <p className="mt-2 text-xs text-ink-muted" aria-live="polite">
-        {cols}단 그리드: 본문 {main}단 + 옆 칸 {side}단{stacked ? " — 한 줄에 다 안 들어가 아래로 쌓여요." : "."}
+        {tx.result(cols, main, side, stacked)}
       </p>
     </div>
   );
@@ -560,8 +636,32 @@ export function Footer() {
 
 const SHELF = ["머그컵", "텀블러", "컵받침", "접시", "냄비", "도마", "수저", "주전자", "앞치마", "행주"];
 
+const HSCROLL_TEXT = {
+  ko: {
+    shelf: SHELF,
+    legend: "스냅",
+    on: "카드에 딱 멈춤",
+    off: "아무 데나 멈춤",
+    region: "최근 본 상품 (옆으로 스크롤)",
+    prev: "이전 상품",
+    next: "다음 상품",
+    keys: "목록에 초점을 두고 ←/→로도 밀 수 있어요.",
+  },
+  en: {
+    shelf: ["Mug", "Tumbler", "Coaster", "Plate", "Pot", "Cutting board", "Cutlery", "Kettle", "Apron", "Dish towel"],
+    legend: "Snap",
+    on: "Stops on a card",
+    off: "Stops anywhere",
+    region: "Recently viewed (scroll sideways)",
+    prev: "Previous item",
+    next: "Next item",
+    keys: "You can also focus the list and scroll it with ←/→.",
+  },
+};
+
 /** 가로 스크롤 목록: 스크롤 스냅 켜고 끄기, 이전·다음 버튼(카드 하나씩), 영역에 초점을 두면 ←/→로 밀린다. */
-export function HorizontalScroll() {
+export function HorizontalScroll({ locale = "ko" }: { locale?: Locale }) {
+  const tx = HSCROLL_TEXT[locale];
   const [snap, setSnap] = useState<"on" | "off">("on");
   const [pos, setPos] = useState({ first: 1, last: 3, start: true, end: false });
   const scroller = useRef<HTMLDivElement>(null);
@@ -585,24 +685,24 @@ export function HorizontalScroll() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Seg
-        legend="스냅"
+        legend={tx.legend}
         value={snap}
         onChange={setSnap}
         options={[
-          ["on", "카드에 딱 멈춤"],
-          ["off", "아무 데나 멈춤"],
+          ["on", tx.on],
+          ["off", tx.off],
         ]}
       />
       <div
         ref={scroller}
         tabIndex={0}
         role="region"
-        aria-label="최근 본 상품 (옆으로 스크롤)"
+        aria-label={tx.region}
         className={`mt-3 overflow-x-auto rounded-xl bg-plate p-3 ${snap === "on" ? "snap-x snap-mandatory" : ""}`}
         style={{ scrollPaddingInline: 12 }}
       >
         <ul className="flex w-max gap-3">
-        {SHELF.map((s, i) => (
+        {tx.shelf.map((s, i) => (
           <li key={s} className="w-24 shrink-0 snap-start overflow-hidden rounded-xl border border-line bg-surface">
             <div aria-hidden="true" className="aspect-square bg-accent-soft" />
             <p className="px-2 py-1 text-xs font-semibold">
@@ -613,17 +713,17 @@ export function HorizontalScroll() {
         </ul>
       </div>
       <div className="mt-2 flex items-center gap-2">
-        <button type="button" aria-label="이전 상품" disabled={pos.start} onClick={() => move(-1)} className={`${secondaryBtn} disabled:opacity-40`}>
+        <button type="button" aria-label={tx.prev} disabled={pos.start} onClick={() => move(-1)} className={`${secondaryBtn} disabled:opacity-40`}>
           ‹
         </button>
-        <button type="button" aria-label="다음 상품" disabled={pos.end} onClick={() => move(1)} className={`${secondaryBtn} disabled:opacity-40`}>
+        <button type="button" aria-label={tx.next} disabled={pos.end} onClick={() => move(1)} className={`${secondaryBtn} disabled:opacity-40`}>
           ›
         </button>
         <p className="text-xs text-ink-muted tabular-nums" aria-live="polite">
-          {pos.first}–{pos.last} / {SHELF.length}
+          {pos.first}–{pos.last} / {tx.shelf.length}
         </p>
       </div>
-      <p className="mt-1 text-xs text-ink-muted">목록에 초점을 두고 ←/→로도 밀 수 있어요.</p>
+      <p className="mt-1 text-xs text-ink-muted">{tx.keys}</p>
     </div>
   );
 }

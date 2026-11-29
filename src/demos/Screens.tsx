@@ -3,12 +3,53 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Seg } from "./Layouts";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
-const SAMPLE = ["장보기", "택배 찾기"];
+const EMPTY_TEXT = {
+  ko: {
+    sample: ["장보기", "택배 찾기"],
+    removed: (t: string) => `'${t}'를 지웠어요`,
+    allRemoved: "할 일을 모두 지웠어요 — 빈 상태가 보여요",
+    legend: "상태",
+    toEmpty: "빈 상태로 바꿨어요",
+    filled: "할 일 2개를 채웠어요",
+    empty: "빈 상태",
+    full: "내용 있음",
+    added: (t: string) => `'${t}'를 추가했어요`,
+    newLabel: "새 할 일",
+    placeholder: "예: 우유 사기",
+    add: "추가",
+    emptyTitle: "아직 할 일이 없어요",
+    emptyBody: "오늘 할 일을 하나 적어 보세요.",
+    addTodo: "할 일 추가",
+    list: "할 일",
+    remove: (t: string) => `${t} 지우기`,
+  },
+  en: {
+    sample: ["Buy groceries", "Pick up a package"],
+    removed: (t: string) => `Removed '${t}'`,
+    allRemoved: "All to-dos removed — the empty state is showing",
+    legend: "State",
+    toEmpty: "Switched to the empty state",
+    filled: "Added 2 to-dos",
+    empty: "Empty",
+    full: "With content",
+    added: (t: string) => `Added '${t}'`,
+    newLabel: "New to-do",
+    placeholder: "e.g. Buy milk",
+    add: "Add",
+    emptyTitle: "No to-dos yet",
+    emptyBody: "Write down one thing to do today.",
+    addTodo: "Add a to-do",
+    list: "To-dos",
+    remove: (t: string) => `Remove ${t}`,
+  },
+};
 
 /** 빈 상태: 할 일이 0개면 목록 대신 이유 + 다음 행동(추가 버튼 → 입력칸 초점). 바뀌면 role="status"로 알린다. */
-export function EmptyState() {
+export function EmptyState({ locale = "ko" }: { locale?: Locale }) {
+  const tx = EMPTY_TEXT[locale];
   const id = useId();
   const [items, setItems] = useState<string[]>([]);
   const [text, setText] = useState("");
@@ -19,22 +60,22 @@ export function EmptyState() {
   const remove = (i: number) => {
     const next = items.filter((_, k) => k !== i);
     setItems(next);
-    setMsg(next.length ? `'${items[i]}'를 지웠어요` : "할 일을 모두 지웠어요 — 빈 상태가 보여요");
+    setMsg(next.length ? tx.removed(items[i]) : tx.allRemoved);
     if (!next.length) requestAnimationFrame(() => input.current?.focus());
   };
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Seg
-        legend="상태"
+        legend={tx.legend}
         value={empty ? "empty" : "full"}
         onChange={(v) => {
-          setItems(v === "empty" ? [] : SAMPLE);
-          setMsg(v === "empty" ? "빈 상태로 바꿨어요" : "할 일 2개를 채웠어요");
+          setItems(v === "empty" ? [] : tx.sample);
+          setMsg(v === "empty" ? tx.toEmpty : tx.filled);
         }}
         options={[
-          ["empty", "빈 상태"],
-          ["full", "내용 있음"],
+          ["empty", tx.empty],
+          ["full", tx.full],
         ]}
       />
       <form
@@ -45,22 +86,22 @@ export function EmptyState() {
           if (!t) return;
           setItems([...items, t]);
           setText("");
-          setMsg(`'${t}'를 추가했어요`);
+          setMsg(tx.added(t));
         }}
       >
         <label htmlFor={id} className="sr-only">
-          새 할 일
+          {tx.newLabel}
         </label>
         <input
           ref={input}
           id={id}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="예: 우유 사기"
+          placeholder={tx.placeholder}
           className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-sm"
         />
         <button type="submit" className={primaryBtn}>
-          추가
+          {tx.add}
         </button>
       </form>
       <div className="mt-3 min-h-44 rounded-xl bg-plate p-3">
@@ -69,18 +110,18 @@ export function EmptyState() {
             <div aria-hidden="true" className="grid size-12 place-items-center rounded-2xl bg-surface text-xl">
               ✓
             </div>
-            <h4 className="mt-2 font-bold">아직 할 일이 없어요</h4>
-            <p className="mt-1 text-xs text-ink-muted">오늘 할 일을 하나 적어 보세요.</p>
+            <h4 className="mt-2 font-bold">{tx.emptyTitle}</h4>
+            <p className="mt-1 text-xs text-ink-muted">{tx.emptyBody}</p>
             <button type="button" onClick={() => input.current?.focus()} className={`${secondaryBtn} mt-3`}>
-              할 일 추가
+              {tx.addTodo}
             </button>
           </div>
         ) : (
-          <ul aria-label="할 일" className="space-y-1.5">
+          <ul aria-label={tx.list} className="space-y-1.5">
             {items.map((t, i) => (
               <li key={`${t}-${i}`} className="flex items-center justify-between rounded-lg bg-surface px-3 py-2 text-sm">
                 {t}
-                <button type="button" aria-label={`${t} 지우기`} onClick={() => remove(i)} className="rounded-md px-2 text-ink-muted hover:bg-plate">
+                <button type="button" aria-label={tx.remove(t)} onClick={() => remove(i)} className="rounded-md px-2 text-ink-muted hover:bg-plate">
                   ✕
                 </button>
               </li>
@@ -95,11 +136,45 @@ export function EmptyState() {
   );
 }
 
-const TOPICS = ["요리", "여행", "운동", "책", "음악"];
-const STEPS = ["관심 주제를 골라 주세요", "알림을 받을까요?", "준비가 끝났어요"];
+const ONBOARDING_TEXT = {
+  ko: {
+    topics: ["요리", "여행", "운동", "책", "음악"],
+    steps: ["관심 주제를 골라 주세요", "알림을 받을까요?", "준비가 끝났어요"],
+    home: "홈",
+    skippedMsg: "안내를 건너뛰었어요. 다음 실행 때 다시 띄우지 않아요.",
+    summary: (topics: string[], notify: boolean) => `관심 주제 ${topics.length ? topics.join("·") : "없음"} · 알림 ${notify ? "받음" : "안 받음"}`,
+    again: "시작 안내 다시 보기",
+    againNote: "실제 앱에서는 설정·도움말 안에 이 버튼을 둬요.",
+    skip: "건너뛰기",
+    progress: "진행",
+    stepLabel: (n: number, current: boolean) => `${n}단계${current ? " (지금)" : ""}`,
+    notify: "새 글 알림 받기",
+    ready: "이제 앱을 써 볼까요? 설정은 언제든 바꿀 수 있어요.",
+    start: "시작하기",
+    next: "다음",
+  },
+  en: {
+    topics: ["Cooking", "Travel", "Fitness", "Books", "Music"],
+    steps: ["Pick the topics you like", "Turn on notifications?", "You're all set"],
+    home: "Home",
+    skippedMsg: "You skipped the intro. It won't show again next time you open the app.",
+    summary: (topics: string[], notify: boolean) => `Topics: ${topics.length ? topics.join(", ") : "none"} · Notifications ${notify ? "on" : "off"}`,
+    again: "View intro again",
+    againNote: "In a real app, this button goes in settings or help.",
+    skip: "Skip",
+    progress: "Progress",
+    stepLabel: (n: number, current: boolean) => `Step ${n}${current ? " (current)" : ""}`,
+    notify: "Notify me about new posts",
+    ready: "Ready to try the app? You can change settings anytime.",
+    start: "Get started",
+    next: "Next",
+  },
+};
 
 /** 온보딩: 3단계, '1 / 3' 표시, 매 단계 건너뛰기. 단계가 바뀌면 그 단계 제목으로 초점. */
-export function Onboarding() {
+export function Onboarding({ locale = "ko" }: { locale?: Locale }) {
+  const tx = ONBOARDING_TEXT[locale];
+  const steps = tx.steps;
   const [step, setStep] = useState(0); // 0~2 단계, 3 = 끝(앱 화면)
   const [picked, setPicked] = useState<string[]>([]);
   const [notify, setNotify] = useState(false);
@@ -122,16 +197,16 @@ export function Onboarding() {
       <div className={`${panel} mx-auto max-w-md`}>
         <div className="rounded-xl bg-plate p-4">
           <h4 ref={heading} tabIndex={-1} className="font-bold outline-none">
-            홈
+            {tx.home}
           </h4>
           <p className="mt-1 text-sm text-ink-muted">
-            {skipped ? "안내를 건너뛰었어요. 다음 실행 때 다시 띄우지 않아요." : `관심 주제 ${picked.length ? picked.join("·") : "없음"} · 알림 ${notify ? "받음" : "안 받음"}`}
+            {skipped ? tx.skippedMsg : tx.summary(picked, notify)}
           </p>
         </div>
         <button type="button" onClick={() => go(0)} className={`${secondaryBtn} mt-3`}>
-          시작 안내 다시 보기
+          {tx.again}
         </button>
-        <p className="mt-2 text-xs text-ink-muted">실제 앱에서는 설정·도움말 안에 이 버튼을 둬요.</p>
+        <p className="mt-2 text-xs text-ink-muted">{tx.againNote}</p>
       </div>
     );
   }
@@ -141,28 +216,28 @@ export function Onboarding() {
       <div className="flex min-h-64 flex-col rounded-xl bg-plate p-4">
         <div className="flex items-center justify-between">
           <p className="text-xs font-bold text-ink-muted tabular-nums">
-            {step + 1} / {STEPS.length}
+            {step + 1} / {steps.length}
           </p>
           <button type="button" onClick={() => go(3, true)} className="h-8 rounded-lg px-2 text-sm font-semibold text-ink-muted underline-offset-2 hover:underline">
-            건너뛰기
+            {tx.skip}
           </button>
         </div>
-        <ol aria-label="진행" className="mt-1 flex gap-1">
-          {STEPS.map((s, i) => (
+        <ol aria-label={tx.progress} className="mt-1 flex gap-1">
+          {steps.map((s, i) => (
             <li key={s} aria-current={i === step ? "step" : undefined} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-accent" : "bg-line"}`}>
               <span className="sr-only">
-                {i + 1}단계{i === step ? " (지금)" : ""}
+                {tx.stepLabel(i + 1, i === step)}
               </span>
             </li>
           ))}
         </ol>
         <h4 ref={heading} tabIndex={-1} className="mt-4 text-lg font-bold outline-none">
-          {STEPS[step]}
+          {steps[step]}
         </h4>
         <div className="mt-3 flex-1">
           {step === 0 && (
             <div className="flex flex-wrap gap-2">
-              {TOPICS.map((t) => (
+              {tx.topics.map((t) => (
                 <button
                   key={t}
                   type="button"
@@ -177,13 +252,14 @@ export function Onboarding() {
           )}
           {step === 1 && (
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="size-5 accent-accent" />새 글 알림 받기
+              <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="size-5 accent-accent" />
+              {tx.notify}
             </label>
           )}
-          {step === 2 && <p className="text-sm text-ink-muted">이제 앱을 써 볼까요? 설정은 언제든 바꿀 수 있어요.</p>}
+          {step === 2 && <p className="text-sm text-ink-muted">{tx.ready}</p>}
         </div>
         <button type="button" onClick={() => go(step + 1)} className={`${primaryBtn} mt-3 self-end`}>
-          {step === 2 ? "시작하기" : "다음"}
+          {step === 2 ? tx.start : tx.next}
         </button>
       </div>
     </div>

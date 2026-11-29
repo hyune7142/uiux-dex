@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel, panelTitle, secondaryBtn } from "./ui";
 
 // 콘텐츠 묶음(T-05 묶음 4)의 조작 UI. 실제 이동·저장 없이 체험만 한다.
@@ -30,46 +31,72 @@ function Choice<T extends string>({ legend, options, value, onChange }: { legend
   );
 }
 
+const CARD_TEXT = {
+  ko: {
+    img: "바다 위로 지는 해",
+    place: "강원 · 강릉",
+    opened: "'경포 해변' 상세로 옮겼어요 (체험)",
+    title: "경포 해변",
+    desc: "해 질 녘 산책길이 예쁜 바다",
+    unsaved: "저장을 풀었어요",
+    saved: "저장했어요",
+    save: "저장",
+    hint: "카드 아무 곳이나 누르면 상세로, 저장은 따로 눌려요",
+  },
+  en: {
+    img: "Sun setting over the sea",
+    place: "Gangwon · Gangneung",
+    opened: "Opened the 'Gyeongpo Beach' details (demo)",
+    title: "Gyeongpo Beach",
+    desc: "A beach with a lovely sunset walk",
+    unsaved: "Removed from saved",
+    saved: "Saved",
+    save: "Save",
+    hint: "Click anywhere on the card to open details; Save works on its own",
+  },
+};
+
 /** 카드: 제목 링크를 카드 전체로 넓히고(::after), 저장 버튼은 그 위에 따로 눌린다. */
-export function Card() {
+export function Card({ locale = "ko" }: { locale?: Locale }) {
+  const x = CARD_TEXT[locale];
   const [saved, setSaved] = useState(false);
   const [msg, setMsg] = useState("");
   return (
     <div className="mx-auto max-w-xs">
       <article className="relative overflow-hidden rounded-xl border border-line bg-surface hover:border-ink-muted">
-        <div role="img" aria-label="바다 위로 지는 해" className="aspect-video bg-[linear-gradient(160deg,#ffb36b,#e0547a_55%,#3b3f8f)]" />
+        <div role="img" aria-label={x.img} className="aspect-video bg-[linear-gradient(160deg,#ffb36b,#e0547a_55%,#3b3f8f)]" />
         <div className="p-4">
-          <p className="text-sm text-ink-muted">강원 · 강릉</p>
+          <p className="text-sm text-ink-muted">{x.place}</p>
           <h3 className="mt-1 text-lg font-bold">
             <a
               href="#card-demo"
               onClick={(e) => {
                 e.preventDefault();
-                setMsg("'경포 해변' 상세로 옮겼어요 (체험)");
+                setMsg(x.opened);
               }}
               className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-accent focus-visible:after:-outline-offset-2"
             >
-              경포 해변
+              {x.title}
             </a>
           </h3>
-          <p className="mt-1 text-sm">해 질 녘 산책길이 예쁜 바다</p>
+          <p className="mt-1 text-sm">{x.desc}</p>
           <div className="mt-3 flex justify-end">
             <button
               type="button"
               aria-pressed={saved}
               onClick={() => {
                 setSaved(!saved);
-                setMsg(saved ? "저장을 풀었어요" : "저장했어요");
+                setMsg(saved ? x.unsaved : x.saved);
               }}
               className={`${secondaryBtn} relative z-10 h-9`}
             >
               <span aria-hidden="true">{saved ? "★ " : "☆ "}</span>
-              저장
+              {x.save}
             </button>
           </div>
         </div>
       </article>
-      <Status>{msg || "카드 아무 곳이나 누르면 상세로, 저장은 따로 눌려요"}</Status>
+      <Status>{msg || x.hint}</Status>
     </div>
   );
 }
@@ -462,31 +489,49 @@ export function StatCard() {
   );
 }
 
-const SHOTS = [
-  { alt: "앞모습", bg: "linear-gradient(160deg,#dfe9f5,#8fb1d6 50%,#3d5a80)" },
-  { alt: "옆모습", bg: "linear-gradient(160deg,#c9e7a8,#5a9e5c 55%,#24452b)" },
-  { alt: "뒷모습", bg: "linear-gradient(160deg,#ffb36b,#e0547a 55%,#3b3f8f)" },
-  { alt: "손잡이 확대", bg: "linear-gradient(170deg,#2b2d5c,#6a3d8f 50%,#f2a65a)" },
-  { alt: "메고 있는 모습", bg: "linear-gradient(160deg,#f5e3c3,#c99a5b 55%,#5c3d1e)" },
+const SHOT_BG = [
+  "linear-gradient(160deg,#dfe9f5,#8fb1d6 50%,#3d5a80)",
+  "linear-gradient(160deg,#c9e7a8,#5a9e5c 55%,#24452b)",
+  "linear-gradient(160deg,#ffb36b,#e0547a 55%,#3b3f8f)",
+  "linear-gradient(170deg,#2b2d5c,#6a3d8f 50%,#f2a65a)",
+  "linear-gradient(160deg,#f5e3c3,#c99a5b 55%,#5c3d1e)",
 ];
+const GALLERY_TEXT = {
+  ko: {
+    alts: ["앞모습", "옆모습", "뒷모습", "손잡이 확대", "메고 있는 모습"],
+    main: (alt: string) => `가방 ${alt}`,
+    caption: (n: number, total: number, alt: string) => `사진 ${n} / ${total} · ${alt}`,
+    thumbs: "작은 사진",
+    thumb: (n: number, alt: string) => `사진 ${n}: ${alt}`,
+  },
+  en: {
+    alts: ["Front", "Side", "Back", "Handle close-up", "Worn on the shoulder"],
+    main: (alt: string) => `Bag, ${alt.toLowerCase()} view`,
+    caption: (n: number, total: number, alt: string) => `Photo ${n} of ${total} · ${alt}`,
+    thumbs: "Thumbnails",
+    thumb: (n: number, alt: string) => `Photo ${n}: ${alt}`,
+  },
+};
 
 /** 이미지 갤러리: 큰 사진 + 작은 사진 줄. 작은 사진은 이름 있는 버튼, 지금 보이는 것에 aria-current. */
-export function ImageGallery() {
+export function ImageGallery({ locale = "ko" }: { locale?: Locale }) {
+  const x = GALLERY_TEXT[locale];
+  const SHOTS = x.alts.map((alt, i) => ({ alt, bg: SHOT_BG[i] }));
   const [at, setAt] = useState(0);
   return (
     <div className={`${panel} mx-auto max-w-sm`}>
       <figure>
-        <div role="img" aria-label={`가방 ${SHOTS[at].alt}`} className="aspect-[4/3] w-full rounded-xl" style={{ background: SHOTS[at].bg }} />
+        <div role="img" aria-label={x.main(SHOTS[at].alt)} className="aspect-[4/3] w-full rounded-xl" style={{ background: SHOTS[at].bg }} />
         <figcaption className="mt-2 text-sm text-ink-muted">
-          사진 {at + 1} / {SHOTS.length} · {SHOTS[at].alt}
+          {x.caption(at + 1, SHOTS.length, SHOTS[at].alt)}
         </figcaption>
       </figure>
-      <ul aria-label="작은 사진" className="mt-3 grid grid-cols-5 gap-2">
+      <ul aria-label={x.thumbs} className="mt-3 grid grid-cols-5 gap-2">
         {SHOTS.map((s, i) => (
           <li key={s.alt}>
             <button
               type="button"
-              aria-label={`사진 ${i + 1}: ${s.alt}`}
+              aria-label={x.thumb(i + 1, s.alt)}
               aria-current={i === at ? "true" : undefined}
               onClick={() => setAt(i)}
               className={`block aspect-square w-full rounded-lg ring-offset-2 ring-offset-plate ${i === at ? "ring-2 ring-accent" : "opacity-80 hover:opacity-100"}`}

@@ -104,6 +104,5 @@ export const pairOf = (x: string, y: string, locale: Locale = "ko") =>
 
 export const comparePath = (p: ComparePair, locale: Locale = "ko") => localePath(locale, `/compare/${p.slug}`);
 
-/** 검색 설명: 양쪽 차이 문장의 첫 문장을 이어 붙인다(길이는 shortDescription이 자른다). */
-export const pairDescriptionSource = (p: ComparePair) =>
-  [p.aDiff, p.bDiff].map((d) => d.trim().split(/(?<=[.!?])\s+/)[0]).join(" ");
+/** 검색 설명: a 항목의 차이 문장(두 항목을 함께 말한다). b 쪽까지 이으면 같은 뜻을 두 번 말해 쓰지 않는다. 길이는 shortDescription이 자른다. */
+export const pairDescriptionSource = (p: ComparePair) => p.aDiff.trim();

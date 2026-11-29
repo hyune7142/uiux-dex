@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel, secondaryBtn } from "./ui";
 
 // 겹침 창 묶음(T-05 묶음 1)의 조작 UI: 커맨드 팔레트·라이트박스·사이드 시트·호버 카드
@@ -112,14 +113,34 @@ export function CommandPalette() {
   );
 }
 
-const PHOTOS = [
-  { alt: "바다 위로 지는 해", bg: "linear-gradient(160deg,#ffb36b,#e0547a 55%,#3b3f8f)" },
-  { alt: "눈 덮인 산봉우리", bg: "linear-gradient(170deg,#dfe9f5,#8fb1d6 50%,#3d5a80)" },
-  { alt: "초록 숲길", bg: "linear-gradient(160deg,#c9e7a8,#5a9e5c 55%,#24452b)" },
-  { alt: "밤의 도시 불빛", bg: "linear-gradient(170deg,#2b2d5c,#6a3d8f 50%,#f2a65a)" },
+const PHOTO_BG = [
+  "linear-gradient(160deg,#ffb36b,#e0547a 55%,#3b3f8f)",
+  "linear-gradient(170deg,#dfe9f5,#8fb1d6 50%,#3d5a80)",
+  "linear-gradient(160deg,#c9e7a8,#5a9e5c 55%,#24452b)",
+  "linear-gradient(170deg,#2b2d5c,#6a3d8f 50%,#f2a65a)",
 ];
+const LIGHTBOX_TEXT = {
+  ko: {
+    alts: ["바다 위로 지는 해", "눈 덮인 산봉우리", "초록 숲길", "밤의 도시 불빛"],
+    count: (n: number) => `여행 사진 ${n}장`,
+    enlarge: (alt: string) => `${alt} 크게 보기`,
+    prev: "← 이전",
+    next: "다음 →",
+    close: "닫기",
+  },
+  en: {
+    alts: ["Sunset over the sea", "Snow-capped peak", "Green forest trail", "City lights at night"],
+    count: (n: number) => `${n} travel photos`,
+    enlarge: (alt: string) => `View larger: ${alt}`,
+    prev: "← Previous",
+    next: "Next →",
+    close: "Close",
+  },
+};
 
-export function Lightbox() {
+export function Lightbox({ locale = "ko" }: { locale?: Locale }) {
+  const x = LIGHTBOX_TEXT[locale];
+  const PHOTOS = x.alts.map((alt, i) => ({ alt, bg: PHOTO_BG[i] }));
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [at, setAt] = useState(0);
@@ -128,13 +149,13 @@ export function Lightbox() {
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <p className="font-semibold">여행 사진 {n}장</p>
+      <p className="font-semibold">{x.count(n)}</p>
       <ul className="mt-3 grid grid-cols-4 gap-2">
         {PHOTOS.map((p, i) => (
           <li key={p.alt}>
             <button
               type="button"
-              aria-label={`${p.alt} 크게 보기`}
+              aria-label={x.enlarge(p.alt)}
               aria-haspopup="dialog"
               onClick={() => {
                 setAt(i);
@@ -160,37 +181,64 @@ export function Lightbox() {
         <div role="img" aria-label={PHOTOS[at].alt} className="aspect-[4/3] w-full rounded-xl" style={{ background: PHOTOS[at].bg }} />
         <div className="mt-3 flex items-center justify-between gap-2">
           <button type="button" onClick={() => go(-1)} className="h-10 rounded-xl bg-white/15 px-4 text-sm font-semibold">
-            ← 이전
+            {x.prev}
           </button>
           <p id={`${id}-cap`} aria-live="polite" className="text-sm font-semibold">
             {PHOTOS[at].alt} · {at + 1} / {n}
           </p>
           <button type="button" onClick={() => go(1)} className="h-10 rounded-xl bg-white/15 px-4 text-sm font-semibold">
-            다음 →
+            {x.next}
           </button>
         </div>
         <form method="dialog" className="mt-2 text-center">
-          <button className="h-10 rounded-xl bg-white px-5 text-sm font-semibold text-black">닫기</button>
+          <button className="h-10 rounded-xl bg-white px-5 text-sm font-semibold text-black">{x.close}</button>
         </form>
       </dialog>
     </div>
   );
 }
 
-const ORDERS = [
-  { no: "1024", item: "원두 1kg", addr: "서울 마포구", state: "배송 중" },
-  { no: "1023", item: "텀블러", addr: "부산 해운대구", state: "배송 완료" },
-  { no: "1022", item: "드립 필터 100매", addr: "대전 유성구", state: "준비 중" },
-];
+const SIDE_SHEET_TEXT = {
+  ko: {
+    orders: [
+      { no: "1024", item: "원두 1kg", addr: "서울 마포구", state: "배송 중" },
+      { no: "1023", item: "텀블러", addr: "부산 해운대구", state: "배송 완료" },
+      { no: "1022", item: "드립 필터 100매", addr: "대전 유성구", state: "준비 중" },
+    ],
+    list: "주문 목록",
+    order: (no: string) => `주문 #${no}`,
+    close: "닫기",
+    item: "상품",
+    addr: "받는 곳",
+    state: "상태",
+    note: "뒤의 목록은 그대로 있어요. 닫으면 누른 줄로 돌아가요.",
+  },
+  en: {
+    orders: [
+      { no: "1024", item: "Coffee beans 1 kg", addr: "Brooklyn, NY", state: "Shipping" },
+      { no: "1023", item: "Tumbler", addr: "Austin, TX", state: "Delivered" },
+      { no: "1022", item: "Drip filters (100)", addr: "Portland, OR", state: "Preparing" },
+    ],
+    list: "Orders",
+    order: (no: string) => `Order #${no}`,
+    close: "Close",
+    item: "Item",
+    addr: "Ship to",
+    state: "Status",
+    note: "The list behind stays put. Closing returns you to the row you clicked.",
+  },
+};
 
-export function SideSheet() {
+export function SideSheet({ locale = "ko" }: { locale?: Locale }) {
+  const x = SIDE_SHEET_TEXT[locale];
+  const ORDERS = x.orders;
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [order, setOrder] = useState(ORDERS[0]);
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <p className="font-semibold">주문 목록</p>
+      <p className="font-semibold">{x.list}</p>
       <ul className="mt-2 divide-y divide-line">
         {ORDERS.map((o) => (
           <li key={o.no}>
@@ -217,21 +265,21 @@ export function SideSheet() {
       >
         <div className="flex items-center justify-between">
           <h4 id={`${id}-t`} className="text-lg font-bold">
-            주문 #{order.no}
+            {x.order(order.no)}
           </h4>
           <form method="dialog">
-            <button className={secondaryBtn}>닫기</button>
+            <button className={secondaryBtn}>{x.close}</button>
           </form>
         </div>
         <dl className="mt-4 grid grid-cols-[5rem_1fr] gap-y-3 text-sm">
-          <dt className="text-ink-muted">상품</dt>
+          <dt className="text-ink-muted">{x.item}</dt>
           <dd className="font-semibold">{order.item}</dd>
-          <dt className="text-ink-muted">받는 곳</dt>
+          <dt className="text-ink-muted">{x.addr}</dt>
           <dd className="font-semibold">{order.addr}</dd>
-          <dt className="text-ink-muted">상태</dt>
+          <dt className="text-ink-muted">{x.state}</dt>
           <dd className="font-semibold">{order.state}</dd>
         </dl>
-        <p className="mt-6 text-sm text-ink-muted">뒤의 목록은 그대로 있어요. 닫으면 누른 줄로 돌아가요.</p>
+        <p className="mt-6 text-sm text-ink-muted">{x.note}</p>
       </dialog>
     </div>
   );
@@ -240,8 +288,36 @@ export function SideSheet() {
 const OPEN_DELAY = 500;
 const CLOSE_DELAY = 300;
 
+const HOVER_CARD_TEXT = {
+  ko: {
+    moving: "지민 님 프로필로 이동해요 (체험이라 이동하지 않아요)",
+    mention: "@지민",
+    initial: "지",
+    name: "지민",
+    meta: "디자인 팀 · 팔로워 128",
+    bio: "화면 구성과 글꼴을 맡고 있어요.",
+    profile: "프로필 보기",
+    commented: "님이 댓글을 남겼어요",
+    quote: "버튼 색이 더 진하면 좋겠어요.",
+    hint: "이름에 마우스를 올리거나 Tab으로 초점을 옮겨 보세요",
+  },
+  en: {
+    moving: "Going to Hana Kim's profile (it's a demo, so nothing happens)",
+    mention: "@Hana",
+    initial: "H",
+    name: "Hana Kim",
+    meta: "Design team · 128 followers",
+    bio: "Works on layout and typography.",
+    profile: "View profile",
+    commented: "left a comment",
+    quote: "I'd like the button color a bit darker.",
+    hint: "Hover over the name or move focus to it with Tab",
+  },
+};
+
 /** 올리거나 초점이 가면 잠시 뒤 뜨고, 카드 위로 옮겨도 유지, Esc로 닫힘(WCAG 1.4.13). */
-export function HoverCard() {
+export function HoverCard({ locale = "ko" }: { locale?: Locale }) {
+  const x = HOVER_CARD_TEXT[locale];
   const id = useId();
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
@@ -264,7 +340,7 @@ export function HoverCard() {
   }, [open]);
   const go = (e: MouseEvent) => {
     e.preventDefault(); // 체험이라 실제로 이동하지 않는다
-    setMsg("지민 님 프로필로 이동해요 (체험이라 이동하지 않아요)");
+    setMsg(x.moving);
   };
 
   return (
@@ -278,32 +354,32 @@ export function HoverCard() {
           onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && later(false)}
         >
           <a href="#profile-jimin" onClick={go} aria-describedby={open ? `${id}-card` : undefined} className="font-semibold text-accent underline underline-offset-4">
-            @지민
+            {x.mention}
           </a>
           {open && (
             <span id={`${id}-card`} className="absolute top-full left-0 z-10 block w-64 pt-2">
               <span className="block rounded-xl border border-line bg-surface p-4 text-ink shadow-xl">
                 <span className="flex items-center gap-3">
                   <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-accent-soft font-bold text-accent">
-                    지
+                    {x.initial}
                   </span>
                   <span>
-                    <span className="block font-bold">지민</span>
-                    <span className="block text-xs text-ink-muted">디자인 팀 · 팔로워 128</span>
+                    <span className="block font-bold">{x.name}</span>
+                    <span className="block text-xs text-ink-muted">{x.meta}</span>
                   </span>
                 </span>
-                <span className="mt-2 block text-sm">화면 구성과 글꼴을 맡고 있어요.</span>
+                <span className="mt-2 block text-sm">{x.bio}</span>
                 <a href="#profile-jimin" onClick={go} className="mt-2 inline-block text-sm font-semibold text-accent underline underline-offset-4">
-                  프로필 보기
+                  {x.profile}
                 </a>
               </span>
             </span>
           )}
         </span>{" "}
-        님이 댓글을 남겼어요: &ldquo;버튼 색이 더 진하면 좋겠어요.&rdquo;
+        {x.commented}: &ldquo;{x.quote}&rdquo;
       </p>
       <p role="status" className="mt-28 min-h-5 text-sm text-ink-muted">
-        {msg || "이름에 마우스를 올리거나 Tab으로 초점을 옮겨 보세요"}
+        {msg || x.hint}
       </p>
     </div>
   );

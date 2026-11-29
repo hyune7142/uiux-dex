@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import type { Locale } from "@/lib/i18n";
 import { Range } from "./Color";
 import { Live, Pills } from "./ux";
 import { panel } from "./ui";
@@ -93,7 +94,35 @@ export function SystemFont() {
 
 /* ───────── 베이스라인·수직 리듬 ───────── */
 
-export function BaselineGrid() {
+const BASELINE_TEXT = {
+  ko: {
+    title: "봄 소식",
+    p1: "올해 벚꽃은 평년보다 사흘 빨리 핀다고 해요. 지역별 예상 날짜를 확인하세요.",
+    p2: "주말에는 사람이 많으니 평일 아침을 추천해요.",
+    legend: "세로 값",
+    aligned: "8px 배수로 맞춤",
+    adhoc: "제각각",
+    showGrid: "8px 줄 보기",
+    liveOn: (h: number, p: number, g1: number, g2: number) => `행간 ${h}·${p}px, 문단 사이 ${g1}·${g2}px — 모두 8의 배수라 글줄이 줄 격자에 고르게 서요.`,
+    liveOff: (h: number, p: number, g1: number, g2: number) => `행간 ${h}·${p}px, 문단 사이 ${g1}·${g2}px — 값이 제각각이라 아래로 갈수록 글줄이 격자에서 어긋나요.`,
+    note: "GOV.UK는 행간을 5px의 배수로, 플루언트는 베이스라인 그리드로 수직 리듬을 만들어요. 8px은 이 체험의 예시 단위.",
+  },
+  en: {
+    title: "Spring news",
+    p1: "Cherry blossoms are expected to bloom three days earlier than usual this year. Check the expected dates for your area.",
+    p2: "Weekends get crowded, so we recommend a weekday morning.",
+    legend: "Vertical values",
+    aligned: "Aligned to 8px multiples",
+    adhoc: "Ad hoc",
+    showGrid: "Show 8px lines",
+    liveOn: (h: number, p: number, g1: number, g2: number) => `Line heights ${h}·${p}px, paragraph gaps ${g1}·${g2}px — all multiples of 8, so the lines sit evenly on the grid.`,
+    liveOff: (h: number, p: number, g1: number, g2: number) => `Line heights ${h}·${p}px, paragraph gaps ${g1}·${g2}px — the values are ad hoc, so lines drift off the grid further down.`,
+    note: "GOV.UK sets line heights in multiples of 5px, and Fluent uses a baseline grid to build vertical rhythm. 8px is this demo's example unit.",
+  },
+};
+
+export function BaselineGrid({ locale = "ko" }: { locale?: Locale }) {
+  const t = BASELINE_TEXT[locale];
   const [on, setOn] = useState(true);
   const [grid, setGrid] = useState(true);
   // 맞춤: 모든 세로 값이 8의 배수 / 제각각: 아무 값
@@ -106,24 +135,24 @@ export function BaselineGrid() {
         style={grid ? { backgroundImage: "repeating-linear-gradient(to bottom, transparent 0 7px, color-mix(in srgb, var(--accent) 25%, transparent) 7px 8px)", backgroundPosition: "0 16px" } : undefined}
       >
         <p className="text-[24px] font-bold" style={{ lineHeight: `${v.h}px` }}>
-          봄 소식
+          {t.title}
         </p>
         <p className="text-[16px]" style={{ lineHeight: `${v.p}px`, marginTop: v.gap1 }}>
-          올해 벚꽃은 평년보다 사흘 빨리 핀다고 해요. 지역별 예상 날짜를 확인하세요.
+          {t.p1}
         </p>
         <p className="text-[16px]" style={{ lineHeight: `${v.p}px`, marginTop: v.gap2 }}>
-          주말에는 사람이 많으니 평일 아침을 추천해요.
+          {t.p2}
         </p>
       </div>
       <div className="mt-3 space-y-1">
-        <Pills legend="세로 값" value={on ? "on" : "off"} options={[{ value: "on", label: "8px 배수로 맞춤" }, { value: "off", label: "제각각" }]} onChange={(x) => setOn(x === "on")} />
+        <Pills legend={t.legend} value={on ? "on" : "off"} options={[{ value: "on", label: t.aligned }, { value: "off", label: t.adhoc }]} onChange={(x) => setOn(x === "on")} />
         <label className="flex min-h-10 items-center gap-2 text-sm font-semibold">
           <input type="checkbox" checked={grid} onChange={(e) => setGrid(e.target.checked)} className="size-4 accent-accent" />
-          8px 줄 보기
+          {t.showGrid}
         </label>
       </div>
-      <Live className="mt-1">{on ? `행간 ${v.h}·${v.p}px, 문단 사이 ${v.gap1}·${v.gap2}px — 모두 8의 배수라 글줄이 줄 격자에 고르게 서요.` : `행간 ${v.h}·${v.p}px, 문단 사이 ${v.gap1}·${v.gap2}px — 값이 제각각이라 아래로 갈수록 글줄이 격자에서 어긋나요.`}</Live>
-      <p className={note}>GOV.UK는 행간을 5px의 배수로, 플루언트는 베이스라인 그리드로 수직 리듬을 만들어요. 8px은 이 체험의 예시 단위.</p>
+      <Live className="mt-1">{(on ? t.liveOn : t.liveOff)(v.h, v.p, v.gap1, v.gap2)}</Live>
+      <p className={note}>{t.note}</p>
     </div>
   );
 }

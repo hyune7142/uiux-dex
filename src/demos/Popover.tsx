@@ -1,10 +1,37 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel } from "./ui";
 
+const TEXT = {
+  ko: {
+    list: "상품 목록",
+    settings: "보기 설정",
+    photo: "사진 보기",
+    price: "가격 보기",
+    photoOn: "사진",
+    photoOff: "사진 없이",
+    priceOn: "가격 표시",
+    priceOff: "가격 숨김",
+    hint: "바깥을 누르거나 Esc로 닫혀요",
+  },
+  en: {
+    list: "Products",
+    settings: "View settings",
+    photo: "Show photos",
+    price: "Show prices",
+    photoOn: "Photos",
+    photoOff: "No photos",
+    priceOn: "Prices shown",
+    priceOff: "Prices hidden",
+    hint: "Click outside or press Esc to close",
+  },
+};
+
 /** HTML popover 속성: 바깥 누르기·Esc 닫기, 펼침 상태 알림을 브라우저가 한다. 위치만 버튼 아래로 맞춘다. */
-export default function Popover() {
+export default function Popover({ locale = "ko" }: { locale?: Locale }) {
+  const x = TEXT[locale];
   const id = useId().replace(/:/g, "");
   const button = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
@@ -33,14 +60,14 @@ export default function Popover() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="flex items-center justify-between gap-3">
-        <span className="font-semibold">상품 목록</span>
+        <span className="font-semibold">{x.list}</span>
         <button
           ref={button}
           type="button"
           popoverTarget={`pop-${id}`}
           className="h-10 rounded-xl border border-line bg-surface px-4 text-sm font-semibold hover:border-ink-muted"
         >
-          보기 설정
+          {x.settings}
         </button>
       </div>
       <div
@@ -48,13 +75,13 @@ export default function Popover() {
         id={`pop-${id}`}
         popover="auto"
         role="dialog"
-        aria-label="보기 설정"
+        aria-label={x.settings}
         className="m-0 w-56 rounded-xl border border-line bg-surface p-3 text-ink shadow-xl"
       >
         {(
           [
-            ["photo", "사진 보기"],
-            ["price", "가격 보기"],
+            ["photo", x.photo],
+            ["price", x.price],
           ] as const
         ).map(([k, label]) => (
           <label key={k} className="flex items-center gap-2 py-1.5 text-sm font-semibold">
@@ -69,7 +96,7 @@ export default function Popover() {
         ))}
       </div>
       <p className="mt-2 text-sm text-ink-muted">
-        {show.photo ? "사진" : "사진 없이"} · {show.price ? "가격 표시" : "가격 숨김"} — 바깥을 누르거나 Esc로 닫혀요
+        {show.photo ? x.photoOn : x.photoOff} · {show.price ? x.priceOn : x.priceOff} — {x.hint}
       </p>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
+import type { Locale } from "@/lib/i18n";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Controls, ReducedNote, Select } from "./MotionMore";
 import { secondaryBtn } from "./ui";
@@ -245,12 +246,43 @@ export function OverscrollBounce() {
 
 /* ───────── 펼침·접힘 애니메이션 ───────── */
 
-const FAQ = [
-  { q: "배송은 얼마나 걸려요?", a: "보통 2~3일 걸려요. 섬 지역은 하루 더 걸릴 수 있어요." },
-  { q: "교환할 수 있나요?", a: "받은 날부터 7일 안에 신청하면 교환할 수 있어요. 포장을 뜯지 않은 상품만 돼요." },
-];
+const EXPAND_TEXT = {
+  ko: {
+    faq: [
+      { q: "배송은 얼마나 걸려요?", a: "보통 2~3일 걸려요. 섬 지역은 하루 더 걸릴 수 있어요." },
+      { q: "교환할 수 있나요?", a: "받은 날부터 7일 안에 신청하면 교환할 수 있어요. 포장을 뜯지 않은 상품만 돼요." },
+    ],
+    speed: SPEED,
+    time: "시간",
+    motion: "움직임",
+    on: "부드럽게 펼침",
+    off: "없음 (비교: 즉시)",
+    support: (ok: boolean) => `이 브라우저의 interpolate-size 지원: ${ok ? "있음" : "없음"}. 이 체험은 어디서나 되도록 grid-template-rows 0fr↔1fr로 만들어요.`,
+    hint: "질문을 눌러 열고 닫아 보세요",
+    instant: "즉시",
+  },
+  en: {
+    faq: [
+      { q: "How long does shipping take?", a: "Usually 2–3 days. Remote areas may take one extra day." },
+      { q: "Can I exchange an item?", a: "You can request an exchange within 7 days of delivery. Only unopened items qualify." },
+    ],
+    speed: [
+      { value: 300, label: "Fast 300ms" },
+      { value: 600, label: "Normal 600ms" },
+      { value: 1200, label: "Slow 1200ms" },
+    ],
+    time: "Duration",
+    motion: "Motion",
+    on: "Smooth expand",
+    off: "None (comparison: instant)",
+    support: (ok: boolean) => `interpolate-size support in this browser: ${ok ? "yes" : "no"}. This demo uses grid-template-rows 0fr↔1fr so it works everywhere.`,
+    hint: "Click a question to open and close it",
+    instant: "instant",
+  },
+};
 
-export function ExpandCollapseAnimation() {
+export function ExpandCollapseAnimation({ locale = "ko" }: { locale?: Locale }) {
+  const t = EXPAND_TEXT[locale];
   const [ms, setMs] = useState(300);
   const [animate, setAnimate] = useState("on");
   const [open, setOpen] = useState<number | null>(null);
@@ -258,16 +290,16 @@ export function ExpandCollapseAnimation() {
   return (
     <div>
       <Controls>
-        <Select label="시간" value={ms} options={SPEED} onChange={setMs} />
-        <Select label="움직임" value={animate} options={[{ value: "on", label: "부드럽게 펼침" }, { value: "off", label: "없음 (비교: 즉시)" }]} onChange={setAnimate} />
+        <Select label={t.time} value={ms} options={t.speed} onChange={setMs} />
+        <Select label={t.motion} value={animate} options={[{ value: "on", label: t.on }, { value: "off", label: t.off }]} onChange={setAnimate} />
       </Controls>
       <p data-support className="mt-3 text-sm text-ink-muted">
-        {css === null ? "" : `이 브라우저의 interpolate-size 지원: ${css ? "있음" : "없음"}. 이 체험은 어디서나 되도록 grid-template-rows 0fr↔1fr로 만들어요.`}
+        {css === null ? "" : t.support(css)}
       </p>
       <figure data-stage className="mt-2 min-w-0">
-        <figcaption className={caption}>질문을 눌러 열고 닫아 보세요 · {animate === "on" ? `${ms}ms` : "즉시"}</figcaption>
+        <figcaption className={caption}>{t.hint} · {animate === "on" ? `${ms}ms` : t.instant}</figcaption>
         <div className="mt-2 divide-y divide-line rounded-xl bg-surface">
-          {FAQ.map((f, i) => (
+          {t.faq.map((f, i) => (
             <div key={f.q}>
               <h4>
                 <button type="button" aria-expanded={open === i} aria-controls={`faq-${i}`} onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between px-4 py-3 text-left font-semibold">

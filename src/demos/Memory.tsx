@@ -1,8 +1,27 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { Locale } from "@/lib/i18n";
 import { Live, Scale, useFocusOnChange, useTimers } from "./ux";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
+
+// TwoRounds 공용 글자(영어 화면만 locale="en"을 넘긴다)
+const TWO_ROUNDS_TEXT = {
+  ko: {
+    next: "다음",
+    result: "결과 보기",
+    score: (n: number | null) => `${n}점`,
+    order: "이 사전의 체험은 두 화면을 늘 같은 차례(1 → 2)로 보여 줘서, 보는 차례도 점수에 섞여요.",
+    reset: "처음부터",
+  },
+  en: {
+    next: "Next",
+    result: "See results",
+    score: (n: number | null) => `${n} pts`,
+    order: "This dictionary's demo always shows the two screens in the same order (1 → 2), so the viewing order also affects the scores.",
+    reset: "Start over",
+  },
+};
 
 /** 두 가지를 차례로 보여 주고 1~5점을 매기게 한 뒤 나란히 비교하는 공용 틀 */
 export function TwoRounds({
@@ -10,12 +29,15 @@ export function TwoRounds({
   rounds,
   ready = () => true,
   summary,
+  locale = "ko",
 }: {
   question: string;
   rounds: { label: string; body: (onReady: () => void) => ReactNode }[];
   ready?: (round: number) => boolean;
   summary: ReactNode;
+  locale?: Locale;
 }) {
+  const ft = TWO_ROUNDS_TEXT[locale];
   const [round, setRound] = useState(0);
   const [scores, setScores] = useState<(number | null)[]>([null, null]);
   const [canRate, setCanRate] = useState(false);
@@ -45,7 +67,7 @@ export function TwoRounds({
                     setRound(round + 1);
                   }}
                 >
-                  {round === 0 ? "다음" : "결과 보기"}
+                  {round === 0 ? ft.next : ft.result}
                 </button>
               </div>
             )}
@@ -56,12 +78,12 @@ export function TwoRounds({
               {rounds.map((x, i) => (
                 <div key={x.label} className="rounded-xl bg-plate p-3">
                   <dt className="text-xs text-ink-muted">{x.label}</dt>
-                  <dd className="text-lg font-bold">{scores[i]}점</dd>
+                  <dd className="text-lg font-bold">{ft.score(scores[i])}</dd>
                 </div>
               ))}
             </dl>
             <div className="mt-3 text-sm">{summary}</div>
-            <p className="mt-2 text-xs text-ink-muted">이 사전의 체험은 두 화면을 늘 같은 차례(1 → 2)로 보여 줘서, 보는 차례도 점수에 섞여요.</p>
+            <p className="mt-2 text-xs text-ink-muted">{ft.order}</p>
             <button
               type="button"
               className={`${secondaryBtn} mt-2`}
@@ -70,7 +92,7 @@ export function TwoRounds({
                 setRound(0);
               }}
             >
-              처음부터
+              {ft.reset}
             </button>
           </>
         )}

@@ -29,8 +29,9 @@ export function hslHex(h: number, s: number, l: number) {
 export const wrapHue = (h: number) => ((h % 360) + 360) % 360;
 
 /** 대비 판정 한 줄: 4.5:1 본문, 3:1 큰 글자 */
-export function verdict(fg: string, bg: string) {
+export function verdict(fg: string, bg: string, locale: Locale = "ko") {
   const r = contrastRatio(fg, bg);
+  if (locale === "en") return `${ratioText(r)} — ${r >= 4.5 ? "passes for body text (4.5:1)" : r >= 3 ? "passes for large text only (3:1)" : "fails"}`;
   return `${ratioText(r)} — ${r >= 4.5 ? "본문 글자 통과(4.5:1)" : r >= 3 ? "큰 글자만 통과(3:1)" : "기준 미달"}`;
 }
 
@@ -71,32 +72,62 @@ const THEMES: Record<Theme, Roles> = {
   green: { surface: "#f6fbf3", onSurface: "#181d17", muted: "#424940", primary: "#2b6a2e", onPrimary: "#ffffff", outline: "#c2c9bd", error: "#ba1a1a" },
 };
 
-export function ColorRole() {
+const ROLE_TEXT = {
+  ko: {
+    title: "새 프로젝트",
+    hint: "이름은 나중에 바꿀 수 있어요.",
+    input: "디자인 시스템 정리",
+    error: "같은 이름이 이미 있어요",
+    create: "만들기",
+    legend: "테마(값)",
+    light: "라이트",
+    dark: "다크",
+    green: "초록 브랜드",
+    live: (primary: string, surface: string, v: string) => `역할 이름은 그대로, 값만 바뀌었어요: primary = ${primary}, surface = ${surface}. 만들기 버튼 글자 대비 ${v}.`,
+    note: "카본: 역할은 테마 사이에서 바뀌지 않고, 테마가 값을 정한다.",
+  },
+  en: {
+    title: "New project",
+    hint: "You can change the name later.",
+    input: "Design system cleanup",
+    error: "That name already exists",
+    create: "Create",
+    legend: "Theme (values)",
+    light: "Light",
+    dark: "Dark",
+    green: "Green brand",
+    live: (primary: string, surface: string, v: string) => `The role names stay the same; only the values changed: primary = ${primary}, surface = ${surface}. Create button text contrast ${v}.`,
+    note: "Carbon: roles don't change between themes; the theme sets the values.",
+  },
+};
+
+export function ColorRole({ locale = "ko" }: { locale?: Locale }) {
+  const x = ROLE_TEXT[locale];
   const [t, setT] = useState<Theme>("light");
   const r = THEMES[t];
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className={stage} style={{ background: r.surface, color: r.onSurface, boxShadow: `inset 0 0 0 1px ${r.outline}` }}>
-        <p className="text-base font-bold">새 프로젝트</p>
+        <p className="text-base font-bold">{x.title}</p>
         <p className="mt-1 text-sm" style={{ color: r.muted }}>
-          이름은 나중에 바꿀 수 있어요.
+          {x.hint}
         </p>
         <div className="mt-3 h-10 rounded-lg px-3 text-sm leading-10" style={{ boxShadow: `inset 0 0 0 1px ${r.outline}` }}>
-          디자인 시스템 정리
+          {x.input}
         </div>
         <p className="mt-1 text-xs font-semibold" style={{ color: r.error }}>
-          같은 이름이 이미 있어요
+          {x.error}
         </p>
         <span className="mt-3 inline-flex h-10 items-center rounded-full px-5 text-sm font-bold" style={{ background: r.primary, color: r.onPrimary }}>
-          만들기
+          {x.create}
         </span>
       </div>
       <div className="mt-3">
-        <Pills legend="테마(값)" value={t} options={[{ value: "light", label: "라이트" }, { value: "dark", label: "다크" }, { value: "green", label: "초록 브랜드" }]} onChange={setT} />
+        <Pills legend={x.legend} value={t} options={[{ value: "light", label: x.light }, { value: "dark", label: x.dark }, { value: "green", label: x.green }]} onChange={setT} />
       </div>
-      <Live className="mt-2">역할 이름은 그대로, 값만 바뀌었어요: primary = {r.primary}, surface = {r.surface}. 만들기 버튼 글자 대비 {verdict(r.onPrimary, r.primary)}.</Live>
+      <Live className="mt-2">{x.live(r.primary, r.surface, verdict(r.onPrimary, r.primary, locale))}</Live>
       <code className={code}>{`--color-surface: ${r.surface};\n--color-on-surface: ${r.onSurface};\n--color-primary: ${r.primary};\n--color-on-primary: ${r.onPrimary};\n--color-outline: ${r.outline};\n--color-error: ${r.error};`}</code>
-      <p className={note}>카본: 역할은 테마 사이에서 바뀌지 않고, 테마가 값을 정한다.</p>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }
@@ -105,22 +136,50 @@ export function ColorRole() {
 
 const P = { primary: "#3a50c8", onPrimary: "#ffffff", secondary: "#dde1f9", onSecondary: "#171b2c", tertiary: "#8a3a6e", onTertiary: "#ffffff" };
 
-export function PrimaryColor() {
+const PRIMARY_TEXT = {
+  ko: {
+    inbox: "받은 편지함",
+    unread: "✓ 안 읽음",
+    starred: "별표",
+    mail: "디자인 리뷰 일정",
+    legend: "색 배정",
+    split: "주·보조·3차로 나눔",
+    allPrimary: "전부 주색",
+    liveAll: "전부 주색이라 새 메일 쓰기 버튼, 필터, 배지가 똑같이 소리쳐요 — 무엇이 가장 중요한지 흐려졌어요.",
+    liveSplit: "주색은 새 메일 쓰기(FAB) 하나, 보조색은 고른 필터 칩, 3차 색은 알림 배지 — 머티리얼 3의 예와 같아요.",
+    note: "머티리얼 3: 주색은 가장 강조가 필요한 곳, 보조색은 강조가 덜 필요한 곳, 3차 색은 작지만 특별히 강조할 곳.",
+  },
+  en: {
+    inbox: "Inbox",
+    unread: "✓ Unread",
+    starred: "Starred",
+    mail: "Design review schedule",
+    legend: "Color assignment",
+    split: "Split into primary, secondary, tertiary",
+    allPrimary: "All primary",
+    liveAll: "With everything in primary, the compose button, filter, and badge all shout equally — what matters most is lost.",
+    liveSplit: "Primary on the one compose button (FAB), secondary on the selected filter chip, tertiary on the notification badge — just like Material 3's example.",
+    note: "Material 3: primary for the most emphasized parts, secondary for less emphasized parts, tertiary for small elements that need special emphasis.",
+  },
+};
+
+export function PrimaryColor({ locale = "ko" }: { locale?: Locale }) {
+  const t = PRIMARY_TEXT[locale];
   const [mode, setMode] = useState<"m3" | "all">("m3");
   const all = mode === "all";
   const fill = (k: "primary" | "secondary" | "tertiary"): CSSProperties => (all ? { background: P.primary, color: P.onPrimary } : k === "primary" ? { background: P.primary, color: P.onPrimary } : k === "secondary" ? { background: P.secondary, color: P.onSecondary } : { background: P.tertiary, color: P.onTertiary });
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className={`${stage} relative h-48 bg-[#fbf8ff] text-[#1b1b21]`}>
-        <p className="text-sm font-bold">받은 편지함</p>
+        <p className="text-sm font-bold">{t.inbox}</p>
         <div className="mt-2 flex gap-2">
           <span className="inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold" style={fill("secondary")}>
-            ✓ 안 읽음
+            {t.unread}
           </span>
-          <span className="inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold shadow-[inset_0_0_0_1px_#767680]">별표</span>
+          <span className="inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold shadow-[inset_0_0_0_1px_#767680]">{t.starred}</span>
         </div>
         <p className="mt-3 flex items-center gap-2 text-sm">
-          디자인 리뷰 일정
+          {t.mail}
           <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-bold" style={fill("tertiary")}>
             3
           </span>
@@ -130,10 +189,10 @@ export function PrimaryColor() {
         </span>
       </div>
       <div className="mt-3">
-        <Pills legend="색 배정" value={mode} options={[{ value: "m3", label: "주·보조·3차로 나눔" }, { value: "all", label: "전부 주색" }]} onChange={setMode} />
+        <Pills legend={t.legend} value={mode} options={[{ value: "m3", label: t.split }, { value: "all", label: t.allPrimary }]} onChange={setMode} />
       </div>
-      <Live className="mt-2">{all ? "전부 주색이라 새 메일 쓰기 버튼, 필터, 배지가 똑같이 소리쳐요 — 무엇이 가장 중요한지 흐려졌어요." : "주색은 새 메일 쓰기(FAB) 하나, 보조색은 고른 필터 칩, 3차 색은 알림 배지 — 머티리얼 3의 예와 같아요."}</Live>
-      <p className={note}>머티리얼 3: 주색은 가장 강조가 필요한 곳, 보조색은 강조가 덜 필요한 곳, 3차 색은 작지만 특별히 강조할 곳.</p>
+      <Live className="mt-2">{all ? t.liveAll : t.liveSplit}</Live>
+      <p className={note}>{t.note}</p>
     </div>
   );
 }
@@ -148,10 +207,42 @@ const SEM: Record<Sem, { bg: string; fg: string; icon: string; title: string; bo
   info: { bg: "#e3f0fb", fg: "#0b4a7a", icon: "i", title: "새 기능", body: "이제 폴더를 공유할 수 있어요." },
 };
 
-export function SemanticColor() {
+const SEM_EN: Record<Sem, { title: string; body: string }> = {
+  success: { title: "Saved", body: "All your changes have been applied." },
+  warning: { title: "Needs your attention", body: "You have unsaved changes." },
+  error: { title: "Couldn't save", body: "Check your connection and try again." },
+  info: { title: "New feature", body: "You can now share folders." },
+};
+const SEM_TEXT = {
+  ko: {
+    legend: "상태",
+    success: "성공",
+    warning: "경고",
+    error: "오류",
+    info: "정보",
+    hide: "아이콘·제목 숨기기 (색만 남기기)",
+    liveOnly: "색만 남았어요 — 색을 구분하기 어려우면 성공인지 오류인지 알 수 없어요(색에만 의존하지 않기).",
+    live: (title: string, v: string) => `${title}: 바탕과 글자 대비 ${v}. 아이콘과 제목이 뜻을 함께 전해요.`,
+    note: "플루언트: 시맨틱 색은 중요한 메시지에만, 장식에는 쓰지 않는다. 다른 표시와 짝지어 일관되게.",
+  },
+  en: {
+    legend: "Status",
+    success: "Success",
+    warning: "Warning",
+    error: "Error",
+    info: "Info",
+    hide: "Hide icon and title (color only)",
+    liveOnly: "Only color is left — if you can't tell colors apart, you can't tell success from error (don't rely on color alone).",
+    live: (title: string, v: string) => `${title}: background and text contrast ${v}. The icon and title carry the meaning too.`,
+    note: "Fluent: use semantic colors only for important messages, not for decoration. Pair them with other cues, consistently.",
+  },
+};
+
+export function SemanticColor({ locale = "ko" }: { locale?: Locale }) {
+  const x = SEM_TEXT[locale];
   const [k, setK] = useState<Sem>("success");
   const [colorOnly, setColorOnly] = useState(false);
-  const s = SEM[k];
+  const s = locale === "en" ? { ...SEM[k], ...SEM_EN[k] } : SEM[k];
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className="rounded-xl bg-white p-4">
@@ -164,13 +255,13 @@ export function SemanticColor() {
         </div>
       </div>
       <div className="mt-3 space-y-1">
-        <Pills legend="상태" value={k} options={[{ value: "success", label: "성공" }, { value: "warning", label: "경고" }, { value: "error", label: "오류" }, { value: "info", label: "정보" }]} onChange={setK} />
-        <Check label="아이콘·제목 숨기기 (색만 남기기)" checked={colorOnly} onChange={setColorOnly} />
+        <Pills legend={x.legend} value={k} options={[{ value: "success", label: x.success }, { value: "warning", label: x.warning }, { value: "error", label: x.error }, { value: "info", label: x.info }]} onChange={setK} />
+        <Check label={x.hide} checked={colorOnly} onChange={setColorOnly} />
       </div>
       <Live className="mt-1">
-        {colorOnly ? "색만 남았어요 — 색을 구분하기 어려우면 성공인지 오류인지 알 수 없어요(색에만 의존하지 않기)." : `${s.title}: 바탕과 글자 대비 ${verdict(s.fg, s.bg)}. 아이콘과 제목이 뜻을 함께 전해요.`}
+        {colorOnly ? x.liveOnly : x.live(s.title, verdict(s.fg, s.bg, locale))}
       </Live>
-      <p className={note}>플루언트: 시맨틱 색은 중요한 메시지에만, 장식에는 쓰지 않는다. 다른 표시와 짝지어 일관되게.</p>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }
@@ -179,33 +270,63 @@ export function SemanticColor() {
 
 const BRAND = "#5b3df5";
 
-export function BrandColor() {
+const BRAND_TEXT = {
+  ko: {
+    name: "모아 노트",
+    notes: "노트",
+    share: "공유",
+    tagline: "회의록 정리를 30초 만에.",
+    cta: "무료로 시작하기",
+    terms: "가입하면 이용 약관에 동의하게 돼요.",
+    legend: "브랜드 색을 칠한 곳",
+    small: "버튼·선택 표시만",
+    wide: "넓은 면 전체",
+    liveWide: "화면 전체가 보라라 정작 시작 버튼이 덜 튀어요 — 플루언트: 넓은 면에 쓰면 위계가 흐려진다.",
+    liveSmall: (r: string) => `로고·선택된 탭 밑줄·시작 버튼에만 브랜드 색 — 흰 글자 대비 ${r}.`,
+  },
+  en: {
+    name: "Moa Notes",
+    notes: "Notes",
+    share: "Share",
+    tagline: "Tidy up meeting notes in 30 seconds.",
+    cta: "Start for free",
+    terms: "By signing up, you agree to the Terms of Service.",
+    legend: "Where the brand color goes",
+    small: "Buttons and selection only",
+    wide: "Large surfaces",
+    liveWide: "With the whole screen purple, the start button stands out less — Fluent: using it on large surfaces blurs the hierarchy.",
+    liveSmall: (r: string) => `Brand color only on the logo, selected tab underline, and start button — white text contrast ${r}.`,
+  },
+};
+
+export function BrandColor({ locale = "ko" }: { locale?: Locale }) {
+  const t = BRAND_TEXT[locale];
   const [wide, setWide] = useState(false);
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className="overflow-hidden rounded-xl text-sm" style={{ background: wide ? BRAND : "#ffffff", color: wide ? "#ffffff" : "#1d1d1f", boxShadow: "inset 0 0 0 1px #e2e2e7" }}>
         <div className="flex items-center gap-2 px-4 py-3 font-bold" style={{ borderBottom: `1px solid ${wide ? "rgb(255 255 255 / 0.3)" : "#e2e2e7"}` }}>
           <span className="size-4 rounded" style={{ background: wide ? "#ffffff" : BRAND }} />
-          모아 노트
+          {t.name}
           <span className="ml-auto flex gap-3 font-semibold">
-            <span style={{ boxShadow: `inset 0 -2px 0 ${wide ? "#ffffff" : BRAND}` }}>노트</span>
-            <span className="opacity-80">공유</span>
+            <span style={{ boxShadow: `inset 0 -2px 0 ${wide ? "#ffffff" : BRAND}` }}>{t.notes}</span>
+            <span className="opacity-80">{t.share}</span>
           </span>
         </div>
         <div className="p-4">
-          <p>회의록 정리를 30초 만에.</p>
+          <p>{t.tagline}</p>
           <span className="mt-3 inline-flex h-10 items-center rounded-lg px-4 font-bold" style={{ background: wide ? "#ffffff" : BRAND, color: wide ? BRAND : "#ffffff" }}>
-            무료로 시작하기
+            {t.cta}
           </span>
           <p className="mt-2 text-xs" style={{ color: wide ? "#ffffff" : "#5f5f66" }}>
-            가입하면 이용 약관에 동의하게 돼요.
+            {t.terms}
           </p>
         </div>
       </div>
       <div className="mt-3">
-        <Pills legend="브랜드 색을 칠한 곳" value={wide ? "wide" : "small"} options={[{ value: "small", label: "버튼·선택 표시만" }, { value: "wide", label: "넓은 면 전체" }]} onChange={(v) => setWide(v === "wide")} />
+        <Pills legend={t.legend} value={wide ? "wide" : "small"} options={[{ value: "small", label: t.small }, { value: "wide", label: t.wide }]} onChange={(v) => setWide(v === "wide")} />
       </div>
-      <Live className="mt-2">{wide ? "화면 전체가 보라라 정작 시작 버튼이 덜 튀어요 — 플루언트: 넓은 면에 쓰면 위계가 흐려진다." : `로고·선택된 탭 밑줄·시작 버튼에만 브랜드 색 — 흰 글자 대비 ${verdict("#ffffff", BRAND)}.`}</Live>
+      <Live className="mt-2">{wide ? t.liveWide : t.liveSmall(verdict("#ffffff", BRAND, locale))}</Live>
     </div>
   );
 }
@@ -214,14 +335,47 @@ export function BrandColor() {
 
 type AccentSrc = "nng" | "apple" | "atlassian" | "css";
 const ACC = "#c2410c";
-const ACCENT_TEXT: Record<AccentSrc, string> = {
-  nng: "NN/g·IxDF: 60-30-10의 10% — 가장 눈에 띄어야 할 주 CTA에만.",
-  apple: "애플 HIG 앱 강조색: 버튼, 고른 항목 강조, 사이드바 아이콘에.",
-  atlassian: "애틀래시안 accent: 뜻이 없는 구분용 색 — 라벨끼리 색을 바꿔도 뜻이 같아요. 의미 있는 곳엔 쓰지 않아요.",
-  css: "CSS accent-color: 체크박스·라디오·범위 입력·진행 막대 같은 브라우저 폼 컨트롤만 칠해요(MDN).",
+const ACCENT_TEXT = {
+  ko: {
+    src: {
+      nng: "NN/g·IxDF: 60-30-10의 10% — 가장 눈에 띄어야 할 주 CTA에만.",
+      apple: "애플 HIG 앱 강조색: 버튼, 고른 항목 강조, 사이드바 아이콘에.",
+      atlassian: "애틀래시안 accent: 뜻이 없는 구분용 색 — 라벨끼리 색을 바꿔도 뜻이 같아요. 의미 있는 곳엔 쓰지 않아요.",
+      css: "CSS accent-color: 체크박스·라디오·범위 입력·진행 막대 같은 브라우저 폼 컨트롤만 칠해요(MDN).",
+    } as Record<AccentSrc, string>,
+    design: "디자인",
+    dev: "개발",
+    selected: "● 고른 항목",
+    notify: "알림 받기",
+    subscribe: "구독하기",
+    later: "나중에",
+    label: "누구의 '강조색'?",
+    apple: "애플 앱 강조색",
+    atlassian: "애틀래시안 accent",
+    note: (r: string) => `같은 ‘강조색’이라도 칠하는 곳이 달라요 — 말할 때는 칠할 자리를 함께. 주황 위 흰 글자 대비 ${r}.`,
+  },
+  en: {
+    src: {
+      nng: "NN/g · IxDF: the 10% of 60-30-10 — only on the main CTA that must stand out most.",
+      apple: "Apple HIG app accent color: on buttons, selected-item highlights, and sidebar icons.",
+      atlassian: "Atlassian accent: a meaning-free color for telling things apart — swapping colors between labels keeps the meaning. Not used where color carries meaning.",
+      css: "CSS accent-color: colors only browser form controls like checkboxes, radios, range inputs, and progress bars (MDN).",
+    } as Record<AccentSrc, string>,
+    design: "Design",
+    dev: "Dev",
+    selected: "● Selected item",
+    notify: "Get notifications",
+    subscribe: "Subscribe",
+    later: "Later",
+    label: "Whose 'accent color'?",
+    apple: "Apple app accent color",
+    atlassian: "Atlassian accent",
+    note: (r: string) => `The same ‘accent color’ goes in different places — so name where it goes when you say it. White text on orange contrast ${r}.`,
+  },
 };
 
-export function AccentColor() {
+export function AccentColor({ locale = "ko" }: { locale?: Locale }) {
+  const t = ACCENT_TEXT[locale];
   const [src, setSrc] = useState<AccentSrc>("nng");
   const on = (k: AccentSrc) => src === k;
   return (
@@ -229,33 +383,33 @@ export function AccentColor() {
       <div className="rounded-xl bg-white p-4 text-sm text-[#1d1d1f]">
         <div aria-hidden="true" className="flex items-center gap-2">
           <span className="rounded px-2 py-0.5 text-xs font-bold" style={on("atlassian") ? { background: "#fde68a", color: "#713f12" } : { background: "#ececf0" }}>
-            디자인
+            {t.design}
           </span>
           <span className="rounded px-2 py-0.5 text-xs font-bold" style={on("atlassian") ? { background: "#bfdbfe", color: "#1e3a8a" } : { background: "#ececf0" }}>
-            개발
+            {t.dev}
           </span>
           <span className="ml-auto rounded-md px-2 py-1 text-xs font-semibold" style={on("apple") ? { background: ACC, color: "#ffffff" } : { background: "#ececf0" }}>
-            ● 고른 항목
+            {t.selected}
           </span>
         </div>
         <label className="mt-3 flex items-center gap-2">
           <input type="checkbox" defaultChecked className="size-5" style={{ accentColor: on("css") ? ACC : "auto" }} />
-          알림 받기
+          {t.notify}
         </label>
         <div aria-hidden="true" className="mt-3 flex gap-2">
           <span className="inline-flex h-10 items-center rounded-lg px-4 font-bold" style={on("nng") || on("apple") ? { background: ACC, color: "#ffffff" } : { background: "#ececf0" }}>
-            구독하기
+            {t.subscribe}
           </span>
           <span className="inline-flex h-10 items-center rounded-lg px-4 font-semibold" style={on("apple") ? { color: ACC, boxShadow: `inset 0 0 0 1px ${ACC}` } : { boxShadow: "inset 0 0 0 1px #c4c6d0" }}>
-            나중에
+            {t.later}
           </span>
         </div>
       </div>
       <div className="mt-3">
-        <Pick label="누구의 '강조색'?" value={src} options={[{ value: "nng", label: "NN/g·IxDF (10%)" }, { value: "apple", label: "애플 앱 강조색" }, { value: "atlassian", label: "애틀래시안 accent" }, { value: "css", label: "CSS accent-color" }]} onChange={setSrc} />
+        <Pick label={t.label} value={src} options={[{ value: "nng", label: "NN/g·IxDF (10%)" }, { value: "apple", label: t.apple }, { value: "atlassian", label: t.atlassian }, { value: "css", label: "CSS accent-color" }]} onChange={setSrc} />
       </div>
-      <Live className="mt-2">{ACCENT_TEXT[src]}</Live>
-      <p className={note}>같은 ‘강조색’이라도 칠하는 곳이 달라요 — 말할 때는 칠할 자리를 함께. 주황 위 흰 글자 대비 {verdict("#ffffff", ACC)}.</p>
+      <Live className="mt-2">{t.src[src]}</Live>
+      <p className={note}>{t.note(verdict("#ffffff", ACC, locale))}</p>
     </div>
   );
 }
@@ -301,7 +455,27 @@ const PAL_HUES = { blue: 220, green: 145, red: 5 } as const;
 const PAL_L = [96, 90, 80, 68, 56, 46, 38, 30, 22, 15];
 const PAL_NAMES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
 
-export function ColorPalette() {
+const PALETTE_TEXT = {
+  ko: {
+    legend: "색 무리(색조)",
+    blue: "파랑",
+    green: "초록",
+    red: "빨강",
+    live: (name: number, hex: string) => `흰 바탕 위에서 4.5:1을 처음 넘는 단계는 ${name}(${hex})예요 — 그보다 진한 단계는 흰 바탕 위 글자로, 연한 단계는 바탕으로 써요.`,
+    note: "GOV.UK: 색 묶음마다 기본 색과 틴트(밝은 변형)·셰이드(어두운 변형). NN/g: 핵심 색은 세 가지로 제한.",
+  },
+  en: {
+    legend: "Color family (hue)",
+    blue: "Blue",
+    green: "Green",
+    red: "Red",
+    live: (name: number, hex: string) => `The first step to pass 4.5:1 on white is ${name} (${hex}) — use darker steps for text on white and lighter steps for backgrounds.`,
+    note: "GOV.UK: each color group has a base color plus tints (lighter variants) and shades (darker variants). NN/g: limit core colors to three.",
+  },
+};
+
+export function ColorPalette({ locale = "ko" }: { locale?: Locale }) {
+  const x = PALETTE_TEXT[locale];
   const [hue, setHue] = useState<keyof typeof PAL_HUES>("blue");
   const ramp = PAL_L.map((l) => hslHex(PAL_HUES[hue], 70, l));
   const first = ramp.findIndex((c) => contrastRatio(c, "#ffffff") >= 4.5);
@@ -316,10 +490,10 @@ export function ColorPalette() {
         ))}
       </div>
       <div className="mt-3">
-        <Pills legend="색 무리(색조)" value={hue} options={[{ value: "blue", label: "파랑" }, { value: "green", label: "초록" }, { value: "red", label: "빨강" }]} onChange={setHue} />
+        <Pills legend={x.legend} value={hue} options={[{ value: "blue", label: x.blue }, { value: "green", label: x.green }, { value: "red", label: x.red }]} onChange={setHue} />
       </div>
-      <Live className="mt-2">흰 바탕 위에서 4.5:1을 처음 넘는 단계는 {PAL_NAMES[first]}({ramp[first]})예요 — 그보다 진한 단계는 흰 바탕 위 글자로, 연한 단계는 바탕으로 써요.</Live>
-      <p className={note}>GOV.UK: 색 묶음마다 기본 색과 틴트(밝은 변형)·셰이드(어두운 변형). NN/g: 핵심 색은 세 가지로 제한.</p>
+      <Live className="mt-2">{x.live(PAL_NAMES[first], ramp[first])}</Live>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }
@@ -528,12 +702,44 @@ export function split603010(main: number, sub: number) {
   return { main: m, sub: s, accent: 100 - m - s };
 }
 
-export function Rule603010() {
+const RULE_TEXT = {
+  ko: {
+    tooWide: "강조색이 너무 넓어 무엇이 중요한지 흐려졌어요.",
+    none: "강조색 자리가 없어 CTA가 눈에 띄지 않아요.",
+    busy: "주된 색이 적어 화면이 알록달록하고 어지러워요.",
+    good: "60-30-10에 가까워요 — 바탕이 차분하고 CTA만 튀어요.",
+    main: "주된 색",
+    sub: "보조",
+    accent: "강조",
+    cta: "시작하기",
+    mainRange: "주된 색(바탕)",
+    subRange: "보조색",
+    live: (a: number, look: string) => `강조색 ${a}%. ${look}`,
+    note: "NN/g: 주된 색·보조색은 보통 비교적 중립적, 강조색은 가장 눈에 띄어야 할 것(주 CTA)에. 애플 뉴스 예도 ‘대략(roughly)’ 60-30-10.",
+  },
+  en: {
+    tooWide: "The accent covers too much, so what matters is lost.",
+    none: "There's no room for an accent, so the CTA doesn't stand out.",
+    busy: "With too little dominant color, the screen looks busy and cluttered.",
+    good: "Close to 60-30-10 — a calm background with only the CTA popping.",
+    main: "Dominant",
+    sub: "Secondary",
+    accent: "Accent",
+    cta: "Get started",
+    mainRange: "Dominant color (background)",
+    subRange: "Secondary color",
+    live: (a: number, look: string) => `Accent ${a}%. ${look}`,
+    note: "NN/g: the dominant and secondary colors are usually fairly neutral, and the accent goes on what must stand out most (the main CTA). Apple News's example is also ‘roughly’ 60-30-10.",
+  },
+};
+
+export function Rule603010({ locale = "ko" }: { locale?: Locale }) {
+  const t = RULE_TEXT[locale];
   const [main, setMain] = useState(60);
   const [sub, setSub] = useState(30);
   const w = split603010(main, sub);
   const accent = w.accent;
-  const look = accent > 20 ? "강조색이 너무 넓어 무엇이 중요한지 흐려졌어요." : accent === 0 ? "강조색 자리가 없어 CTA가 눈에 띄지 않아요." : main < 50 ? "주된 색이 적어 화면이 알록달록하고 어지러워요." : "60-30-10에 가까워요 — 바탕이 차분하고 CTA만 튀어요.";
+  const look = accent > 20 ? t.tooWide : accent === 0 ? t.none : main < 50 ? t.busy : t.good;
   // 칸 너비 = 비율 그대로(여백은 칸 안쪽 글자에만), 0%인 칸은 그리지 않는다
   const band = "h-full shrink-0 overflow-hidden whitespace-nowrap";
   return (
@@ -542,10 +748,10 @@ export function Rule603010() {
         {w.main > 0 && (
           <div data-band="main" className={`${band} bg-[#f4f4f6] text-[#1d1d1f]`} style={{ width: `${w.main}%` }}>
             <div className="flex h-full flex-col justify-between p-3">
-              <span>주된 색 {w.main}%</span>
+              <span>{t.main} {w.main}%</span>
               {accent > 0 && (
                 <span className="inline-flex h-9 w-fit items-center rounded-lg px-3 text-white" style={{ background: "#c2410c" }}>
-                  시작하기
+                  {t.cta}
                 </span>
               )}
             </div>
@@ -553,28 +759,58 @@ export function Rule603010() {
         )}
         {w.sub > 0 && (
           <div data-band="sub" className={`${band} bg-[#1e3a5f] text-white`} style={{ width: `${w.sub}%` }}>
-            <span className="block p-3">보조 {w.sub}%</span>
+            <span className="block p-3">{t.sub} {w.sub}%</span>
           </div>
         )}
         {accent > 0 && (
           <div data-band="accent" className={`${band} bg-[#c2410c] text-white`} style={{ width: `${accent}%` }}>
-            <span className="block p-3">{accent >= 8 ? `강조 ${accent}%` : ""}</span>
+            <span className="block p-3">{accent >= 8 ? `${t.accent} ${accent}%` : ""}</span>
           </div>
         )}
       </div>
       <div className="mt-3 space-y-1">
-        <Range label="주된 색(바탕)" value={main} min={30} max={80} step={5} unit="%" onChange={(v) => { setMain(v); if (v + sub > 100) setSub(100 - v); }} />
-        <Range label="보조색" value={sub} min={0} max={100 - main} step={5} unit="%" onChange={setSub} />
+        <Range label={t.mainRange} value={main} min={30} max={80} step={5} unit="%" onChange={(v) => { setMain(v); if (v + sub > 100) setSub(100 - v); }} />
+        <Range label={t.subRange} value={sub} min={0} max={100 - main} step={5} unit="%" onChange={setSub} />
       </div>
-      <Live className="mt-1">강조색 {accent}%. {look}</Live>
-      <p className={note}>NN/g: 주된 색·보조색은 보통 비교적 중립적, 강조색은 가장 눈에 띄어야 할 것(주 CTA)에. 애플 뉴스 예도 ‘대략(roughly)’ 60-30-10.</p>
+      <Live className="mt-1">{t.live(accent, look)}</Live>
+      <p className={note}>{t.note}</p>
     </div>
   );
 }
 
 /* ───────── HSL: 세 손잡이 ───────── */
 
-export function Hsl() {
+const HSL_TEXT = {
+  ko: {
+    gray: "회색",
+    white: "흰색",
+    black: "검정",
+    label: "버튼 글자",
+    h: "H 색조",
+    s: "S 채도",
+    l: "L 명도",
+    live: (hex: string, w: string, b: string) => `${hex} — 흰 글자 ${w}, 검정 글자 ${b}.`,
+    sZero: " 채도 0%라 회색이에요.",
+    lFull: " 명도 100%는 늘 흰색.",
+    note: "web.dev: 색조는 색상환 0~360도, 채도 0%면 회색, 명도 100%면 늘 흰색. 이 사전의 설명: 같은 명도라도 색조마다 보이는 밝기가 달라 대비는 따로 재요.",
+  },
+  en: {
+    gray: "Gray",
+    white: "White",
+    black: "Black",
+    label: "Button text",
+    h: "H Hue",
+    s: "S Saturation",
+    l: "L Lightness",
+    live: (hex: string, w: string, b: string) => `${hex} — white text ${w}, black text ${b}.`,
+    sZero: " At 0% saturation it's gray.",
+    lFull: " 100% lightness is always white.",
+    note: "web.dev: hue is 0–360 degrees on the color wheel, 0% saturation is gray, and 100% lightness is always white. This dictionary's note: even at the same lightness, perceived brightness differs by hue, so measure contrast separately.",
+  },
+};
+
+export function Hsl({ locale = "ko" }: { locale?: Locale }) {
+  const x = HSL_TEXT[locale];
   const [h, setH] = useState(220);
   const [s, setS] = useState(80);
   const [l, setL] = useState(50);
@@ -585,18 +821,18 @@ export function Hsl() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className="flex h-28 items-center justify-center rounded-xl text-lg font-bold" style={{ background: hex, color: best, boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.1)" }}>
-        {s === 0 ? "회색" : l === 100 ? "흰색" : l === 0 ? "검정" : "버튼 글자"}
+        {s === 0 ? x.gray : l === 100 ? x.white : l === 0 ? x.black : x.label}
       </div>
       <div className="mt-3 space-y-1">
-        <Range label="H 색조" value={h} min={0} max={360} unit="°" onChange={setH} />
-        <Range label="S 채도" value={s} min={0} max={100} unit="%" onChange={setS} />
-        <Range label="L 명도" value={l} min={0} max={100} unit="%" onChange={setL} />
+        <Range label={x.h} value={h} min={0} max={360} unit="°" onChange={setH} />
+        <Range label={x.s} value={s} min={0} max={100} unit="%" onChange={setS} />
+        <Range label={x.l} value={l} min={0} max={100} unit="%" onChange={setL} />
       </div>
       <Live className="mt-1">
-        {hex} — 흰 글자 {ratioText(white)}, 검정 글자 {ratioText(black)}.{s === 0 ? " 채도 0%라 회색이에요." : ""}{l === 100 ? " 명도 100%는 늘 흰색." : ""}
+        {x.live(hex, ratioText(white), ratioText(black))}{s === 0 ? x.sZero : ""}{l === 100 ? x.lFull : ""}
       </Live>
       <code className={code}>{`color: hsl(${h} ${s}% ${l}%);  /* = ${hex} */`}</code>
-      <p className={note}>web.dev: 색조는 색상환 0~360도, 채도 0%면 회색, 명도 100%면 늘 흰색. 이 사전의 설명: 같은 명도라도 색조마다 보이는 밝기가 달라 대비는 따로 재요.</p>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }
@@ -605,26 +841,58 @@ export function Hsl() {
 
 type Grad = "linear" | "radial" | "conic";
 
-export function Gradient() {
+const GRAD_TEXT = {
+  ko: {
+    desc: { linear: "선형: 가상의 선을 따라 색이 바뀌어요(각도로 방향).", radial: "원형: 가운데 한 점에서 밖으로 퍼져요.", conic: "원뿔: 가운데 점을 둘러 원을 돌며 바뀌어요." },
+    title: "새 시즌 시작",
+    sub: "지금 둘러보세요",
+    legend: "종류",
+    linear: "선형",
+    radial: "원형",
+    conic: "원뿔",
+    angle: "각도",
+    startAngle: "시작 각도",
+    contrast: (navy: string, purple: string) => ` 흰 글자 대비: 남색 쪽 ${navy}, 보라 쪽 ${purple}`,
+    pink: (v: string) => `, 분홍 쪽 ${v}`,
+    fallback: "대체 색",
+  },
+  en: {
+    desc: { linear: "Linear: colors change along an imaginary line (angle sets the direction).", radial: "Radial: colors spread outward from a center point.", conic: "Conic: colors change as they rotate around a center point." },
+    title: "New season is here",
+    sub: "Browse now",
+    legend: "Type",
+    linear: "Linear",
+    radial: "Radial",
+    conic: "Conic",
+    angle: "Angle",
+    startAngle: "Start angle",
+    contrast: (navy: string, purple: string) => ` White text contrast: navy side ${navy}, purple side ${purple}`,
+    pink: (v: string) => `, pink side ${v}`,
+    fallback: "fallback color",
+  },
+};
+
+export function Gradient({ locale = "ko" }: { locale?: Locale }) {
+  const x = GRAD_TEXT[locale];
   const [k, setK] = useState<Grad>("linear");
   const [deg, setDeg] = useState(135);
   const css = k === "linear" ? `linear-gradient(${deg}deg, #1e3a8a, #6d28d9)` : k === "radial" ? "radial-gradient(circle at 30% 30%, #6d28d9, #1e3a8a)" : `conic-gradient(from ${deg}deg, #1e3a8a, #6d28d9, #be185d, #1e3a8a)`;
-  const desc = { linear: "선형: 가상의 선을 따라 색이 바뀌어요(각도로 방향).", radial: "원형: 가운데 한 점에서 밖으로 퍼져요.", conic: "원뿔: 가운데 점을 둘러 원을 돌며 바뀌어요." }[k];
+  const desc = x.desc[k];
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className="flex h-36 flex-col justify-end rounded-xl p-4 text-white" style={{ backgroundColor: "#1e3a8a", backgroundImage: css }}>
-        <p className="text-lg font-bold">새 시즌 시작</p>
-        <p className="text-sm">지금 둘러보세요</p>
+        <p className="text-lg font-bold">{x.title}</p>
+        <p className="text-sm">{x.sub}</p>
       </div>
       <div className="mt-3 space-y-1">
-        <Pills legend="종류" value={k} options={[{ value: "linear", label: "선형" }, { value: "radial", label: "원형" }, { value: "conic", label: "원뿔" }]} onChange={setK} />
-        {k !== "radial" && <Range label={k === "linear" ? "각도" : "시작 각도"} value={deg} min={0} max={360} step={15} unit="°" onChange={setDeg} />}
+        <Pills legend={x.legend} value={k} options={[{ value: "linear", label: x.linear }, { value: "radial", label: x.radial }, { value: "conic", label: x.conic }]} onChange={setK} />
+        {k !== "radial" && <Range label={k === "linear" ? x.angle : x.startAngle} value={deg} min={0} max={360} step={15} unit="°" onChange={setDeg} />}
       </div>
       <Live className="mt-1">
-        {desc} 흰 글자 대비: 남색 쪽 {ratioText(contrastRatio("#ffffff", "#1e3a8a"))}, 보라 쪽 {ratioText(contrastRatio("#ffffff", "#6d28d9"))}
-        {k === "conic" ? `, 분홍 쪽 ${ratioText(contrastRatio("#ffffff", "#be185d"))}` : ""}.
+        {desc}{x.contrast(ratioText(contrastRatio("#ffffff", "#1e3a8a")), ratioText(contrastRatio("#ffffff", "#6d28d9")))}
+        {k === "conic" ? x.pink(ratioText(contrastRatio("#ffffff", "#be185d"))) : ""}.
       </Live>
-      <code className={code}>{`background-color: #1e3a8a; /* 대체 색 */\nbackground-image: ${css};`}</code>
+      <code className={code}>{`background-color: #1e3a8a; /* ${x.fallback} */\nbackground-image: ${css};`}</code>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { localePath, type Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 // 버튼·실행 묶음(T-05 묶음 1)의 조작 UI. 메뉴가 붙는 것(분할 버튼·스피드 다이얼·컨텍스트 메뉴)은 아래 MenuList를 함께 쓴다.
@@ -84,21 +85,51 @@ function MenuList({
 
 const menuBox = "z-10 w-44 rounded-xl border border-line bg-surface p-1 text-ink shadow-xl";
 
-export function Button() {
+const BUTTON_TEXT = {
+  ko: {
+    done: "주문했어요",
+    title: "주문서",
+    busy: "주문하는 중…",
+    order: "주문하기",
+    cart: "장바구니로",
+    cartMsg: "'장바구니로'(보조 버튼)를 눌렀어요",
+    coupon: "쿠폰 보기",
+    couponMsg: "'쿠폰 보기'(텍스트 버튼)를 눌렀어요",
+    cancel: "주문 취소",
+    cancelMsg: "'주문 취소'(위험 버튼) — 실제로는 확인 창을 먼저 띄워요",
+    note: "주 · 보조 · 텍스트 · 위험 — 중요한 하나만 색을 채워요",
+  },
+  en: {
+    done: "Order placed",
+    title: "Checkout",
+    busy: "Placing order…",
+    order: "Place order",
+    cart: "Go to cart",
+    cartMsg: "You pressed 'Go to cart' (secondary button)",
+    coupon: "View coupons",
+    couponMsg: "You pressed 'View coupons' (text button)",
+    cancel: "Cancel order",
+    cancelMsg: "'Cancel order' (danger button) — in a real app, a confirmation dialog comes first",
+    note: "Primary · secondary · text · danger — only the most important one gets a fill",
+  },
+};
+
+export function Button({ locale = "ko" }: { locale?: Locale }) {
+  const x = BUTTON_TEXT[locale];
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!busy) return;
     const t = setTimeout(() => {
       setBusy(false);
-      setMsg("주문했어요");
+      setMsg(x.done);
     }, 1200);
     return () => clearTimeout(t);
-  }, [busy]);
+  }, [busy, x.done]);
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <p className="font-semibold">주문서</p>
+      <p className="font-semibold">{x.title}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
@@ -110,43 +141,55 @@ export function Button() {
           }}
           className={`${primaryBtn} aria-disabled:opacity-60`}
         >
-          {busy ? "주문하는 중…" : "주문하기"}
+          {busy ? x.busy : x.order}
         </button>
-        <button type="button" onClick={() => setMsg("'장바구니로'(보조 버튼)를 눌렀어요")} className={secondaryBtn}>
-          장바구니로
+        <button type="button" onClick={() => setMsg(x.cartMsg)} className={secondaryBtn}>
+          {x.cart}
         </button>
-        <button type="button" onClick={() => setMsg("'쿠폰 보기'(텍스트 버튼)를 눌렀어요")} className="h-10 rounded-xl px-3 text-sm font-semibold text-accent hover:bg-plate">
-          쿠폰 보기
+        <button type="button" onClick={() => setMsg(x.couponMsg)} className="h-10 rounded-xl px-3 text-sm font-semibold text-accent hover:bg-plate">
+          {x.coupon}
         </button>
-        <button type="button" onClick={() => setMsg("'주문 취소'(위험 버튼) — 실제로는 확인 창을 먼저 띄워요")} className={danger}>
-          주문 취소
+        <button type="button" onClick={() => setMsg(x.cancelMsg)} className={danger}>
+          {x.cancel}
         </button>
       </div>
-      <p className="mt-2 text-xs text-ink-muted">주 · 보조 · 텍스트 · 위험 — 중요한 하나만 색을 채워요</p>
+      <p className="mt-2 text-xs text-ink-muted">{x.note}</p>
       <Status>{msg}</Status>
     </div>
   );
 }
 
-const ICONS = [
-  { label: "공유", d: "M4 9v4h8V9M8 2v8M5 5l3-3 3 3" },
-  { label: "북마크", d: "M4 2h8v12l-4-3-4 3z" },
-  { label: "삭제", d: "M3 4h10M6 4V2.5h4V4M4.5 4l.7 9h5.6l.7-9" },
-];
+const ICON_PATHS = ["M4 9v4h8V9M8 2v8M5 5l3-3 3 3", "M4 2h8v12l-4-3-4 3z", "M3 4h10M6 4V2.5h4V4M4.5 4l.7 9h5.6l.7-9"];
+const ICON_BUTTON_TEXT = {
+  ko: {
+    labels: ["공유", "북마크", "삭제"],
+    title: "여름 휴가 사진",
+    pressed: (label: string) => `'${label}' 아이콘 버튼을 눌렀어요`,
+    note: "그림만 있어도 버튼마다 이름(aria-label)이 있어요. 올리거나 초점이 가면 이름표가 보여요.",
+  },
+  en: {
+    labels: ["Share", "Bookmark", "Delete"],
+    title: "Summer vacation photos",
+    pressed: (label: string) => `You pressed the '${label}' icon button`,
+    note: "Even with only an icon, each button has a name (aria-label). Hover or focus to see its label.",
+  },
+};
 
-export function IconButton() {
+export function IconButton({ locale = "ko" }: { locale?: Locale }) {
+  const x = ICON_BUTTON_TEXT[locale];
+  const ICONS = x.labels.map((label, i) => ({ label, d: ICON_PATHS[i] }));
   const [msg, setMsg] = useState("");
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="flex items-center justify-between gap-3">
-        <span className="font-semibold">여름 휴가 사진</span>
+        <span className="font-semibold">{x.title}</span>
         <div className="flex gap-1">
           {ICONS.map((ic) => (
             <span key={ic.label} className="group relative">
               <button
                 type="button"
                 aria-label={ic.label}
-                onClick={() => setMsg(`'${ic.label}' 아이콘 버튼을 눌렀어요`)}
+                onClick={() => setMsg(x.pressed(ic.label))}
                 className="grid size-11 place-items-center rounded-full hover:bg-plate"
               >
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -164,13 +207,35 @@ export function IconButton() {
           ))}
         </div>
       </div>
-      <p className="mt-6 text-xs text-ink-muted">그림만 있어도 버튼마다 이름(aria-label)이 있어요. 올리거나 초점이 가면 이름표가 보여요.</p>
+      <p className="mt-6 text-xs text-ink-muted">{x.note}</p>
       <Status>{msg}</Status>
     </div>
   );
 }
 
-export function SplitButton() {
+const SPLIT_TEXT = {
+  ko: {
+    title: "새 메일",
+    meta: "받는 사람: 팀 전체 · 제목: 주간 회의",
+    send: "보내기",
+    sent: "바로 보냈어요",
+    options: "보내기 옵션",
+    items: ["예약 보내기", "임시 저장"],
+    picked: (item: string) => `'${item}'을(를) 골랐어요`,
+  },
+  en: {
+    title: "New email",
+    meta: "To: Whole team · Subject: Weekly meeting",
+    send: "Send",
+    sent: "Sent right away",
+    options: "Send options",
+    items: ["Schedule send", "Save draft"],
+    picked: (item: string) => `You chose '${item}'`,
+  },
+};
+
+export function SplitButton({ locale = "ko" }: { locale?: Locale }) {
+  const x = SPLIT_TEXT[locale];
   const id = useId();
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
@@ -184,16 +249,16 @@ export function SplitButton() {
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <p className="font-semibold">새 메일</p>
-      <p className="mt-1 text-sm text-ink-muted">받는 사람: 팀 전체 · 제목: 주간 회의</p>
-      <div ref={wrap} role="group" aria-label="보내기" className="relative mt-4 inline-flex">
-        <button type="button" onClick={() => setMsg("바로 보냈어요")} className="h-10 rounded-l-xl bg-accent px-4 text-sm font-semibold text-accent-ink">
-          보내기
+      <p className="font-semibold">{x.title}</p>
+      <p className="mt-1 text-sm text-ink-muted">{x.meta}</p>
+      <div ref={wrap} role="group" aria-label={x.send} className="relative mt-4 inline-flex">
+        <button type="button" onClick={() => setMsg(x.sent)} className="h-10 rounded-l-xl bg-accent px-4 text-sm font-semibold text-accent-ink">
+          {x.send}
         </button>
         <button
           ref={caret}
           type="button"
-          aria-label="보내기 옵션"
+          aria-label={x.options}
           aria-haspopup="menu"
           aria-expanded={open}
           aria-controls={open ? `${id}-menu` : undefined}
@@ -212,10 +277,10 @@ export function SplitButton() {
         {open && (
           <MenuList
             id={`${id}-menu`}
-            label="보내기 옵션"
-            items={["예약 보내기", "임시 저장"]}
+            label={x.options}
+            items={x.items}
             onPick={(item) => {
-              setMsg(`'${item}'을(를) 골랐어요`);
+              setMsg(x.picked(item));
               close(true);
             }}
             onClose={close}
@@ -228,21 +293,32 @@ export function SplitButton() {
   );
 }
 
-export function LinkDemo() {
+export function LinkDemo({ locale = "ko" }: { locale?: Locale }) {
   const [big, setBig] = useState(false);
+  const link = (
+    <Link href={localePath(locale, "/components/button")} className="font-semibold text-accent underline underline-offset-4">
+      {locale === "en" ? "See the Button entry" : "버튼 항목 보기"}
+    </Link>
+  );
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <p className={big ? "text-lg leading-8" : "text-sm leading-6"}>
-        링크는 다른 주소로 <b>이동</b>해요 —{" "}
-        <Link href="/components/button" className="font-semibold text-accent underline underline-offset-4">
-          버튼 항목 보기
-        </Link>
-        . 버튼은 이 화면에서 <b>일</b>을 해요 — 오른쪽 아래 버튼은 이 글의 크기만 바꿔요.
+        {locale === "en" ? (
+          <>
+            A link <b>takes you</b> to another address — {link}. A button <b>does something</b> on this screen — the button at the bottom right
+            only changes the size of this text.
+          </>
+        ) : (
+          <>
+            링크는 다른 주소로 <b>이동</b>해요 — {link}
+            . 버튼은 이 화면에서 <b>일</b>을 해요 — 오른쪽 아래 버튼은 이 글의 크기만 바꿔요.
+          </>
+        )}
       </p>
       <div className="mt-3 flex items-center justify-between gap-3">
-        <span className="text-xs text-ink-muted">링크는 ⌘/Ctrl+클릭으로 새 탭에 열려요</span>
+        <span className="text-xs text-ink-muted">{locale === "en" ? "⌘/Ctrl+click opens a link in a new tab" : "링크는 ⌘/Ctrl+클릭으로 새 탭에 열려요"}</span>
         <button type="button" aria-pressed={big} onClick={() => setBig(!big)} className={secondaryBtn}>
-          글자 크게
+          {locale === "en" ? "Larger text" : "글자 크게"}
         </button>
       </div>
     </div>
@@ -251,7 +327,25 @@ export function LinkDemo() {
 
 const INVITE = "https://moa.example/invite/7F3K";
 
-export function CopyButton() {
+const COPY_TEXT = {
+  ko: {
+    label: "초대 링크",
+    copied: "복사됨 ✓",
+    copy: "링크 복사",
+    done: "초대 링크를 복사했어요",
+    fail: "복사하지 못했어요. 링크를 골라 두었으니 ⌘C(Ctrl+C)로 복사해 주세요",
+  },
+  en: {
+    label: "Invite link",
+    copied: "Copied ✓",
+    copy: "Copy link",
+    done: "Invite link copied",
+    fail: "Couldn't copy. The link is selected, so press ⌘C (Ctrl+C) to copy it",
+  },
+};
+
+export function CopyButton({ locale = "ko" }: { locale?: Locale }) {
+  const x = COPY_TEXT[locale];
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<"idle" | "done" | "fail">("idle");
@@ -273,7 +367,7 @@ export function CopyButton() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <label htmlFor={`${id}-url`} className="text-sm font-semibold">
-        초대 링크
+        {x.label}
       </label>
       <div className="mt-2 flex gap-2">
         <input
@@ -284,12 +378,12 @@ export function CopyButton() {
           className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-sm"
         />
         <button type="button" onClick={copy} className={`${state === "done" ? secondaryBtn : primaryBtn} w-28 shrink-0`}>
-          {state === "done" ? "복사됨 ✓" : "링크 복사"}
+          {state === "done" ? x.copied : x.copy}
         </button>
       </div>
       <Status>
-        {state === "done" && "초대 링크를 복사했어요"}
-        {state === "fail" && "복사하지 못했어요. 링크를 골라 두었으니 ⌘C(Ctrl+C)로 복사해 주세요"}
+        {state === "done" && x.done}
+        {state === "fail" && x.fail}
       </Status>
     </div>
   );
@@ -352,10 +446,35 @@ export function SpeedDial() {
   );
 }
 
-const MAILS = ["주간 회의 안내", "택배 도착 알림", "영수증 보내 드려요"];
+const SWIPE_TEXT = {
+  ko: {
+    mails: ["주간 회의 안내", "택배 도착 알림", "영수증 보내 드려요"],
+    list: "받은 메일",
+    del: "삭제",
+    delLabel: (m: string) => `${m} 삭제`,
+    actions: (m: string) => `${m} 동작 보기`,
+    empty: "메일 없음",
+    removed: (m: string) => `'${m}'을(를) 지웠어요`,
+    hint: "줄을 왼쪽으로 밀거나 ⋯ 를 눌러 보세요",
+    undo: "실행 취소",
+  },
+  en: {
+    mails: ["Weekly meeting reminder", "Your package has arrived", "Here's your receipt"],
+    list: "Inbox",
+    del: "Delete",
+    delLabel: (m: string) => `Delete ${m}`,
+    actions: (m: string) => `Show actions for ${m}`,
+    empty: "No mail",
+    removed: (m: string) => `Deleted '${m}'`,
+    hint: "Swipe a row to the left or press ⋯",
+    undo: "Undo",
+  },
+};
 const OPEN_AT = -88; // 열린 줄이 밀려 있는 거리(삭제 버튼 폭)
 
-export function SwipeActions() {
+export function SwipeActions({ locale = "ko" }: { locale?: Locale }) {
+  const t = SWIPE_TEXT[locale];
+  const MAILS = t.mails;
   const [mails, setMails] = useState(MAILS);
   const [openRow, setOpenRow] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ mail: string; x: number } | null>(null);
@@ -378,7 +497,7 @@ export function SwipeActions() {
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <ul aria-label="받은 메일" className="divide-y divide-line">
+      <ul aria-label={t.list} className="divide-y divide-line">
         {mails.map((m) => {
           const open = openRow === m;
           const x = drag?.mail === m ? drag.x : open ? OPEN_AT : 0;
@@ -389,12 +508,12 @@ export function SwipeActions() {
                   del.current[m] = el;
                 }}
                 type="button"
-                aria-label={`${m} 삭제`}
+                aria-label={t.delLabel(m)}
                 inert={!open}
                 onClick={() => remove(m)}
                 className="absolute inset-y-0 right-0 w-[88px] bg-red-600 text-sm font-semibold text-white"
               >
-                삭제
+                {t.del}
               </button>
               <div
                 onPointerDown={(e) => {
@@ -420,7 +539,7 @@ export function SwipeActions() {
                     toggles.current[m] = el;
                   }}
                   type="button"
-                  aria-label={`${m} 동작 보기`}
+                  aria-label={t.actions(m)}
                   aria-expanded={open}
                   onClick={() => {
                     setOpenRow(open ? null : m);
@@ -438,11 +557,11 @@ export function SwipeActions() {
             </li>
           );
         })}
-        {mails.length === 0 && <li className="py-3 text-ink-muted">메일 없음</li>}
+        {mails.length === 0 && <li className="py-3 text-ink-muted">{t.empty}</li>}
       </ul>
       <div className="mt-3 flex min-h-10 items-center justify-between gap-3">
         <p role="status" className="text-sm text-ink-muted">
-          {removed ? `'${removed}'을(를) 지웠어요` : "줄을 왼쪽으로 밀거나 ⋯ 를 눌러 보세요"}
+          {removed ? t.removed(removed) : t.hint}
         </p>
         {removed && (
           <button
@@ -455,7 +574,7 @@ export function SwipeActions() {
             }}
             className={secondaryBtn}
           >
-            실행 취소
+            {t.undo}
           </button>
         )}
       </div>
@@ -464,15 +583,33 @@ export function SwipeActions() {
 }
 
 const TOOLS = [
-  { key: "bold", label: "굵게", group: "style", d: "M5 3h4a2.5 2.5 0 0 1 0 5H5zM5 8h4.5a2.5 2.5 0 0 1 0 5H5z" },
-  { key: "italic", label: "기울임", group: "style", d: "M7 3h5M4 13h5M9.5 3l-3 10" },
-  { key: "left", label: "왼쪽 정렬", group: "align", d: "M2 4h12M2 8h8M2 12h10" },
-  { key: "center", label: "가운데 정렬", group: "align", d: "M2 4h12M4 8h8M3 12h10" },
-  { key: "link", label: "링크 넣기", group: "insert", d: "M7 9l2-2M6 5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M10 11l-1 1A2.5 2.5 0 0 1 5.5 8.5l1-1" },
+  { key: "bold", group: "style", d: "M5 3h4a2.5 2.5 0 0 1 0 5H5zM5 8h4.5a2.5 2.5 0 0 1 0 5H5z" },
+  { key: "italic", group: "style", d: "M7 3h5M4 13h5M9.5 3l-3 10" },
+  { key: "left", group: "align", d: "M2 4h12M2 8h8M2 12h10" },
+  { key: "center", group: "align", d: "M2 4h12M4 8h8M3 12h10" },
+  { key: "link", group: "insert", d: "M7 9l2-2M6 5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M10 11l-1 1A2.5 2.5 0 0 1 5.5 8.5l1-1" },
 ] as const;
 
+const TOOLBAR_TEXT = {
+  ko: {
+    labels: { bold: "굵게", italic: "기울임", left: "왼쪽 정렬", center: "가운데 정렬", link: "링크 넣기" },
+    linkPressed: "'링크 넣기'를 눌렀어요",
+    name: "글 서식",
+    sample: "오늘 회의에서 정한 일을 적어 둡니다.",
+    hint: "Tab 한 번에 막대로 들어가 ←/→로 도구를 옮겨요",
+  },
+  en: {
+    labels: { bold: "Bold", italic: "Italic", left: "Align left", center: "Align center", link: "Insert link" },
+    linkPressed: "You pressed 'Insert link'",
+    name: "Text formatting",
+    sample: "Writing down what we decided in today's meeting.",
+    hint: "One Tab takes you into the bar; use ←/→ to move between tools",
+  },
+};
+
 /** APG 툴바: Tab은 막대에 한 번만 멈추고(로빙 tabindex), ←/→·Home/End로 도구 사이를 옮긴다. */
-export function Toolbar() {
+export function Toolbar({ locale = "ko" }: { locale?: Locale }) {
+  const x = TOOLBAR_TEXT[locale];
   const [current, setCurrent] = useState(0);
   const [on, setOn] = useState({ bold: false, italic: false });
   const [align, setAlign] = useState<"left" | "center">("left");
@@ -490,14 +627,14 @@ export function Toolbar() {
   const press = (t: (typeof TOOLS)[number]) => {
     if (t.key === "bold" || t.key === "italic") setOn({ ...on, [t.key]: !on[t.key] });
     else if (t.key === "left" || t.key === "center") setAlign(t.key);
-    else setMsg("'링크 넣기'를 눌렀어요");
+    else setMsg(x.linkPressed);
   };
   const pressed = (t: (typeof TOOLS)[number]) =>
     t.key === "bold" || t.key === "italic" ? on[t.key] : t.key === "link" ? undefined : align === t.key;
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <div role="toolbar" aria-label="글 서식" onKeyDown={onKey} className="flex items-center gap-1 rounded-xl border border-line p-1">
+      <div role="toolbar" aria-label={x.name} onKeyDown={onKey} className="flex items-center gap-1 rounded-xl border border-line p-1">
         {TOOLS.map((t, i) => (
           <span key={t.key} className="contents">
             {i > 0 && TOOLS[i - 1].group !== t.group && <span role="separator" aria-orientation="vertical" className="mx-1 h-6 w-px bg-line" />}
@@ -506,7 +643,7 @@ export function Toolbar() {
                 refs.current[i] = el;
               }}
               type="button"
-              aria-label={t.label}
+              aria-label={x.labels[t.key]}
               aria-pressed={pressed(t)}
               tabIndex={i === current ? 0 : -1}
               onFocus={() => setCurrent(i)}
@@ -523,16 +660,37 @@ export function Toolbar() {
       <p
         className={`mt-3 rounded-xl bg-plate p-3 text-sm ${on.bold ? "font-bold" : ""} ${on.italic ? "italic" : ""} ${align === "center" ? "text-center" : ""}`}
       >
-        오늘 회의에서 정한 일을 적어 둡니다.
+        {x.sample}
       </p>
-      <Status>{msg || "Tab 한 번에 막대로 들어가 ←/→로 도구를 옮겨요"}</Status>
+      <Status>{msg || x.hint}</Status>
     </div>
   );
 }
 
-const FILES = ["회의록.txt", "예산표.xlsx", "로고.png"];
+const CONTEXT_TEXT = {
+  ko: {
+    files: ["회의록.txt", "예산표.xlsx", "로고.png"],
+    list: "파일",
+    picked: (f: string) => `'${f}'을(를) 골랐어요 — 오른쪽 클릭해 보세요`,
+    hint: "오른쪽 클릭(휴대폰은 길게 누르기), 키보드는 Shift+F10",
+    menu: (f: string) => `${f} 메뉴`,
+    items: ["이름 바꾸기", "복사", "삭제"],
+    ran: (f: string, item: string) => `'${f}' — '${item}'을(를) 실행했어요`,
+  },
+  en: {
+    files: ["meeting-notes.txt", "budget.xlsx", "logo.png"],
+    list: "Files",
+    picked: (f: string) => `Selected '${f}' — try right-clicking`,
+    hint: "Right-click (long-press on phones), or Shift+F10 on a keyboard",
+    menu: (f: string) => `${f} menu`,
+    items: ["Rename", "Copy", "Delete"],
+    ran: (f: string, item: string) => `'${f}' — ran '${item}'`,
+  },
+};
 
-export function ContextMenu() {
+export function ContextMenu({ locale = "ko" }: { locale?: Locale }) {
+  const x = CONTEXT_TEXT[locale];
+  const FILES = x.files;
   const id = useId();
   const [menu, setMenu] = useState<{ file: string; x: number; y: number } | null>(null);
   const [msg, setMsg] = useState("");
@@ -554,7 +712,7 @@ export function ContextMenu() {
 
   return (
     <div ref={box} className={`${panel} relative mx-auto max-w-md`}>
-      <ul aria-label="파일" className="divide-y divide-line">
+      <ul aria-label={x.list} className="divide-y divide-line">
         {FILES.map((f) => (
           <li key={f}>
             <button
@@ -573,7 +731,7 @@ export function ContextMenu() {
                 const r = e.currentTarget.getBoundingClientRect();
                 openAt(f, r.left + 24, r.bottom);
               }}
-              onClick={() => setMsg(`'${f}'을(를) 골랐어요 — 오른쪽 클릭해 보세요`)}
+              onClick={() => setMsg(x.picked(f))}
               className="flex h-12 w-full items-center px-2 text-left font-semibold hover:bg-plate"
             >
               {f}
@@ -582,15 +740,15 @@ export function ContextMenu() {
         ))}
       </ul>
       <p id={`${id}-hint`} className="mt-2 text-xs text-ink-muted">
-        오른쪽 클릭(휴대폰은 길게 누르기), 키보드는 Shift+F10
+        {x.hint}
       </p>
       {menu && (
         <div ref={menuWrap} className="absolute" style={{ left: menu.x, top: menu.y }}>
           <MenuList
-            label={`${menu.file} 메뉴`}
-            items={["이름 바꾸기", "복사", "삭제"]}
+            label={x.menu(menu.file)}
+            items={x.items}
             onPick={(item) => {
-              setMsg(`'${menu.file}' — '${item}'을(를) 실행했어요`);
+              setMsg(x.ran(menu.file, item));
               close(true);
             }}
             onClose={close}

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Status, WEEK, addDays, field, labelCls, md, stop, ymd } from "./Inputs";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 // 입력·실행 묶음(T-07 묶음 1)의 조작 UI. 실제 저장·전송 없이 체험만 한다.
@@ -948,23 +949,42 @@ export function InlineEdit() {
 
 /* ───────── 버튼 그룹 ───────── */
 
-const MAIL_ACTIONS = [
-  { label: "보관", done: "메일을 보관했어요" },
-  { label: "읽지 않음 표시", done: "읽지 않음으로 표시했어요" },
-  { label: "삭제", done: "메일을 휴지통으로 옮겼어요" },
-];
+const BUTTON_GROUP_TEXT = {
+  ko: {
+    actions: [
+      { label: "보관", done: "메일을 보관했어요" },
+      { label: "읽지 않음 표시", done: "읽지 않음으로 표시했어요" },
+      { label: "삭제", done: "메일을 휴지통으로 옮겼어요" },
+    ],
+    group: "메일 동작",
+    demo: (done: string) => `${done} (체험)`,
+    note: "버튼마다 Tab이 멈추고, 눌러도 눌린 채로 남지 않아요(토글 아님).",
+  },
+  en: {
+    actions: [
+      { label: "Archive", done: "Archived the email" },
+      { label: "Mark as unread", done: "Marked as unread" },
+      { label: "Delete", done: "Moved the email to Trash" },
+    ],
+    group: "Email actions",
+    demo: (done: string) => `${done} (demo)`,
+    note: "Tab stops on each button, and pressing one doesn't leave it pressed (not a toggle).",
+  },
+};
 
 /** 버튼 그룹: role="group" 안의 실행 버튼. 눌린 상태(aria-pressed)가 없고 버튼마다 Tab이 멈춘다. */
-export function ButtonGroup() {
+export function ButtonGroup({ locale = "ko" }: { locale?: Locale }) {
+  const x = BUTTON_GROUP_TEXT[locale];
+  const MAIL_ACTIONS = x.actions;
   const [msg, setMsg] = useState("");
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <div role="group" aria-label="메일 동작" className="flex w-fit max-w-full">
+      <div role="group" aria-label={x.group} className="flex w-fit max-w-full">
         {MAIL_ACTIONS.map((a) => (
           <button
             key={a.label}
             type="button"
-            onClick={() => setMsg(`${a.done} (체험)`)}
+            onClick={() => setMsg(x.demo(a.done))}
             className="-ml-px h-10 border border-line bg-surface px-3 text-sm font-semibold text-ink first:ml-0 first:rounded-l-xl last:rounded-r-xl hover:bg-plate focus-visible:relative focus-visible:z-10"
           >
             {a.label}
@@ -972,7 +992,7 @@ export function ButtonGroup() {
         ))}
       </div>
       <Status>{msg}</Status>
-      <p className="text-xs text-ink-muted">버튼마다 Tab이 멈추고, 눌러도 눌린 채로 남지 않아요(토글 아님).</p>
+      <p className="text-xs text-ink-muted">{x.note}</p>
     </div>
   );
 }

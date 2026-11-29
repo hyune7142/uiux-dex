@@ -134,8 +134,28 @@ export function Skeleton({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
+const PROGRESS_TEXT = {
+  ko: {
+    upload: "사진 3장 올리기",
+    cancel: "취소",
+    label: "사진 업로드",
+    idle: "대기",
+    left: (pct: number, sec: number) => `${pct}% · 남은 시간 약 ${sec}초`,
+    done: "업로드 완료",
+  },
+  en: {
+    upload: "Upload 3 photos",
+    cancel: "Cancel",
+    label: "Photo upload",
+    idle: "Waiting",
+    left: (pct: number, sec: number) => `${pct}% · About ${sec}s left`,
+    done: "Upload complete",
+  },
+};
+
 /** 진행 막대: <progress>로 몇 % 됐는지 채우고 글로도 보여 준다. 취소 가능, 끝나면 role="status"로 알림. */
-export function ProgressBar() {
+export function ProgressBar({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PROGRESS_TEXT[locale];
   const id = useId();
   const [pct, setPct] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
@@ -164,21 +184,21 @@ export function ProgressBar() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="flex gap-2">
         <button type="button" className={secondaryBtn} onClick={start} disabled={running}>
-          사진 3장 올리기
+          {tx.upload}
         </button>
         {running && (
           <button type="button" className={secondaryBtn} onClick={cancel}>
-            취소
+            {tx.cancel}
           </button>
         )}
       </div>
       <div className="mt-4">
         <div className="flex justify-between text-sm">
           <label htmlFor={id} className="font-bold">
-            사진 업로드
+            {tx.label}
           </label>
           <span className="text-ink-muted tabular-nums">
-            {pct === null ? "대기" : `${pct}% · 남은 시간 약 ${Math.ceil(((100 - pct) / 5) * 0.15)}초`}
+            {pct === null ? tx.idle : tx.left(pct, Math.ceil(((100 - pct) / 5) * 0.15))}
           </span>
         </div>
         <progress
@@ -189,7 +209,7 @@ export function ProgressBar() {
         />
       </div>
       <p role="status" className="mt-2 text-xs text-ink-muted">
-        {pct === 100 ? "업로드 완료" : ""}
+        {pct === 100 ? tx.done : ""}
       </p>
     </div>
   );

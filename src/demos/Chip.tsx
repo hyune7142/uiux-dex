@@ -1,32 +1,42 @@
 "use client";
 
 import { useState } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel } from "./ui";
 
-const FILTERS = [
-  { key: "free", label: "무료 배송" },
-  { key: "today", label: "오늘 도착" },
-  { key: "sale", label: "할인 중" },
-] as const;
-type Key = (typeof FILTERS)[number]["key"];
+const FILTER_KEYS = ["free", "today", "sale"] as const;
+type Key = (typeof FILTER_KEYS)[number];
 
-const PRODUCTS: { name: string; tags: Key[] }[] = [
-  { name: "머그컵", tags: ["free", "today"] },
-  { name: "텀블러", tags: ["sale"] },
-  { name: "접시", tags: ["free", "sale"] },
-  { name: "냄비", tags: ["today"] },
-  { name: "도마", tags: ["free", "today", "sale"] },
-  { name: "주전자", tags: [] },
-];
+const PRODUCT_TAGS: Key[][] = [["free", "today"], ["sale"], ["free", "sale"], ["today"], ["free", "today", "sale"], []];
+
+const TEXT = {
+  ko: {
+    filters: { free: "무료 배송", today: "오늘 도착", sale: "할인 중" },
+    products: ["머그컵", "텀블러", "접시", "냄비", "도마", "주전자"],
+    group: "필터",
+    list: "상품",
+    count: (n: number) => `상품 ${n}개`,
+  },
+  en: {
+    filters: { free: "Free shipping", today: "Arrives today", sale: "On sale" },
+    products: ["Mug", "Tumbler", "Plate", "Pot", "Cutting board", "Kettle"],
+    group: "Filters",
+    list: "Products",
+    count: (n: number) => `${n} ${n === 1 ? "product" : "products"}`,
+  },
+};
 
 /** 필터 칩: 켜고 끄는 버튼(aria-pressed). 여러 개를 함께 켜면 모두 만족하는 상품만 남고, 결과 수는 role="status"로 알린다. */
-export default function Chip() {
+export default function Chip({ locale = "ko" }: { locale?: Locale }) {
+  const x = TEXT[locale];
+  const FILTERS = FILTER_KEYS.map((key) => ({ key, label: x.filters[key] }));
+  const PRODUCTS = x.products.map((name, i) => ({ name, tags: PRODUCT_TAGS[i] }));
   const [on, setOn] = useState<Key[]>([]);
   const list = PRODUCTS.filter((p) => on.every((k) => p.tags.includes(k)));
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <div role="group" aria-label="필터" className="flex flex-wrap gap-2">
+      <div role="group" aria-label={x.group} className="flex flex-wrap gap-2">
         {FILTERS.map((f) => {
           const pressed = on.includes(f.key);
           return (
@@ -48,9 +58,9 @@ export default function Chip() {
         })}
       </div>
       <p role="status" className="mt-3 text-sm font-bold">
-        상품 {list.length}개
+        {x.count(list.length)}
       </p>
-      <ul aria-label="상품" className="mt-2 grid grid-cols-3 gap-2">
+      <ul aria-label={x.list} className="mt-2 grid grid-cols-3 gap-2">
         {list.map((p) => (
           <li key={p.name} className="rounded-xl bg-plate px-2 py-3 text-center text-sm font-semibold">
             {p.name}

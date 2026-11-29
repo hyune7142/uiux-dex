@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Seg } from "./Layouts";
 import { eulReul } from "./ScreenTypes";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 // 구역·배치 조작 UI (T-08 묶음 3). 모두 체험 영역 안의 모형이다 — 실제 결제·이동·전송은 없고,
@@ -381,14 +382,42 @@ export function ResponsiveLayout() {
   );
 }
 
-const FAQ: [string, [string, string][]][] = [
-  ["배송", [["배송은 며칠 걸리나요?", "주문 다음 날부터 1~2일 걸려요."], ["배송지를 바꿀 수 있나요?", "상품을 보내기 전까지 주문 내역에서 바꿀 수 있어요."]]],
-  ["반품", [["반품은 언제까지 되나요?", "받은 날부터 7일 안에 신청해 주세요."], ["반품비는 누가 내나요?", "상품에 문제가 있으면 저희가, 마음이 바뀐 경우엔 고객님이 내요."]]],
-  ["결제", [["어떤 결제 수단을 쓸 수 있나요?", "카드·계좌 이체·간편 결제를 쓸 수 있어요."], ["영수증은 어디서 받나요?", "주문 내역의 '영수증' 버튼에서 받을 수 있어요."]]],
-];
+type Faq = [string, [string, string][]][];
+const FAQ_TEXT: Record<Locale, { faq: Faq; search: string; count: (c: number) => string; none: string; noneShort: string; ask: string; contact: string; mock: string }> = {
+  ko: {
+    faq: [
+      ["배송", [["배송은 며칠 걸리나요?", "주문 다음 날부터 1~2일 걸려요."], ["배송지를 바꿀 수 있나요?", "상품을 보내기 전까지 주문 내역에서 바꿀 수 있어요."]]],
+      ["반품", [["반품은 언제까지 되나요?", "받은 날부터 7일 안에 신청해 주세요."], ["반품비는 누가 내나요?", "상품에 문제가 있으면 저희가, 마음이 바뀐 경우엔 고객님이 내요."]]],
+      ["결제", [["어떤 결제 수단을 쓸 수 있나요?", "카드·계좌 이체·간편 결제를 쓸 수 있어요."], ["영수증은 어디서 받나요?", "주문 내역의 '영수증' 버튼에서 받을 수 있어요."]]],
+    ],
+    search: "질문 검색",
+    count: (c) => `질문 ${c}개`,
+    none: "맞는 질문이 없어요. 아래 '문의하기'로 물어봐 주세요.",
+    noneShort: "맞는 질문이 없어요.",
+    ask: "찾는 답이 없나요?",
+    contact: "문의하기",
+    mock: "문의 창은 체험이라 열지 않아요.",
+  },
+  en: {
+    faq: [
+      ["Shipping", [["How long does shipping take?", "It takes 1–2 days, starting the day after you order."], ["Can I change the delivery address?", "You can change it in your order history until the item ships."]]],
+      ["Returns", [["How long do I have to return an item?", "Please request a return within 7 days of receiving it."], ["Who pays for return shipping?", "We do if the item is faulty; you do if you changed your mind."]]],
+      ["Payment", [["Which payment methods can I use?", "You can use cards, bank transfers and digital wallets."], ["Where can I get a receipt?", "Use the 'Receipt' button in your order history."]]],
+    ],
+    search: "Search questions",
+    count: (c) => `${c} ${c === 1 ? "question" : "questions"}`,
+    none: "No matching questions. Ask us with 'Contact us' below.",
+    noneShort: "No matching questions.",
+    ask: "Can't find your answer?",
+    contact: "Contact us",
+    mock: "This is a demo, so the contact window doesn't open.",
+  },
+};
 
 /** FAQ: 질문 검색으로 거르고 개수를 알리며, 주제별 질문은 aria-expanded 버튼으로 펼친다. 0개면 문의 길. */
-export function FaqSection() {
+export function FaqSection({ locale = "ko" }: { locale?: Locale }) {
+  const tx = FAQ_TEXT[locale];
+  const FAQ = tx.faq;
   const id = useId();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string[]>([]);
@@ -400,7 +429,7 @@ export function FaqSection() {
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
       <div>
         <label htmlFor={`${id}-q`} className="text-sm font-bold text-ink-muted">
-          질문 검색
+          {tx.search}
         </label>
         <input
           id={`${id}-q`}
@@ -410,7 +439,7 @@ export function FaqSection() {
             setQ(e.target.value);
             const v = e.target.value;
             const c = FAQ.flatMap(([, qs]) => qs).filter(([qq, a]) => norm(qq + a).includes(norm(v))).length;
-            setMsg(c ? `질문 ${c}개` : "맞는 질문이 없어요. 아래 '문의하기'로 물어봐 주세요.");
+            setMsg(c ? tx.count(c) : tx.none);
           }}
           className="mt-1 h-10 w-full min-w-0 rounded-xl border border-line bg-surface px-3 text-sm"
         />
@@ -445,11 +474,11 @@ export function FaqSection() {
           </ul>
         </div>
       ))}
-      {n === 0 && <p className="text-sm">맞는 질문이 없어요.</p>}
+      {n === 0 && <p className="text-sm">{tx.noneShort}</p>}
       <p className="flex flex-wrap items-center gap-2 text-sm">
-        찾는 답이 없나요?
-        <button type="button" className={secondaryBtn} onClick={() => setMsg("문의 창은 체험이라 열지 않아요.")}>
-          문의하기
+        {tx.ask}
+        <button type="button" className={secondaryBtn} onClick={() => setMsg(tx.mock)}>
+          {tx.contact}
         </button>
       </p>
       <Status msg={msg} />
@@ -465,24 +494,58 @@ const PEOPLE = [
 const LONG =
   " 처음에는 다른 도구와 크게 다르지 않을 거라 생각했는데, 몇 주 써 보니 팀원마다 쓰던 메모와 표를 한곳에 모을 수 있었고, 누가 무엇을 맡았는지 묻는 메시지도 거의 사라졌어요. 새로 온 사람에게 설명할 것도 줄었고요.";
 
+const TESTIMONIAL_TEXT = {
+  ko: {
+    people: PEOPLE,
+    long: LONG,
+    view: "보기",
+    group: "3개 나란히",
+    single: "하나 크게",
+    quote: "인용",
+    short: "짧게",
+    longOpt: "길게",
+    heading: "쓰는 분들의 이야기",
+    note: "이 사전의 체험: 사진 대신 이니셜 원을 썼어요. 실제로는 그 사람의 실제 사진이나 회사 로고를 써요(프라이머).",
+    tooLong: "인용이 3~4줄을 넘으면 읽고 이해하기 어려워요(프라이머) — 짧게 줄여 보세요.",
+  },
+  en: {
+    people: [
+      { name: "Hana Kim", role: "Designer · Moa Studio", short: "Our team schedule is visible at a glance, so meetings were cut in half." },
+      { name: "Jun Park", role: "Engineering Lead · Sori Lab", short: "Even first-time users got started right away without any explanation." },
+      { name: "Seoyeon Lee", role: "Operations Manager · Bada Store", short: "Checking orders got faster, so I can relax even on weekends." },
+    ],
+    long: " At first I thought it wouldn't be much different from other tools, but after a few weeks the notes and spreadsheets everyone used were all in one place, and the messages asking who's handling what nearly disappeared. There's less to explain to new teammates, too.",
+    view: "View",
+    group: "3 side by side",
+    single: "One large",
+    quote: "Quote",
+    short: "Short",
+    longOpt: "Long",
+    heading: "What our users say",
+    note: "This dictionary's demo uses an initials circle instead of a photo. In practice, use the person's real photo or the company logo (Primer).",
+    tooLong: "Quotes longer than 3–4 lines are hard to read and take in (Primer) — try shortening it.",
+  },
+};
+
 /** 고객 후기: 같은 크기 묶음(최대 3개) 또는 하나 크게, 인용이 길면 3~4줄을 넘었다고 알린다(프라이머). */
-export function Testimonials() {
+export function Testimonials({ locale = "ko" }: { locale?: Locale }) {
+  const tx = TESTIMONIAL_TEXT[locale];
   const [view, setView] = useState<"group" | "single">("group");
   const [len, setLen] = useState<"short" | "long">("short");
-  const people = view === "group" ? PEOPLE : PEOPLE.slice(0, 1);
+  const people = view === "group" ? tx.people : tx.people.slice(0, 1);
   return (
     <div className={`${panel} mx-auto max-w-xl space-y-3`}>
-      <Seg legend="보기" value={view} onChange={setView} options={[["group", "3개 나란히"], ["single", "하나 크게"]]} />
-      <Seg legend="인용" value={len} onChange={setLen} options={[["short", "짧게"], ["long", "길게"]]} />
+      <Seg legend={tx.view} value={view} onChange={setView} options={[["group", tx.group], ["single", tx.single]]} />
+      <Seg legend={tx.quote} value={len} onChange={setLen} options={[["short", tx.short], ["long", tx.longOpt]]} />
       <div className={mock}>
         <h4 className="font-bold">
-          쓰는 분들의 이야기
+          {tx.heading}
         </h4>
         <div className="mt-2 grid gap-2" style={{ gridTemplateColumns: view === "group" ? "repeat(auto-fit, minmax(9rem, 1fr))" : "1fr" }}>
           {people.map((p) => (
             <figure key={p.name} className="flex flex-col rounded-xl bg-surface p-3">
               <blockquote className={`flex-1 ${view === "single" ? "text-lg leading-7 font-semibold" : "text-sm"}`}>
-                <p>“{p.short}{len === "long" ? LONG : ""}”</p>
+                <p>“{p.short}{len === "long" ? tx.long : ""}”</p>
               </blockquote>
               <figcaption className="mt-3 flex items-center gap-2 text-xs">
                 <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft font-bold">
@@ -497,71 +560,111 @@ export function Testimonials() {
           ))}
         </div>
       </div>
-      <p className="text-xs text-ink-muted">이 사전의 체험: 사진 대신 이니셜 원을 썼어요. 실제로는 그 사람의 실제 사진이나 회사 로고를 써요(프라이머).</p>
-      <Status msg={len === "long" ? "인용이 3~4줄을 넘으면 읽고 이해하기 어려워요(프라이머) — 짧게 줄여 보세요." : ""} />
+      <p className="text-xs text-ink-muted">{tx.note}</p>
+      <Status msg={len === "long" ? tx.tooLong : ""} />
     </div>
   );
 }
 
 /** 페이지 머리: 사이트 헤더 아래 그 페이지의 경로·제목·동작·검색. 좁으면 브레드크럼 대신 상위 링크 하나(프라이머 기본값). */
-export function PageHeader() {
+const PAGE_HEADER_TEXT = {
+  ko: {
+    link: (to: string) => `‘${to}’ 링크예요 — 체험이라 이동하지 않아요.`,
+    titleLong: "디자인 시스템 팀 소개와 올해 함께 만든 구성 요소·패턴·문서 정리 계획",
+    titleShort: "디자인 시스템 팀 소개",
+    width: "폭",
+    wide: "넓은 화면",
+    narrow: "좁은 화면",
+    longTitle: "긴 제목으로 바꾸기",
+    siteHeader: "사이트 헤더 (모든 페이지 공통)",
+    pageHeader: "페이지 머리",
+    crumbs: "경로",
+    projects: "프로젝트",
+    ds: "디자인 시스템",
+    actions: ["편집", "공유"],
+    action: (a: string) => `‘${a}’ 버튼 — 체험이라 아무것도 바꾸지 않아요.`,
+    find: "이 페이지에서 찾기",
+    body: "본문…",
+  },
+  en: {
+    link: (to: string) => `The ‘${to}’ link — this is a demo, so it doesn't navigate.`,
+    titleLong: "Meet the Design System team and our plan to organize the components, patterns and docs we built together this year",
+    titleShort: "Meet the Design System team",
+    width: "Width",
+    wide: "Wide screen",
+    narrow: "Narrow screen",
+    longTitle: "Use a long title",
+    siteHeader: "Site header (shared by every page)",
+    pageHeader: "Page header",
+    crumbs: "Breadcrumb",
+    projects: "Projects",
+    ds: "Design System",
+    actions: ["Edit", "Share"],
+    action: (a: string) => `The ‘${a}’ button — this is a demo, so nothing changes.`,
+    find: "Find on this page",
+    body: "Body…",
+  },
+};
+
+export function PageHeader({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PAGE_HEADER_TEXT[locale];
   const id = useId();
   const [w, setW] = useState<"wide" | "narrow">("wide");
   const [long, setLong] = useState(false);
   const [msg, setMsg] = useState("");
   const go = (to: string) => (e: React.MouseEvent) => {
     e.preventDefault();
-    setMsg(`‘${to}’ 링크예요 — 체험이라 이동하지 않아요.`);
+    setMsg(tx.link(to));
   };
-  const title = long ? "디자인 시스템 팀 소개와 올해 함께 만든 구성 요소·패턴·문서 정리 계획" : "디자인 시스템 팀 소개";
+  const title = long ? tx.titleLong : tx.titleShort;
   return (
     <div className={`${panel} mx-auto max-w-xl space-y-3`}>
-      <Seg legend="폭" value={w} onChange={setW} options={[["wide", "넓은 화면"], ["narrow", "좁은 화면"]]} />
+      <Seg legend={tx.width} value={w} onChange={setW} options={[["wide", tx.wide], ["narrow", tx.narrow]]} />
       <label className={checkRow}>
         <input type="checkbox" checked={long} onChange={(e) => setLong(e.target.checked)} className="size-4 accent-accent" />
-        긴 제목으로 바꾸기
+        {tx.longTitle}
       </label>
       <div className={`${mock} mx-auto space-y-2`} style={{ maxWidth: w === "narrow" ? 260 : undefined }}>
-        <div className="rounded-lg px-2 py-1 text-xs text-ink-muted">사이트 헤더 (모든 페이지 공통)</div>
+        <div className="rounded-lg px-2 py-1 text-xs text-ink-muted">{tx.siteHeader}</div>
         <div className="rounded-xl border-2 border-accent bg-surface p-3">
-          <p className="mb-1 text-[11px] font-semibold text-accent">페이지 머리</p>
+          <p className="mb-1 text-[11px] font-semibold text-accent">{tx.pageHeader}</p>
           {w === "wide" ? (
-            <nav aria-label="경로">
+            <nav aria-label={tx.crumbs}>
               <ol className="flex flex-wrap gap-1 text-xs">
                 <li>
-                  <a href="#" className={linkCls} onClick={go("프로젝트")}>
-                    프로젝트
+                  <a href="#" className={linkCls} onClick={go(tx.projects)}>
+                    {tx.projects}
                   </a>
                   <span aria-hidden="true"> ›</span>
                 </li>
                 <li>
-                  <a href="#" className={linkCls} onClick={go("디자인 시스템")}>
-                    디자인 시스템
+                  <a href="#" className={linkCls} onClick={go(tx.ds)}>
+                    {tx.ds}
                   </a>
                 </li>
               </ol>
             </nav>
           ) : (
-            <a href="#" className={`${linkCls} text-xs`} onClick={go("디자인 시스템")}>
-              ← 디자인 시스템
+            <a href="#" className={`${linkCls} text-xs`} onClick={go(tx.ds)}>
+              ← {tx.ds}
             </a>
           )}
           <div className={`mt-1 flex gap-2 ${w === "wide" ? "flex-wrap items-start justify-between" : "flex-col"}`}>
             <h4 className="min-w-0 text-lg leading-6 font-bold break-keep">{title}</h4>
             <div className="flex shrink-0 gap-2">
-              {["편집", "공유"].map((a) => (
-                <button key={a} type="button" className={secondaryBtn} onClick={() => setMsg(`‘${a}’ 버튼 — 체험이라 아무것도 바꾸지 않아요.`)}>
+              {tx.actions.map((a) => (
+                <button key={a} type="button" className={secondaryBtn} onClick={() => setMsg(tx.action(a))}>
                   {a}
                 </button>
               ))}
             </div>
           </div>
           <label htmlFor={`${id}-s`} className="sr-only">
-            이 페이지에서 찾기
+            {tx.find}
           </label>
-          <input id={`${id}-s`} type="search" placeholder="이 페이지에서 찾기" className="mt-2 h-9 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-sm" />
+          <input id={`${id}-s`} type="search" placeholder={tx.find} className="mt-2 h-9 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-sm" />
         </div>
-        <div className="rounded-lg px-2 py-1 text-xs text-ink-muted">본문…</div>
+        <div className="rounded-lg px-2 py-1 text-xs text-ink-muted">{tx.body}</div>
       </div>
       <Status msg={msg} />
     </div>
@@ -616,32 +719,60 @@ export function MediaObject() {
 }
 
 /** 풀블리드: 본문은 가운데 래퍼, 사진·띠만 바깥 끝 선까지. 띠 안 글을 다시 가운데 폭에 맞출지 고른다(NICE container). */
-export function FullBleed() {
+const BLEED_TEXT = {
+  ko: {
+    msg: (full: boolean, align: boolean) => `사진 ${full ? "화면 양끝까지(풀블리드)" : "본문 폭 안"} · 띠 안 글 ${align ? "본문 폭에 맞춤" : "띠 전체 폭"}`,
+    legend: "사진",
+    options: { content: "본문 폭", full: "풀블리드" },
+    alignLabel: "띠 안 글을 본문 폭에 맞추기",
+    mock: "글 화면 모형",
+    title: "주말 장터 이야기",
+    body: "본문 글은 가운데 래퍼 폭 안에 있어요.",
+    photo: "장터 사진 자리(예시)",
+    after: "사진만 바깥 끝 선까지 꺼냈어요.",
+    band: (align: boolean) => `함께 읽기 — 띠 배경은 끝까지, 글은 ${align ? "본문과 같은 줄" : "띠 가장자리부터"}`,
+  },
+  en: {
+    msg: (full: boolean, align: boolean) => `Photo ${full ? "edge to edge (full bleed)" : "within the content width"} · Band text ${align ? "aligned to the content width" : "spans the full band"}`,
+    legend: "Photo",
+    options: { content: "Content width", full: "Full bleed" },
+    alignLabel: "Align band text to the content width",
+    mock: "Article screen mock-up",
+    title: "A weekend market story",
+    body: "Body text stays within the centered wrapper.",
+    photo: "Market photo placeholder (example)",
+    after: "Only the photo extends to the outer edges.",
+    band: (align: boolean) => `Read next — the band background runs edge to edge; the text ${align ? "lines up with the body" : "starts at the band's edge"}`,
+  },
+};
+
+export function FullBleed({ locale = "ko" }: { locale?: Locale }) {
+  const tx = BLEED_TEXT[locale];
   const [photo, setPhoto] = useState<"content" | "full">("full");
   const [align, setAlign] = useState(true);
   const cols = "[full-start] minmax(12px, 1fr) [content-start] minmax(0, 200px) [content-end] minmax(12px, 1fr) [full-end]";
-  const msg = `사진 ${photo === "full" ? "화면 양끝까지(풀블리드)" : "본문 폭 안"} · 띠 안 글 ${align ? "본문 폭에 맞춤" : "띠 전체 폭"}`;
+  const msg = tx.msg(photo === "full", align);
   return (
     <div className={`${panel} mx-auto max-w-xl space-y-3`}>
-      <Seg legend="사진" value={photo} onChange={setPhoto} options={[["content", "본문 폭"], ["full", "풀블리드"]]} />
+      <Seg legend={tx.legend} value={photo} onChange={setPhoto} options={[["content", tx.options.content], ["full", tx.options.full]]} />
       <label className={checkRow}>
         <input type="checkbox" checked={align} onChange={(e) => setAlign(e.target.checked)} className="size-4 accent-accent" />
-        띠 안 글을 본문 폭에 맞추기
+        {tx.alignLabel}
       </label>
-      <div aria-label="글 화면 모형" role="group" className="grid gap-y-2 overflow-hidden rounded-xl border border-line bg-surface py-3 text-sm" style={{ gridTemplateColumns: cols }}>
+      <div aria-label={tx.mock} role="group" className="grid gap-y-2 overflow-hidden rounded-xl border border-line bg-surface py-3 text-sm" style={{ gridTemplateColumns: cols }}>
         <p className="font-bold" style={{ gridColumn: "content" }}>
-          주말 장터 이야기
+          {tx.title}
         </p>
         <p className="text-ink-muted" style={{ gridColumn: "content" }}>
-          본문 글은 가운데 래퍼 폭 안에 있어요.
+          {tx.body}
         </p>
-        <div data-photo role="img" aria-label="장터 사진 자리(예시)" className="h-16 bg-accent-soft" style={{ gridColumn: photo === "full" ? "full" : "content" }} />
+        <div data-photo role="img" aria-label={tx.photo} className="h-16 bg-accent-soft" style={{ gridColumn: photo === "full" ? "full" : "content" }} />
         <p className="text-ink-muted" style={{ gridColumn: "content" }}>
-          사진만 바깥 끝 선까지 꺼냈어요.
+          {tx.after}
         </p>
         <div className="grid bg-plate py-2" style={{ gridColumn: "full", gridTemplateColumns: cols }}>
           <p className="text-xs font-semibold" style={{ gridColumn: align ? "content" : "full", paddingInline: align ? 0 : 4 }}>
-            함께 읽기 — 띠 배경은 끝까지, 글은 {align ? "본문과 같은 줄" : "띠 가장자리부터"}
+            {tx.band(align)}
           </p>
         </div>
       </div>

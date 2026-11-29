@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Live, Pills, sec, useFocusOnChange, useTimers } from "./ux";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 // 주의·인지와 기억 체험(T-10 묶음 2). 결과는 늘 글(role=status)로도 알린다.
@@ -267,55 +268,100 @@ export function SelectiveAttention() {
 /* ───────── 배너 맹시: 같은 안내를 어디에, 어떤 모양으로 ───────── */
 
 type Spot = "flow" | "top" | "rail";
-export function BannerBlindness() {
+const BANNER_TEXT = {
+  ko: {
+    adNotice: "★ 배송 지연 안내 ★ 2일 늦어져요!",
+    plainNotice: "배송이 2일 늦어져요 — 11월 30일 도착 예정.",
+    ad: "광고 · 겨울 세일 50%",
+    resultAd: (flow: boolean) =>
+      `광고처럼 꾸민 안내는 ${flow ? "본문 흐름 안에 있어도" : "광고 자리에 있으니 더욱"} 광고로 여겨 건너뛰기 쉬워요 — 눈에 띄게 하려고 다르게 꾸미면 오히려 역효과가 나기 쉬워요(NN/g).`,
+    resultFlow: "본문과 같은 모양으로 읽는 흐름 안에 있어 지나치기 어려워요(NN/g 지침대로).",
+    resultTop: "맨 위 띠는 전통적인 광고 자리라 본문처럼 꾸며도 건너뛰기 쉬워요 — 이 자리에 둔 중요한 안내는 사용성 시험으로 확인하라고 해요(NN/g).",
+    resultRail: "오른쪽 단은 광고 자리이고 바로 옆 광고와 한 구역으로 묶여, 함께 무시되기 쉬워요(NN/g).",
+    spotLegend: "안내 자리",
+    top: "맨 위 띠",
+    rail: "오른쪽 단",
+    flow: "본문 흐름",
+    lookLegend: "안내 모양",
+    lookAd: "광고처럼",
+    lookPlain: "본문처럼",
+    caption: "주문 내역 페이지 모형",
+    orders: "주문 내역",
+    items: ["머그잔 · 9,900원", "수첩 · 6,900원"],
+    note: "이 사전의 체험: 실제로 무시될지는 화면마다 다르니 예측일 뿐이에요. 근거는 NN/g 시선 추적 연구와 Laws of UX예요.",
+  },
+  en: {
+    adNotice: "★ Shipping delay notice ★ 2 days late!",
+    plainNotice: "Your delivery is 2 days late — now arriving November 30.",
+    ad: "Ad · Winter sale 50% off",
+    resultAd: (flow: boolean) =>
+      `A notice styled like an ad gets taken for an ad and skipped${flow ? ", even inside the content flow" : " — all the more in an ad spot"}. Styling it differently to stand out tends to backfire (NN/g).`,
+    resultFlow: "It looks like the content and sits in the reading flow, so it's hard to miss (as NN/g advises).",
+    resultTop: "The top strip is a classic ad spot, so it's easy to skip even when styled like the content — NN/g says to confirm important notices placed here with usability testing.",
+    resultRail: "The right rail is an ad spot, and the notice gets grouped with the ad right next to it, so both are easily ignored (NN/g).",
+    spotLegend: "Notice position",
+    top: "Top strip",
+    rail: "Right rail",
+    flow: "Content flow",
+    lookLegend: "Notice style",
+    lookAd: "Like an ad",
+    lookPlain: "Like content",
+    caption: "Order history page mock-up",
+    orders: "Order history",
+    items: ["Mug · $9.90", "Notebook · $6.90"],
+    note: "This dictionary's demo: whether it actually gets ignored varies by screen, so this is only a prediction. Based on NN/g eye-tracking research and Laws of UX.",
+  },
+};
+export function BannerBlindness({ locale = "ko" }: { locale?: Locale }) {
+  const tx = BANNER_TEXT[locale];
   const [spot, setSpot] = useState<Spot>("top");
   const [look, setLook] = useState<"plain" | "ad">("ad");
   const notice = (
     <p className={look === "ad" ? "rounded-lg bg-accent p-2 text-center text-xs font-extrabold text-accent-ink" : "text-xs"}>
-      {look === "ad" ? "★ 배송 지연 안내 ★ 2일 늦어져요!" : "배송이 2일 늦어져요 — 11월 30일 도착 예정."}
+      {look === "ad" ? tx.adNotice : tx.plainNotice}
     </p>
   );
-  const ad = <p className="rounded-lg border border-dashed border-ink-muted p-2 text-center text-[11px] text-ink-muted">광고 · 겨울 세일 50%</p>;
+  const ad = <p className="rounded-lg border border-dashed border-ink-muted p-2 text-center text-[11px] text-ink-muted">{tx.ad}</p>;
   const result =
     look === "ad"
-      ? `광고처럼 꾸민 안내는 ${spot === "flow" ? "본문 흐름 안에 있어도" : "광고 자리에 있으니 더욱"} 광고로 여겨 건너뛰기 쉬워요 — 눈에 띄게 하려고 다르게 꾸미면 오히려 역효과가 나기 쉬워요(NN/g).`
+      ? tx.resultAd(spot === "flow")
       : spot === "flow"
-        ? "본문과 같은 모양으로 읽는 흐름 안에 있어 지나치기 어려워요(NN/g 지침대로)."
+        ? tx.resultFlow
         : spot === "top"
-          ? "맨 위 띠는 전통적인 광고 자리라 본문처럼 꾸며도 건너뛰기 쉬워요 — 이 자리에 둔 중요한 안내는 사용성 시험으로 확인하라고 해요(NN/g)."
-          : "오른쪽 단은 광고 자리이고 바로 옆 광고와 한 구역으로 묶여, 함께 무시되기 쉬워요(NN/g).";
+          ? tx.resultTop
+          : tx.resultRail;
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Pills
-        legend="안내 자리"
+        legend={tx.spotLegend}
         value={spot}
         options={[
-          { value: "top", label: "맨 위 띠" },
-          { value: "rail", label: "오른쪽 단" },
-          { value: "flow", label: "본문 흐름" },
+          { value: "top", label: tx.top },
+          { value: "rail", label: tx.rail },
+          { value: "flow", label: tx.flow },
         ]}
         onChange={setSpot}
       />
       <div className="mt-3">
         <Pills
-          legend="안내 모양"
+          legend={tx.lookLegend}
           value={look}
           options={[
-            { value: "ad", label: "광고처럼" },
-            { value: "plain", label: "본문처럼" },
+            { value: "ad", label: tx.lookAd },
+            { value: "plain", label: tx.lookPlain },
           ]}
           onChange={setLook}
         />
       </div>
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className="text-sm font-medium text-ink-muted">주문 내역 페이지 모형</figcaption>
+        <figcaption className="text-sm font-medium text-ink-muted">{tx.caption}</figcaption>
         <div aria-hidden="true" className="mt-2 grid gap-2 rounded-xl border border-line bg-surface p-3">
           {spot === "top" ? notice : ad}
           <div className="grid grid-cols-[1fr_84px] gap-2">
             <div className="grid content-start gap-1.5">
-              <p className="text-sm font-bold">주문 내역</p>
+              <p className="text-sm font-bold">{tx.orders}</p>
               {spot === "flow" && notice}
-              {["머그잔 · 9,900원", "수첩 · 6,900원"].map((x) => (
+              {tx.items.map((x) => (
                 <p key={x} className="rounded-md bg-plate px-2 py-1.5 text-xs">
                   {x}
                 </p>
@@ -329,7 +375,7 @@ export function BannerBlindness() {
         </div>
         <Live className="mt-2">{result}</Live>
       </figure>
-      <p className="mt-2 text-xs text-ink-muted">이 사전의 체험: 실제로 무시될지는 화면마다 다르니 예측일 뿐이에요. 근거는 NN/g 시선 추적 연구와 Laws of UX예요.</p>
+      <p className="mt-2 text-xs text-ink-muted">{tx.note}</p>
     </div>
   );
 }
@@ -338,10 +384,58 @@ export function BannerBlindness() {
 
 const TILES = ["홈", "검색", "메일", "사진", "지도", "음악", "날씨", "달력", "시계", "메모", "설정", "카메라"];
 const ALT: Record<string, string> = { 홈: "집", 검색: "검사", 메일: "메달", 사진: "사전", 지도: "지구", 음악: "음식", 날씨: "날짜", 달력: "달걀", 시계: "시간", 메모: "메뉴", 설정: "선정", 카메라: "카드" };
+const CHANGE_TEXT = {
+  ko: {
+    tiles: TILES,
+    alt: ALT,
+    sec,
+    wrong: (t: string) => `'${t}' 칸은 그대로예요. 계속 찾아보세요.`,
+    found: (a: string, b: string, blank: boolean, time: string) => `찾았어요! '${a}' ↔ '${b}' — ${blank ? "빈 화면을 사이에 두고" : "빈 화면 없이"} ${time} 걸렸어요.`,
+    legend: "장면 사이에 빈 화면",
+    on: "넣기 (깜빡임)",
+    off: "빼기",
+    start: "시작",
+    again: "새 문제",
+    pause: "멈춤",
+    resume: "다시 번갈아 보기",
+    flip: "장면 바꾸기",
+    idle: "시작을 누르면 두 장면이 번갈아 보여요.",
+    task: "두 장면에서 바뀐 칸 하나를 찾아 누르세요.",
+    record: "빈 화면 유무별 걸린 시간",
+    withBlank: "빈 화면 넣기",
+    noBlank: "빈 화면 빼기",
+    note: "빈 화면이 끼면 바뀌는 순간의 움직임 단서가 지워져, 칸을 하나하나 비교해야 해요. 빈 화면 없이 바로 바뀌면 그 자리가 눈에 띄어요(NN/g, The Decision Lab의 깜빡임 실험을 옮긴 이 사전의 체험).",
+    reduced: " 움직임 줄이기 설정이라 저절로 번갈아 보이지 않아요 — '장면 바꾸기'를 눌러 넘기세요.",
+  },
+  en: {
+    tiles: ["Home", "Search", "Mail", "Photos", "Maps", "Music", "Weather", "Calendar", "Clock", "Notes", "Settings", "Camera"],
+    alt: { Home: "Hose", Search: "Starch", Mail: "Nail", Photos: "Photon", Maps: "Mops", Music: "Magic", Weather: "Feather", Calendar: "Colander", Clock: "Cloak", Notes: "Nodes", Settings: "Sittings", Camera: "Cinema" } as Record<string, string>,
+    sec: (ms: number) => `${(ms / 1000).toFixed(2)}s`,
+    wrong: (t: string) => `The '${t}' tile hasn't changed. Keep looking.`,
+    found: (a: string, b: string, blank: boolean, time: string) => `Found it! '${a}' ↔ '${b}' — took ${time} ${blank ? "with a blank screen in between" : "without a blank screen"}.`,
+    legend: "Blank screen between scenes",
+    on: "Add (flicker)",
+    off: "Remove",
+    start: "Start",
+    again: "New puzzle",
+    pause: "Pause",
+    resume: "Resume alternating",
+    flip: "Switch scene",
+    idle: "Press Start and two scenes will alternate.",
+    task: "Find and press the one tile that differs between the two scenes.",
+    record: "Time taken, with and without a blank screen",
+    withBlank: "With blank screen",
+    noBlank: "Without blank screen",
+    note: "A blank screen in between wipes out the motion cue at the moment of change, so you have to compare tile by tile. When it changes directly without a blank, the spot catches your eye (this dictionary's demo, adapted from the flicker experiments described by NN/g and The Decision Lab).",
+    reduced: " Reduced motion is on, so the scenes won't alternate on their own — press 'Switch scene' to move between them.",
+  },
+};
 const SHOW_MS = 1000;
 const BLANK_MS = 250; // 빈 화면은 1.25초에 한 번 — 1초에 3번 넘게 깜빡이지 않는다(WCAG 2.3.1)
 
-export function ChangeBlindness() {
+export function ChangeBlindness({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CHANGE_TEXT[locale];
+  const tiles = tx.tiles;
   const reduced = useReducedMotion();
   const [blank, setBlank] = useState(true);
   const [target, setTarget] = useState<number | null>(null);
@@ -370,7 +464,7 @@ export function ChangeBlindness() {
 
   const start = () => {
     timers.clear();
-    setTarget(Math.floor(Math.random() * TILES.length));
+    setTarget(Math.floor(Math.random() * tiles.length));
     setScene("a");
     next.current = "b";
     setMsg("");
@@ -380,54 +474,54 @@ export function ChangeBlindness() {
   const stop = () => (setRunning(false), timers.clear(), setScene((s) => (s === "blank" ? "a" : s)));
   const guess = (i: number) => {
     if (target === null) return;
-    if (i !== target) return setMsg(`'${TILES[i]}' 칸은 그대로예요. 계속 찾아보세요.`);
+    if (i !== target) return setMsg(tx.wrong(tiles[i]));
     const ms = now() - t0.current;
     setTimes((t) => ({ ...t, [blank ? "blank" : "plain"]: ms }));
-    setMsg(`찾았어요! '${TILES[i]}' ↔ '${ALT[TILES[i]]}' — ${blank ? "빈 화면을 사이에 두고" : "빈 화면 없이"} ${sec(ms)} 걸렸어요.`);
+    setMsg(tx.found(tiles[i], tx.alt[tiles[i]], blank, tx.sec(ms)));
     setTarget(null);
     stop();
   };
-  const label = (i: number) => (scene === "b" && i === target ? ALT[TILES[i]] : TILES[i]);
+  const label = (i: number) => (scene === "b" && i === target ? tx.alt[tiles[i]] : tiles[i]);
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Pills
-        legend="장면 사이에 빈 화면"
+        legend={tx.legend}
         value={blank ? "on" : "off"}
         options={[
-          { value: "on", label: "넣기 (깜빡임)" },
-          { value: "off", label: "빼기" },
+          { value: "on", label: tx.on },
+          { value: "off", label: tx.off },
         ]}
         onChange={(v) => (stop(), setBlank(v === "on"), setTarget(null))}
       />
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" className={primaryBtn} onClick={start}>
-          {target === null ? "시작" : "새 문제"}
+          {target === null ? tx.start : tx.again}
         </button>
         {target !== null && !reduced && (
           <button type="button" className={secondaryBtn} onClick={() => (running ? stop() : setRunning(true))}>
-            {running ? "멈춤" : "다시 번갈아 보기"}
+            {running ? tx.pause : tx.resume}
           </button>
         )}
         {target !== null && (reduced || !running) && (
           <button type="button" className={secondaryBtn} onClick={flip}>
-            장면 바꾸기
+            {tx.flip}
           </button>
         )}
       </div>
-      <p className="mt-2 text-sm font-bold">{target === null ? "시작을 누르면 두 장면이 번갈아 보여요." : "두 장면에서 바뀐 칸 하나를 찾아 누르세요."}</p>
+      <p className="mt-2 text-sm font-bold">{target === null ? tx.idle : tx.task}</p>
       <div data-scene={scene} className={`mt-2 grid grid-cols-4 gap-1.5 rounded-xl p-1.5 ${scene === "blank" ? "bg-plate" : "bg-surface"}`}>
-        {TILES.map((t, i) => (
+        {tiles.map((t, i) => (
           <button key={t} type="button" data-changed={i === target || undefined} disabled={target === null} onClick={() => guess(i)} className={`${cell} h-11 disabled:opacity-100 ${scene === "blank" ? "opacity-0" : ""}`}>
             {label(i)}
           </button>
         ))}
       </div>
       <Live className="mt-2 font-semibold">{msg}</Live>
-      <Record label="빈 화면 유무별 걸린 시간" items={[{ name: "빈 화면 넣기", value: times.blank ? sec(times.blank) : undefined }, { name: "빈 화면 빼기", value: times.plain ? sec(times.plain) : undefined }]} />
+      <Record label={tx.record} items={[{ name: tx.withBlank, value: times.blank ? tx.sec(times.blank) : undefined }, { name: tx.noBlank, value: times.plain ? tx.sec(times.plain) : undefined }]} />
       <p className="mt-2 text-xs text-ink-muted">
-        빈 화면이 끼면 바뀌는 순간의 움직임 단서가 지워져, 칸을 하나하나 비교해야 해요. 빈 화면 없이 바로 바뀌면 그 자리가 눈에 띄어요(NN/g, The Decision Lab의 깜빡임 실험을 옮긴 이 사전의 체험).
-        {reduced && " 움직임 줄이기 설정이라 저절로 번갈아 보이지 않아요 — '장면 바꾸기'를 눌러 넘기세요."}
+        {tx.note}
+        {reduced && tx.reduced}
       </p>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Seg } from "./Layouts";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 // 화면 유형 조작 UI (T-08 묶음 1). 모두 체험 영역 안의 작은 화면 모형이다 — 실제 로그인·결제·전송은 없고, 개인정보 대신 예시 값만 쓴다.
@@ -214,16 +215,62 @@ export function LandingPage() {
   );
 }
 
+const ERROR_TEXT = {
+  ko: {
+    go: (where: string) => `${where}(으)로 가요 — 체험이라 이동하지 않아요.`,
+    dateLocale: "ko-KR",
+    legend: "종류",
+    options: { e500: "문제 발생", down: "점검·종료" },
+    nav: "주 메뉴(예시)",
+    brand: "모아",
+    home: "홈",
+    help: "도움말",
+    contactPage: "문의 화면",
+    notFound: "페이지를 찾을 수 없어요",
+    typed: "주소를 직접 입력했다면 맞는지 확인해 주세요.",
+    pasted: "주소를 붙여 넣었다면 주소 전체를 복사했는지 확인해 주세요.",
+    toHome: "홈으로",
+    contact: "문의하기",
+    code: "오류 코드 404",
+    errorTitle: "죄송합니다. 서비스에 문제가 있어요",
+    errorBody: "잠시 뒤 다시 해 주세요. 입력한 내용은 저장해 두었어요.",
+    downTitle: "죄송합니다. 지금은 서비스를 쓸 수 없어요",
+    downBody: (when: string) => `${when}부터 다시 쓸 수 있어요.`,
+  },
+  en: {
+    go: (where: string) => `Going to ${where} — this is a demo, so nothing opens.`,
+    dateLocale: "en-US",
+    legend: "Type",
+    options: { e500: "Something went wrong", down: "Maintenance/closed" },
+    nav: "Main menu (example)",
+    brand: "MoaShop",
+    home: "Home",
+    help: "Help",
+    contactPage: "the contact page",
+    notFound: "We can't find that page",
+    typed: "If you typed the address, check that it's correct.",
+    pasted: "If you pasted the address, check that you copied all of it.",
+    toHome: "Go to Home",
+    contact: "Contact us",
+    code: "Error code 404",
+    errorTitle: "Sorry, something went wrong with the service",
+    errorBody: "Please try again in a moment. We've saved what you entered.",
+    downTitle: "Sorry, the service is unavailable right now",
+    downBody: (when: string) => `You can use it again from ${when}.`,
+  },
+};
+
 /** 오류 페이지: 404 / 서비스 문제 / 쓸 수 없음. 머리줄·주 메뉴는 그대로 두고 본문만 바뀐다. */
-export function ErrorPage() {
+export function ErrorPage({ locale = "ko" }: { locale?: Locale }) {
+  const tx = ERROR_TEXT[locale];
   const [kind, setKind] = useState<"404" | "500" | "down">("404");
   const [reopen, setReopen] = useState("");
   const [msg, setMsg] = useState("");
-  const go = (where: string) => setMsg(`${where}(으)로 가요 — 체험이라 이동하지 않아요.`);
+  const go = (where: string) => setMsg(tx.go(where));
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Seg
-        legend="종류"
+        legend={tx.legend}
         value={kind}
         onChange={(v) => {
           setKind(v);
@@ -232,49 +279,49 @@ export function ErrorPage() {
           const d = new Date();
           d.setDate(d.getDate() + 1);
           d.setHours(9, 0, 0, 0);
-          setReopen(d.toLocaleString("ko-KR", { month: "long", day: "numeric", weekday: "short", hour: "numeric" }));
+          setReopen(d.toLocaleString(tx.dateLocale, { month: "long", day: "numeric", weekday: "short", hour: "numeric" }));
         }}
         options={[
           ["404", "404"],
-          ["500", "문제 발생"],
-          ["down", "점검·종료"],
+          ["500", tx.options.e500],
+          ["down", tx.options.down],
         ]}
       />
       <div className="mt-3 overflow-hidden rounded-xl bg-plate">
-        <nav aria-label="주 메뉴(예시)" className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-3 py-2 text-xs font-bold">
-          <span>모아</span>
-          <FakeLink className="text-xs font-semibold text-accent" onGo={() => go("홈")}>
-            홈
+        <nav aria-label={tx.nav} className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-3 py-2 text-xs font-bold">
+          <span>{tx.brand}</span>
+          <FakeLink className="text-xs font-semibold text-accent" onGo={() => go(tx.home)}>
+            {tx.home}
           </FakeLink>
-          <FakeLink className="text-xs font-semibold text-accent" onGo={() => go("도움말")}>
-            도움말
+          <FakeLink className="text-xs font-semibold text-accent" onGo={() => go(tx.help)}>
+            {tx.help}
           </FakeLink>
         </nav>
         <div className="space-y-2 p-3 text-sm">
           {kind === "404" && (
             <>
-              <h4 className="text-lg font-bold">페이지를 찾을 수 없어요</h4>
-              <p>주소를 직접 입력했다면 맞는지 확인해 주세요.</p>
-              <p>주소를 붙여 넣었다면 주소 전체를 복사했는지 확인해 주세요.</p>
+              <h4 className="text-lg font-bold">{tx.notFound}</h4>
+              <p>{tx.typed}</p>
+              <p>{tx.pasted}</p>
               <p className="flex flex-wrap gap-x-4">
-                <FakeLink onGo={() => go("홈")}>홈으로</FakeLink>
-                <FakeLink onGo={() => go("문의 화면")}>문의하기</FakeLink>
+                <FakeLink onGo={() => go(tx.home)}>{tx.toHome}</FakeLink>
+                <FakeLink onGo={() => go(tx.contactPage)}>{tx.contact}</FakeLink>
               </p>
-              <p className="text-[11px] text-ink-muted">오류 코드 404</p>
+              <p className="text-[11px] text-ink-muted">{tx.code}</p>
             </>
           )}
           {kind === "500" && (
             <>
-              <h4 className="text-lg font-bold">죄송합니다. 서비스에 문제가 있어요</h4>
-              <p>잠시 뒤 다시 해 주세요. 입력한 내용은 저장해 두었어요.</p>
-              <FakeLink onGo={() => go("문의 화면")}>문의하기</FakeLink>
+              <h4 className="text-lg font-bold">{tx.errorTitle}</h4>
+              <p>{tx.errorBody}</p>
+              <FakeLink onGo={() => go(tx.contactPage)}>{tx.contact}</FakeLink>
             </>
           )}
           {kind === "down" && (
             <>
-              <h4 className="text-lg font-bold">죄송합니다. 지금은 서비스를 쓸 수 없어요</h4>
-              <p>{reopen}부터 다시 쓸 수 있어요.</p>
-              <FakeLink onGo={() => go("문의 화면")}>문의하기</FakeLink>
+              <h4 className="text-lg font-bold">{tx.downTitle}</h4>
+              <p>{tx.downBody(reopen)}</p>
+              <FakeLink onGo={() => go(tx.contactPage)}>{tx.contact}</FakeLink>
             </>
           )}
         </div>

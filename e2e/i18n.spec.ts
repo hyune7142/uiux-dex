@@ -99,11 +99,11 @@ for (const t of translated) {
 }
 
 test("영어판이 없는 주소는 404(미번역 항목·바이브 코딩 안내·없는 분류)", async ({ request }) => {
-  for (const path of ["/en/components/backdrop", "/en/vibe-coding", "/en/nope", "/en/components/nope", "/en/compare/drawer-vs-bottom-sheet"]) {
+  for (const path of ["/en/components/meatball-menu", "/en/vibe-coding", "/en/nope", "/en/components/nope", "/en/compare/kebab-menu-vs-meatball-menu"]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }
   // 한국어는 그대로 있다
-  expect((await request.get("/components/backdrop")).status()).toBe(200);
+  expect((await request.get("/components/meatball-menu")).status()).toBe(200);
 });
 
 test("영어 나란히 비교: 두 항목 모두 영어판인 쌍만, 쌍 페이지는 영어", async ({ page }) => {
@@ -135,7 +135,7 @@ test("언어 전환: 같은 페이지의 다른 언어 주소로 전체 이동, 
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
 
   // 영어판이 없는 항목
-  await page.goto("/components/backdrop");
+  await page.goto("/components/meatball-menu");
   const fallback = page.getByRole("banner").getByRole("link", { name: /English/ });
   await expect(fallback).toContainText("영어판 준비 중");
   await expect(fallback).toHaveAttribute("href", "/en/components");
@@ -156,8 +156,8 @@ test("한국어 상세 창(가로채기)은 그대로: 목록 카드를 누르�
 test("한국어 페이지 머리 회귀 없음: 정규 주소 그대로, 영어 짝이 있을 때만 hreflang", async ({ page }) => {
   await page.goto("/components/toggle");
   await expectLangHead(page, "/components/toggle", "/en/components/toggle", "ko");
-  await page.goto("/components/backdrop");
-  await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute("href", /\/components\/backdrop$/);
+  await page.goto("/components/meatball-menu");
+  await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute("href", /\/components\/meatball-menu$/);
   await expect(page.locator('head link[rel="alternate"][hreflang]')).toHaveCount(0);
   await page.goto("/?c=components");
   await expectLangHead(page, "/", "/en", "ko");

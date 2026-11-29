@@ -1,14 +1,20 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel, secondaryBtn } from "./ui";
 
-const MENU = ["홈", "주문 내역", "설정"];
+const TEXT = {
+  ko: { menu: ["홈", "주문 내역", "설정"], open: "메뉴", close: "닫기", nav: "주요 메뉴" },
+  en: { menu: ["Home", "Order history", "Settings"], open: "Menu", close: "Close", nav: "Main menu" },
+};
 
-export default function Drawer() {
+export default function Drawer({ locale = "ko" }: { locale?: Locale }) {
+  const x = TEXT[locale];
+  const MENU = x.menu;
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
-  const [current, setCurrent] = useState("홈");
+  const [current, setCurrent] = useState(MENU[0]);
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
@@ -22,7 +28,7 @@ export default function Drawer() {
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
             <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
-          메뉴
+          {x.open}
         </button>
         <span className="font-semibold">{current}</span>
       </div>
@@ -34,13 +40,13 @@ export default function Drawer() {
       >
         <div className="flex items-center justify-between">
           <p id={`${id}-t`} className="text-lg font-bold">
-            메뉴
+            {x.open}
           </p>
           <form method="dialog">
-            <button className={secondaryBtn}>닫기</button>
+            <button className={secondaryBtn}>{x.close}</button>
           </form>
         </div>
-        <nav aria-label="주요 메뉴" className="mt-4">
+        <nav aria-label={x.nav} className="mt-4">
           <ul>
             {MENU.map((m) => (
               <li key={m}>

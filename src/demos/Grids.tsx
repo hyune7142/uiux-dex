@@ -85,10 +85,24 @@ export function BentoGrid({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
-const PRODUCTS = ["머그컵", "텀블러", "컵받침", "접시", "냄비", "도마", "수저", "주전자"];
+const CARD_TEXT = {
+  ko: {
+    products: ["머그컵", "텀블러", "컵받침", "접시", "냄비", "도마", "수저", "주전자"],
+    minWidth: "카드 최소 폭",
+    perRow: (n: number) => `한 줄에 ${n}개`,
+    list: "상품",
+  },
+  en: {
+    products: ["Mug", "Tumbler", "Coaster", "Plate", "Pot", "Cutting board", "Cutlery", "Kettle"],
+    minWidth: "Minimum card width",
+    perRow: (n: number) => `${n} per row`,
+    list: "Products",
+  },
+};
 
 /** 카드 그리드: 같은 크기 카드가 repeat(auto-fill, minmax(N, 1fr))로 폭에 맞춰 줄 수가 바뀐다. */
-export function CardGrid() {
+export function CardGrid({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CARD_TEXT[locale];
   const id = useId();
   const [min, setMin] = useState(120);
   const [cols, setCols] = useState(0);
@@ -107,10 +121,10 @@ export function CardGrid() {
     <div className={`${panel} mx-auto max-w-lg`}>
       <div className="flex items-center justify-between">
         <label htmlFor={id} className="text-sm font-bold text-ink-muted">
-          카드 최소 폭
+          {tx.minWidth}
         </label>
         <output htmlFor={id} className="text-sm font-bold tabular-nums" aria-live="polite">
-          {min}px → 한 줄에 {cols}개
+          {min}px → {tx.perRow(cols)}
         </output>
       </div>
       <input
@@ -124,8 +138,8 @@ export function CardGrid() {
         onChange={(e) => setMin(Number(e.target.value))}
         className="mt-1 h-8 w-full cursor-pointer accent-accent"
       />
-      <ul ref={grid} className="mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${min}px, 1fr))` }} aria-label="상품">
-        {PRODUCTS.map((p) => (
+      <ul ref={grid} className="mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${min}px, 1fr))` }} aria-label={tx.list}>
+        {tx.products.map((p) => (
           <li key={p} className="overflow-hidden rounded-xl border border-line bg-surface">
             <div className="aspect-4/3 bg-accent-soft" aria-hidden="true" />
             <p className="truncate px-2 py-1.5 text-xs font-semibold">{p}</p>

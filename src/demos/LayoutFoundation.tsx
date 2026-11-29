@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import type { Locale } from "@/lib/i18n";
 import { Seg } from "./Layouts";
 import { Controls, Select } from "./MotionMore";
 import { panel, secondaryBtn } from "./ui";
@@ -213,8 +214,37 @@ const MAXES = [
   { value: 1200, label: "1200px" },
 ];
 const PAD = 16;
+const CONTAINER_TEXT = {
+  ko: {
+    widths: WIDTHS,
+    maxes: MAXES,
+    screenLabel: "화면 폭 (흉내)",
+    maxLabel: "컨테이너 max-width",
+    frame: "화면 모형",
+    status: (screen: number, inner: number, why: "max" | "narrow" | "none") =>
+      `화면 ${screen}px → 내용 폭 ${inner}px${why === "max" ? " (최대 폭에 걸려 가운데에 머물러요)" : why === "narrow" ? " (화면이 좁아 좌우 여백만 빼요)" : " — 넓은 화면에서 한 줄이 끝없이 길어져요"}`,
+  },
+  en: {
+    widths: [
+      { value: 390, label: "Phone 390" },
+      { value: 1024, label: "Tablet 1024" },
+      { value: 1440, label: "Monitor 1440" },
+    ],
+    maxes: [
+      { value: 0, label: "None (full screen width)" },
+      { value: 720, label: "720px" },
+      { value: 1200, label: "1200px" },
+    ],
+    screenLabel: "Screen width (simulated)",
+    maxLabel: "Container max-width",
+    frame: "Screen mock-up",
+    status: (screen: number, inner: number, why: "max" | "narrow" | "none") =>
+      `Screen ${screen}px → content width ${inner}px${why === "max" ? " (capped at the max width, so it stays centered)" : why === "narrow" ? " (the screen is narrow, so only the side padding is subtracted)" : " — on wide screens a line of text gets endlessly long"}`,
+  },
+};
 
-export function Container() {
+export function Container({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CONTAINER_TEXT[locale];
   const [screen, setScreen] = useState(1440);
   const [max, setMax] = useState(1200);
   const frame = 300; // 모형 틀 폭(px) — 화면 폭을 이 폭에 줄여 보인다
@@ -223,10 +253,10 @@ export function Container() {
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
       <Controls>
-        <Select label="화면 폭 (흉내)" value={screen} options={WIDTHS} onChange={setScreen} />
-        <Select label="컨테이너 max-width" value={max} options={MAXES} onChange={setMax} />
+        <Select label={tx.screenLabel} value={screen} options={tx.widths} onChange={setScreen} />
+        <Select label={tx.maxLabel} value={max} options={tx.maxes} onChange={setMax} />
       </Controls>
-      <div role="group" aria-label="화면 모형" className="mx-auto rounded-xl border border-line bg-plate py-2" style={{ width: frame }}>
+      <div role="group" aria-label={tx.frame} className="mx-auto rounded-xl border border-line bg-plate py-2" style={{ width: frame }}>
         <div data-inner className="mx-auto space-y-1 rounded bg-surface p-1" style={{ width: inner * s }}>
           <div className="h-2 w-1/3 rounded bg-ink/70" aria-hidden="true" />
           <div className="h-1.5 rounded bg-ink/20" aria-hidden="true" />
@@ -235,7 +265,7 @@ export function Container() {
         </div>
       </div>
       <Status
-        msg={`화면 ${screen}px → 내용 폭 ${inner}px${max && screen - PAD * 2 > max ? " (최대 폭에 걸려 가운데에 머물러요)" : max ? " (화면이 좁아 좌우 여백만 빼요)" : " — 넓은 화면에서 한 줄이 끝없이 길어져요"}`}
+        msg={tx.status(screen, inner, max && screen - PAD * 2 > max ? "max" : max ? "narrow" : "none")}
       />
     </div>
   );

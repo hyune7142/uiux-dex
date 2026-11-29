@@ -1,11 +1,32 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 const CLOSE_AT = 80; // 이만큼 끌어내리면 닫는다
 
-export default function BottomSheet() {
+const TEXT = {
+  ko: {
+    photo: "사진 1장",
+    share: "공유",
+    title: "공유하기",
+    close: "닫기",
+    actions: ["링크 복사", "메일로 보내기", "메시지로 보내기"],
+    hint: "손잡이를 끌어내려도 닫혀요",
+  },
+  en: {
+    photo: "1 photo",
+    share: "Share",
+    title: "Share",
+    close: "Close",
+    actions: ["Copy link", "Send by email", "Send by message"],
+    hint: "You can also drag the handle down to close",
+  },
+};
+
+export default function BottomSheet({ locale = "ko" }: { locale?: Locale }) {
+  const x = TEXT[locale];
   const id = useId();
   const sheet = useRef<HTMLDialogElement>(null);
   const startY = useRef<number | null>(null);
@@ -19,9 +40,9 @@ export default function BottomSheet() {
 
   return (
     <div className={`${panel} mx-auto flex max-w-md items-center justify-between gap-3`}>
-      <span className="font-semibold">사진 1장</span>
+      <span className="font-semibold">{x.photo}</span>
       <button type="button" onClick={() => sheet.current?.showModal()} className={primaryBtn}>
-        공유
+        {x.share}
       </button>
       <dialog
         ref={sheet}
@@ -47,22 +68,22 @@ export default function BottomSheet() {
         </div>
         <div className="flex items-center justify-between">
           <h4 id={`${id}-t`} className="text-lg font-bold">
-            공유하기
+            {x.title}
           </h4>
           <form method="dialog">
-            <button className={secondaryBtn}>닫기</button>
+            <button className={secondaryBtn}>{x.close}</button>
           </form>
         </div>
         <form method="dialog" className="mt-3">
           <ul>
-            {["링크 복사", "메일로 보내기", "메시지로 보내기"].map((label) => (
+            {x.actions.map((label) => (
               <li key={label}>
                 <button className="h-12 w-full rounded-xl px-3 text-left font-semibold hover:bg-plate">{label}</button>
               </li>
             ))}
           </ul>
         </form>
-        <p className="mt-2 text-center text-sm text-ink-muted">손잡이를 끌어내려도 닫혀요</p>
+        <p className="mt-2 text-center text-sm text-ink-muted">{x.hint}</p>
       </dialog>
     </div>
   );

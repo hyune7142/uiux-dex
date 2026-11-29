@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import type { Locale } from "@/lib/i18n";
 import { secondaryBtn } from "./ui";
 
 // T-09 묶음 2: 공용 놀이터(Enter.tsx) 모양에 맞지 않는 모션 항목들(그릇 펼침·뷰 전환·모핑·길·계속 움직임·반응·줄이기).
@@ -64,6 +65,11 @@ const SPEED = [
   { value: 300, label: "빠르게 300ms" },
   { value: 600, label: "보통 600ms" },
   { value: 1200, label: "느리게 1200ms" },
+];
+const SPEED_EN = [
+  { value: 300, label: "Fast 300ms" },
+  { value: 600, label: "Normal 600ms" },
+  { value: 1200, label: "Slow 1200ms" },
 ];
 
 const noop = () => () => {};
@@ -140,8 +146,40 @@ export function ViewTransition() {
   );
 }
 
+const MORPH_TEXT = {
+  ko: {
+    mode: "바꾸는 방식",
+    morph: "모핑 (이어져 바뀜)",
+    swap: "즉시 교체 (비교)",
+    speed: "속도",
+    speeds: SPEED,
+    caption: (ms: number) => `모핑 · ${ms}ms`,
+    swapCaption: "즉시 교체",
+    menu: "메뉴",
+    following: "팔로잉",
+    follow: "팔로우",
+    open: "메뉴 열림 (X)",
+    closed: "메뉴 닫힘 (세 줄)",
+  },
+  en: {
+    mode: "How it changes",
+    morph: "Morph (changes continuously)",
+    swap: "Instant swap (comparison)",
+    speed: "Speed",
+    speeds: SPEED_EN,
+    caption: (ms: number) => `Morph · ${ms}ms`,
+    swapCaption: "Instant swap",
+    menu: "Menu",
+    following: "Following",
+    follow: "Follow",
+    open: "Menu open (X)",
+    closed: "Menu closed (three lines)",
+  },
+};
+
 /** 모핑: 세 줄이 X로 이어져 바뀐다(닐슨 노먼 그룹 예: 위·아래 줄은 돌고 가운데 줄은 사라짐). 비교로 즉시 교체. */
-export function Morph() {
+export function Morph({ locale = "ko" }: { locale?: Locale }) {
+  const x = MORPH_TEXT[locale];
   const [mode, setMode] = useState("morph");
   const [ms, setMs] = useState(300);
   const [open, setOpen] = useState(false);
@@ -152,24 +190,24 @@ export function Morph() {
     <div>
       <Controls>
         <Select
-          label="바꾸는 방식"
+          label={x.mode}
           value={mode}
           options={[
-            { value: "morph", label: "모핑 (이어져 바뀜)" },
-            { value: "swap", label: "즉시 교체 (비교)" },
+            { value: "morph", label: x.morph },
+            { value: "swap", label: x.swap },
           ]}
           onChange={setMode}
         />
-        <Select label="속도" value={ms} options={[{ value: 100, label: "100ms" }, ...SPEED]} onChange={setMs} />
+        <Select label={x.speed} value={ms} options={[{ value: 100, label: "100ms" }, ...x.speeds]} onChange={setMs} />
       </Controls>
       <figure data-stage className="mt-4 min-w-0">
         <figcaption className="text-sm font-medium text-ink-muted">
-          {mode === "morph" ? `모핑 · ${ms}ms` : "즉시 교체"}
+          {mode === "morph" ? x.caption(ms) : x.swapCaption}
         </figcaption>
         <div className="mt-2 flex flex-wrap items-center gap-6 rounded-xl bg-surface p-4">
           <button
             type="button"
-            aria-label="메뉴"
+            aria-label={x.menu}
             aria-expanded={open}
             onClick={() => setOpen(!open)}
             className="grid size-12 place-items-center rounded-xl border border-line"
@@ -188,9 +226,9 @@ export function Morph() {
             style={{ transition: t }}
             className={`h-10 rounded-full px-5 text-sm font-semibold ${following ? "bg-ink text-surface" : "border border-line bg-surface text-ink"}`}
           >
-            {following ? "팔로잉" : "팔로우"}
+            {following ? x.following : x.follow}
           </button>
-          <span className="text-sm text-ink-muted">{open ? "메뉴 열림 (X)" : "메뉴 닫힘 (세 줄)"}</span>
+          <span className="text-sm text-ink-muted">{open ? x.open : x.closed}</span>
         </div>
       </figure>
     </div>
@@ -429,8 +467,32 @@ export function Spin() {
   );
 }
 
+const MICRO_TEXT = {
+  ko: {
+    label: "반응 시간",
+    options: ["70ms (카본 fast-01)", "100ms (닐슨 노먼 그룹)", "400ms (느림)", "1000ms (비교: 너무 느림)"],
+    caption: (ms: number) => `반응 ${ms}ms · ease-out`,
+    like: "좋아요",
+    likeLog: (liked: boolean, ms: number) => `트리거: 좋아요 누름 → 피드백: 하트가 ${liked ? "비며" : "차며"} 살짝 커졌다 돌아옴 (${ms}ms)`,
+    notify: "알림 받기",
+    switchLog: (on: boolean, ms: number) => `트리거: 스위치 누름 → 피드백: 손잡이가 ${on ? "왼쪽" : "오른쪽"}으로 미끄러지고 색이 바뀜 (${ms}ms)`,
+    hint: "하트나 스위치를 눌러 보세요",
+  },
+  en: {
+    label: "Response time",
+    options: ["70ms (Carbon fast-01)", "100ms (Nielsen Norman Group)", "400ms (slow)", "1000ms (comparison: too slow)"],
+    caption: (ms: number) => `Response ${ms}ms · ease-out`,
+    like: "Like",
+    likeLog: (liked: boolean, ms: number) => `Trigger: pressed Like → Feedback: the heart ${liked ? "empties" : "fills"}, grows slightly and settles back (${ms}ms)`,
+    notify: "Get notifications",
+    switchLog: (on: boolean, ms: number) => `Trigger: pressed the switch → Feedback: the thumb slides ${on ? "left" : "right"} and the color changes (${ms}ms)`,
+    hint: "Try pressing the heart or the switch",
+  },
+};
+
 /** 마이크로인터랙션: 트리거(누름) → 피드백(하트가 차며 살짝 커짐, 스위치 손잡이 이동). 반응 시간을 바꿔 비교한다. */
-export function Microinteraction() {
+export function Microinteraction({ locale = "ko" }: { locale?: Locale }) {
+  const x = MICRO_TEXT[locale];
   const [ms, setMs] = useState(100);
   const [liked, setLiked] = useState(false);
   const [on, setOn] = useState(false);
@@ -441,28 +503,23 @@ export function Microinteraction() {
     <div>
       <Controls>
         <Select
-          label="반응 시간"
+          label={x.label}
           value={ms}
-          options={[
-            { value: 70, label: "70ms (카본 fast-01)" },
-            { value: 100, label: "100ms (닐슨 노먼 그룹)" },
-            { value: 400, label: "400ms (느림)" },
-            { value: 1000, label: "1000ms (비교: 너무 느림)" },
-          ]}
+          options={[70, 100, 400, 1000].map((value, i) => ({ value, label: x.options[i] }))}
           onChange={setMs}
         />
       </Controls>
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className="text-sm font-medium text-ink-muted">반응 {ms}ms · ease-out</figcaption>
+        <figcaption className="text-sm font-medium text-ink-muted">{x.caption(ms)}</figcaption>
         <div className="mt-2 flex flex-wrap items-center gap-6 rounded-xl bg-surface p-4">
           <button
             type="button"
             aria-pressed={liked}
-            aria-label="좋아요"
+            aria-label={x.like}
             onClick={() => {
               setLiked(!liked);
               heart.current?.animate([{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: ms, easing: "ease-out" });
-              setLog(`트리거: 좋아요 누름 → 피드백: 하트가 ${liked ? "비며" : "차며"} 살짝 커졌다 돌아옴 (${ms}ms)`);
+              setLog(x.likeLog(liked, ms));
             }}
             className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold"
           >
@@ -479,7 +536,7 @@ export function Microinteraction() {
           </button>
           <span className="flex items-center gap-2">
             <span id={`${id}-sw`} className="text-sm font-semibold">
-              알림 받기
+              {x.notify}
             </span>
             <button
               type="button"
@@ -488,7 +545,7 @@ export function Microinteraction() {
               aria-labelledby={`${id}-sw`}
               onClick={() => {
                 setOn(!on);
-                setLog(`트리거: 스위치 누름 → 피드백: 손잡이가 ${on ? "왼쪽" : "오른쪽"}으로 미끄러지고 색이 바뀜 (${ms}ms)`);
+                setLog(x.switchLog(on, ms));
               }}
               className={`relative h-8 w-[52px] shrink-0 rounded-full ${on ? "bg-accent" : "bg-ink-muted"}`}
               style={{ transition: `background-color ${ms}ms ease-out` }}
@@ -502,15 +559,45 @@ export function Microinteraction() {
           </span>
         </div>
         <p className="mt-2 min-h-5 text-sm text-ink-muted" aria-live="polite">
-          {log || "하트나 스위치를 눌러 보세요"}
+          {log || x.hint}
         </p>
       </figure>
     </div>
   );
 }
 
+const REDUCED_TEXT = {
+  ko: {
+    os: (on: boolean) => `기기 설정: 움직임 줄이기 ${on ? "켜짐" : "꺼짐"} — 이 페이지는 설정을 읽기만 하고 바꾸지 않아요.`,
+    local: "이 체험 안에서 움직임 줄이기",
+    captionReduced: "줄임: 이동·확대 없이 투명도만, 띠는 멈춤",
+    captionNormal: "보통: 옆에서 커지며 들어옴, 띠는 흐름",
+    triggered: "조작으로 일어나는 움직임 (WCAG 2.3.3)",
+    replay: "다시 재생",
+    card: "새 카드가 들어왔어요",
+    auto: "저절로 5초 넘게 움직이는 띠 (WCAG 2.2.2)",
+    resume: "움직이기",
+    pause: "멈춤",
+    chips: ["오늘 배송", "무료 반품", "적립 2배", "새 상품"],
+  },
+  en: {
+    os: (on: boolean) => `Device setting: Reduce motion ${on ? "on" : "off"} — this page only reads the setting and never changes it.`,
+    local: "Reduce motion in this demo",
+    captionReduced: "Reduced: opacity only, no movement or scaling; the band stops",
+    captionNormal: "Normal: slides in from the side while growing; the band flows",
+    triggered: "Motion triggered by interaction (WCAG 2.3.3)",
+    replay: "Replay",
+    card: "A new card arrived",
+    auto: "A band that moves on its own for more than 5 seconds (WCAG 2.2.2)",
+    resume: "Play",
+    pause: "Pause",
+    chips: ["Same-day delivery", "Free returns", "2x points", "New arrivals"],
+  },
+};
+
 /** 움직임 줄이기: 기기 설정은 읽기만 하고, '이 체험 안에서 줄이기' 스위치로 같은 장면이 어떻게 바뀌는지 보여 준다. */
-export function ReducedMotion() {
+export function ReducedMotion({ locale = "ko" }: { locale?: Locale }) {
+  const x = REDUCED_TEXT[locale];
   const os = useReducedMotion();
   // 스위치를 누르기 전에는 기기 설정을 따른다
   const [override, setOverride] = useState<boolean | null>(null);
@@ -553,11 +640,11 @@ export function ReducedMotion() {
   return (
     <div>
       <p data-os className="text-sm text-ink-muted">
-        기기 설정: 움직임 줄이기 {os ? "켜짐" : "꺼짐"} — 이 페이지는 설정을 읽기만 하고 바꾸지 않아요.
+        {x.os(os)}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <span id={`${id}-local`} className="text-sm font-bold">
-          이 체험 안에서 움직임 줄이기
+          {x.local}
         </span>
         <button
           type="button"
@@ -571,32 +658,32 @@ export function ReducedMotion() {
         </button>
       </div>
       <figure data-stage className="mt-4 min-w-0 space-y-4">
-        <figcaption className="text-sm font-medium text-ink-muted">{local ? "줄임: 이동·확대 없이 투명도만, 띠는 멈춤" : "보통: 옆에서 커지며 들어옴, 띠는 흐름"}</figcaption>
+        <figcaption className="text-sm font-medium text-ink-muted">{local ? x.captionReduced : x.captionNormal}</figcaption>
         <div className="rounded-xl bg-surface p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-bold">조작으로 일어나는 움직임 (WCAG 2.3.3)</p>
+            <p className="text-sm font-bold">{x.triggered}</p>
             <button type="button" onClick={() => play()} className={secondaryBtn}>
-              다시 재생
+              {x.replay}
             </button>
           </div>
           <div className="mt-2 overflow-hidden">
             <div ref={card} data-card className="w-fit rounded-xl bg-accent-soft px-4 py-3 font-semibold">
-              새 카드가 들어왔어요
+              {x.card}
             </div>
           </div>
         </div>
         <div className="rounded-xl bg-surface p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-bold">저절로 5초 넘게 움직이는 띠 (WCAG 2.2.2)</p>
+            <p className="text-sm font-bold">{x.auto}</p>
             <button type="button" onClick={() => setPaused(!paused)} className={secondaryBtn} disabled={local}>
-              {paused ? "움직이기" : "멈춤"}
+              {paused ? x.resume : x.pause}
             </button>
           </div>
           <div className="mt-2 overflow-hidden">
             <div ref={strip} data-strip className="flex w-max">
               {[0, 1].map((copy) => (
                 <span key={copy} aria-hidden={copy === 1 || undefined} className="flex shrink-0">
-                  {["오늘 배송", "무료 반품", "적립 2배", "새 상품"].map((w) => (
+                  {x.chips.map((w) => (
                     <span key={w} className="mr-3 rounded-full bg-plate px-3 py-1 text-sm font-semibold whitespace-nowrap">
                       {w}
                     </span>

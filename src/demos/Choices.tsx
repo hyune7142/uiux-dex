@@ -2,13 +2,57 @@
 
 import { useId, useRef, useState } from "react";
 import { TwoRounds } from "./Memory";
+import type { Locale } from "@/lib/i18n";
 import { Live, Pick, Pills, sec, won } from "./ux";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 const GAINS = [10000, 15000, 20000, 25000, 30000];
 
+// 영어 글(loss-aversion)이 원화(₩10,000)를 그대로 쓰므로 영어 화면도 원화로 보여 준다.
+const LOSS_TEXT = {
+  ko: {
+    money: won,
+    pick: "앞면이면 받는 돈",
+    bet: (g: string) => (
+      <>
+        동전을 던져 앞면이면 <span className="text-accent">{g}</span> 받고, 뒷면이면 <span>10,000원</span> 내요. 하실래요?
+      </>
+    ),
+    yes: "할래요",
+    no: "안 할래요",
+    said: (g: string, yes: boolean) => `${g}이면 ${yes ? "한다" : "안 한다"}고 했어요.`,
+    list: "금액별 답",
+    short: (g: number) => `${g / 10000}만`,
+    did: "함",
+    didNot: "안 함",
+    min: (g: string) => `받아들인 가장 작은 금액: ${g}. `,
+    hint: "금액을 바꿔 가며 답해 보세요. ",
+    note: <>기댓값으로는 1만 원 넘게만 받아도 이득인데, 사람들은 대개 2만 원 안팎은 돼야 내기를 받아요 — 잃는 아픔이 약 2배로 느껴져서예요(Tversky &amp; Kahneman, 1992).</>,
+  },
+  en: {
+    money: (n: number) => `₩${n.toLocaleString("en-US")}`,
+    pick: "Win on heads",
+    bet: (g: string) => (
+      <>
+        Flip a coin: heads, you win <span className="text-accent">{g}</span>; tails, you pay <span>₩10,000</span>. Will you take the bet?
+      </>
+    ),
+    yes: "I'm in",
+    no: "No thanks",
+    said: (g: string, yes: boolean) => `At ${g}, you said ${yes ? "yes" : "no"}.`,
+    list: "Answers by amount",
+    short: (g: number) => `₩${g / 1000}k`,
+    did: "Yes",
+    didNot: "No",
+    min: (g: string) => `Smallest amount you accepted: ${g}. `,
+    hint: "Try answering at different amounts. ",
+    note: <>On expected value, anything over ₩10,000 is a gain, yet people usually take the bet only at around ₩20,000 — because losing feels about twice as painful (Tversky &amp; Kahneman, 1992).</>,
+  },
+};
+
 /** 손실 회피 체험: '반반 확률로 1만 원을 잃거나 X원을 얻는' 내기를 X를 바꿔 가며 받을지 정한다. */
-export function LossAversion() {
+export function LossAversion({ locale = "ko" }: { locale?: Locale }) {
+  const tx = LOSS_TEXT[locale];
   const [gain, setGain] = useState(15000);
   const [answers, setAnswers] = useState<Record<number, boolean>>({});
   const accepted = GAINS.filter((g) => answers[g]);
@@ -17,36 +61,32 @@ export function LossAversion() {
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <Pick label="앞면이면 받는 돈" value={gain} options={GAINS.map((g) => ({ value: g, label: won(g) }))} onChange={setGain} />
+      <Pick label={tx.pick} value={gain} options={GAINS.map((g) => ({ value: g, label: tx.money(g) }))} onChange={setGain} />
       <div className="mt-3 rounded-xl bg-plate p-3">
-        <p className="text-base font-bold">
-          동전을 던져 앞면이면 <span className="text-accent">{won(gain)}</span> 받고, 뒷면이면 <span>10,000원</span> 내요. 하실래요?
-        </p>
+        <p className="text-base font-bold">{tx.bet(tx.money(gain))}</p>
         <div className="mt-2 flex gap-2">
           <button type="button" className={primaryBtn} onClick={() => answer(true)}>
-            할래요
+            {tx.yes}
           </button>
           <button type="button" className={secondaryBtn} onClick={() => answer(false)}>
-            안 할래요
+            {tx.no}
           </button>
         </div>
       </div>
       <Live className="mt-2 font-semibold">
-        {answers[gain] === undefined ? "" : `${won(gain)}이면 ${answers[gain] ? "한다" : "안 한다"}고 했어요.`}
+        {answers[gain] === undefined ? "" : tx.said(tx.money(gain), answers[gain])}
       </Live>
-      <ul className="mt-1 grid grid-cols-5 gap-1 text-center text-xs" aria-label="금액별 답">
+      <ul className="mt-1 grid grid-cols-5 gap-1 text-center text-xs" aria-label={tx.list}>
         {GAINS.map((g) => (
           <li key={g} className="rounded-lg bg-plate px-1 py-1.5">
-            <span className="block text-ink-muted tabular-nums">{g / 10000}만</span>
-            <b>{answers[g] === undefined ? "—" : answers[g] ? "함" : "안 함"}</b>
+            <span className="block text-ink-muted tabular-nums">{tx.short(g)}</span>
+            <b>{answers[g] === undefined ? "—" : answers[g] ? tx.did : tx.didNot}</b>
           </li>
         ))}
       </ul>
       <p className="mt-2 text-sm">
-        {min
-          ? `받아들인 가장 작은 금액: ${won(min)}. `
-          : "금액을 바꿔 가며 답해 보세요. "}
-        기댓값으로는 1만 원 넘게만 받아도 이득인데, 사람들은 대개 2만 원 안팎은 돼야 내기를 받아요 — 잃는 아픔이 약 2배로 느껴져서예요(Tversky &amp; Kahneman, 1992).
+        {min ? tx.min(tx.money(min)) : tx.hint}
+        {tx.note}
       </p>
     </div>
   );
@@ -112,9 +152,34 @@ export function DefaultEffect() {
   );
 }
 
-function Jar({ n }: { n: number }) {
+const SCARCITY_TEXT = {
+  ko: {
+    jar: (n: number) => `쿠키가 ${n}개 든 유리 단지`,
+    question: "이 쿠키, 얼마나 먹고 싶나요? (1 = 별로, 5 = 아주)",
+    round10: "쿠키 10개 든 단지",
+    round2: "쿠키 2개 든 단지",
+    summary: (
+      <>
+        같은 쿠키예요. 실험에서도 2개 든 단지의 쿠키를 더 먹고 싶다고 평가했고, 10개였다가 눈앞에서 2개로 줄어들 때 가장 높게 평가했어요(Worchel 외, 1975). 화면에서는 사실인 재고·마감만 알리고, 꾸며 낸 &lsquo;품절 임박&rsquo;은 쓰지 않아요.
+      </>
+    ),
+  },
+  en: {
+    jar: (n: number) => `A glass jar with ${n} cookies`,
+    question: "How much do you want this cookie? (1 = not much, 5 = a lot)",
+    round10: "Jar with 10 cookies",
+    round2: "Jar with 2 cookies",
+    summary: (
+      <>
+        It&rsquo;s the same cookie. In the experiment, people also rated cookies from the 2-cookie jar as more desirable, and rated them highest when the jar went from 10 to 2 right before their eyes (Worchel et al., 1975). On screen, only state stock levels and deadlines that are true, and never use a made-up &lsquo;almost sold out&rsquo;.
+      </>
+    ),
+  },
+};
+
+function Jar({ n, locale = "ko" }: { n: number; locale?: Locale }) {
   return (
-    <div role="img" aria-label={`쿠키가 ${n}개 든 유리 단지`} className="mx-auto flex h-36 w-40 flex-wrap content-end justify-center gap-1 rounded-b-3xl rounded-t-lg border-4 border-line bg-surface p-2">
+    <div role="img" aria-label={SCARCITY_TEXT[locale].jar(n)} className="mx-auto flex h-36 w-40 flex-wrap content-end justify-center gap-1 rounded-b-3xl rounded-t-lg border-4 border-line bg-surface p-2">
       {Array.from({ length: n }, (_, i) => (
         <span key={i} className="size-7 rounded-full border-4 border-accent bg-accent-soft" />
       ))}
@@ -123,47 +188,70 @@ function Jar({ n }: { n: number }) {
 }
 
 /** 희소성 효과 체험: 같은 쿠키를 10개 든 단지와 2개 든 단지에 담아 차례로 보여 주고 먹고 싶은 정도를 매긴다. */
-export function ScarcityEffect() {
+export function ScarcityEffect({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SCARCITY_TEXT[locale];
   return (
     <TwoRounds
-      question="이 쿠키, 얼마나 먹고 싶나요? (1 = 별로, 5 = 아주)"
+      question={tx.question}
       rounds={[
-        { label: "쿠키 10개 든 단지", body: () => <Jar n={10} /> },
-        { label: "쿠키 2개 든 단지", body: () => <Jar n={2} /> },
+        { label: tx.round10, body: () => <Jar n={10} locale={locale} /> },
+        { label: tx.round2, body: () => <Jar n={2} locale={locale} /> },
       ]}
-      summary={
-        <p>
-          같은 쿠키예요. 실험에서도 2개 든 단지의 쿠키를 더 먹고 싶다고 평가했고, 10개였다가 눈앞에서 2개로 줄어들 때 가장 높게 평가했어요(Worchel 외, 1975). 화면에서는 사실인 재고·마감만 알리고, 꾸며 낸 &lsquo;품절 임박&rsquo;은 쓰지 않아요.
-        </p>
-      }
+      summary={<p>{tx.summary}</p>}
+      locale={locale}
     />
   );
 }
 
-const MESSAGES = [
-  { value: "env", label: "환경 호소", text: "환경을 지켜 주세요. 수건을 다시 써 주시면 자원을 아낄 수 있어요.", result: "35.1%" },
-  { value: "guests", label: "손님 대부분", text: "이 호텔 손님 대부분이 머무는 동안 수건을 다시 씁니다.", result: "44.1%" },
-  { value: "room", label: "이 방 손님", text: "이 방에 묵었던 손님 대부분이 수건을 다시 썼습니다.", result: "가장 높음" },
-] as const;
+const SOCIAL_TEXT = {
+  ko: {
+    messages: [
+      { value: "env", label: "환경 호소", text: "환경을 지켜 주세요. 수건을 다시 써 주시면 자원을 아낄 수 있어요.", result: "35.1%" },
+      { value: "guests", label: "손님 대부분", text: "이 호텔 손님 대부분이 머무는 동안 수건을 다시 씁니다.", result: "44.1%" },
+      { value: "room", label: "이 방 손님", text: "이 방에 묵었던 손님 대부분이 수건을 다시 썼습니다.", result: "가장 높음" },
+    ],
+    legend: "객실 안내문",
+    sign: "욕실 수건걸이 안내",
+    reuse: "수건 재사용: ",
+    roomNote: " (실험 2에서 가까운 집단일수록 더 잘 먹혔어요)",
+    study1: " (실험 1)",
+    foot: <>Goldstein, Cialdini &amp; Griskevicius(2008)의 호텔 실험. &lsquo;남들도 한다&rsquo;는 사실이 행동을 바꿨어요. 꾸며 낸 후기·숫자는 속임수 설계예요.</>,
+  },
+  en: {
+    messages: [
+      { value: "env", label: "Environment", text: "Help save the environment. Reusing your towels helps conserve resources.", result: "35.1%" },
+      { value: "guests", label: "Most guests", text: "Most guests at this hotel reuse their towels during their stay.", result: "44.1%" },
+      { value: "room", label: "Guests in this room", text: "Most guests who stayed in this room reused their towels.", result: "Highest" },
+    ],
+    legend: "Room card",
+    sign: "Bathroom towel rack card",
+    reuse: "Towel reuse: ",
+    roomNote: " (in study 2, the closer the group, the better it worked)",
+    study1: " (study 1)",
+    foot: <>The hotel experiment by Goldstein, Cialdini &amp; Griskevicius (2008). Knowing that &lsquo;others do it too&rsquo; changed behavior. Made-up reviews or numbers are deceptive design.</>,
+  },
+};
+
+type MessageValue = "env" | "guests" | "room";
 
 /** 사회적 증거 체험: 호텔 수건 안내문을 세 가지로 바꿔 보며 실험의 재사용률을 본다. */
-export function SocialProof() {
-  const [msg, setMsg] = useState<(typeof MESSAGES)[number]["value"]>("env");
-  const m = MESSAGES.find((x) => x.value === msg)!;
+export function SocialProof({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SOCIAL_TEXT[locale];
+  const [msg, setMsg] = useState<MessageValue>("env");
+  const m = tx.messages.find((x) => x.value === msg)!;
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <Pills legend="객실 안내문" value={msg} options={MESSAGES.map((x) => ({ value: x.value, label: x.label }))} onChange={setMsg} />
+      <Pills legend={tx.legend} value={msg} options={tx.messages.map((x) => ({ value: x.value as MessageValue, label: x.label }))} onChange={setMsg} />
       <div className="mt-3 rounded-xl border border-line bg-surface p-4 text-center">
-        <p className="text-xs font-bold text-ink-muted">욕실 수건걸이 안내</p>
+        <p className="text-xs font-bold text-ink-muted">{tx.sign}</p>
         <p className="mt-1 text-base font-bold">{m.text}</p>
       </div>
       <Live className="mt-2 font-semibold">
-        수건 재사용: {m.result}
-        {msg === "room" ? " (실험 2에서 가까운 집단일수록 더 잘 먹혔어요)" : " (실험 1)"}
+        {tx.reuse}
+        {m.result}
+        {msg === "room" ? tx.roomNote : tx.study1}
       </Live>
-      <p className="mt-1 text-xs text-ink-muted">
-        Goldstein, Cialdini &amp; Griskevicius(2008)의 호텔 실험. &lsquo;남들도 한다&rsquo;는 사실이 행동을 바꿨어요. 꾸며 낸 후기·숫자는 속임수 설계예요.
-      </p>
+      <p className="mt-1 text-xs text-ink-muted">{tx.foot}</p>
     </div>
   );
 }
