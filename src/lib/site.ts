@@ -15,5 +15,5 @@ export const SITE_URL = (
 // 만든 사람 (바닥글·llms.txt)
 export const AUTHOR = {
   name: "Hyune91",
-  github: "https://github.com/hyune7142",
+  github: "https://github.com/hyune7142/uiux-dex",
 };

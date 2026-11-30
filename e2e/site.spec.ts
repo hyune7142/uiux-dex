@@ -1186,7 +1186,7 @@ test("만든 사람: 모든 페이지 바닥글에 GitHub 링크(새 탭)와 아
     const footer = page.getByRole("contentinfo");
     await expect(footer).toContainText("Made by Hyune91");
     for (const [name, href] of [
-      ["GitHub", "https://github.com/hyune7142"],
+      ["GitHub", "https://github.com/hyune7142/uiux-dex"],
     ]) {
       const link = footer.getByRole("link", { name });
       await expect(link).toHaveAttribute("href", href);

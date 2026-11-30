@@ -7,7 +7,7 @@ describe("AI가 읽는 형태", () => {
   it("llms.txt에 모든 항목의 마크다운 주소가 있다", () => {
     const txt = llmsTxt("https://example.com");
     expect(txt.startsWith("# UI · UX Dex")).toBe(true);
-    expect(txt).toContain("Made by Hyune91 — https://github.com/hyune7142");
+    expect(txt).toContain("Made by Hyune91 — https://github.com/hyune7142/uiux-dex");
     for (const t of terms) expect(txt).toContain(`https://example.com/md/${t.slug}.md`);
   });
 
