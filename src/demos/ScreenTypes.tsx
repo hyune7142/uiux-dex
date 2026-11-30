@@ -337,9 +337,46 @@ const THEMES: [Prefs["theme"], string][] = [
   ["light", "라이트"],
   ["dark", "다크"],
 ];
+const SETTINGS_TEXT = {
+  ko: {
+    themes: THEMES,
+    saved: "설정을 저장했어요.",
+    discarded: "변경을 버렸어요.",
+    title: "설정",
+    contact: "연락",
+    contactDesc: "새 소식을 어떻게 받을지 정해요.",
+    news: "새 글 소식 받기",
+    display: "표시",
+    displayDesc: "화면을 밝게 볼지 어둡게 볼지 정해요.",
+    mode: "화면 모드",
+    unsaved: "저장하지 않은 변경이 있어요",
+    discard: "버리기",
+    save: "저장",
+  },
+  en: {
+    themes: [
+      ["system", "System"],
+      ["light", "Light"],
+      ["dark", "Dark"],
+    ] as [Prefs["theme"], string][],
+    saved: "Settings saved.",
+    discarded: "Changes discarded.",
+    title: "Settings",
+    contact: "Contact",
+    contactDesc: "Choose how you get updates.",
+    news: "Get new post updates",
+    display: "Display",
+    displayDesc: "Choose whether the screen looks light or dark.",
+    mode: "Theme",
+    unsaved: "Unsaved changes",
+    discard: "Discard",
+    save: "Save",
+  },
+};
 
 /** 설정 화면: 묶음(제목 + 설명)마다 조작, 바꾸면 저장·버리기 막대가 나타난다. */
-export function SettingsScreen() {
+export function SettingsScreen({ locale = "ko" }: { locale?: Locale }) {
+  const x = SETTINGS_TEXT[locale];
   const id = useId();
   const [saved, setSaved] = useState<Prefs>({ news: true, theme: "system" });
   const [draft, setDraft] = useState<Prefs>(saved);
@@ -357,30 +394,30 @@ export function SettingsScreen() {
         onSubmit={(e) => {
           e.preventDefault();
           setSaved(draft);
-          finish("설정을 저장했어요.");
+          finish(x.saved);
         }}
       >
         <h4 ref={heading} tabIndex={-1} className="font-bold outline-none">
-          설정
+          {x.title}
         </h4>
         <section aria-labelledby={`${id}-c`} className="mt-2 rounded-lg bg-surface p-3">
           <h5 id={`${id}-c`} className="text-sm font-bold">
-            연락
+            {x.contact}
           </h5>
-          <p className="text-xs text-ink-muted">새 소식을 어떻게 받을지 정해요.</p>
+          <p className="text-xs text-ink-muted">{x.contactDesc}</p>
           <label className="mt-2 flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={draft.news} onChange={(e) => setDraft({ ...draft, news: e.target.checked })} className="size-4 accent-accent" />새 글 소식 받기
+            <input type="checkbox" checked={draft.news} onChange={(e) => setDraft({ ...draft, news: e.target.checked })} className="size-4 accent-accent" />{x.news}
           </label>
         </section>
         <section aria-labelledby={`${id}-d`} className="mt-2 rounded-lg bg-surface p-3">
           <h5 id={`${id}-d`} className="text-sm font-bold">
-            표시
+            {x.display}
           </h5>
-          <p className="text-xs text-ink-muted">화면을 밝게 볼지 어둡게 볼지 정해요.</p>
+          <p className="text-xs text-ink-muted">{x.displayDesc}</p>
           <fieldset className="mt-2">
-            <legend className="text-xs font-bold text-ink-muted">화면 모드</legend>
+            <legend className="text-xs font-bold text-ink-muted">{x.mode}</legend>
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
-              {THEMES.map(([v, label]) => (
+              {x.themes.map(([v, label]) => (
                 <label key={v} className="flex items-center gap-1.5 text-sm">
                   <input type="radio" name={`${id}-t`} checked={draft.theme === v} onChange={() => setDraft({ ...draft, theme: v })} className="size-4 accent-accent" />
                   {label}
@@ -391,19 +428,19 @@ export function SettingsScreen() {
         </section>
         {dirty && (
           <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-2">
-            <p className="min-w-0 flex-1 text-xs font-semibold">저장하지 않은 변경이 있어요</p>
+            <p className="min-w-0 flex-1 text-xs font-semibold">{x.unsaved}</p>
             <button
               type="button"
               className={secondaryBtn}
               onClick={() => {
                 setDraft(saved);
-                finish("변경을 버렸어요.");
+                finish(x.discarded);
               }}
             >
-              버리기
+              {x.discard}
             </button>
             <button type="submit" className={primaryBtn}>
-              저장
+              {x.save}
             </button>
           </div>
         )}
@@ -421,56 +458,98 @@ const TUMBLERS = [
   { name: "손잡이 텀블러 450ml", price: 21000, rating: 3.9, stock: false },
   { name: "유리 텀블러 400ml", price: 16000, rating: 4.3, stock: true },
 ];
+/** 영어 화면의 가격: 원화의 1/1000을 달러로(18,000원 → $18.00) */
+const dollarsOf = (n: number) => `$${(n / 1000).toFixed(2)}`;
+const TUMBLER_NAMES_EN = ["Moa Tumbler 350ml", "Thermal Tumbler 500ml", "Straw Tumbler 600ml", "Mini Tumbler 250ml", "Handle Tumbler 450ml", "Glass Tumbler 400ml"];
+const LIST_TEXT = {
+  ko: {
+    heading: "텀블러",
+    unit: () => "개",
+    filter: "거르기",
+    all: (n: number) => `전체 ${n}`,
+    stock: (n: number) => `재고 있음 ${n}`,
+    allMsg: (n: number) => `전체 ${n}개`,
+    stockMsg: (n: number) => `재고 있음 ${n}개`,
+    view: "보기",
+    list: "목록",
+    cards: "카드",
+    listLabel: "텀블러 목록",
+    go: (name: string) => `‘${name}’ 상세 화면으로 가요 — 체험이라 이동하지 않아요.`,
+    inStock: "재고 있음",
+    soldOut: "품절",
+    name: (_i: number, name: string) => name,
+    price: won,
+  },
+  en: {
+    heading: "Tumblers",
+    unit: (n: number) => (n === 1 ? " item" : " items"),
+    filter: "Filter",
+    all: (n: number) => `All ${n}`,
+    stock: (n: number) => `In stock ${n}`,
+    allMsg: (n: number) => `All: ${n} ${n === 1 ? "item" : "items"}`,
+    stockMsg: (n: number) => `In stock: ${n} ${n === 1 ? "item" : "items"}`,
+    view: "View",
+    list: "List",
+    cards: "Cards",
+    listLabel: "Tumbler list",
+    go: (name: string) => `Going to the ‘${name}’ detail screen — this is a demo, so nothing opens.`,
+    inStock: "In stock",
+    soldOut: "Sold out",
+    name: (i: number) => TUMBLER_NAMES_EN[i],
+    price: dollarsOf,
+  },
+};
 
 /** 목록 화면: 제목 + 개수, 거르기(칩마다 개수), 보기 바꾸기(목록·카드). 항목은 상세로 가는 링크. */
-export function ListScreen() {
+export function ListScreen({ locale = "ko" }: { locale?: Locale }) {
+  const x = LIST_TEXT[locale];
   const [filter, setFilter] = useState<"all" | "stock">("all");
   const [view, setView] = useState<"list" | "cards">("list");
   const [msg, setMsg] = useState("");
-  const items = TUMBLERS.filter((t) => filter === "all" || t.stock);
+  const items = TUMBLERS.map((t, i) => ({ ...t, name: x.name(i, t.name) })).filter((t) => filter === "all" || t.stock);
   const inStock = TUMBLERS.filter((t) => t.stock).length;
   return (
     <div className={`${panel} mx-auto max-w-md space-y-2`}>
       <div className={screen}>
         <h4 className="font-bold">
-          텀블러 <span className="text-sm text-ink-muted tabular-nums">{items.length}개</span>
+          {`${x.heading} `}<span className="text-sm text-ink-muted tabular-nums">{items.length}{x.unit(items.length)}</span>
         </h4>
         <div className="mt-2 space-y-2">
           <Seg
-            legend="거르기"
+            legend={x.filter}
             value={filter}
             onChange={(v) => {
               setFilter(v);
-              setMsg(v === "all" ? `전체 ${TUMBLERS.length}개` : `재고 있음 ${inStock}개`);
+              setMsg(v === "all" ? x.allMsg(TUMBLERS.length) : x.stockMsg(inStock));
             }}
             options={[
-              ["all", `전체 ${TUMBLERS.length}`],
-              ["stock", `재고 있음 ${inStock}`],
+              ["all", x.all(TUMBLERS.length)],
+              ["stock", x.stock(inStock)],
             ]}
           />
           <Seg
-            legend="보기"
+            legend={x.view}
             value={view}
             onChange={setView}
             options={[
-              ["list", "목록"],
-              ["cards", "카드"],
+              ["list", x.list],
+              ["cards", x.cards],
             ]}
           />
         </div>
-        <ul aria-label="텀블러 목록" className={`mt-2 grid gap-2 ${view === "cards" ? "grid-cols-2" : "grid-cols-1"}`}>
+        <ul aria-label={x.listLabel} className={`mt-2 grid gap-2 ${view === "cards" ? "grid-cols-2" : "grid-cols-1"}`}>
           {items.map((t, i) => (
             <li key={t.name}>
               <FakeLink
                 className={`flex min-w-0 gap-2 rounded-lg bg-surface p-2 text-ink ${view === "cards" ? "flex-col" : "items-center"}`}
-                onGo={() => setMsg(`‘${t.name}’ 상세 화면으로 가요 — 체험이라 이동하지 않아요.`)}
+                onGo={() => setMsg(x.go(t.name))}
               >
                 <span aria-hidden="true" className={`shrink-0 rounded-md bg-accent-soft ${view === "cards" ? "h-12 w-full" : "size-10"}`} style={{ opacity: 0.5 + i * 0.1 }} />
                 <span className="min-w-0 text-xs">
                   <span className="block truncate font-bold">{t.name}</span>
-                  <span className="block tabular-nums">{won(t.price)}</span>
+                  <span className="block tabular-nums">{x.price(t.price)}</span>
                   <span className="block text-ink-muted">
-                    ★ {t.rating} · {t.stock ? "재고 있음" : "품절"}
+                    ★ {t.rating} · {t.stock ? x.inStock : x.soldOut}
                   </span>
                 </span>
               </FakeLink>
@@ -488,45 +567,84 @@ const COLORS = [
   { v: "black", label: "검정", stock: true },
   { v: "blue", label: "파랑", stock: false },
 ];
+const DETAIL_TEXT = {
+  ko: {
+    colors: COLORS,
+    crumbs: "브레드크럼",
+    kitchen: "주방",
+    kitchenGo: "주방 카테고리로 가요 — 체험이라 이동하지 않아요.",
+    tumblers: "텀블러",
+    tumblersGo: "텀블러 목록으로 가요 — 체험이라 이동하지 않아요.",
+    name: "모아 텀블러 350ml",
+    price: won(18000),
+    color: "색",
+    inStock: "재고 있음 · 내일 도착",
+    soldOut: "이 색은 품절이에요",
+    added: (color: string, n: number) => `‘모아 텀블러 350ml · ${color}’${eulReul(color)} 장바구니에 담았어요. 장바구니 ${n}개.`,
+    add: "장바구니 담기",
+    desc: "두 겹 스테인리스라 뜨거운 음료가 오래 따뜻해요. 뚜껑은 따로 씻을 수 있어요.",
+  },
+  en: {
+    colors: [
+      { v: "white", label: "White", stock: true },
+      { v: "black", label: "Black", stock: true },
+      { v: "blue", label: "Blue", stock: false },
+    ],
+    crumbs: "Breadcrumb",
+    kitchen: "Kitchen",
+    kitchenGo: "Going to the Kitchen category — this is a demo, so nothing opens.",
+    tumblers: "Tumblers",
+    tumblersGo: "Going to the tumbler list — this is a demo, so nothing opens.",
+    name: "Moa Tumbler 350ml",
+    price: dollarsOf(18000),
+    color: "Colour",
+    inStock: "In stock · Arrives tomorrow",
+    soldOut: "This colour is sold out",
+    added: (color: string, n: number) => `Added ‘Moa Tumbler 350ml · ${color}’ to your cart. Cart: ${n} ${n === 1 ? "item" : "items"}.`,
+    add: "Add to cart",
+    desc: "Double-walled stainless steel keeps hot drinks warm for longer. The lid can be washed separately.",
+  },
+};
 
 /** 상세 화면: 브레드크럼, 사진, 이름·가격·색·재고, 담기 버튼과 담겼다는 안내. */
-export function DetailScreen() {
+export function DetailScreen({ locale = "ko" }: { locale?: Locale }) {
+  const tx = DETAIL_TEXT[locale];
   const id = useId();
   const [color, setColor] = useState("white");
   const [count, setCount] = useState(0);
   const [msg, setMsg] = useState("");
-  const c = COLORS.find((x) => x.v === color)!;
+  const c = tx.colors.find((x) => x.v === color)!;
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div className={screen}>
-        <nav aria-label="브레드크럼">
+        <nav aria-label={tx.crumbs}>
           <ol className="flex flex-wrap gap-1 text-xs">
             <li>
-              <FakeLink className="text-accent underline" onGo={() => setMsg("주방 카테고리로 가요 — 체험이라 이동하지 않아요.")}>
-                주방
+              <FakeLink className="text-accent underline" onGo={() => setMsg(tx.kitchenGo)}>
+                {tx.kitchen}
               </FakeLink>{" "}
               ›
             </li>
             <li>
-              <FakeLink className="text-accent underline" onGo={() => setMsg("텀블러 목록으로 가요 — 체험이라 이동하지 않아요.")}>
-                텀블러
+              <FakeLink className="text-accent underline" onGo={() => setMsg(tx.tumblersGo)}>
+                {tx.tumblers}
               </FakeLink>{" "}
               ›
             </li>
             <li aria-current="page" className="text-ink-muted">
-              모아 텀블러 350ml
+              {tx.name}
             </li>
           </ol>
         </nav>
         <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-[2fr_3fr]">
           <div aria-hidden="true" className="h-24 rounded-lg bg-accent-soft sm:h-full" />
           <div className="min-w-0 space-y-1.5">
-            <h4 className="font-bold">모아 텀블러 350ml</h4>
-            <p className="text-sm font-bold tabular-nums">{won(18000)}</p>
+            <h4 className="font-bold">{tx.name}</h4>
+            <p className="text-sm font-bold tabular-nums">{tx.price}</p>
             <fieldset>
-              <legend className="text-xs font-bold text-ink-muted">색</legend>
+              <legend className="text-xs font-bold text-ink-muted">{tx.color}</legend>
               <div className="flex flex-wrap gap-x-3">
-                {COLORS.map((x) => (
+                {tx.colors.map((x) => (
                   <label key={x.v} className="flex items-center gap-1 text-sm">
                     <input type="radio" name={`${id}-c`} checked={color === x.v} onChange={() => setColor(x.v)} className="size-4 accent-accent" />
                     {x.label}
@@ -534,21 +652,21 @@ export function DetailScreen() {
                 ))}
               </div>
             </fieldset>
-            <p className="text-xs">{c.stock ? "재고 있음 · 내일 도착" : "이 색은 품절이에요"}</p>
+            <p className="text-xs">{c.stock ? tx.inStock : tx.soldOut}</p>
             <button
               type="button"
               disabled={!c.stock}
               onClick={() => {
                 setCount(count + 1);
-                setMsg(`‘모아 텀블러 350ml · ${c.label}’${eulReul(c.label)} 장바구니에 담았어요. 장바구니 ${count + 1}개.`);
+                setMsg(tx.added(c.label, count + 1));
               }}
               className={`${primaryBtn} w-full disabled:opacity-50`}
             >
-              장바구니 담기
+              {tx.add}
             </button>
           </div>
         </div>
-        <p className="mt-2 text-xs text-ink-muted">두 겹 스테인리스라 뜨거운 음료가 오래 따뜻해요. 뚜껑은 따로 씻을 수 있어요.</p>
+        <p className="mt-2 text-xs text-ink-muted">{tx.desc}</p>
       </div>
       <Status msg={msg} />
     </div>
@@ -568,16 +686,58 @@ const SCOPES = [
   ["help", "도움말"],
 ] as const;
 type Scope = (typeof SCOPES)[number][0];
-const runSearch = (q: string, scope: Scope) => DOCS.filter((d) => d.title.includes(q) && (scope === "all" || d.scope === scope));
+const DOC_TITLES_EN = ["Moa Tumbler 350ml", "Thermal Tumbler 500ml", "How to wash a tumbler", "Mug 2-pack", "Shipping info"];
+const DOCS_EN = DOCS.map((d, i) => ({ ...d, title: DOC_TITLES_EN[i] }));
+/** 영어 화면은 대소문자를 가리지 않고 찾는다(한국어 동작은 그대로) */
+const runSearch = (q: string, scope: Scope, locale: Locale = "ko") =>
+  locale === "en"
+    ? DOCS_EN.filter((d) => d.title.toLowerCase().includes(q.toLowerCase()) && (scope === "all" || d.scope === scope))
+    : DOCS.filter((d) => d.title.includes(q) && (scope === "all" || d.scope === scope));
+const SEARCH_TEXT = {
+  ko: {
+    initial: "텀블러",
+    scopes: SCOPES as readonly (readonly [Scope, string])[],
+    query: "검색어",
+    scope: "검색 범위",
+    search: "검색",
+    results: "검색 결과",
+    go: (title: string) => `‘${title}’(으)로 가요 — 체험이라 이동하지 않아요.`,
+    goods: "상품",
+    help: "도움말",
+    empty: "철자를 확인하거나 검색 범위를 넓혀 보세요.",
+    searchAll: "전체에서 찾기",
+    hint: "예: ‘텀블러’를 도움말 범위로, 또는 ‘텀블르’로 찾아 보세요.",
+  },
+  en: {
+    initial: "tumbler",
+    scopes: [
+      ["all", "All"],
+      ["goods", "Products"],
+      ["help", "Help"],
+    ] as readonly (readonly [Scope, string])[],
+    query: "Search term",
+    scope: "Search scope",
+    search: "Search",
+    results: "Search results",
+    go: (title: string) => `Going to ‘${title}’ — this is a demo, so nothing opens.`,
+    goods: "Products",
+    help: "Help",
+    empty: "Check the spelling or widen the scope.",
+    searchAll: "Search everything",
+    hint: "Try ‘tumbler’ in the Help scope, or search for ‘tumblr’.",
+  },
+};
 
 /** 검색 결과 화면: 결과 수(0개도), 범위마다 개수, 결과 없음이면 제안과 '전체에서 찾기'. */
-export function SearchResults() {
+export function SearchResults({ locale = "ko" }: { locale?: Locale }) {
+  const x = SEARCH_TEXT[locale];
   const id = useId();
-  const [text, setText] = useState("텀블러");
+  const [text, setText] = useState(x.initial);
   const [scopeInput, setScopeInput] = useState<Scope>("all");
-  const [done, setDone] = useState({ q: "텀블러", scope: "all" as Scope });
+  const [done, setDone] = useState({ q: x.initial, scope: "all" as Scope });
   const [msg, setMsg] = useState("");
-  const results = runSearch(done.q, done.scope);
+  const results = runSearch(done.q, done.scope, locale);
+  const scopeLabel = x.scopes.find((s) => s[0] === done.scope)![1];
   const qRef = useRef<HTMLInputElement>(null);
   const firstHit = useRef<HTMLLIElement>(null);
   const refocus = useRef(false);
@@ -603,42 +763,50 @@ export function SearchResults() {
             }}
           >
             <label htmlFor={`${id}-q`} className="sr-only">
-              검색어
+              {x.query}
             </label>
             <input ref={qRef} id={`${id}-q`} type="search" value={text} onChange={(e) => setText(e.target.value)} className={`${field} flex-1 basis-40`} />
             <label htmlFor={`${id}-s`} className="sr-only">
-              검색 범위
+              {x.scope}
             </label>
             <select id={`${id}-s`} value={scopeInput} onChange={(e) => setScopeInput(e.target.value as Scope)} className="h-10 rounded-xl border border-line bg-surface px-2 text-sm">
-              {SCOPES.map(([v, label]) => (
+              {x.scopes.map(([v, label]) => (
                 <option key={v} value={v}>
-                  {label} ({runSearch(done.q, v).length})
+                  {label} ({runSearch(done.q, v, locale).length})
                 </option>
               ))}
             </select>
             <button type="submit" className={primaryBtn}>
-              검색
+              {x.search}
             </button>
           </form>
         </search>
-        <h4 className="sr-only">검색 결과</h4>
+        <h4 className="sr-only">{x.results}</h4>
         <p role="status" className="mt-3 text-sm font-bold [overflow-wrap:anywhere]">
-          ‘{done.q}’ {SCOPES.find((s) => s[0] === done.scope)![1]} 결과 {results.length}개
+          {locale === "en" ? (
+            <>
+              Results for “{done.q}” in {scopeLabel}: {results.length}
+            </>
+          ) : (
+            <>
+              ‘{done.q}’ {scopeLabel} 결과 {results.length}개
+            </>
+          )}
         </p>
         {results.length ? (
-          <ol aria-label="검색 결과" className="mt-2 space-y-1.5">
+          <ol aria-label={x.results} className="mt-2 space-y-1.5">
             {results.map((d, i) => (
               <li key={d.title} ref={i === 0 ? firstHit : undefined} className="rounded-lg bg-surface px-3 py-2 text-sm">
-                <FakeLink className="font-semibold text-accent underline" onGo={() => setMsg(`‘${d.title}’(으)로 가요 — 체험이라 이동하지 않아요.`)}>
+                <FakeLink className="font-semibold text-accent underline" onGo={() => setMsg(x.go(d.title))}>
                   {d.title}
                 </FakeLink>
-                <span className="ml-2 text-xs text-ink-muted">{d.scope === "goods" ? "상품" : "도움말"}</span>
+                <span className="ml-2 text-xs text-ink-muted">{d.scope === "goods" ? x.goods : x.help}</span>
               </li>
             ))}
           </ol>
         ) : (
           <div className="mt-2 rounded-lg bg-surface p-3 text-sm">
-            <p>철자를 확인하거나 검색 범위를 넓혀 보세요.</p>
+            <p>{x.empty}</p>
             {done.scope !== "all" && (
               <button
                 type="button"
@@ -649,13 +817,13 @@ export function SearchResults() {
                   search(done.q, "all");
                 }}
               >
-                전체에서 찾기
+                {x.searchAll}
               </button>
             )}
           </div>
         )}
       </div>
-      <p className="mt-2 text-xs text-ink-muted">예: ‘텀블러’를 도움말 범위로, 또는 ‘텀블르’로 찾아 보세요.</p>
+      <p className="mt-2 text-xs text-ink-muted">{x.hint}</p>
       <Status msg={msg} />
     </div>
   );

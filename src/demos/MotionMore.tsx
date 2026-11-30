@@ -51,12 +51,18 @@ export const Controls = ({ children }: { children: ReactNode }) => (
   <div className="flex flex-wrap items-end gap-x-4 gap-y-3">{children}</div>
 );
 
-export function ReducedNote({ loop }: { loop?: boolean }) {
+export function ReducedNote({ loop, locale = "ko" }: { loop?: boolean; locale?: Locale }) {
   const reduced = useReducedMotion();
   if (!reduced) return null;
   return (
     <p className="mt-3 text-sm text-ink-muted">
-      움직임 줄이기 설정이 켜져 있어 저절로 {loop ? "움직이지" : "재생하지"} 않아요. 선택하거나 버튼을 누를 때만 보여 드려요.
+      {locale === "en" ? (
+        <>Reduce motion is on, so it doesn&apos;t {loop ? "move" : "play"} on its own. It plays only when you choose an option or press a button.</>
+      ) : (
+        <>
+          움직임 줄이기 설정이 켜져 있어 저절로 {loop ? "움직이지" : "재생하지"} 않아요. 선택하거나 버튼을 누를 때만 보여 드려요.
+        </>
+      )}
     </p>
   );
 }
@@ -75,7 +81,43 @@ const SPEED_EN = [
 const noop = () => () => {};
 
 /** 뷰 전환: document.startViewTransition이 있으면 브라우저가 전·후를 이어 주고, 없으면 즉시 바꾼다(그렇다고 밝힌다). */
-export function ViewTransition() {
+const VT_TEXT = {
+  ko: {
+    items: ["산", "바다", "숲"],
+    target: "옮겨 갈 요소",
+    named: "항목마다 이름 붙이기 (옮겨 감)",
+    plain: "항목 이름 없음 (무대째 크로스페이드)",
+    duration: "전환 시간",
+    view: "보기 방식",
+    list: "목록",
+    grid: "격자",
+    yes: "이 브라우저는 document.startViewTransition을 지원해요 — 브라우저가 바뀌기 전·후를 찍어 이어 줍니다.",
+    no: "이 브라우저에는 document.startViewTransition이 없어요 — 대안으로 애니메이션 없이 즉시 바뀝니다.",
+    listView: "목록 보기",
+    gridView: "격자 보기",
+    namedCap: "이름 붙임",
+    plainCap: "이름 없음",
+  },
+  en: {
+    items: ["Mountain", "Sea", "Forest"],
+    target: "What moves",
+    named: "Name each item (they move)",
+    plain: "No item names (whole stage crossfades)",
+    duration: "Transition duration",
+    view: "View",
+    list: "List",
+    grid: "Grid",
+    yes: "This browser supports document.startViewTransition — the browser captures the before and after and connects them.",
+    no: "This browser has no document.startViewTransition — as a fallback it changes instantly, without animation.",
+    listView: "List view",
+    gridView: "Grid view",
+    namedCap: "Named",
+    plainCap: "Unnamed",
+  },
+};
+
+export function ViewTransition({ locale = "ko" }: { locale?: Locale }) {
+  const x = VT_TEXT[locale];
   const [layout, setLayout] = useState<"list" | "grid">("list");
   const [named, setNamed] = useState("named");
   const [ms, setMs] = useState(1200);
@@ -86,7 +128,7 @@ export function ViewTransition() {
     () => null,
   );
   const prefix = `vt${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const ITEMS = ["산", "바다", "숲"];
+  const ITEMS = x.items;
   // 무대에는 늘 이름을 줘서 '이름 없음'이어도 무대 안에서만 크로스페이드되게 한다
   const names = [`${prefix}-stage`, ...ITEMS.map((_, i) => `${prefix}-${i}`)];
 
@@ -102,19 +144,19 @@ export function ViewTransition() {
       <style>{names.map((n) => `::view-transition-group(${n}),::view-transition-old(${n}),::view-transition-new(${n})`).join(",") + `{animation-duration:${ms}ms}`}</style>
       <Controls>
         <Select
-          label="옮겨 갈 요소"
+          label={x.target}
           value={named}
           options={[
-            { value: "named", label: "항목마다 이름 붙이기 (옮겨 감)" },
-            { value: "plain", label: "항목 이름 없음 (무대째 크로스페이드)" },
+            { value: "named", label: x.named },
+            { value: "plain", label: x.plain },
           ]}
           onChange={setNamed}
         />
-        <Select label="전환 시간" value={ms} options={[{ value: 300, label: "300ms" }, { value: 1200, label: "1200ms" }]} onChange={setMs} />
-        <div role="group" aria-label="보기 방식" className="flex gap-2">
+        <Select label={x.duration} value={ms} options={[{ value: 300, label: "300ms" }, { value: 1200, label: "1200ms" }]} onChange={setMs} />
+        <div role="group" aria-label={x.view} className="flex gap-2">
           {(["list", "grid"] as const).map((l) => (
             <button key={l} type="button" aria-pressed={layout === l} onClick={() => change(l)} className={`${secondaryBtn} aria-pressed:border-accent aria-pressed:bg-accent-soft`}>
-              {l === "list" ? "목록" : "격자"}
+              {l === "list" ? x.list : x.grid}
             </button>
           ))}
         </div>
@@ -123,12 +165,12 @@ export function ViewTransition() {
         {supported === null
           ? ""
           : supported
-            ? "이 브라우저는 document.startViewTransition을 지원해요 — 브라우저가 바뀌기 전·후를 찍어 이어 줍니다."
-            : "이 브라우저에는 document.startViewTransition이 없어요 — 대안으로 애니메이션 없이 즉시 바뀝니다."}
+            ? x.yes
+            : x.no}
       </p>
       <figure data-stage className="mt-2 min-w-0">
         <figcaption className="text-sm font-medium text-ink-muted">
-          {layout === "list" ? "목록 보기" : "격자 보기"} · {named === "named" ? "이름 붙임" : "이름 없음"}
+          {layout === "list" ? x.listView : x.gridView} · {named === "named" ? x.namedCap : x.plainCap}
         </figcaption>
         <ul data-layout={layout} style={{ viewTransitionName: names[0] }} className={`mt-2 rounded-xl bg-surface p-3 ${layout === "grid" ? "grid grid-cols-3 gap-2" : "space-y-2"}`}>
           {ITEMS.map((t, i) => (
@@ -314,7 +356,7 @@ export function MotionPath() {
 }
 
 /** 계속 움직이는 효과의 공용 틀: 저절로 시작(움직임 줄이기면 안 함), 멈춤·계속 버튼(WCAG 2.2.2). */
-function useLoop(start: () => Animation[] | undefined, deps: unknown[]) {
+function useLoop(start: () => Animation[] | undefined, deps: unknown[], locale: Locale = "ko") {
   const reduced = useReducedMotion();
   const anims = useRef<Animation[]>([]);
   const [paused, setPaused] = useState(true);
@@ -338,7 +380,7 @@ function useLoop(start: () => Animation[] | undefined, deps: unknown[]) {
   };
   const button = (
     <button type="button" onClick={toggle} className={secondaryBtn}>
-      {paused ? "움직이기" : "멈춤"}
+      {paused ? (locale === "en" ? "Play" : "움직이기") : locale === "en" ? "Pause" : "멈춤"}
     </button>
   );
   const touch = () => void (touched.current = true);
@@ -346,7 +388,35 @@ function useLoop(start: () => Animation[] | undefined, deps: unknown[]) {
 }
 
 /** 펄스: 투명도가 오르내림(애플 Pulse·테일윈드 animate-pulse) / 비교: 퍼지며 사라짐(테일윈드 ping·폴라리스 pulse 토큰 값) */
-export function Pulse() {
+const PULSE_TEXT = {
+  ko: {
+    shape: "모양",
+    opacity: "투명도 오르내림 (펄스)",
+    ping: "퍼지며 사라짐 (비교: ping)",
+    once: "한 번 시간",
+    secs: [{ value: 1000, label: "1초" }, { value: 2000, label: "2초" }],
+    opacityCap: "투명도 1 → 0.5 → 1",
+    pingCap: "크기 1 → 2, 투명도 → 0",
+    badge: "새 알림",
+    srOpacity: "내용을 불러오는 중인 회색 틀",
+    srPing: "새 알림 표시",
+  },
+  en: {
+    shape: "Shape",
+    opacity: "Opacity rises and falls (pulse)",
+    ping: "Grows and disappears (comparison: ping)",
+    once: "Duration of one cycle",
+    secs: [{ value: 1000, label: "1s" }, { value: 2000, label: "2s" }],
+    opacityCap: "Opacity 1 → 0.5 → 1",
+    pingCap: "Scale 1 → 2, opacity → 0",
+    badge: "New notification",
+    srOpacity: "Gray placeholder while content loads",
+    srPing: "New notification indicator",
+  },
+};
+
+export function Pulse({ locale = "ko" }: { locale?: Locale }) {
+  const x = PULSE_TEXT[locale];
   const [shape, setShape] = useState("opacity");
   const [ms, setMs] = useState(2000);
   const box = useRef<HTMLDivElement>(null);
@@ -365,32 +435,40 @@ export function Pulse() {
             { duration: ms, easing: "cubic-bezier(0, 0, 0.2, 1)", iterations: Infinity },
           ),
     ];
-  }, [shape, ms]);
+  }, [shape, ms], locale);
   return (
     <div>
       <Controls>
         <Select
-          label="모양"
+          label={x.shape}
           value={shape}
           options={[
-            { value: "opacity", label: "투명도 오르내림 (펄스)" },
-            { value: "ping", label: "퍼지며 사라짐 (비교: ping)" },
+            { value: "opacity", label: x.opacity },
+            { value: "ping", label: x.ping },
           ]}
           onChange={(v) => {
             touch();
             setShape(v);
           }}
         />
-        <Select label="한 번 시간" value={ms} options={[{ value: 1000, label: "1초" }, { value: 2000, label: "2초" }]} onChange={(v) => {
+        <Select label={x.once} value={ms} options={x.secs} onChange={(v) => {
             touch();
             setMs(v);
           }} />
         {button}
       </Controls>
-      <ReducedNote loop />
+      <ReducedNote loop locale={locale} />
       <figure data-stage className="mt-4 min-w-0">
         <figcaption className="text-sm font-medium text-ink-muted">
-          {shape === "opacity" ? "투명도 1 → 0.5 → 1" : "크기 1 → 2, 투명도 → 0"} · {ms / 1000}초마다
+          {locale === "en" ? (
+            <>
+              {shape === "opacity" ? x.opacityCap : x.pingCap} · every {ms / 1000}s
+            </>
+          ) : (
+            <>
+              {shape === "opacity" ? x.opacityCap : x.pingCap} · {ms / 1000}초마다
+            </>
+          )}
         </figcaption>
         <div ref={box} className="mt-2 rounded-xl bg-surface p-4">
           {shape === "opacity" ? (
@@ -407,10 +485,10 @@ export function Pulse() {
                 <span data-pulse className="absolute inline-flex size-full rounded-full bg-accent" />
                 <span className="relative inline-flex size-3 rounded-full bg-accent" />
               </span>
-              <span className="text-sm font-semibold">새 알림</span>
+              <span className="text-sm font-semibold">{x.badge}</span>
             </div>
           )}
-          <p className="sr-only">{shape === "opacity" ? "내용을 불러오는 중인 회색 틀" : "새 알림 표시"}</p>
+          <p className="sr-only">{shape === "opacity" ? x.srOpacity : x.srPing}</p>
         </div>
       </figure>
     </div>

@@ -4,12 +4,12 @@ import { NavShell } from "@/components/NavShell";
 import { PreviewVideo } from "@/components/PreviewVideo";
 import { bullets } from "@/components/TermDetail";
 import { categoryOf, categoryPath, termPath } from "@/content";
-import { type ComparePair, pairDescriptionSource } from "@/content/compare";
+import { type ComparePair } from "@/content/compare";
 import { showPreview } from "@/content/previews";
 import type { Term } from "@/content/schema";
 import { dict } from "@/lib/dict";
 import { localePath, type Locale } from "@/lib/i18n";
-import { compareJsonLd, jsonLdString, shortDescription } from "@/lib/seo";
+import { compareJsonLd, jsonLdString, pairDescription } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 /** 나란히 비교 한 쌍(/compare/<쌍>, 영어 /en/compare/<쌍>). 내용은 두 항목의 기존 데이터만. */
@@ -29,7 +29,7 @@ export function ComparePairView({ pair: p, locale = "ko" }: { pair: ComparePair;
         <div className="mx-auto max-w-5xl pt-4">
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: jsonLdString(compareJsonLd(p, shortDescription(pairDescriptionSource(p)), SITE_URL, locale)) }}
+            dangerouslySetInnerHTML={{ __html: jsonLdString(compareJsonLd(p, pairDescription(p, locale), SITE_URL, locale)) }}
           />
           <ListLink href={lp("/compare")} className="text-sm font-semibold text-accent underline-offset-4 hover:underline">
             {d.back}

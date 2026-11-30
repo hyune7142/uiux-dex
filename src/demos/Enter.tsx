@@ -222,6 +222,19 @@ const CONTROL_EN = new Map<Control, Control>([
   ],
 ]);
 CONTROL_EN.set(DISTANCE, { ...DISTANCE, label: "Distance" });
+const BOUNCE_LABEL_EN = { none: "None", soft: "Light", strong: "Strong" } as const;
+CONTROL_EN.set(BOUNCE, {
+  ...BOUNCE,
+  label: "Bounce",
+  options: (["none", "soft", "strong"] as const).map((b) => ({ value: b, label: BOUNCE_LABEL_EN[b] })),
+  fmt: (v) => `Bounce ${BOUNCE_LABEL_EN[v.bounce].toLowerCase()}`,
+});
+CONTROL_EN.set(GAP, {
+  ...GAP,
+  label: "Interval",
+  options: [0, 60, 150, 400].map((v) => ({ value: v, label: v ? `${v}ms` : "0ms (all at once)" })),
+  fmt: (v) => `Interval ${v.gap}ms`,
+});
 const controlsOf = (kind: Kind, locale: Locale) =>
   locale === "en" ? CONFIG[kind].controls.map((c) => CONTROL_EN.get(c) ?? c) : CONFIG[kind].controls;
 
@@ -316,6 +329,27 @@ const STEPS: Control = {
     { value: "linear", label: "linear (비교: 계단 없음)" },
   ],
 };
+CONTROL_EN.set(CUSTOM_BEZIER, {
+  ...CUSTOM_BEZIER,
+  label: "Curve",
+  options: [
+    { value: "cubic-bezier(0.25, 0.1, 0.25, 1)", label: "(0.25, 0.1, 0.25, 1) = ease" },
+    { value: "cubic-bezier(0.465, 0.183, 0.153, 0.946)", label: "(0.465, 0.183, 0.153, 0.946) web.dev example" },
+    { value: "cubic-bezier(0, 1.1, 0.8, 4)", label: "(0, 1.1, 0.8, 4) values above 1 (MDN example)" },
+    { value: "cubic-bezier(0.1, -0.6, 0.2, 0)", label: "(0.1, -0.6, 0.2, 0) values below 0 (MDN example)" },
+  ],
+});
+CONTROL_EN.set(STEPS, {
+  ...STEPS,
+  label: "Steps",
+  options: [
+    { value: "steps(4, end)", label: "steps(4, end) 4 steps" },
+    { value: "steps(4, jump-start)", label: "steps(4, jump-start) one step right away" },
+    { value: "steps(12, end)", label: "steps(12, end) 12 steps" },
+    { value: "steps(1, end)", label: "steps(1, end) = step-end" },
+    { value: "linear", label: "linear (comparison: no steps)" },
+  ],
+});
 const STANDARD: Control = {
   key: "easing",
   label: "표준 이징",
@@ -467,6 +501,7 @@ CONTROL_EN.set(OVERLAP, {
 // 슬라이드 인: 들어오는 방향 — 감싼 영역 바깥에서 제자리로
 const SLIDE_FROM = { bottom: "translateY(110%)", left: "translateX(-110%)", right: "translateX(110%)" } as const;
 const SLIDE_LABEL = { bottom: "하단 패널", left: "왼쪽 패널", right: "오른쪽 패널" } as const;
+const PANEL_EN = "Bottom panel";
 const SLIDE_DIR: Control = {
   key: "mode",
   label: "들어오는 방향",
@@ -477,6 +512,17 @@ const SLIDE_DIR: Control = {
   ],
   fmt: (v) => ({ left: "왼쪽에서", right: "오른쪽에서", bottom: "아래에서" })[v.mode] ?? v.mode,
 };
+const SLIDE_LABEL_EN = { bottom: PANEL_EN, left: "Left panel", right: "Right panel" } as const;
+CONTROL_EN.set(SLIDE_DIR, {
+  ...SLIDE_DIR,
+  label: "Direction it comes in from",
+  options: [
+    { value: "left", label: "From the left (like a drawer)" },
+    { value: "right", label: "From the right (like a flag)" },
+    { value: "bottom", label: "From below (= slide up)" },
+  ],
+  fmt: (v) => ({ left: "From the left", right: "From the right", bottom: "From below" })[v.mode] ?? v.mode,
+});
 
 const SCRAMBLED = "DESIGN 용어 사전";
 const SCRAMBLED_EN = "DESIGN GLOSSARY";
@@ -1216,7 +1262,7 @@ function Stage({
         <div className="mt-2 flex h-40 items-end overflow-hidden rounded-xl bg-surface">
           <ul ref={listRef} className="w-full">
             <li className="mx-3 rounded-t-xl border border-b-0 border-line bg-plate px-4 pt-3 pb-6">
-              {panelLabel === "하단 패널" && <div className="mx-auto h-1.5 w-10 rounded-full bg-line" />}
+              {(panelLabel === "하단 패널" || panelLabel === PANEL_EN) && <div className="mx-auto h-1.5 w-10 rounded-full bg-line" />}
               <p data-panel-label className="mt-3 font-semibold">{panelLabel}</p>
             </li>
           </ul>
@@ -1276,7 +1322,7 @@ function Stage({
             </li>
           </ul>
           <div>
-            <Curve easing={easing} points={points} />
+            <Curve easing={easing} points={points} locale={locale} />
           </div>
         </div>
       ) : shape === "stack" ? (
@@ -1314,7 +1360,7 @@ function Stage({
               aria-hidden="true"
               className="absolute inset-0 grid grid-cols-3 content-start gap-2 opacity-0"
             >
-              {["산", "바다", "숲"].map((t, i) => (
+              {(locale === "en" ? ["Mountain", "Sea", "Forest"] : ["산", "바다", "숲"]).map((t, i) => (
                 <div key={t}>
                   <div
                     {...(i === 1 ? { "data-from": "" } : {})}
@@ -1328,10 +1374,12 @@ function Stage({
             <li className="absolute inset-0">
               <div data-to className="h-28 origin-top-left rounded-lg bg-accent" />
               <p data-rest className="mt-2 text-lg font-bold">
-                바다
+                {locale === "en" ? "Sea" : "바다"}
               </p>
               <p data-rest className="text-sm text-ink-muted">
-                목록에서 누른 그림이 그대로 커져 상세의 머리 그림이 됐어요.
+                {locale === "en"
+                  ? "The picture you tapped in the list grew into the detail screen's header image."
+                  : "목록에서 누른 그림이 그대로 커져 상세의 머리 그림이 됐어요."}
               </p>
             </li>
           </ul>
@@ -1592,7 +1640,13 @@ function Enter({ kind, locale = "ko" }: { kind: Kind; locale?: Locale }) {
           easing={timingOf(kind, v, locale).easing}
           points={c.curve?.(v)}
           marks={c.marks?.(v)}
-          panelLabel={kind === "slide-in" ? SLIDE_LABEL[v.mode as keyof typeof SLIDE_LABEL] : undefined}
+          panelLabel={
+            kind === "slide-in"
+              ? (locale === "en" ? SLIDE_LABEL_EN : SLIDE_LABEL)[v.mode as keyof typeof SLIDE_LABEL]
+              : locale === "en"
+                ? PANEL_EN
+                : undefined
+          }
           listRef={(el) => void (mine.current = el)}
           locale={locale}
         />
@@ -1603,29 +1657,29 @@ function Enter({ kind, locale = "ko" }: { kind: Kind; locale?: Locale }) {
 
 export const FadeUp = ({ locale }: { locale?: Locale }) => <Enter kind="fade-up" locale={locale} />;
 export const FadeIn = ({ locale }: { locale?: Locale }) => <Enter kind="fade-in" locale={locale} />;
-export const SlideUp = () => <Enter kind="slide-up" />;
-export const Stagger = () => <Enter kind="stagger" />;
+export const SlideUp = ({ locale }: { locale?: Locale }) => <Enter kind="slide-up" locale={locale} />;
+export const Stagger = ({ locale }: { locale?: Locale }) => <Enter kind="stagger" locale={locale} />;
 export const EaseIn = ({ locale }: { locale?: Locale }) => <Enter kind="ease-in" locale={locale} />;
-export const EaseOut = () => <Enter kind="ease-out" />;
+export const EaseOut = ({ locale }: { locale?: Locale }) => <Enter kind="ease-out" locale={locale} />;
 export const Marquee = ({ locale }: { locale?: Locale }) => <Enter kind="marquee" locale={locale} />;
 export const CountUp = ({ locale }: { locale?: Locale }) => <Enter kind="count-up" locale={locale} />;
 export const TypingEffect = ({ locale }: { locale?: Locale }) => <Enter kind="typing-effect" locale={locale} />;
 export const FadeOut = ({ locale }: { locale?: Locale }) => <Enter kind="fade-out" locale={locale} />;
 export const Crossfade = ({ locale }: { locale?: Locale }) => <Enter kind="crossfade" locale={locale} />;
-export const Spring = () => <Enter kind="spring" />;
-export const Bounce = () => <Enter kind="bounce" />;
+export const Spring = ({ locale }: { locale?: Locale }) => <Enter kind="spring" locale={locale} />;
+export const Bounce = ({ locale }: { locale?: Locale }) => <Enter kind="bounce" locale={locale} />;
 export const ScrambleText = ({ locale }: { locale?: Locale }) => <Enter kind="scramble-text" locale={locale} />;
-export const SharedElementTransition = () => (
-  <Enter kind="shared-element-transition" />
+export const SharedElementTransition = ({ locale }: { locale?: Locale }) => (
+  <Enter kind="shared-element-transition" locale={locale} />
 );
 export const Parallax = ({ locale }: { locale?: Locale }) => <Enter kind="parallax" locale={locale} />;
 export const ScrollDrivenAnimation = ({ locale }: { locale?: Locale }) => (
   <Enter kind="scroll-driven-animation" locale={locale} />
 );
-export const EaseInOut = () => <Enter kind="ease-in-out" />;
+export const EaseInOut = ({ locale }: { locale?: Locale }) => <Enter kind="ease-in-out" locale={locale} />;
 export const Linear = ({ locale }: { locale?: Locale }) => <Enter kind="linear" locale={locale} />;
-export const CubicBezier = () => <Enter kind="cubic-bezier" />;
-export const StepEasing = () => <Enter kind="step-easing" />;
+export const CubicBezier = ({ locale }: { locale?: Locale }) => <Enter kind="cubic-bezier" locale={locale} />;
+export const StepEasing = ({ locale }: { locale?: Locale }) => <Enter kind="step-easing" locale={locale} />;
 export const StandardEasing = () => <Enter kind="standard-easing" />;
 export const Duration = ({ locale }: { locale?: Locale }) => <Enter kind="duration" locale={locale} />;
 export const Keyframes = () => <Enter kind="keyframes" />;
@@ -1637,4 +1691,4 @@ export const ProductiveExpressiveMotion = () => (
 );
 export const FadeThrough = ({ locale }: { locale?: Locale }) => <Enter kind="fade-through" locale={locale} />;
 export const ScaleIn = ({ locale }: { locale?: Locale }) => <Enter kind="scale-in" locale={locale} />;
-export const SlideIn = () => <Enter kind="slide-in" />;
+export const SlideIn = ({ locale }: { locale?: Locale }) => <Enter kind="slide-in" locale={locale} />;

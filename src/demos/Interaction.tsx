@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { contrastRatio, luminance, ratioText, targetSizeCheck } from "@/lib/a11y";
 import { Live, Pick, Pills, sec } from "./ux";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
+import type { Locale } from "@/lib/i18n";
 
 // T-10 묶음 4: 상호작용 원리(휴리스틱·어포던스·시그니파이어·발견 가능성·실수와 착오)와
 // 접근성 원리(POUR·터치 영역·명도 대비·색에만 의존하지 않기·초점 표시) 체험. 결과는 role=status 글로도 알린다.
@@ -16,7 +17,9 @@ const GREEN = "#2a8a3a";
 
 /* ───────── 닐슨의 10가지 사용성 휴리스틱: 문제마다 어긴 원칙 고르기 ───────── */
 
-const HEURISTICS = [
+const UH_TEXT = {
+  ko: {
+    heuristics: [
   "시스템 상태 가시성",
   "시스템과 현실 세계의 일치",
   "사용자 통제와 자유",
@@ -27,21 +30,62 @@ const HEURISTICS = [
   "심미적이고 간결한 디자인",
   "오류를 알아보고 진단하고 복구하도록 돕기",
   "도움말과 문서",
-];
-const PROBLEMS = [
+    ],
+    problems: [
   { text: "사진을 올리는 동안 아무 표시가 없어 끝났는지 알 수 없다", ok: [1], why: "1번 — 지금 무슨 일이 일어나는지 알맞은 시간 안에 알린다" },
   { text: "올리기에 실패하면 'ERR_0x13'만 뜬다", ok: [9], why: "9번 — 오류 코드 없이 쉬운 말로 문제와 해결책을 알린다" },
   { text: "사진을 지우면 바로 사라지고 되돌릴 수 없다", ok: [3, 5], why: "3번(실행 취소·비상구)이 가장 가깝고, 5번(실행 전 확인)도 맞다" },
   { text: "같은 동작이 앨범 화면에선 '저장', 설정 화면에선 '보관'이다", ok: [4], why: "4번 — 다른 말이 같은 뜻인지 고민하게 하지 않는다" },
-];
+    ],
+    intro: "체험용 사진 앨범 앱의 문제 4가지 — 각각 어떤 휴리스틱을 어겼을까요?",
+    pickLabel: (n: number) => `문제 ${n}이 어긴 휴리스틱`,
+    choose: "고르세요",
+    right: "✓ 맞아요",
+    wrong: "✗ 다시 보세요",
+    grade: "채점하기",
+    result: (hits: number) => `4개 중 ${hits}개가 NN/g 정의와 맞아요.`,
+    note: "문제와 정답 짝은 NN/g의 원칙 정의에 맞춰 이 사전이 만든 체험이에요. 한 문제가 여러 원칙에 걸칠 수 있어요.",
+  },
+  en: {
+    heuristics: [
+      "Visibility of System Status",
+      "Match Between the System and the Real World",
+      "User Control and Freedom",
+      "Consistency and Standards",
+      "Error Prevention",
+      "Recognition Rather than Recall",
+      "Flexibility and Efficiency of Use",
+      "Aesthetic and Minimalist Design",
+      "Help Users Recognize, Diagnose, and Recover from Errors",
+      "Help and Documentation",
+    ],
+    problems: [
+      { text: "While a photo uploads there's no indicator, so you can't tell whether it finished", ok: [1], why: "No. 1 — keep people informed about what's happening, within a reasonable time" },
+      { text: "When an upload fails, only 'ERR_0x13' appears", ok: [9], why: "No. 9 — state the problem and a solution in plain language, without error codes" },
+      { text: "Deleting a photo removes it instantly with no way to undo", ok: [3, 5], why: "No. 3 (undo, emergency exit) is the closest, and No. 5 (confirm before acting) also fits" },
+      { text: "The same action is called 'Save' on the album screen and 'Keep' on the settings screen", ok: [4], why: "No. 4 — don't make people wonder whether different words mean the same thing" },
+    ],
+    intro: "4 problems in a demo photo album app — which heuristic does each one violate?",
+    pickLabel: (n: number) => `Heuristic violated by problem ${n}`,
+    choose: "Choose",
+    right: "✓ Correct",
+    wrong: "✗ Look again",
+    grade: "Check answers",
+    result: (hits: number) => `${hits} of 4 match the NN/g definitions.`,
+    note: "This dictionary made the problem–answer pairs to fit NN/g's definitions of the principles. One problem can touch several principles.",
+  },
+};
 
-export function UsabilityHeuristics() {
+export function UsabilityHeuristics({ locale = "ko" }: { locale?: Locale }) {
+  const tx = UH_TEXT[locale];
+  const HEURISTICS = tx.heuristics;
+  const PROBLEMS = tx.problems;
   const [ans, setAns] = useState<number[]>(PROBLEMS.map(() => 0));
   const [graded, setGraded] = useState(false);
   const hits = PROBLEMS.filter((p, i) => p.ok.includes(ans[i])).length;
   return (
     <div className={`${panel} mx-auto max-w-lg`}>
-      <p className="text-sm font-bold">체험용 사진 앨범 앱의 문제 4가지 — 각각 어떤 휴리스틱을 어겼을까요?</p>
+      <p className="text-sm font-bold">{tx.intro}</p>
       <ol className="mt-3 space-y-3">
         {PROBLEMS.map((p, i) => (
           <li key={p.text} className={box}>
@@ -51,9 +95,9 @@ export function UsabilityHeuristics() {
             {/* 원칙 이름이 길어 선택 상자를 칸 폭에 맞춘다(390 폭) */}
             <div className="mt-2 [&_select]:w-full">
               <Pick
-                label={`문제 ${i + 1}이 어긴 휴리스틱`}
+                label={tx.pickLabel(i + 1)}
                 value={ans[i]}
-                options={[{ value: 0, label: "고르세요" }, ...HEURISTICS.map((h, k) => ({ value: k + 1, label: `${k + 1}. ${h}` }))]}
+                options={[{ value: 0, label: tx.choose }, ...HEURISTICS.map((h, k) => ({ value: k + 1, label: `${k + 1}. ${h}` }))]}
                 onChange={(v) => {
                   setAns((a) => a.map((x, k) => (k === i ? v : x)));
                   setGraded(false);
@@ -62,17 +106,17 @@ export function UsabilityHeuristics() {
             </div>
             {graded && (
               <p className="mt-2 text-sm">
-                {p.ok.includes(ans[i]) ? "✓ 맞아요" : "✗ 다시 보세요"} · {p.why}
+                {p.ok.includes(ans[i]) ? tx.right : tx.wrong} · {p.why}
               </p>
             )}
           </li>
         ))}
       </ol>
       <button type="button" className={`${primaryBtn} mt-3`} onClick={() => setGraded(true)}>
-        채점하기
+        {tx.grade}
       </button>
-      <Live className="mt-2 font-semibold">{graded ? `4개 중 ${hits}개가 NN/g 정의와 맞아요.` : ""}</Live>
-      <p className={note}>문제와 정답 짝은 NN/g의 원칙 정의에 맞춰 이 사전이 만든 체험이에요. 한 문제가 여러 원칙에 걸칠 수 있어요.</p>
+      <Live className="mt-2 font-semibold">{graded ? tx.result(hits) : ""}</Live>
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }
@@ -283,23 +327,54 @@ export function Discoverability() {
 /* ───────── 실수와 착오: 예시 나누기 퀴즈 ───────── */
 
 type Err = "slip" | "mistake";
-const CASES: { text: string; a: Err; src: string }[] = [
+const SM_TEXT: Record<Locale, { cases: { text: string; a: Err; src: string }[]; intro: ReactNode; slip: string; mistake: string; grade: string; result: (hits: number) => string }> = {
+  ko: {
+    cases: [
   { text: "'o'를 치려다 옆의 'i'를 쳤다", a: "slip", src: "NN/g" },
   { text: "치약 대신 물비누를 칫솔에 짰다", a: "slip", src: "NN/g" },
   { text: "오일 압력 경고등을 타이어 압력 경고로 알고 타이어에 바람을 넣었다", a: "mistake", src: "NN/g" },
   { text: "게임 광고 영상을 진짜 게임으로 알고 화면을 눌렀다", a: "mistake", src: "NN/g" },
   { text: "지울 항목을 너무 빨리 고르다 다른 것까지 골랐다", a: "slip", src: "IxDF" },
-];
+    ],
+    intro: (
+      <>
+        <b>실수(slip)</b>: 목표는 맞는데 동작이 어긋남 · <b>착오(mistake)</b>: 멘탈 모델이 틀려 목표부터 어긋남
+      </>
+    ),
+    slip: "실수",
+    mistake: "착오",
+    grade: "채점하기",
+    result: (hits) => `5개 중 ${hits}개를 맞혔어요. 실수는 제약·제안·기본값으로, 착오는 관례·단서·미리 보기로 줄여요(NN/g).`,
+  },
+  en: {
+    cases: [
+      { text: "Meant to type 'o' but hit the 'i' next to it", a: "slip", src: "NN/g" },
+      { text: "Squeezed liquid soap instead of toothpaste onto a toothbrush", a: "slip", src: "NN/g" },
+      { text: "Took the oil pressure warning light for a tire pressure warning and inflated the tires", a: "mistake", src: "NN/g" },
+      { text: "Tapped a game ad video thinking it was the real game", a: "mistake", src: "NN/g" },
+      { text: "Picked items to delete too fast and selected another one too", a: "slip", src: "IxDF" },
+    ],
+    intro: (
+      <>
+        <b>Slip</b>: the goal is right but the action goes astray · <b>Mistake</b>: a wrong mental model leads to the wrong goal
+      </>
+    ),
+    slip: "Slip",
+    mistake: "Mistake",
+    grade: "Check answers",
+    result: (hits) => `You got ${hits} of 5. Reduce slips with constraints, suggestions and defaults, and mistakes with conventions, cues and previews (NN/g).`,
+  },
+};
 
-export function SlipsAndMistakes() {
+export function SlipsAndMistakes({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SM_TEXT[locale];
+  const CASES = tx.cases;
   const [ans, setAns] = useState<(Err | null)[]>(CASES.map(() => null));
   const [graded, setGraded] = useState(false);
   const hits = CASES.filter((c, i) => ans[i] === c.a).length;
   return (
     <div className={`${panel} mx-auto max-w-lg`}>
-      <p className="text-sm">
-        <b>실수(slip)</b>: 목표는 맞는데 동작이 어긋남 · <b>착오(mistake)</b>: 멘탈 모델이 틀려 목표부터 어긋남
-      </p>
+      <p className="text-sm">{tx.intro}</p>
       <ol className="mt-3 space-y-3">
         {CASES.map((c, i) => (
           <li key={c.text} className={box}>
@@ -307,8 +382,8 @@ export function SlipsAndMistakes() {
               legend={`${i + 1}. ${c.text}`}
               value={ans[i]}
               options={[
-                { value: "slip", label: "실수" },
-                { value: "mistake", label: "착오" },
+                { value: "slip", label: tx.slip },
+                { value: "mistake", label: tx.mistake },
               ]}
               onChange={(v) => {
                 setAns((a) => a.map((x, k) => (k === i ? v : x)));
@@ -317,18 +392,16 @@ export function SlipsAndMistakes() {
             />
             {graded && (
               <p className="mt-2 text-sm">
-                {ans[i] === c.a ? "✓" : "✗"} {c.a === "slip" ? "실수" : "착오"}({c.src})
+                {ans[i] === c.a ? "✓" : "✗"} {(c.a === "slip" ? tx.slip : tx.mistake) + (locale === "en" ? " " : "")}({c.src})
               </p>
             )}
           </li>
         ))}
       </ol>
       <button type="button" className={`${primaryBtn} mt-3`} onClick={() => setGraded(true)}>
-        채점하기
+        {tx.grade}
       </button>
-      <Live className="mt-2 font-semibold">
-        {graded ? `5개 중 ${hits}개를 맞혔어요. 실수는 제약·제안·기본값으로, 착오는 관례·단서·미리 보기로 줄여요(NN/g).` : ""}
-      </Live>
+      <Live className="mt-2 font-semibold">{graded ? tx.result(hits) : ""}</Live>
     </div>
   );
 }

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ComparePairView } from "@/components/ComparePairView";
-import { comparePairs, comparePath, getPair, pairDescriptionSource } from "@/content/compare";
-import { alternatesFor, baseOpenGraph, ogImages, shortDescription, twitterCard } from "@/lib/seo";
+import { comparePairs, comparePath, getPair } from "@/content/compare";
+import { alternatesFor, baseOpenGraph, ogImages, pairDescription, twitterCard } from "@/lib/seo";
 
 export function generateStaticParams() {
   return comparePairs.map((p) => ({ pair: p.slug }));
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/compare/[pair]">)
   const img = ogImages(path, "UI · UX Dex 나란히 비교 카드", "compare/[pair]/opengraph-image.tsx");
   return {
     title: `${p.a.nameKo} vs ${p.b.nameKo} 차이`,
-    description: shortDescription(pairDescriptionSource(p)),
+    description: pairDescription(p),
     alternates: alternatesFor(path, "ko", !!getPair(p.slug, "en")),
     openGraph: { ...baseOpenGraph, type: "article", url: path, ...img },
     twitter: { card: twitterCard, ...img },

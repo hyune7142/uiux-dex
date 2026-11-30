@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildPairs, comparePairs, getPair, linkedPairs, pairDescriptionSource, pairOf } from "./compare";
+import { buildPairs, comparePairs, comparePairsEn, getPair, linkedPairs, pairOf } from "./compare";
+import { pairDescription } from "@/lib/seo";
 import { getTerm, terms } from ".";
 
 const FIRST30 = [
@@ -55,8 +56,20 @@ describe("나란히 비교 데이터", () => {
     expect(pairOf("toast", "hero")).toBeUndefined();
     expect(getPair("toast-vs-alert")?.b.slug).toBe("alert");
     const p = getPair("toggle-vs-checkbox")!;
-    const desc = pairDescriptionSource(p);
+    const desc = pairDescription(p);
     expect(desc).toBe(p.aDiff);
     expect(desc).not.toContain(p.bDiff.split(/(?<=[.!?])\s+/)[0]);
+  });
+
+  it("검색 설명에는 두 이름(h1과 같은 이름)이 다 들어간다 — 차이 문장에 없으면 앞에 'A vs B: '", () => {
+    expect(pairDescription(getPair("modal-vs-popover")!)).toMatch(/^모달 vs 팝오버: /);
+    const words = (n: string) => n.replace(/\s*\([^)]*\)/g, "").toLowerCase().split(/[\s/]+/);
+    for (const [ps, locale] of [[comparePairs, "ko"], [comparePairsEn, "en"]] as const) {
+      for (const p of ps) {
+        const d = pairDescription(p, locale).toLowerCase();
+        expect(d.length, p.slug).toBeLessThanOrEqual(160);
+        for (const t of [p.a, p.b]) expect(words(locale === "en" ? t.nameEn : t.nameKo).some((w) => d.replace(/\s+/g, "").includes(w)), `${locale} ${p.slug}`).toBe(true);
+      }
+    }
   });
 });

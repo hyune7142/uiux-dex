@@ -82,6 +82,23 @@ export function shortDescription(summary: string, max = 160) {
   return `${sentences[0].slice(0, max - 1).trimEnd()}…`;
 }
 
+// 이름이 글에 나오는지: 괄호 부분을 빼고 대소문자·띄어쓰기 무시, 이름 전체나 이름의 낱말 하나(3자 이상, 한글 2자 이상)
+const mentions = (text: string, name: string) => {
+  const t = text.toLowerCase().replace(/\s+/g, "");
+  const n = name.replace(/\s*\([^)]*\)/g, "").toLowerCase();
+  return t.includes(n.replace(/\s+/g, "")) || n.split(/[\s/]+/).some((w) => w.length >= (/[가-힣]/.test(w) ? 2 : 3) && t.includes(w));
+};
+
+/**
+ * 비교 쌍 검색 설명: a 항목의 차이 문장(b 쪽까지 이으면 같은 뜻을 두 번 말해 쓰지 않는다).
+ * 잘린 설명에 두 이름(h1과 같은 이름)이 다 없으면 앞에 "A vs B: "를 붙인다.
+ */
+export function pairDescription(p: ComparePair, locale: Locale = "ko") {
+  const [a, b] = locale === "en" ? [p.a.nameEn, p.b.nameEn] : [p.a.nameKo, p.b.nameKo];
+  const d = shortDescription(p.aDiff);
+  return mentions(d, a) && mentions(d, b) ? d : shortDescription(`${a} vs ${b}: ${p.aDiff.trim()}`);
+}
+
 /** 첫 화면: 사이트(검색 주소 포함)와 이 사전 전체(용어 모음). */
 export function homeJsonLd(origin: string, locale: Locale = "ko") {
   const home = locale === "en" ? `${origin}/en` : `${origin}/`;

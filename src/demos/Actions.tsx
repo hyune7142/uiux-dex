@@ -389,7 +389,25 @@ export function CopyButton({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
-export function SpeedDial() {
+const SPEED_DIAL_TEXT = {
+  ko: {
+    title: "메모",
+    hint: "오른쪽 아래 + 를 눌러 보세요",
+    create: "새로 만들기",
+    items: ["글 메모", "사진 메모", "음성 메모"],
+    made: (item: string) => `'${item}'을(를) 새로 만들어요`,
+  },
+  en: {
+    title: "Notes",
+    hint: "Press + at the bottom right",
+    create: "Create",
+    items: ["Note", "Photo", "Voice"],
+    made: (item: string) => `Creating a new '${item}'`,
+  },
+};
+
+export function SpeedDial({ locale = "ko" }: { locale?: Locale }) {
+  const x = SPEED_DIAL_TEXT[locale];
   const id = useId();
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
@@ -403,18 +421,18 @@ export function SpeedDial() {
 
   return (
     <div className={`${panel} relative mx-auto h-72 max-w-md overflow-hidden`}>
-      <p className="font-semibold">메모</p>
+      <p className="font-semibold">{x.title}</p>
       <p role="status" className="mt-1 text-sm text-ink-muted">
-        {msg || "오른쪽 아래 + 를 눌러 보세요"}
+        {msg || x.hint}
       </p>
       <div ref={wrap} className="absolute right-4 bottom-4 flex flex-col items-end gap-3">
         {open && (
           <MenuList
             id={`${id}-menu`}
-            label="새로 만들기"
-            items={["글 메모", "사진 메모", "음성 메모"]}
+            label={x.create}
+            items={x.items}
             onPick={(item) => {
-              setMsg(`'${item}'을(를) 새로 만들어요`);
+              setMsg(x.made(item));
               close(true);
             }}
             onClose={close}
@@ -424,7 +442,7 @@ export function SpeedDial() {
         <button
           ref={fab}
           type="button"
-          aria-label="새로 만들기"
+          aria-label={x.create}
           aria-haspopup="menu"
           aria-expanded={open}
           aria-controls={open ? `${id}-menu` : undefined}

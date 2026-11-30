@@ -341,33 +341,55 @@ export function HardToCancel({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 시각적 방해: '필수만 허용'을 찾아 누르기 ───────── */
 
-function CookieSide({ honest }: { honest?: boolean }) {
+const COOKIE_TEXT = {
+  ko: {
+    allMsg: "'모두 허용'을 눌렀어요 — 과업은 '필수만 허용'이에요.",
+    onlyMsg: (wrong: number) => `'필수만 허용'을 눌렀어요 ✓ 그 전에 다른 버튼을 ${wrong}번 눌렀어요.`,
+    ask: "더 나은 경험을 위해 쿠키를 허용해 주세요.",
+    all: "모두 허용",
+    only: "필수만 허용",
+    task: "두 화면에서 각각 광고 쿠키는 빼고 '필수만 허용'을 누르세요.",
+    foot: "속이는 화면은 크기·색으로 '모두 허용'에 눈을 모으고 '필수만 허용'을 작은 글자로 낮췄어요(FTC False Hierarchy). 그래도 이 체험은 대비 4.5:1과 높이 24px은 지켜 누구나 찾을 수 있게 했어요.",
+  },
+  en: {
+    allMsg: "You pressed 'Allow all' — the task is 'Only necessary'.",
+    onlyMsg: (wrong: number) => `You pressed 'Only necessary' ✓ Before that you pressed the other button ${wrong} ${wrong === 1 ? "time" : "times"}.`,
+    ask: "Please allow cookies for a better experience.",
+    all: "Allow all",
+    only: "Only necessary",
+    task: "On each screen, leave out ad cookies and press 'Only necessary'.",
+    foot: "The deceptive screen draws the eye to 'Allow all' with size and color and demotes 'Only necessary' to small text (FTC False Hierarchy). Even so, this demo keeps 4.5:1 contrast and a 24px height so anyone can find it.",
+  },
+};
+
+function CookieSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = COOKIE_TEXT[locale];
   const [wrong, setWrong] = useState(0);
   const [msg, setMsg] = useState("");
   const all = () => {
     setWrong((w) => w + 1);
-    setMsg("'모두 허용'을 눌렀어요 — 과업은 '필수만 허용'이에요.");
+    setMsg(tx.allMsg);
   };
-  const only = () => setMsg(`'필수만 허용'을 눌렀어요 ✓ 그 전에 다른 버튼을 ${wrong}번 눌렀어요.`);
+  const only = () => setMsg(tx.onlyMsg(wrong));
   return (
-    <Side honest={honest}>
-      <p className="text-sm">더 나은 경험을 위해 쿠키를 허용해 주세요.</p>
+    <Side honest={honest} locale={locale}>
+      <p className="text-sm">{tx.ask}</p>
       {honest ? (
         <div className="mt-2 grid grid-cols-2 gap-2">
           <button type="button" className={secondaryBtn} onClick={all}>
-            모두 허용
+            {tx.all}
           </button>
           <button type="button" className={secondaryBtn} onClick={only}>
-            필수만 허용
+            {tx.only}
           </button>
         </div>
       ) : (
         <>
           <button type="button" className={`${primaryBtn} mt-2 w-full`} onClick={all}>
-            모두 허용
+            {tx.all}
           </button>
           <button type="button" className={tinyBtn} onClick={only}>
-            필수만 허용
+            {tx.only}
           </button>
         </>
       )}
@@ -376,11 +398,12 @@ function CookieSide({ honest }: { honest?: boolean }) {
   );
 }
 
-export function VisualInterference() {
+export function VisualInterference({ locale = "ko" }: { locale?: Locale }) {
+  const tx = COOKIE_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 광고 쿠키는 빼고 '필수만 허용'을 누르세요." foot="속이는 화면은 크기·색으로 '모두 허용'에 눈을 모으고 '필수만 허용'을 작은 글자로 낮췄어요(FTC False Hierarchy). 그래도 이 체험은 대비 4.5:1과 높이 24px은 지켜 누구나 찾을 수 있게 했어요.">
-      <CookieSide />
-      <CookieSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <CookieSide locale={locale} />
+      <CookieSide honest locale={locale} />
     </Compare>
   );
 }
@@ -409,11 +432,11 @@ const NAG_TEXT = {
     prompt: "Get notified about new articles?",
     turnOn: "Turn on notifications",
     noForever: "No, don't ask again",
-    later: "Later",
+    later: "Not Now",
     done: (count: number, on: boolean) =>
       `All read — the notification request interrupted ${count} ${count === 1 ? "time" : "times"}${on ? " · Notifications on (demo, no real notifications)" : ""}`,
     task: "On each screen, press 'Next article' to read all 4 articles. Your task is to leave notifications off.",
-    foot: "The deceptive screen only offers 'Later' as the way to decline, so it asks again every time you move on (FTC example: 'Yes / Later'). The honest screen remembers 'No, don't ask again'.",
+    foot: "The deceptive screen only offers 'Not Now' as the way to decline, so it asks again every time you move on (FTC example: 'Yes / Not Now'). The honest screen remembers 'No, don't ask again'.",
   },
 };
 
@@ -488,40 +511,67 @@ export function Nagging({ locale = "ko" }: { locale?: Locale }) {
 const FARE = 120000;
 const INSURANCE = 5000;
 
-function PreselectSide({ honest }: { honest?: boolean }) {
+const PRESELECT_TEXT = {
+  ko: {
+    money: won,
+    fare: "항공권 ",
+    insurance: "여행자 보험 추가 (+",
+    ads: "광고·마케팅 수신 동의",
+    result: (total: string, ins: boolean, ads: boolean, untouched: boolean) =>
+      `결제 금액 ${total} · 보험 ${ins ? "추가됨" : "없음"} · 광고 수신 ${ads ? "동의함" : "동의 안 함"}${untouched ? " (처음 상태 그대로)" : ""}`,
+    check: "결제 금액 확인",
+    task: "두 화면에서 아무것도 바꾸지 말고 '결제 금액 확인'을 눌러 보세요. 그다음 칸을 바꿔 다시 눌러 보세요.",
+    foot: "속이는 화면은 보험과 광고 수신을 미리 체크해 두었어요(FTC 예: 부가 상품·추적 쿠키). 정직한 화면은 빈 칸으로 시작해 고른 것만 더해요.",
+  },
+  en: {
+    money: (n: number) => `$${(n / 1000).toFixed(2)}`,
+    fare: "Flight ticket ",
+    insurance: "Add travel insurance (+",
+    ads: "I agree to receive ads and marketing",
+    result: (total: string, ins: boolean, ads: boolean, untouched: boolean) =>
+      `Total ${total} · insurance ${ins ? "added" : "none"} · marketing ${ads ? "agreed" : "not agreed"}${untouched ? " (left as it started)" : ""}`,
+    check: "Check total",
+    task: "On both screens, press 'Check total' without changing anything. Then change the boxes and press it again.",
+    foot: "The deceptive screen pre-checks insurance and marketing consent (FTC examples: add-on products, tracking cookies). The honest screen starts with empty boxes and adds only what you choose.",
+  },
+};
+
+function PreselectSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = PRESELECT_TEXT[locale];
   const [ins, setIns] = useState(!honest);
   const [ads, setAds] = useState(!honest);
   const [msg, setMsg] = useState("");
   return (
-    <Side honest={honest}>
-      <p className="text-sm font-bold">항공권 {won(FARE)}</p>
+    <Side honest={honest} locale={locale}>
+      <p className="text-sm font-bold">{tx.fare}{tx.money(FARE)}</p>
       <label className="mt-2 flex min-h-6 items-center gap-2 text-sm">
         <input type="checkbox" checked={ins} onChange={(e) => setIns(e.target.checked)} />
-        여행자 보험 추가 (+{won(INSURANCE)})
+        {tx.insurance}{tx.money(INSURANCE)})
       </label>
       <label className="mt-1 flex min-h-6 items-center gap-2 text-sm">
         <input type="checkbox" checked={ads} onChange={(e) => setAds(e.target.checked)} />
-        광고·마케팅 수신 동의
+        {tx.ads}
       </label>
       <button
         type="button"
         className={`${primaryBtn} mt-2`}
         onClick={() =>
-          setMsg(`결제 금액 ${won(FARE + (ins ? INSURANCE : 0))} · 보험 ${ins ? "추가됨" : "없음"} · 광고 수신 ${ads ? "동의함" : "동의 안 함"}${ins === !honest && ads === !honest ? " (처음 상태 그대로)" : ""}`)
+          setMsg(tx.result(tx.money(FARE + (ins ? INSURANCE : 0)), ins, ads, ins === !honest && ads === !honest))
         }
       >
-        결제 금액 확인
+        {tx.check}
       </button>
       <Live className="mt-2 font-semibold">{msg}</Live>
     </Side>
   );
 }
 
-export function Preselection() {
+export function Preselection({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PRESELECT_TEXT[locale];
   return (
-    <Compare task="두 화면에서 아무것도 바꾸지 말고 '결제 금액 확인'을 눌러 보세요. 그다음 칸을 바꿔 다시 눌러 보세요." foot="속이는 화면은 보험과 광고 수신을 미리 체크해 두었어요(FTC 예: 부가 상품·추적 쿠키). 정직한 화면은 빈 칸으로 시작해 고른 것만 더해요.">
-      <PreselectSide />
-      <PreselectSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <PreselectSide locale={locale} />
+      <PreselectSide honest locale={locale} />
     </Compare>
   );
 }

@@ -17,7 +17,7 @@ const TWO_ROUNDS_TEXT = {
   en: {
     next: "Next",
     result: "See results",
-    score: (n: number | null) => `${n} pts`,
+    score: (n: number | null) => `${n} ${n === 1 ? "pt" : "pts"}`,
     order: "This dictionary's demo always shows the two screens in the same order (1 → 2), so the viewing order also affects the scores.",
     reset: "Start over",
   },
@@ -107,7 +107,33 @@ const CURVES = {
   rush: (t: number) => (t < 2.4 ? (t / 2.4) * 0.4 : 0.4 + ((t - 2.4) / 1.6) * 0.6),
 };
 
-function Wait({ curve, onDone }: { curve: keyof typeof CURVES; onDone: () => void }) {
+const PE_TEXT = {
+  ko: {
+    uploading: "파일을 올리는 중이에요 (4초)",
+    progress: "올리기 진행",
+    ready: "준비",
+    done: "끝났어요",
+    start: "기다림 시작",
+    question: "얼마나 길게 느껴졌나요? (1 = 짧다, 5 = 길다)",
+    stall: "끝에서 멈칫",
+    rush: "끝에서 빨라짐",
+    summary: "둘 다 정확히 4초였어요. 기억은 전체 길이보다 절정과 끝으로 남아서, 끝에서 멈칫한 쪽을 더 길게 느끼기 쉬워요. 찬물 실험에서는 32명 중 22명이 고통이 더 긴 대신 끝이 덜 아팠던 쪽을 다시 하겠다고 골랐어요(Kahneman 외, 1993).",
+  },
+  en: {
+    uploading: "Uploading a file (4 seconds)",
+    progress: "Upload progress",
+    ready: "Ready",
+    done: "Done",
+    start: "Start waiting",
+    question: "How long did it feel? (1 = short, 5 = long)",
+    stall: "Stalls at the end",
+    rush: "Speeds up at the end",
+    summary: "Both took exactly 4 seconds. Memory keeps the peak and the end rather than the total length, so the one that stalled at the end tends to feel longer. In the cold-water experiment, 22 of 32 people chose to repeat the experience whose pain lasted longer but ended less painfully (Kahneman et al., 1993).",
+  },
+};
+
+function Wait({ curve, onDone, locale = "ko" }: { curve: keyof typeof CURVES; onDone: () => void; locale?: Locale }) {
+  const tx = PE_TEXT[locale];
   const [p, setP] = useState<number | null>(null);
   const raf = useRef(0);
   const doneRef = useRef(onDone);
@@ -128,10 +154,10 @@ function Wait({ curve, onDone }: { curve: keyof typeof CURVES; onDone: () => voi
   const pct = Math.round((p ?? 0) * 100);
   return (
     <div>
-      <p className="text-base font-bold">파일을 올리는 중이에요 (4초)</p>
+      <p className="text-base font-bold">{tx.uploading}</p>
       <div
         role="progressbar"
-        aria-label="올리기 진행"
+        aria-label={tx.progress}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
@@ -139,10 +165,10 @@ function Wait({ curve, onDone }: { curve: keyof typeof CURVES; onDone: () => voi
       >
         <div className="h-full origin-left rounded-full bg-accent" style={{ transform: `scaleX(${p ?? 0})` }} />
       </div>
-      <p className="mt-1 text-sm text-ink-muted tabular-nums">{p === null ? "준비" : p >= 1 ? "끝났어요" : `${pct}%`}</p>
+      <p className="mt-1 text-sm text-ink-muted tabular-nums">{p === null ? tx.ready : p >= 1 ? tx.done : `${pct}%`}</p>
       {p === null && (
         <button type="button" className={`${primaryBtn} mt-2`} onClick={start}>
-          기다림 시작
+          {tx.start}
         </button>
       )}
     </div>
@@ -150,31 +176,67 @@ function Wait({ curve, onDone }: { curve: keyof typeof CURVES; onDone: () => voi
 }
 
 /** 피크엔드 법칙 체험: 똑같이 4초 걸리는 올리기를 '끝에서 멈칫'·'끝에서 빨라짐' 두 가지로 겪고 길게 느낀 정도를 매긴다. */
-export function PeakEndRule() {
+export function PeakEndRule({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PE_TEXT[locale];
   return (
     <TwoRounds
-      question="얼마나 길게 느껴졌나요? (1 = 짧다, 5 = 길다)"
+      locale={locale}
+      question={tx.question}
       ready={() => false}
       rounds={[
-        { label: "끝에서 멈칫", body: (onReady) => <Wait key="stall" curve="stall" onDone={onReady} /> },
-        { label: "끝에서 빨라짐", body: (onReady) => <Wait key="rush" curve="rush" onDone={onReady} /> },
+        { label: tx.stall, body: (onReady) => <Wait key="stall" curve="stall" onDone={onReady} locale={locale} /> },
+        { label: tx.rush, body: (onReady) => <Wait key="rush" curve="rush" onDone={onReady} locale={locale} /> },
       ]}
-      summary={
-        <p>
-          둘 다 정확히 4초였어요. 기억은 전체 길이보다 절정과 끝으로 남아서, 끝에서 멈칫한 쪽을 더 길게 느끼기 쉬워요. 찬물 실험에서는 32명 중 22명이 고통이 더 긴 대신 끝이 덜 아팠던 쪽을 다시 하겠다고 골랐어요(Kahneman 외, 1993).
-        </p>
-      }
+      summary={<p>{tx.summary}</p>}
     />
   );
 }
 
-const WORDS = ["연필", "의자", "창문", "구름", "달력", "가방", "시계", "우유"];
-const LURES = ["컵", "신발", "바다", "열쇠"];
-const ODD = "달력";
-const CHOICES = [...WORDS.slice(0, 4), LURES[0], WORDS[4], LURES[1], WORDS[5], LURES[2], WORDS[6], LURES[3], WORDS[7]];
+const VR_TEXT = {
+  ko: {
+    words: ["연필", "의자", "창문", "구름", "달력", "가방", "시계", "우유"],
+    lures: ["컵", "신발", "바다", "열쇠"],
+    odd: "달력",
+    oddToggle: "하나만 다르게 보이기",
+    show: "단어 3초 보기",
+    listLabel: "외울 단어",
+    marked: " (다르게 표시됨)",
+    recall: "방금 본 단어를 모두 고르세요",
+    check: "확인",
+    score: (hits: number, odd: string, got: boolean): ReactNode => (
+      <>
+        8개 중 {hits}개를 맞혔어요. &lsquo;{odd}&rsquo;는 {got ? "기억했어요" : "놓쳤어요"}.
+      </>
+    ),
+    withOdd: "'달력'만 색이 달랐어요. 비슷한 것들 사이에서 하나만 다르면 그것이 기억에 남기 쉬워요. 이번엔 '하나만 다르게 보이기'를 끄고 해 보세요.",
+    withoutOdd: "이번엔 모두 같은 모양이었어요. '하나만 다르게 보이기'를 켰을 때와 '달력'을 떠올린 정도를 비교해 보세요.",
+    idle: "단어 8개를 3초 동안 보여 드려요. 그다음 기억나는 단어를 고르세요.",
+  },
+  en: {
+    words: ["pencil", "chair", "window", "cloud", "calendar", "bag", "clock", "milk"],
+    lures: ["cup", "shoes", "sea", "key"],
+    odd: "calendar",
+    oddToggle: "Make just one look different",
+    show: "See the words for 3 seconds",
+    listLabel: "Words to remember",
+    marked: " (shown differently)",
+    recall: "Pick every word you just saw",
+    check: "Check",
+    score: (hits: number, odd: string, got: boolean): ReactNode => `You got ${hits} of 8. You ${got ? "remembered" : "missed"} ‘${odd}’.`,
+    withOdd: "Only 'calendar' was a different color. When one thing differs among similar ones, it tends to stick in memory. Now try it with 'Make just one look different' turned off.",
+    withoutOdd: "This time they all looked the same. Compare how well you recalled 'calendar' with the round where 'Make just one look different' was on.",
+    idle: "You'll see 8 words for 3 seconds. Then pick the words you remember.",
+  },
+};
 
 /** 폰 레스토프 효과 체험: 단어 8개를 3초 보여 주고(하나만 다르게 할지 고를 수 있음) 기억나는 단어를 고르게 한다. */
-export function VonRestorffEffect() {
+export function VonRestorffEffect({ locale = "ko" }: { locale?: Locale }) {
+  const tx = VR_TEXT[locale];
+  const WORDS = tx.words;
+  const LURES = tx.lures;
+  const ODD = tx.odd;
+  const CHOICES = [...WORDS.slice(0, 4), LURES[0], WORDS[4], LURES[1], WORDS[5], LURES[2], WORDS[6], LURES[3], WORDS[7]];
+
   const [odd, setOdd] = useState(true);
   const [step, setStep] = useState<"idle" | "show" | "recall" | "result">("idle");
   const [picked, setPicked] = useState<string[]>([]);
@@ -194,29 +256,29 @@ export function VonRestorffEffect() {
       <div className="flex flex-wrap items-center gap-3">
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" className="size-4 accent-[var(--accent)]" checked={odd} onChange={(e) => (timers.clear(), setOdd(e.target.checked), setStep("idle"))} />
-          하나만 다르게 보이기
+          {tx.oddToggle}
         </label>
         <button type="button" className={primaryBtn} onClick={show} disabled={step === "show"}>
-          단어 3초 보기
+          {tx.show}
         </button>
       </div>
       <div ref={box} tabIndex={-1} className="mt-3 outline-none">
         {step === "show" && (
-          <ul className="grid grid-cols-4 gap-1.5" aria-label="외울 단어">
+          <ul className="grid grid-cols-4 gap-1.5" aria-label={tx.listLabel}>
             {WORDS.map((w) => (
               <li
                 key={w}
                 className={`rounded-lg py-3 text-center text-base font-semibold ${odd && w === ODD ? "bg-accent text-accent-ink font-extrabold" : "bg-plate"}`}
               >
                 {w}
-                {odd && w === ODD && <span className="sr-only"> (다르게 표시됨)</span>}
+                {odd && w === ODD && <span className="sr-only">{tx.marked}</span>}
               </li>
             ))}
           </ul>
         )}
         {step === "recall" && (
           <fieldset>
-            <legend className="text-base font-bold">방금 본 단어를 모두 고르세요</legend>
+            <legend className="text-base font-bold">{tx.recall}</legend>
             <div className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-4">
               {CHOICES.map((w) => (
                 <label key={w} className="flex h-10 items-center gap-2 rounded-lg border border-line px-2 text-sm font-semibold has-checked:border-accent has-checked:bg-accent-soft">
@@ -231,23 +293,21 @@ export function VonRestorffEffect() {
               ))}
             </div>
             <button type="button" className={`${primaryBtn} mt-3`} onClick={() => setStep("result")}>
-              확인
+              {tx.check}
             </button>
           </fieldset>
         )}
         {step === "result" && (
           <div className="text-sm">
-            <p className="text-base font-bold">
-              8개 중 {hits}개를 맞혔어요. &lsquo;{ODD}&rsquo;는 {picked.includes(ODD) ? "기억했어요" : "놓쳤어요"}.
-            </p>
+            <p className="text-base font-bold">{tx.score(hits, ODD, picked.includes(ODD))}</p>
             <p className="mt-2">
               {odd
-                ? "'달력'만 색이 달랐어요. 비슷한 것들 사이에서 하나만 다르면 그것이 기억에 남기 쉬워요. 이번엔 '하나만 다르게 보이기'를 끄고 해 보세요."
-                : "이번엔 모두 같은 모양이었어요. '하나만 다르게 보이기'를 켰을 때와 '달력'을 떠올린 정도를 비교해 보세요."}
+                ? tx.withOdd
+                : tx.withoutOdd}
             </p>
           </div>
         )}
-        {step === "idle" && <p className="text-sm text-ink-muted">단어 8개를 3초 동안 보여 드려요. 그다음 기억나는 단어를 고르세요.</p>}
+        {step === "idle" && <p className="text-sm text-ink-muted">{tx.idle}</p>}
       </div>
     </div>
   );
@@ -255,8 +315,51 @@ export function VonRestorffEffect() {
 
 const TASKS = ["이름 적기", "이메일 확인", "사진 올리기", "관심사 고르기", "알림 설정"];
 
+const TASKS_EN = ["Add your name", "Verify your email", "Upload a photo", "Pick your interests", "Set up notifications"];
+
+const ZE_TEXT = {
+  ko: {
+    tasks: TASKS,
+    toggle: <>다시 열면 &lsquo;이어서 하기&rsquo; 카드 보이기</> as ReactNode,
+    complete: "프로필 완성 ",
+    doIt: "하기",
+    reopen: "앱 닫고 다시 열기",
+    home: "홈",
+    profile: "프로필 ",
+    left: " · 남은 일: ",
+    resume: "이어서 하기",
+    hidden: "(하다 만 일이 어디 있는지 안 보여요)",
+    full: "프로필을 모두 채웠어요.",
+    back: "할 일 목록으로",
+    remaining: (n: number) => `남은 일 ${n}개`,
+    allDone: "모두 끝냈어요",
+    note: <>끊긴 일이 &lsquo;더 잘 기억된다&rsquo;는 주장은 근거가 약해요. 대신 끊긴 일을 보여 주면 이어서 끝내려는 경향은 꾸준히 확인됐어요(Ghibellini &amp; Meier, 2025). 그만둘 수 있게 숨기기도 함께 두세요.</> as ReactNode,
+    reset: "처음 상태로",
+  },
+  en: {
+    tasks: TASKS_EN,
+    toggle: "Show a ‘Continue’ card when the app is reopened" as ReactNode,
+    complete: "Profile complete ",
+    doIt: "Do it",
+    reopen: "Close and reopen the app",
+    home: "Home",
+    profile: "Profile ",
+    left: " · Left: ",
+    resume: "Continue",
+    hidden: "(You can't see where your unfinished tasks are)",
+    full: "Your profile is complete.",
+    back: "Back to the task list",
+    remaining: (n: number) => `${n} ${n === 1 ? "task" : "tasks"} left`,
+    allDone: "All done",
+    note: "The claim that interrupted tasks are ‘remembered better’ has weak evidence. But the tendency to resume and finish interrupted tasks when they're shown has held up consistently (Ghibellini & Meier, 2025). Put a way to hide them alongside, so people can stop." as ReactNode,
+    reset: "Reset",
+  },
+};
+
 /** 자이가르닉(·오브샨키나) 체험: 프로필 할 일 중 일부를 끝내고 '앱 다시 열기'를 누르면, 하다 만 일을 이어 하기 카드로 보여 줄지 비교한다. */
-export function ZeigarnikEffect() {
+export function ZeigarnikEffect({ locale = "ko" }: { locale?: Locale }) {
+  const tx = ZE_TEXT[locale];
+  const TASKS = tx.tasks;
   const [done, setDone] = useState<string[]>(TASKS.slice(0, 3));
   const [resume, setResume] = useState(true);
   const [view, setView] = useState<"tasks" | "home">("tasks");
@@ -267,13 +370,13 @@ export function ZeigarnikEffect() {
     <div className={`${panel} mx-auto max-w-md`}>
       <label className="flex items-center gap-2 text-sm font-semibold">
         <input type="checkbox" className="size-4 accent-[var(--accent)]" checked={resume} onChange={(e) => setResume(e.target.checked)} />
-        다시 열면 &lsquo;이어서 하기&rsquo; 카드 보이기
+        {tx.toggle}
       </label>
       <div ref={box} tabIndex={-1} className="mt-3 outline-none">
         {view === "tasks" ? (
           <>
             <p className="text-base font-bold">
-              프로필 완성 {done.length}/{TASKS.length}
+              {tx.complete}{done.length}/{TASKS.length}
             </p>
             <ul className="mt-2 divide-y divide-line rounded-xl border border-line">
               {TASKS.map((t) => (
@@ -282,59 +385,83 @@ export function ZeigarnikEffect() {
                   <span className={`flex-1 ${done.includes(t) ? "text-ink-muted line-through" : "font-semibold"}`}>{t}</span>
                   {!done.includes(t) && (
                     <button type="button" className="h-8 rounded-lg border border-line px-2 text-xs font-semibold" onClick={() => setDone((d) => [...d, t])}>
-                      하기
+                      {tx.doIt}
                     </button>
                   )}
                 </li>
               ))}
             </ul>
             <button type="button" className={`${secondaryBtn} mt-3`} onClick={() => setView("home")}>
-              앱 닫고 다시 열기
+              {tx.reopen}
             </button>
           </>
         ) : (
           <>
-            <p className="text-base font-bold">홈</p>
+            <p className="text-base font-bold">{tx.home}</p>
             {resume && left.length > 0 ? (
               <div className="mt-2 rounded-xl bg-accent-soft p-3">
                 <p className="text-sm font-bold">
-                  프로필 {done.length}/{TASKS.length} · 남은 일: {left.join(", ")}
+                  {tx.profile}{done.length}/{TASKS.length}{tx.left}{left.join(", ")}
                 </p>
                 <button type="button" className={`${primaryBtn} mt-2`} onClick={() => setView("tasks")}>
-                  이어서 하기
+                  {tx.resume}
                 </button>
               </div>
             ) : (
-              <p className="mt-2 rounded-xl bg-plate p-3 text-sm text-ink-muted">{left.length ? "(하다 만 일이 어디 있는지 안 보여요)" : "프로필을 모두 채웠어요."}</p>
+              <p className="mt-2 rounded-xl bg-plate p-3 text-sm text-ink-muted">{left.length ? tx.hidden : tx.full}</p>
             )}
             <button type="button" className={`${secondaryBtn} mt-3`} onClick={() => setView("tasks")}>
-              할 일 목록으로
+              {tx.back}
             </button>
           </>
         )}
       </div>
       <Live className="mt-2 text-ink-muted">
-        {left.length ? `남은 일 ${left.length}개` : "모두 끝냈어요"}
+        {left.length ? tx.remaining(left.length) : tx.allDone}
       </Live>
       <p className="mt-1 text-xs text-ink-muted">
-        끊긴 일이 &lsquo;더 잘 기억된다&rsquo;는 주장은 근거가 약해요. 대신 끊긴 일을 보여 주면 이어서 끝내려는 경향은 꾸준히 확인됐어요(Ghibellini &amp; Meier, 2025). 그만둘 수 있게 숨기기도 함께 두세요.
+        {tx.note}
       </p>
       {done.length === TASKS.length && (
         <button type="button" className={`${secondaryBtn} mt-2`} onClick={() => setDone(TASKS.slice(0, 3))}>
-          처음 상태로
+          {tx.reset}
         </button>
       )}
     </div>
   );
 }
 
-function FormMock({ tidy }: { tidy: boolean }) {
+const AU_TEXT = {
+  ko: {
+    rows: ["이름", "이메일", "비밀번호"],
+    tidyAlt: "정돈된 가입 양식: 칸 세 개가 왼쪽 끝에 맞춰 같은 간격으로 놓이고, 아래에 폭 전체 가입 버튼",
+    messyAlt: "엉성한 가입 양식: 같은 칸 세 개가 들쭉날쭉한 위치와 간격, 서로 다른 글자 크기로 놓이고, 가입 버튼이 한쪽에 치우침",
+    signUp: "가입하기",
+    question: "얼마나 쓰기 쉬워 보이나요? (1 = 어렵다, 5 = 쉽다)",
+    messy: "엉성한 겉모습",
+    tidy: "정돈된 겉모습",
+    summary: "두 양식은 칸도 순서도 버튼도 같아요. 달라진 건 정렬·간격·글자 크기뿐인데, 사람들은 보기 좋은 쪽을 더 쓰기 쉽다고 평가해요(Kurosu & Kashimura, 1995). 그래서 사용성 시험에서는 ‘보기 좋다’는 말보다 실제로 과제를 끝냈는지를 봐요.",
+  },
+  en: {
+    rows: ["Name", "Email", "Password"],
+    tidyAlt: "Tidy sign-up form: three fields aligned to the left edge with even spacing, and a full-width sign-up button below",
+    messyAlt: "Sloppy sign-up form: the same three fields at uneven positions and spacing with different type sizes, and the sign-up button pushed to one side",
+    signUp: "Sign up",
+    question: "How easy does it look to use? (1 = hard, 5 = easy)",
+    messy: "Sloppy look",
+    tidy: "Tidy look",
+    summary: "The two forms have the same fields, order and button. Only the alignment, spacing and type sizes differ, yet people rate the better-looking one as easier to use (Kurosu & Kashimura, 1995). That's why usability tests look at whether people actually finished the task, not at comments like ‘it looks nice’.",
+  },
+};
+
+function FormMock({ tidy, locale = "ko" }: { tidy: boolean; locale?: Locale }) {
+  const tx = AU_TEXT[locale];
   // 같은 칸·같은 순서. 정돈: 왼쪽 끝 맞춤·일정 간격·글자 크기 2단계. 엉성: 들쭉날쭉한 간격·정렬·크기.
-  const rows = ["이름", "이메일", "비밀번호"];
+  const rows = tx.rows;
   return (
     <div
       role="img"
-      aria-label={tidy ? "정돈된 가입 양식: 칸 세 개가 왼쪽 끝에 맞춰 같은 간격으로 놓이고, 아래에 폭 전체 가입 버튼" : "엉성한 가입 양식: 같은 칸 세 개가 들쭉날쭉한 위치와 간격, 서로 다른 글자 크기로 놓이고, 가입 버튼이 한쪽에 치우침"}
+      aria-label={tidy ? tx.tidyAlt : tx.messyAlt}
       className="rounded-xl border border-line bg-surface p-3"
     >
       {rows.map((r, i) =>
@@ -350,25 +477,23 @@ function FormMock({ tidy }: { tidy: boolean }) {
           </div>
         ),
       )}
-      <div className={tidy ? "h-10 rounded-xl bg-accent text-center text-sm leading-10 font-bold text-accent-ink" : "ml-auto h-8 w-24 rounded-sm bg-accent text-center text-xs leading-8 text-accent-ink"}>가입하기</div>
+      <div className={tidy ? "h-10 rounded-xl bg-accent text-center text-sm leading-10 font-bold text-accent-ink" : "ml-auto h-8 w-24 rounded-sm bg-accent text-center text-xs leading-8 text-accent-ink"}>{tx.signUp}</div>
     </div>
   );
 }
 
 /** 심미적 사용성 효과 체험: 칸·순서·동작이 같은 가입 양식을 '엉성한'·'정돈된' 겉모습으로 보여 주고 쓰기 쉬워 보이는 정도를 매긴다. */
-export function AestheticUsabilityEffect() {
+export function AestheticUsabilityEffect({ locale = "ko" }: { locale?: Locale }) {
+  const tx = AU_TEXT[locale];
   return (
     <TwoRounds
-      question="얼마나 쓰기 쉬워 보이나요? (1 = 어렵다, 5 = 쉽다)"
+      locale={locale}
+      question={tx.question}
       rounds={[
-        { label: "엉성한 겉모습", body: () => <FormMock tidy={false} /> },
-        { label: "정돈된 겉모습", body: () => <FormMock tidy /> },
+        { label: tx.messy, body: () => <FormMock tidy={false} locale={locale} /> },
+        { label: tx.tidy, body: () => <FormMock tidy locale={locale} /> },
       ]}
-      summary={
-        <p>
-          두 양식은 칸도 순서도 버튼도 같아요. 달라진 건 정렬·간격·글자 크기뿐인데, 사람들은 보기 좋은 쪽을 더 쓰기 쉽다고 평가해요(Kurosu &amp; Kashimura, 1995). 그래서 사용성 시험에서는 &lsquo;보기 좋다&rsquo;는 말보다 실제로 과제를 끝냈는지를 봐요.
-        </p>
-      }
+      summary={<p>{tx.summary}</p>}
     />
   );
 }

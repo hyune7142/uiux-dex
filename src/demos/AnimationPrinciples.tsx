@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { Locale } from "@/lib/i18n";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { Controls, ReducedNote, Select } from "./MotionMore";
 import { Live } from "./ux";
@@ -280,7 +281,32 @@ const OVERLAP = {
   overlap: { label: "오버래핑 + 팔로우 스루 (60·120ms 늦게, 살짝 넘침)", delays: [0, 60, 120], easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" },
 };
 
-export function FollowThrough() {
+const FOLLOW_TEXT = {
+  ko: {
+    modes: { block: OVERLAP.block.label, overlap: OVERLAP.overlap.label },
+    how: "움직이는 방식",
+    replay: "다시 재생",
+    delay: "지연 ",
+    name: "캔버스 토트백",
+    price: "29,000원",
+    note: "IxDF: 가장 중요한 요소(이미지)가 움직임을 이끌고 나머지가 따라와 위계를 세워요. 끝에서 살짝 넘쳤다 서게 한 것은 팔로우 스루를 보이는 이 사전의 체험이에요.",
+  },
+  en: {
+    modes: {
+      block: "One block (all together)",
+      overlap: "Overlapping + follow-through (60·120ms later, slight overshoot)",
+    },
+    how: "How it moves",
+    replay: "Replay",
+    delay: "Delay ",
+    name: "Canvas tote bag",
+    price: "$29.00",
+    note: "IxDF: the most important element (the image) leads the movement and the rest follow, building hierarchy. Letting it overshoot slightly at the end before settling is this dictionary's demo of follow-through.",
+  },
+};
+
+export function FollowThrough({ locale = "ko" }: { locale?: Locale }) {
+  const tx = FOLLOW_TEXT[locale];
   const [mode, setMode] = useState<keyof typeof OVERLAP>("overlap");
   const card = useRef<HTMLDivElement>(null);
   const play = (m = mode) => {
@@ -295,38 +321,38 @@ export function FollowThrough() {
     <div>
       <Controls>
         <Select
-          label="움직이는 방식"
+          label={tx.how}
           value={mode}
-          options={Object.entries(OVERLAP).map(([value, o]) => ({ value: value as keyof typeof OVERLAP, label: o.label }))}
+          options={(Object.keys(OVERLAP) as (keyof typeof OVERLAP)[]).map((value) => ({ value, label: tx.modes[value] }))}
           onChange={(v) => {
             setMode(v);
             play(v);
           }}
         />
         <button type="button" className={secondaryBtn} onClick={() => play()}>
-          다시 재생
+          {tx.replay}
         </button>
       </Controls>
-      <ReducedNote />
+      <ReducedNote locale={locale} />
       <figure data-stage className="mt-4 min-w-0">
         <figcaption className={caption} data-delays={OVERLAP[mode].delays.join(",")}>
-          지연 {OVERLAP[mode].delays.join(" · ")}ms
+          {tx.delay}{OVERLAP[mode].delays.join(" · ")}ms
         </figcaption>
         <div className={`${stage} overflow-hidden`}>
           <div ref={card} className="flex max-w-72 items-center gap-3 rounded-lg bg-plate p-3">
             <span data-part aria-hidden="true" className="size-16 shrink-0 rounded-lg bg-accent" />
             <span className="min-w-0">
               <span data-part className="block text-sm font-bold">
-                캔버스 토트백
+                {tx.name}
               </span>
               <span data-part className="block text-sm text-ink-muted">
-                29,000원
+                {tx.price}
               </span>
             </span>
           </div>
         </div>
       </figure>
-      <p className={note}>IxDF: 가장 중요한 요소(이미지)가 움직임을 이끌고 나머지가 따라와 위계를 세워요. 끝에서 살짝 넘쳤다 서게 한 것은 팔로우 스루를 보이는 이 사전의 체험이에요.</p>
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }

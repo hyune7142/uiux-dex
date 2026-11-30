@@ -418,7 +418,23 @@ export function AccentColor({ locale = "ko" }: { locale?: Locale }) {
 
 const GRAYS = ["#f5f5f6", "#e4e4e7", "#d4d4d8", "#a1a1aa", "#8a8a93", "#71717a", "#52525b", "#3f3f46", "#27272a", "#18181b"];
 
-export function NeutralColor() {
+const NEUTRAL_TEXT = {
+  ko: {
+    title: "주간 회의록",
+    meta: "마지막 수정 3시간 전 · 김하늘",
+    range: "보조 글자 회색 단계 (밝음 1 → 어둠 10)",
+    note: "플루언트: 중립 팔레트는 표면·글자·배치 요소에 쓰는 검정·흰색·회색. 연한 회색 글자는 대비가 모자라기 쉬워요.",
+  },
+  en: {
+    title: "Weekly meeting notes",
+    meta: "Edited 3 hours ago · Hana Kim",
+    range: "Secondary text gray step (light 1 → dark 10)",
+    note: "Fluent: the neutral palette is the black, white and grays used on surfaces, text and layout elements. Light gray text easily falls short on contrast.",
+  },
+};
+
+export function NeutralColor({ locale = "ko" }: { locale?: Locale }) {
+  const x = NEUTRAL_TEXT[locale];
   const [step, setStep] = useState(4);
   const fg = GRAYS[step];
   const r = contrastRatio(fg, "#ffffff");
@@ -426,9 +442,9 @@ export function NeutralColor() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className="rounded-xl bg-white p-4">
         <div className="rounded-lg p-3" style={{ boxShadow: `inset 0 0 0 1px ${GRAYS[1]}` }}>
-          <p className="text-sm font-bold text-[#18181b]">주간 회의록</p>
+          <p className="text-sm font-bold text-[#18181b]">{x.title}</p>
           <p className="mt-1 text-sm" style={{ color: fg }}>
-            마지막 수정 3시간 전 · 김하늘
+            {x.meta}
           </p>
         </div>
         <div className="mt-3 flex gap-1">
@@ -438,13 +454,20 @@ export function NeutralColor() {
         </div>
       </div>
       <div className="mt-3">
-        <Range label="보조 글자 회색 단계 (밝음 1 → 어둠 10)" value={step + 1} min={1} max={10} onChange={(v) => setStep(v - 1)} />
+        <Range label={x.range} value={step + 1} min={1} max={10} onChange={(v) => setStep(v - 1)} />
       </div>
-      <Live className="mt-1">
-        보조 글자 {fg}, 흰 바탕과 {verdict(fg, "#ffffff")}
-        {r < 4.5 ? " — 더 진한 단계로 올려야 해요." : "."}
-      </Live>
-      <p className={note}>플루언트: 중립 팔레트는 표면·글자·배치 요소에 쓰는 검정·흰색·회색. 연한 회색 글자는 대비가 모자라기 쉬워요.</p>
+      {locale === "en" ? (
+        <Live className="mt-1">
+          Secondary text {fg} on white: {verdict(fg, "#ffffff", locale)}
+          {r < 4.5 ? " — move up to a darker step." : "."}
+        </Live>
+      ) : (
+        <Live className="mt-1">
+          보조 글자 {fg}, 흰 바탕과 {verdict(fg, "#ffffff")}
+          {r < 4.5 ? " — 더 진한 단계로 올려야 해요." : "."}
+        </Live>
+      )}
+      <p className={note}>{x.note}</p>
     </div>
   );
 }
@@ -502,12 +525,34 @@ export function ColorPalette({ locale = "ko" }: { locale?: Locale }) {
 
 const CARBON = { light: ["#ffffff", "#f4f4f4", "#ffffff", "#f4f4f4"], dark: ["#161616", "#262626", "#393939", "#525252"] };
 
-export function SurfaceColor() {
+const SURFACE_COLOR_TEXT = {
+  ko: {
+    names: ["바탕", "카드", "카드 안 칸", "칸 안 메뉴"],
+    theme: "테마",
+    light: "라이트(White)",
+    dark: "다크(Gray 100)",
+    layers: "쌓은 층",
+    liveLight: "라이트: 층마다 White와 Gray 10을 번갈아 써요(카본).",
+    liveDark: "다크: 층이 하나 더해질 때마다 한 단계 밝아져요(카본) — 위에 올라온 면일수록 밝게.",
+  },
+  en: {
+    names: ["Background", "Card", "Field in card", "Menu in field"],
+    theme: "Theme",
+    light: "Light (White)",
+    dark: "Dark (Gray 100)",
+    layers: "Stacked layers",
+    liveLight: "Light: layers alternate between White and Gray 10 (Carbon).",
+    liveDark: "Dark: each added layer gets one step lighter (Carbon) — the higher the surface, the lighter it is.",
+  },
+};
+
+export function SurfaceColor({ locale = "ko" }: { locale?: Locale }) {
+  const x = SURFACE_COLOR_TEXT[locale];
   const [mode, setMode] = useState<"light" | "dark">("light");
   const [n, setN] = useState(3);
   const c = CARBON[mode];
   const ink = mode === "light" ? "#161616" : "#f4f4f4";
-  const names = ["바탕", "카드", "카드 안 칸", "칸 안 메뉴"];
+  const names = x.names;
   const box = (i: number): ReactNode =>
     i > n ? null : (
       <div className="rounded-lg p-2 pt-1 text-xs font-semibold" style={{ background: c[i], color: ink, boxShadow: mode === "light" ? "inset 0 0 0 1px #e0e0e0" : "none" }}>
@@ -519,17 +564,43 @@ export function SurfaceColor() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true">{box(0)}</div>
       <div className="mt-3 space-y-1">
-        <Pills legend="테마" value={mode} options={[{ value: "light", label: "라이트(White)" }, { value: "dark", label: "다크(Gray 100)" }]} onChange={setMode} />
-        <Range label="쌓은 층" value={n} min={0} max={3} onChange={setN} />
+        <Pills legend={x.theme} value={mode} options={[{ value: "light", label: x.light }, { value: "dark", label: x.dark }]} onChange={setMode} />
+        <Range label={x.layers} value={n} min={0} max={3} onChange={setN} />
       </div>
-      <Live className="mt-1">{mode === "light" ? "라이트: 층마다 White와 Gray 10을 번갈아 써요(카본)." : "다크: 층이 하나 더해질 때마다 한 단계 밝아져요(카본) — 위에 올라온 면일수록 밝게."}</Live>
+      <Live className="mt-1">{mode === "light" ? x.liveLight : x.liveDark}</Live>
     </div>
   );
 }
 
 /* ───────── 인버스 색: 주변과 반대 밝기 ───────── */
 
-export function InverseColor() {
+const INVERSE_TEXT = {
+  ko: {
+    files: "파일 목록",
+    download: "내려받기",
+    screen: "화면",
+    light: "라이트",
+    dark: "다크",
+    check: "툴팁에 인버스 색",
+    on: (v: string) => `툴팁이 주변과 반대 밝기라 바로 떠 보여요 — 글자 대비 ${v}.`,
+    off: "툴팁이 주변과 같은 계열이라 화면에 묻혀요.",
+    note: "카본: 밝은 화면의 어두운 툴팁 같은 ‘고대비 순간’을 인버스 토큰으로 테마에 넣어 둔다.",
+  },
+  en: {
+    files: "Files",
+    download: "Download",
+    screen: "Screen",
+    light: "Light",
+    dark: "Dark",
+    check: "Inverse color on the tooltip",
+    on: (v: string) => `The tooltip has the opposite lightness to its surroundings, so it stands out right away — text contrast ${v}.`,
+    off: "The tooltip is in the same family as its surroundings, so it blends into the screen.",
+    note: "Carbon: 'high contrast moments' like a dark tooltip on a light screen are built into the theme as inverse tokens.",
+  },
+};
+
+export function InverseColor({ locale = "ko" }: { locale?: Locale }) {
+  const x = INVERSE_TEXT[locale];
   const [mode, setMode] = useState<"light" | "dark">("light");
   const [inverse, setInverse] = useState(true);
   const page = mode === "light" ? { bg: "#ffffff", fg: "#1b1b1f" } : { bg: "#1b1b1f", fg: "#e4e1e6" };
@@ -538,20 +609,20 @@ export function InverseColor() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className="relative h-40 rounded-xl p-4" style={{ background: page.bg, color: page.fg, boxShadow: "inset 0 0 0 1px #8f909a55" }}>
-        <p className="text-sm font-bold">파일 목록</p>
+        <p className="text-sm font-bold">{x.files}</p>
         <span className="mt-3 inline-flex size-10 items-center justify-center rounded-full text-lg" style={{ boxShadow: `inset 0 0 0 1px ${page.fg}55` }}>
           ⤓
         </span>
         <span className="absolute top-[4.6rem] left-16 rounded-md px-3 py-2 text-sm font-semibold" style={{ background: tip.bg, color: tip.fg }}>
-          내려받기
+          {x.download}
         </span>
       </div>
       <div className="mt-3 space-y-1">
-        <Pills legend="화면" value={mode} options={[{ value: "light", label: "라이트" }, { value: "dark", label: "다크" }]} onChange={setMode} />
-        <Check label="툴팁에 인버스 색" checked={inverse} onChange={setInverse} />
+        <Pills legend={x.screen} value={mode} options={[{ value: "light", label: x.light }, { value: "dark", label: x.dark }]} onChange={setMode} />
+        <Check label={x.check} checked={inverse} onChange={setInverse} />
       </div>
-      <Live className="mt-1">{inverse ? `툴팁이 주변과 반대 밝기라 바로 떠 보여요 — 글자 대비 ${verdict(inv.fg, inv.bg)}.` : "툴팁이 주변과 같은 계열이라 화면에 묻혀요."}</Live>
-      <p className={note}>카본: 밝은 화면의 어두운 툴팁 같은 ‘고대비 순간’을 인버스 토큰으로 테마에 넣어 둔다.</p>
+      <Live className="mt-1">{inverse ? x.on(verdict(inv.fg, inv.bg, locale)) : x.off}</Live>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }
@@ -569,7 +640,40 @@ const ST_TEXT: Record<St, string> = {
   disabled: "비활성: 회색으로 흐리게 — 누를 수 없어요(카본: 늘 회색 계열).",
 };
 
-export function InteractionStateColor() {
+const ST_TEXT_EN: Record<St, string> = {
+  rest: "Rest: the lightest state.",
+  hover: "Hover: one step darker (Fluent: it gets darker the more you interact).",
+  pressed: "Pressed: two steps darker (Carbon: active is a two-step difference).",
+  selected: "Selected: darkest + ✓ — it stays after the interaction ends. It's shown with a check, not just color (Atlassian).",
+  focus: "Focus: color unchanged, with a separate 2px ring (Fluent, Atlassian).",
+  disabled: "Disabled: faded to gray — it can't be pressed (Carbon: always in grays).",
+};
+
+const STATE_TEXT = {
+  ko: {
+    states: ST_TEXT,
+    following: "✓ 팔로잉",
+    follow: "팔로우",
+    label: "상태",
+    names: { rest: "기본", hover: "호버", pressed: "누름", selected: "고름", focus: "초점", disabled: "비활성" },
+    tryIt: "직접 해 보기:",
+    button: "올리고 눌러 보세요",
+    note: "머티리얼 3는 같은 색 막을 덮어요: 호버 +8%, 초점 +10%, 누름 +10%, 끌기 +16% 불투명도.",
+  },
+  en: {
+    states: ST_TEXT_EN,
+    following: "✓ Following",
+    follow: "Follow",
+    label: "State",
+    names: { rest: "Rest", hover: "Hover", pressed: "Pressed", selected: "Selected", focus: "Focus", disabled: "Disabled" },
+    tryIt: "Try it yourself:",
+    button: "Hover and press me",
+    note: "Material 3 lays a same-color layer on top: hover +8%, focus +10%, pressed +10%, dragged +16% opacity.",
+  },
+};
+
+export function InteractionStateColor({ locale = "ko" }: { locale?: Locale }) {
+  const x = STATE_TEXT[locale];
   const [s, setS] = useState<St>("rest");
   return (
     <div className={`${panel} mx-auto max-w-md`}>
@@ -578,25 +682,51 @@ export function InteractionStateColor() {
           className="inline-flex h-11 items-center rounded-lg px-5 text-sm font-bold"
           style={{ background: ST_BG[s], color: s === "disabled" ? "#5d5e66" : "#ffffff", outline: s === "focus" ? "2px solid #1b1b1f" : "none", outlineOffset: 2 }}
         >
-          {s === "selected" ? "✓ 팔로잉" : "팔로우"}
+          {s === "selected" ? x.following : x.follow}
         </span>
       </div>
       <div className="mt-3">
-        <Pick label="상태" value={s} options={[{ value: "rest", label: "기본" }, { value: "hover", label: "호버" }, { value: "pressed", label: "누름" }, { value: "selected", label: "고름" }, { value: "focus", label: "초점" }, { value: "disabled", label: "비활성" }]} onChange={setS} />
+        <Pick label={x.label} value={s} options={(["rest", "hover", "pressed", "selected", "focus", "disabled"] as const).map((v) => ({ value: v, label: x.names[v] }))} onChange={setS} />
       </div>
-      <Live className="mt-2">{ST_TEXT[s]}</Live>
-      <p className="mt-2 text-sm font-semibold">직접 해 보기:</p>
+      <Live className="mt-2">{x.states[s]}</Live>
+      <p className="mt-2 text-sm font-semibold">{x.tryIt}</p>
       <button type="button" className="mt-1 h-11 rounded-lg bg-[#3a50c8] px-5 text-sm font-bold text-white hover:bg-[#2f42a8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:bg-[#22328a]">
-        올리고 눌러 보세요
+        {x.button}
       </button>
-      <p className={note}>머티리얼 3는 같은 색 막을 덮어요: 호버 +8%, 초점 +10%, 누름 +10%, 끌기 +16% 불투명도.</p>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }
 
 /* ───────── 불투명도: 요소 전체 vs 배경만 ───────── */
 
-export function Opacity() {
+const OPACITY_TEXT = {
+  ko: {
+    title: "봄맞이 할인",
+    sub: "오늘 자정까지 30%",
+    legend: "투명하게 하는 법",
+    alpha: "배경만 (알파)",
+    opacity: "요소 전체 (opacity)",
+    range: "불투명도",
+    liveOpacity: (a: number) => `opacity ${a / 100}: 카드와 글자가 함께 ${a < 100 ? "흐려져요" : "또렷해요"}${a === 0 ? " — 보이지 않아도 포인터 이벤트를 받고, 탭 순서에 있으면 초점도 받아요(MDN)" : ""}.`,
+    liveAlpha: (a: number) => `배경만 ${a}% — 글자는 그대로 진해요${a < 50 ? ". 바탕이 많이 비쳐 글자 뒤가 복잡해졌어요" : ""}.`,
+    note: "USWDS 불투명도 토큰은 10% 단위. MDN: opacity는 글자·자식까지 요소 전체에 적용된다.",
+  },
+  en: {
+    title: "Spring sale",
+    sub: "30% off until midnight tonight",
+    legend: "How to make it transparent",
+    alpha: "Background only (alpha)",
+    opacity: "Whole element (opacity)",
+    range: "Opacity",
+    liveOpacity: (a: number) => `opacity ${a / 100}: the card and its text ${a < 100 ? "fade together" : "are crisp"}${a === 0 ? " — even when invisible it still receives pointer events, and gets focus if it's in the tab order (MDN)" : ""}.`,
+    liveAlpha: (a: number) => `Background only at ${a}% — the text stays fully dark${a < 50 ? ". A lot of the backdrop shows through, so the area behind the text got busy" : ""}.`,
+    note: "USWDS opacity tokens come in 10% steps. MDN: opacity applies to the whole element, including text and children.",
+  },
+};
+
+export function Opacity({ locale = "ko" }: { locale?: Locale }) {
+  const x = OPACITY_TEXT[locale];
   const [a, setA] = useState(60);
   const [how, setHow] = useState<"opacity" | "alpha">("alpha");
   const style: CSSProperties = how === "opacity" ? { background: "#ffffff", opacity: a / 100 } : { background: `rgb(255 255 255 / ${a}%)` };
@@ -605,19 +735,19 @@ export function Opacity() {
       <div aria-hidden="true" className="relative h-44 overflow-hidden rounded-xl bg-[linear-gradient(135deg,#ff5d8f,#3a86ff_55%,#8338ec)]">
         <span className="absolute top-3 left-4 text-4xl font-black text-white/80">SALE</span>
         <div className="absolute inset-x-6 bottom-5 rounded-xl p-3 text-[#1d1d1f]" style={style}>
-          <p className="text-sm font-bold">봄맞이 할인</p>
-          <p className="text-sm">오늘 자정까지 30%</p>
+          <p className="text-sm font-bold">{x.title}</p>
+          <p className="text-sm">{x.sub}</p>
         </div>
       </div>
       <div className="mt-3 space-y-1">
-        <Pills legend="투명하게 하는 법" value={how} options={[{ value: "alpha", label: "배경만 (알파)" }, { value: "opacity", label: "요소 전체 (opacity)" }]} onChange={setHow} />
-        <Range label="불투명도" value={a} min={0} max={100} step={10} unit="%" onChange={setA} />
+        <Pills legend={x.legend} value={how} options={[{ value: "alpha", label: x.alpha }, { value: "opacity", label: x.opacity }]} onChange={setHow} />
+        <Range label={x.range} value={a} min={0} max={100} step={10} unit="%" onChange={setA} />
       </div>
       <Live className="mt-1">
-        {how === "opacity" ? `opacity ${a / 100}: 카드와 글자가 함께 ${a < 100 ? "흐려져요" : "또렷해요"}${a === 0 ? " — 보이지 않아도 포인터 이벤트를 받고, 탭 순서에 있으면 초점도 받아요(MDN)" : ""}.` : `배경만 ${a}% — 글자는 그대로 진해요${a < 50 ? ". 바탕이 많이 비쳐 글자 뒤가 복잡해졌어요" : ""}.`}
+        {how === "opacity" ? x.liveOpacity(a) : x.liveAlpha(a)}
       </Live>
       <code className={code}>{how === "opacity" ? `opacity: ${a / 100};` : `background: rgb(255 255 255 / ${a}%);`}</code>
-      <p className={note}>USWDS 불투명도 토큰은 10% 단위. MDN: opacity는 글자·자식까지 요소 전체에 적용된다.</p>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }
@@ -900,13 +1030,41 @@ export function Gradient({ locale = "ko" }: { locale?: Locale }) {
 /* ───────── 고대비 모드: 기본·대비 높이기·강제 색 ───────── */
 
 type Hc = "default" | "more" | "forced";
-const HC_TEXT: Record<Hc, string> = {
-  default: "기본: 연한 테두리·회색 보조 글자·그림자로 카드를 구분해요.",
-  more: "대비 높이기(prefers-contrast: more): 보조 글자를 본문만큼 진하게, 테두리를 2px 진한 선으로.",
-  forced: "강제 색(forced-colors: active): 사용자 팔레트로 덮이고 그림자가 사라져요 — 그림자로만 구분하던 카드라 테두리를 넣었어요.",
+const HC_TEXT = {
+  ko: {
+    mode: {
+      default: "기본: 연한 테두리·회색 보조 글자·그림자로 카드를 구분해요.",
+      more: "대비 높이기(prefers-contrast: more): 보조 글자를 본문만큼 진하게, 테두리를 2px 진한 선으로.",
+      forced: "강제 색(forced-colors: active): 사용자 팔레트로 덮이고 그림자가 사라져요 — 그림자로만 구분하던 카드라 테두리를 넣었어요.",
+    } as Record<Hc, string>,
+    title: "결제 수단",
+    sub: "카드 끝자리 4821",
+    cta: "변경",
+    legend: "사용자 설정 (이 사전의 체험: 흉내)",
+    opts: { default: "기본", more: "대비 높이기", forced: "강제 색" },
+    mid: " 보조 글자 대비 ",
+    none: "/* 설정 없음 */",
+    note: "애플 HIG: 직접 만든 색마다 라이트·다크 각각의 고대비 변형을. 실제 강제 색 팔레트는 사용자가 고른 색이에요.",
+  },
+  en: {
+    mode: {
+      default: "Default: the card is set apart with a light border, gray secondary text and a shadow.",
+      more: "Increase contrast (prefers-contrast: more): secondary text as dark as body text, and borders as 2px dark lines.",
+      forced: "Forced colors (forced-colors: active): the user's palette takes over and shadows disappear — the card was separated only by a shadow, so a border was added.",
+    } as Record<Hc, string>,
+    title: "Payment method",
+    sub: "Card ending in 4821",
+    cta: "Change",
+    legend: "User setting (simulated in this dictionary)",
+    opts: { default: "Default", more: "Increase contrast", forced: "Forced colors" },
+    mid: " Secondary text contrast: ",
+    none: "/* no setting */",
+    note: "Apple HIG: give every custom color a high-contrast variant for both light and dark. The real forced-colors palette is whatever the user picked.",
+  },
 };
 
-export function HighContrastMode() {
+export function HighContrastMode({ locale = "ko" }: { locale?: Locale }) {
+  const x = HC_TEXT[locale];
   const [m, setM] = useState<Hc>("default");
   const card: CSSProperties =
     m === "default"
@@ -920,21 +1078,25 @@ export function HighContrastMode() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className="rounded-xl p-4" style={{ background: m === "forced" ? "#000000" : "#f4f4f6" }}>
         <div className="rounded-xl p-3" style={card}>
-          <p className="text-sm font-bold">결제 수단</p>
+          <p className="text-sm font-bold">{x.title}</p>
           <p className="mt-1 text-sm" style={{ color: muted }}>
-            카드 끝자리 4821
+            {x.sub}
           </p>
           <span className="mt-3 inline-flex h-10 items-center rounded-lg px-4 text-sm font-bold" style={btn}>
-            변경
+            {x.cta}
           </span>
         </div>
       </div>
       <div className="mt-3">
-        <Pills legend="사용자 설정 (이 사전의 체험: 흉내)" value={m} options={[{ value: "default", label: "기본" }, { value: "more", label: "대비 높이기" }, { value: "forced", label: "강제 색" }]} onChange={setM} />
+        <Pills legend={x.legend} value={m} options={[{ value: "default", label: x.opts.default }, { value: "more", label: x.opts.more }, { value: "forced", label: x.opts.forced }]} onChange={setM} />
       </div>
-      <Live className="mt-2">{HC_TEXT[m]} 보조 글자 대비 {verdict(muted, m === "forced" ? "#000000" : "#ffffff")}.</Live>
-      <code className={code}>{m === "default" ? "/* 설정 없음 */" : m === "more" ? "@media (prefers-contrast: more) { … }" : "@media (forced-colors: active) {\n  .card { border: 1px solid CanvasText; }\n}"}</code>
-      <p className={note}>애플 HIG: 직접 만든 색마다 라이트·다크 각각의 고대비 변형을. 실제 강제 색 팔레트는 사용자가 고른 색이에요.</p>
+      <Live className="mt-2">
+        {x.mode[m]}
+        {x.mid}
+        {verdict(muted, m === "forced" ? "#000000" : "#ffffff", locale)}.
+      </Live>
+      <code className={code}>{m === "default" ? x.none : m === "more" ? "@media (prefers-contrast: more) { … }" : "@media (forced-colors: active) {\n  .card { border: 1px solid CanvasText; }\n}"}</code>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }

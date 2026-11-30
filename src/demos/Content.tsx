@@ -101,24 +101,44 @@ export function Card({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
-const PEOPLE = [
-  { name: "김하나", tel: "010-1234-5678", note: "디자인팀 · 오늘 생일" },
-  { name: "박두리", tel: "010-2345-6789", note: "개발팀 · 재택 중" },
-  { name: "이세나", tel: "010-3456-7890", note: "기획팀 · 회의 중" },
-  { name: "최네오", tel: "010-4567-8901", note: "영업팀 · 출장 중" },
-];
-const LINES = ["한 줄", "두 줄", "세 줄"] as const;
+const LIST_TEXT = {
+  ko: {
+    people: [
+      { name: "김하나", tel: "010-1234-5678", note: "디자인팀 · 오늘 생일" },
+      { name: "박두리", tel: "010-2345-6789", note: "개발팀 · 재택 중" },
+      { name: "이세나", tel: "010-3456-7890", note: "기획팀 · 회의 중" },
+      { name: "최네오", tel: "010-4567-8901", note: "영업팀 · 출장 중" },
+    ],
+    lines: ["한 줄", "두 줄", "세 줄"],
+    legend: "줄 수",
+    label: "연락처",
+    opened: (name: string) => `'${name}' 연락처를 열었어요 (체험)`,
+  },
+  en: {
+    people: [
+      { name: "Hana Kim", tel: "010-1234-5678", note: "Design · Birthday today" },
+      { name: "Jun Park", tel: "010-2345-6789", note: "Engineering · Working from home" },
+      { name: "Seoyeon Lee", tel: "010-3456-7890", note: "Product · In a meeting" },
+      { name: "Minho Choi", tel: "010-4567-8901", note: "Sales · On a business trip" },
+    ],
+    lines: ["One-line", "Two-line", "Three-line"],
+    legend: "Lines",
+    label: "Contacts",
+    opened: (name: string) => `Opened '${name}' contact (demo)`,
+  },
+};
 
 /** 목록: 같은 줄을 위아래로. 줄 수(한·두·세 줄)를 바꿔 보고, 줄을 누르면 이동. */
-export function List() {
-  const [lines, setLines] = useState<(typeof LINES)[number]>("두 줄");
+export function List({ locale = "ko" }: { locale?: Locale }) {
+  const x = LIST_TEXT[locale];
+  const [lineIdx, setLineIdx] = useState(1);
   const [msg, setMsg] = useState("");
-  const n = LINES.indexOf(lines) + 1;
+  const n = lineIdx + 1;
   return (
     <div className={`${panel} mx-auto max-w-sm`}>
-      <Choice legend="줄 수" options={LINES} value={lines} onChange={setLines} />
-      <ul aria-label="연락처" className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
-        {PEOPLE.map((p) => (
+      <Choice legend={x.legend} options={x.lines} value={x.lines[lineIdx]} onChange={(v) => setLineIdx(x.lines.indexOf(v))} />
+      <ul aria-label={x.label} className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+        {x.people.map((p) => (
           <li key={p.name} className="relative flex items-center gap-3 px-3 py-2.5 hover:bg-plate">
             <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-bold text-accent">
               {p.name[0]}
@@ -128,7 +148,7 @@ export function List() {
                 href="#list-demo"
                 onClick={(e) => {
                   e.preventDefault();
-                  setMsg(`'${p.name}' 연락처를 열었어요 (체험)`);
+                  setMsg(x.opened(p.name));
                 }}
                 className="block font-semibold after:absolute after:inset-0 after:content-['']"
               >
@@ -149,17 +169,36 @@ export function List() {
 }
 
 type FileNode = { name: string; children?: FileNode[] };
-const FILES: FileNode[] = [
-  { name: "문서", children: [{ name: "보고서.pdf" }, { name: "사진", children: [{ name: "여행.jpg" }, { name: "가족.jpg" }] }] },
-  { name: "음악", children: [{ name: "노래.mp3" }] },
-  { name: "메모.txt" },
-];
+const TREE_TEXT = {
+  ko: {
+    files: [
+      { name: "문서", children: [{ name: "보고서.pdf" }, { name: "사진", children: [{ name: "여행.jpg" }, { name: "가족.jpg" }] }] },
+      { name: "음악", children: [{ name: "노래.mp3" }] },
+      { name: "메모.txt" },
+    ] as FileNode[],
+    opened: (name: string) => `'${name}'을(를) 열었어요 (체험)`,
+    label: "내 파일",
+    hint: "↑/↓ 이동, → 펼치기·첫 자식, ← 접기·부모로, Home/End, Enter 열기",
+  },
+  en: {
+    files: [
+      { name: "Documents", children: [{ name: "Report.pdf" }, { name: "Photos", children: [{ name: "Trip.jpg" }, { name: "Family.jpg" }] }] },
+      { name: "Music", children: [{ name: "Song.mp3" }] },
+      { name: "Notes.txt" },
+    ] as FileNode[],
+    opened: (name: string) => `Opened '${name}' (demo)`,
+    label: "My files",
+    hint: "↑/↓ move, → expand · first child, ← collapse · parent, Home/End, Enter opens",
+  },
+};
 type Row = { path: string; node: FileNode; parent: string | null };
 
 /** 트리 뷰(APG): 트리에 Tab 한 번, ↑/↓·→/←·Home/End·Enter. (글자로 건너뛰기는 한글 입력기와 맞지 않아 뺐다) */
-export function TreeView() {
-  const [open, setOpen] = useState<Set<string>>(() => new Set(["문서"]));
-  const [focused, setFocused] = useState("문서");
+export function TreeView({ locale = "ko" }: { locale?: Locale }) {
+  const x = TREE_TEXT[locale];
+  const FILES = x.files;
+  const [open, setOpen] = useState<Set<string>>(() => new Set([FILES[0].name]));
+  const [focused, setFocused] = useState(FILES[0].name);
   const [selected, setSelected] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const refs = useRef(new Map<string, HTMLLIElement | null>());
@@ -187,7 +226,7 @@ export function TreeView() {
     if (r.node.children) toggle(r.path, !open.has(r.path));
     else {
       setSelected(r.path);
-      setMsg(`'${r.node.name}'을(를) 열었어요 (체험)`);
+      setMsg(x.opened(r.node.name));
     }
   };
   const onKey = (e: KeyboardEvent) => {
@@ -248,30 +287,54 @@ export function TreeView() {
 
   return (
     <div className={`${panel} mx-auto max-w-xs`}>
-      <ul role="tree" aria-label="내 파일" onKeyDown={onKey} className="rounded-xl border border-line bg-surface p-1">
+      <ul role="tree" aria-label={x.label} onKeyDown={onKey} className="rounded-xl border border-line bg-surface p-1">
         {render(FILES, null, 0)}
       </ul>
       <Status>{msg}</Status>
-      <p className="text-xs text-ink-muted">↑/↓ 이동, → 펼치기·첫 자식, ← 접기·부모로, Home/End, Enter 열기</p>
+      <p className="text-xs text-ink-muted">{x.hint}</p>
     </div>
   );
 }
 
-const EVENTS = [
-  { at: "2026-12-01T09:12", when: "12월 1일 오전 9:12", what: "주문 접수", where: "온라인 상점" },
-  { at: "2026-12-01T16:40", when: "12월 1일 오후 4:40", what: "상품 출고", where: "이천 물류센터" },
-  { at: "2026-12-02T07:05", when: "12월 2일 오전 7:05", what: "배송 출발", where: "서울 성동 대리점" },
-  { at: "2026-12-02T14:10", when: "12월 2일 오후 2:10", what: "배송 완료", where: "문 앞에 두었어요" },
-];
+const TIMELINE_TEXT = {
+  ko: {
+    events: [
+      { at: "2026-12-01T09:12", when: "12월 1일 오전 9:12", what: "주문 접수", where: "온라인 상점" },
+      { at: "2026-12-01T16:40", when: "12월 1일 오후 4:40", what: "상품 출고", where: "이천 물류센터" },
+      { at: "2026-12-02T07:05", when: "12월 2일 오전 7:05", what: "배송 출발", where: "서울 성동 대리점" },
+      { at: "2026-12-02T14:10", when: "12월 2일 오후 2:10", what: "배송 완료", where: "문 앞에 두었어요" },
+    ],
+    label: "배송 기록",
+    current: "현재",
+    restart: "처음으로",
+    next: "다음 소식 받기",
+    added: (what: string) => `새 기록: ${what}`,
+  },
+  en: {
+    events: [
+      { at: "2026-12-01T09:12", when: "Dec 1, 9:12 AM", what: "Order received", where: "Online store" },
+      { at: "2026-12-01T16:40", when: "Dec 1, 4:40 PM", what: "Shipped", where: "Icheon fulfillment center" },
+      { at: "2026-12-02T07:05", when: "Dec 2, 7:05 AM", what: "Out for delivery", where: "Seongdong, Seoul depot" },
+      { at: "2026-12-02T14:10", when: "Dec 2, 2:10 PM", what: "Delivered", where: "Left at your door" },
+    ],
+    label: "Delivery history",
+    current: "Current",
+    restart: "Start over",
+    next: "Get next update",
+    added: (what: string) => `New update: ${what}`,
+  },
+};
 
 /** 타임라인: 최신이 위. '다음 소식'을 누르면 새 기록이 맨 위에 붙고 한 번 알린다. */
-export function Timeline() {
+export function Timeline({ locale = "ko" }: { locale?: Locale }) {
+  const x = TIMELINE_TEXT[locale];
+  const events = x.events;
   const [count, setCount] = useState(2);
-  const shown = EVENTS.slice(0, count).reverse();
-  const done = count === EVENTS.length;
+  const shown = events.slice(0, count).reverse();
+  const done = count === events.length;
   return (
     <div className={`${panel} mx-auto max-w-sm`}>
-      <ol aria-label="배송 기록" className="rounded-xl border border-line bg-surface p-4">
+      <ol aria-label={x.label} className="rounded-xl border border-line bg-surface p-4">
         {shown.map((e, i) => (
           <li key={e.at} aria-current={i === 0 ? "step" : undefined} className="relative flex gap-3 pb-4 last:pb-0">
             <span aria-hidden="true" className="relative flex w-3 shrink-0 justify-center">
@@ -281,7 +344,7 @@ export function Timeline() {
             <div>
               <p className="font-semibold">
                 {e.what}
-                {i === 0 && <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs text-accent">현재</span>}
+                {i === 0 && <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs text-accent">{x.current}</span>}
               </p>
               <p className="text-sm text-ink-muted">
                 <time dateTime={e.at}>{e.when}</time> · {e.where}
@@ -291,57 +354,107 @@ export function Timeline() {
         ))}
       </ol>
       <button type="button" className={`${secondaryBtn} mt-3 h-9`} onClick={() => setCount(done ? 2 : count + 1)}>
-        {done ? "처음으로" : "다음 소식 받기"}
+        {done ? x.restart : x.next}
       </button>
-      <Status>{count > 2 ? `새 기록: ${EVENTS[count - 1].what}` : ""}</Status>
+      <Status>{count > 2 ? x.added(events[count - 1].what) : ""}</Status>
     </div>
   );
 }
 
-const GROUPS = [
-  { title: "계정", rows: ["프로필", "비밀번호"] },
-  { title: "알림", rows: ["푸시 알림", "이메일 알림"] },
-  { title: "개인정보", rows: ["위치 정보", "광고 맞춤"] },
-];
-const DIVIDE = ["묶음 사이만", "선 없이 여백만", "줄마다 선"] as const;
+const DIVIDER_TEXT = {
+  ko: {
+    groups: [
+      { title: "계정", rows: ["프로필", "비밀번호"] },
+      { title: "알림", rows: ["푸시 알림", "이메일 알림"] },
+      { title: "개인정보", rows: ["위치 정보", "광고 맞춤"] },
+    ],
+    divide: ["묶음 사이만", "선 없이 여백만", "줄마다 선"],
+    legend: "구분 방법",
+    group: "설정",
+    status: ["구분선 2개 — 묶음이 또렷해요", "선 없이 여백과 제목만으로도 묶음이 보여요", "선이 많아 묶음 사이 선이 묻혀요 (나쁜 예)"],
+  },
+  en: {
+    groups: [
+      { title: "Account", rows: ["Profile", "Password"] },
+      { title: "Notifications", rows: ["Push notifications", "Email notifications"] },
+      { title: "Privacy", rows: ["Location", "Personalized ads"] },
+    ],
+    divide: ["Between groups only", "Spacing, no lines", "Line on every row"],
+    legend: "How to separate",
+    group: "Settings",
+    status: [
+      "2 dividers — the groups stand out",
+      "Spacing and headings alone show the groups",
+      "Too many lines bury the ones between groups (bad example)",
+    ],
+  },
+};
 
 /** 구분선: 묶음 사이에만 <hr> / 여백만 / 줄마다 선(나쁜 예)을 바꿔 비교. */
-export function Divider() {
-  const [mode, setMode] = useState<(typeof DIVIDE)[number]>("묶음 사이만");
+export function Divider({ locale = "ko" }: { locale?: Locale }) {
+  const x = DIVIDER_TEXT[locale];
+  const [modeIdx, setModeIdx] = useState(0);
+  const mode = x.divide[modeIdx];
   return (
     <div className={`${panel} mx-auto max-w-sm`}>
-      <Choice legend="구분 방법" options={DIVIDE} value={mode} onChange={setMode} />
-      <div aria-label="설정" role="group" className="mt-3 rounded-xl border border-line bg-surface p-4">
-        {GROUPS.map((g, gi) => (
+      <Choice legend={x.legend} options={x.divide} value={mode} onChange={(v) => setModeIdx(x.divide.indexOf(v))} />
+      <div aria-label={x.group} role="group" className="mt-3 rounded-xl border border-line bg-surface p-4">
+        {x.groups.map((g, gi) => (
           <div key={g.title}>
-            {gi > 0 && (mode === "선 없이 여백만" ? <div className="h-5" /> : <hr className="my-3 border-line" />)}
+            {gi > 0 && (modeIdx === 1 ? <div className="h-5" /> : <hr className="my-3 border-line" />)}
             <p className={panelTitle}>{g.title}</p>
             {g.rows.map((r, ri) => (
-              <p key={r} className={`py-2 text-sm ${mode === "줄마다 선" && ri > 0 ? "border-t border-line" : ""}`}>
+              <p key={r} className={`py-2 text-sm ${modeIdx === 2 && ri > 0 ? "border-t border-line" : ""}`}>
                 {r}
               </p>
             ))}
           </div>
         ))}
       </div>
-      <Status>
-        {mode === "묶음 사이만" ? "구분선 2개 — 묶음이 또렷해요" : mode === "선 없이 여백만" ? "선 없이 여백과 제목만으로도 묶음이 보여요" : "선이 많아 묶음 사이 선이 묻혀요 (나쁜 예)"}
-      </Status>
+      <Status>{x.status[modeIdx]}</Status>
     </div>
   );
 }
 
-const POSTS = [
-  { title: "버튼 이름 짓는 법", tags: ["디자인", "글쓰기"] },
-  { title: "작은 화면 표 만들기", tags: ["디자인", "모바일"] },
-  { title: "초점 윤곽선 지키기", tags: ["접근성"] },
-  { title: "손가락 크기와 누르기", tags: ["모바일", "접근성"] },
-];
+const TAG_TEXT = {
+  ko: {
+    posts: [
+      { title: "버튼 이름 짓는 법", tags: ["디자인", "글쓰기"] },
+      { title: "작은 화면 표 만들기", tags: ["디자인", "모바일"] },
+      { title: "초점 윤곽선 지키기", tags: ["접근성"] },
+      { title: "손가락 크기와 누르기", tags: ["모바일", "접근성"] },
+    ],
+    filters: ["디자인", "모바일"],
+    removed: (t: string, n: number) => `'${t}' 태그를 뺐어요 — 글 ${n}개`,
+    active: "거른 조건",
+    remove: (t: string) => `${t} 태그 빼기`,
+    reset: "조건 다시 걸기",
+    list: "글 목록",
+    category: "분류",
+  },
+  en: {
+    posts: [
+      { title: "How to name buttons", tags: ["Design", "Writing"] },
+      { title: "Tables on small screens", tags: ["Design", "Mobile"] },
+      { title: "Keeping focus outlines", tags: ["Accessibility"] },
+      { title: "Finger size and tapping", tags: ["Mobile", "Accessibility"] },
+    ],
+    filters: ["Design", "Mobile"],
+    removed: (t: string, n: number) => `Removed the '${t}' tag — ${n} ${n === 1 ? "post" : "posts"}`,
+    active: "Active filters",
+    remove: (t: string) => `Remove ${t} tag`,
+    reset: "Reapply filters",
+    list: "Posts",
+    category: "Categories",
+  },
+};
 const tagCls = "inline-flex h-6 items-center rounded px-2 text-xs font-semibold bg-plate text-ink";
 
 /** 태그: 글마다 누를 수 없는 분류 이름표 + 위쪽 '거른 조건'은 × 로 빼는 태그. */
-export function Tag() {
-  const [filters, setFilters] = useState(["디자인", "모바일"]);
+export function Tag({ locale = "ko" }: { locale?: Locale }) {
+  const x = TAG_TEXT[locale];
+  const POSTS = x.posts;
+  const [filters, setFilters] = useState(x.filters);
   const [msg, setMsg] = useState("");
   const listRef = useRef<HTMLParagraphElement>(null);
   const shown = POSTS.filter((p) => filters.every((f) => p.tags.includes(f)));
@@ -349,36 +462,36 @@ export function Tag() {
     const next = filters.filter((f) => f !== t);
     setFilters(next);
     const n = POSTS.filter((p) => next.every((f) => p.tags.includes(f))).length;
-    setMsg(`'${t}' 태그를 뺐어요 — 글 ${n}개`);
+    setMsg(x.removed(t, n));
     listRef.current?.focus(); // 지운 버튼이 사라지므로 묶음 제목으로 초점을 옮긴다
   };
   return (
     <div className={`${panel} mx-auto max-w-sm`}>
       <p ref={listRef} tabIndex={-1} className={panelTitle}>
-        거른 조건
+        {x.active}
       </p>
-      <ul aria-label="거른 조건" className="mt-2 flex min-h-8 flex-wrap gap-2">
+      <ul aria-label={x.active} className="mt-2 flex min-h-8 flex-wrap gap-2">
         {filters.map((f) => (
           <li key={f} className="inline-flex h-8 items-center gap-1 rounded-full border border-line bg-surface pr-1 pl-3 text-sm font-semibold">
             {f}
-            <button type="button" aria-label={`${f} 태그 빼기`} onClick={() => remove(f)} className="grid size-6 place-items-center rounded-full hover:bg-plate">
+            <button type="button" aria-label={x.remove(f)} onClick={() => remove(f)} className="grid size-6 place-items-center rounded-full hover:bg-plate">
               <span aria-hidden="true">×</span>
             </button>
           </li>
         ))}
         {!filters.length && (
           <li>
-            <button type="button" className="h-8 text-sm text-accent underline" onClick={() => setFilters(["디자인", "모바일"])}>
-              조건 다시 걸기
+            <button type="button" className="h-8 text-sm text-accent underline" onClick={() => setFilters(x.filters)}>
+              {x.reset}
             </button>
           </li>
         )}
       </ul>
-      <ul aria-label="글 목록" className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+      <ul aria-label={x.list} className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
         {shown.map((p) => (
           <li key={p.title} className="px-3 py-2.5">
             <p className="text-sm font-semibold">{p.title}</p>
-            <ul aria-label="분류" className="mt-1.5 flex flex-wrap gap-1.5">
+            <ul aria-label={x.category} className="mt-1.5 flex flex-wrap gap-1.5">
               {p.tags.map((t) => (
                 <li key={t} className={tagCls}>
                   {t}
@@ -393,21 +506,40 @@ export function Tag() {
   );
 }
 
-const ORDER = [
-  ["받는 사람", "김하나"],
-  ["연락처", "010-1234-5678"],
-  ["배송지", "서울시 성동구 왕십리로 12, 3층"],
-  ["결제 수단", "신용카드 (일시불)"],
-] as const;
+const DESC_TEXT = {
+  ko: {
+    order: [
+      ["받는 사람", "김하나"],
+      ["연락처", "010-1234-5678"],
+      ["배송지", "서울시 성동구 왕십리로 12, 3층"],
+      ["결제 수단", "신용카드 (일시불)"],
+    ],
+    title: "주문 내용 확인",
+    change: "바꾸기",
+    going: (k: string) => `'${k}'을(를) 바꾸러 가요 (체험)`,
+  },
+  en: {
+    order: [
+      ["Recipient", "Hana Kim"],
+      ["Phone", "(555) 123-4567"],
+      ["Address", "3F, 12 Wangsimni-ro, Seongdong-gu, Seoul"],
+      ["Payment", "Credit card (paid in full)"],
+    ],
+    title: "Review your order",
+    change: "Change",
+    going: (k: string) => `Going to change '${k}' (demo)`,
+  },
+};
 
 /** 설명 목록: <dl>의 이름·값 짝 + 줄마다 '바꾸기'(숨은 글로 대상 이름). 넓으면 세 칸, 좁으면 쌓기. */
-export function DescriptionList() {
+export function DescriptionList({ locale = "ko" }: { locale?: Locale }) {
+  const x = DESC_TEXT[locale];
   const [msg, setMsg] = useState("");
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <h3 className="font-bold">주문 내용 확인</h3>
+      <h3 className="font-bold">{x.title}</h3>
       <dl className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface px-4">
-        {ORDER.map(([k, v]) => (
+        {x.order.map(([k, v]) => (
           <div key={k} className="grid gap-x-3 py-3 text-sm min-[440px]:grid-cols-[6rem_1fr_auto]">
             <dt className="font-semibold text-ink-muted">{k}</dt>
             <dd className="mt-0.5 min-[440px]:mt-0">{v}</dd>
@@ -416,11 +548,11 @@ export function DescriptionList() {
                 href="#description-list-demo"
                 onClick={(e) => {
                   e.preventDefault();
-                  setMsg(`'${k}'을(를) 바꾸러 가요 (체험)`);
+                  setMsg(x.going(k));
                 }}
                 className="text-accent underline"
               >
-                바꾸기<span className="sr-only"> {k}</span>
+                {x.change}<span className="sr-only"> {k}</span>
               </a>
             </dd>
           </div>
@@ -431,39 +563,74 @@ export function DescriptionList() {
   );
 }
 
-const PERIODS = ["오늘", "이번 주"] as const;
-const STATS = {
-  오늘: [
-    { name: "매출", value: "1,240만 원", diff: 12, vs: "어제보다" },
-    { name: "주문", value: "318건", diff: -4, vs: "어제보다" },
-    { name: "반품률", value: "1.8%", diff: -0.3, vs: "어제보다", lowGood: true },
-  ],
-  "이번 주": [
-    { name: "매출", value: "7,980만 원", diff: 6, vs: "지난주보다" },
-    { name: "주문", value: "2,104건", diff: 9, vs: "지난주보다" },
-    { name: "반품률", value: "2.1%", diff: 0.4, vs: "지난주보다", lowGood: true },
-  ],
-} as const;
+type Stat = { name: string; value: string; diff: number; vs: string; lowGood?: boolean };
+const STAT_TEXT: Record<Locale, { legend: string; periods: string[]; stats: Stat[][]; label: string; changed: (p: string) => string; up: string; down: string; good: string; check: string }> = {
+  ko: {
+    legend: "기간",
+    periods: ["오늘", "이번 주"],
+    stats: [
+      [
+        { name: "매출", value: "1,240만 원", diff: 12, vs: "어제보다" },
+        { name: "주문", value: "318건", diff: -4, vs: "어제보다" },
+        { name: "반품률", value: "1.8%", diff: -0.3, vs: "어제보다", lowGood: true },
+      ],
+      [
+        { name: "매출", value: "7,980만 원", diff: 6, vs: "지난주보다" },
+        { name: "주문", value: "2,104건", diff: 9, vs: "지난주보다" },
+        { name: "반품률", value: "2.1%", diff: 0.4, vs: "지난주보다", lowGood: true },
+      ],
+    ],
+    label: "핵심 지표",
+    changed: (p) => `${p} 기준으로 바꿨어요`,
+    up: "올랐어요",
+    down: "내렸어요",
+    good: "좋아요",
+    check: "살펴보세요",
+  },
+  en: {
+    legend: "Period",
+    periods: ["Today", "This week"],
+    stats: [
+      [
+        { name: "Revenue", value: "$12,400", diff: 12, vs: "vs yesterday" },
+        { name: "Orders", value: "318", diff: -4, vs: "vs yesterday" },
+        { name: "Return rate", value: "1.8%", diff: -0.3, vs: "vs yesterday", lowGood: true },
+      ],
+      [
+        { name: "Revenue", value: "$79,800", diff: 6, vs: "vs last week" },
+        { name: "Orders", value: "2,104", diff: 9, vs: "vs last week" },
+        { name: "Return rate", value: "2.1%", diff: 0.4, vs: "vs last week", lowGood: true },
+      ],
+    ],
+    label: "Key metrics",
+    changed: (p) => `Switched to ${p.toLowerCase()}`,
+    up: "up",
+    down: "down",
+    good: "Good",
+    check: "Worth a look",
+  },
+};
 
 /** 통계 카드: 이름·큰 숫자·변화(▲/▼ + 글). 오름이 늘 좋은 건 아니라 좋고 나쁨은 글로 함께. */
-export function StatCard() {
-  const [period, setPeriod] = useState<(typeof PERIODS)[number]>("오늘");
+export function StatCard({ locale = "ko" }: { locale?: Locale }) {
+  const x = STAT_TEXT[locale];
+  const [period, setPeriod] = useState(x.periods[0]);
   const [msg, setMsg] = useState("");
   return (
     <div className={`${panel} mx-auto max-w-lg`}>
       <Choice
-        legend="기간"
-        options={PERIODS}
+        legend={x.legend}
+        options={x.periods}
         value={period}
         onChange={(p) => {
           setPeriod(p);
-          setMsg(`${p} 기준으로 바꿨어요`);
+          setMsg(x.changed(p));
         }}
       />
-      <ul aria-label="핵심 지표" className="mt-3 grid gap-2 min-[440px]:grid-cols-3">
-        {STATS[period].map((s) => {
+      <ul aria-label={x.label} className="mt-3 grid gap-2 min-[440px]:grid-cols-3">
+        {x.stats[x.periods.indexOf(period)].map((s) => {
           const up = s.diff > 0;
-          const good = "lowGood" in s ? !up : up;
+          const good = s.lowGood ? !up : up;
           return (
             <li key={s.name} className="rounded-xl border border-line bg-surface p-3">
               <h3 className="text-sm font-semibold text-ink-muted">{s.name}</h3>
@@ -472,12 +639,18 @@ export function StatCard() {
                 <span aria-hidden="true" className={good ? "text-accent" : "text-ink"}>
                   {up ? "▲" : "▼"} {Math.abs(s.diff)}%
                 </span>
-                <span className="sr-only">
-                  {s.vs} {Math.abs(s.diff)}% {up ? "올랐어요" : "내렸어요"}
-                </span>
+                {locale === "ko" ? (
+                  <span className="sr-only">
+                    {s.vs} {Math.abs(s.diff)}% {up ? x.up : x.down}
+                  </span>
+                ) : (
+                  <span className="sr-only">
+                    {up ? x.up : x.down} {Math.abs(s.diff)}% {s.vs}
+                  </span>
+                )}
                 <span aria-hidden="true" className="text-ink-muted">
                   {" "}
-                  {s.vs} · {good ? "좋아요" : "살펴보세요"}
+                  {s.vs} · {good ? x.good : x.check}
                 </span>
               </p>
             </li>
@@ -687,8 +860,28 @@ export function Calendar() {
 
 const CODE = ["npm install pretendard", "npx next dev --port 3000 --experimental-https --turbopack"];
 
+const CODE_TEXT = {
+  ko: {
+    caption: "bash · 설치 명령어",
+    wrap: "줄 바꿈",
+    copied: "복사됨 ✓",
+    copy: "코드 복사",
+    done: "명령어 2줄을 복사했어요",
+    fail: "복사하지 못했어요. 코드를 끌어 골라 ⌘C(Ctrl+C)로 복사해 주세요",
+  },
+  en: {
+    caption: "bash · Install command",
+    wrap: "Wrap lines",
+    copied: "Copied ✓",
+    copy: "Copy code",
+    done: "Copied 2 lines of commands",
+    fail: "Couldn't copy. Drag to select the code and copy it with ⌘C (Ctrl+C)",
+  },
+};
+
 /** 코드 블록: <pre><code> 고정폭, 상자 안 가로 스크롤(tabindex=0 + 이름), 줄 바꿈 켜기, 복사(프롬프트 $ 제외). */
-export function CodeBlock() {
+export function CodeBlock({ locale = "ko" }: { locale?: Locale }) {
+  const x = CODE_TEXT[locale];
   const id = useId();
   const [wrap, setWrap] = useState(false);
   const [state, setState] = useState<"idle" | "done" | "fail">("idle");
@@ -710,14 +903,14 @@ export function CodeBlock() {
       <figure className="overflow-hidden rounded-xl border border-line bg-surface">
         <figcaption className="flex items-center justify-between gap-2 border-b border-line py-1.5 pr-1.5 pl-3">
           <span id={`${id}-cap`} className="text-xs font-semibold text-ink-muted">
-            bash · 설치 명령어
+            {x.caption}
           </span>
           <span className="flex gap-1">
             <button type="button" aria-pressed={wrap} onClick={() => setWrap(!wrap)} className="h-8 rounded-lg px-2 text-xs font-semibold hover:bg-plate aria-pressed:bg-accent-soft aria-pressed:text-accent">
-              줄 바꿈
+              {x.wrap}
             </button>
             <button type="button" onClick={copy} className="h-8 rounded-lg px-2 text-xs font-semibold hover:bg-plate">
-              {state === "done" ? "복사됨 ✓" : "코드 복사"}
+              {state === "done" ? x.copied : x.copy}
             </button>
           </span>
         </figcaption>
@@ -739,28 +932,57 @@ export function CodeBlock() {
         </pre>
       </figure>
       <Status>
-        {state === "done" && "명령어 2줄을 복사했어요"}
-        {state === "fail" && "복사하지 못했어요. 코드를 끌어 골라 ⌘C(Ctrl+C)로 복사해 주세요"}
+        {state === "done" && x.done}
+        {state === "fail" && x.fail}
       </Status>
     </div>
   );
 }
 
-const COLS = [
-  { name: "할 일", to: "할 일로" },
-  { name: "진행 중", to: "진행 중으로" },
-  { name: "완료", to: "완료로" },
-];
-const TASKS = [
-  { t: "디자인 검토", c: 0 },
-  { t: "문구 다듬기", c: 0 },
-  { t: "로그인 화면", c: 1 },
-  { t: "아이콘 정리", c: 2 },
-];
+const KANBAN_TEXT = {
+  ko: {
+    cols: [
+      { name: "할 일", to: "할 일로" },
+      { name: "진행 중", to: "진행 중으로" },
+      { name: "완료", to: "완료로" },
+    ],
+    tasks: [
+      { t: "디자인 검토", c: 0 },
+      { t: "문구 다듬기", c: 0 },
+      { t: "로그인 화면", c: 1 },
+      { t: "아이콘 정리", c: 2 },
+    ],
+    moved: (t: string, to: string) => `'${t}'을(를) ${to} 옮겼어요`,
+    noCol: (t: string, prev: boolean) => `'${t}' ${prev ? "앞" : "뒤"} 열 없음`,
+    moveTo: (t: string, to: string) => `'${t}' ${to} 옮기기`,
+    board: "프로젝트 보드",
+    hint: "카드를 끌거나, ◀/▶ 버튼으로 옆 열로 옮겨요",
+  },
+  en: {
+    cols: [
+      { name: "To do", to: "To do" },
+      { name: "In progress", to: "In progress" },
+      { name: "Done", to: "Done" },
+    ],
+    tasks: [
+      { t: "Design review", c: 0 },
+      { t: "Polish copy", c: 0 },
+      { t: "Login screen", c: 1 },
+      { t: "Clean up icons", c: 2 },
+    ],
+    moved: (t: string, to: string) => `Moved '${t}' to ${to}`,
+    noCol: (t: string, prev: boolean) => `No ${prev ? "previous" : "next"} column for '${t}'`,
+    moveTo: (t: string, to: string) => `Move '${t}' to ${to}`,
+    board: "Project board",
+    hint: "Drag a card, or use the ◀/▶ buttons to move it to the next column",
+  },
+};
 
 /** 칸반 보드: 열 사이로 카드를 끌거나, 끌기 대신 ◀/▶ 버튼으로 옮긴다(WCAG 2.5.7). 초점은 옮긴 카드를 따라간다. */
-export function KanbanBoard() {
-  const [tasks, setTasks] = useState(TASKS);
+export function KanbanBoard({ locale = "ko" }: { locale?: Locale }) {
+  const x = KANBAN_TEXT[locale];
+  const COLS = x.cols;
+  const [tasks, setTasks] = useState(x.tasks);
   const [drag, setDrag] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const refs = useRef(new Map<string, HTMLButtonElement | null>());
@@ -775,13 +997,13 @@ export function KanbanBoard() {
     if (c < 0 || c >= COLS.length || c === from.c) return;
     setTasks([...tasks.filter((x) => x.t !== t), { t, c }]); // 옮긴 카드는 새 열의 맨 아래로
     if (viaKey) refocus.current = `${t}-${viaKey}`;
-    setMsg(`'${t}'을(를) ${COLS[c].to} 옮겼어요`);
+    setMsg(x.moved(t, COLS[c].to));
   };
   const arrow = "grid size-8 place-items-center rounded-lg border border-line text-xs hover:bg-plate aria-disabled:opacity-40";
 
   return (
     <div className={`${panel} mx-auto max-w-2xl`}>
-      <section aria-label="프로젝트 보드" className="grid gap-2 sm:grid-cols-3">
+      <section aria-label={x.board} className="grid gap-2 sm:grid-cols-3">
         {COLS.map((col, ci) => {
           const items = tasks.filter((x) => x.c === ci);
           return (
@@ -814,7 +1036,7 @@ export function KanbanBoard() {
                             refs.current.set(`${t}-${dir}`, el);
                           }}
                           type="button"
-                          aria-label={edge ? `'${t}' ${dir === "prev" ? "앞" : "뒤"} 열 없음` : `'${t}' ${COLS[to].to} 옮기기`}
+                          aria-label={edge ? x.noCol(t, dir === "prev") : x.moveTo(t, COLS[to].to)}
                           aria-disabled={edge || undefined}
                           onClick={() => !edge && move(t, to, dir)}
                           className={arrow}
@@ -830,7 +1052,7 @@ export function KanbanBoard() {
           );
         })}
       </section>
-      <Status>{msg || "카드를 끌거나, ◀/▶ 버튼으로 옆 열로 옮겨요"}</Status>
+      <Status>{msg || x.hint}</Status>
     </div>
   );
 }

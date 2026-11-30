@@ -47,16 +47,77 @@ function RadioGrid<T extends string | number>({
 /* ───────── 테슬러의 법칙: 같은 배송지를 사용자가 / 시스템이 떠안을 때 ───────── */
 
 type Who = "user" | "system";
-const SAMPLE = { zip: "12345", road: "체험시 예시구 연습로 12", detail: "3층", phone: "010-1234-5678" };
-const LOOKUP = [
-  { zip: "12345", road: "체험시 예시구 연습로 12" },
-  { zip: "12346", road: "체험시 예시구 연습로 14" },
-];
 const EMPTY = { zip: "", road: "", detail: "", phone: "" };
 const digits = (s: string) => s.replace(/\D/g, "");
-const asPhone = (d: string) => [d.slice(0, 3), d.slice(3, 7), d.slice(7, 11)].filter(Boolean).join("-");
+const TESLER_TEXT = {
+  ko: {
+    sample: { zip: "12345", road: "체험시 예시구 연습로 12", detail: "3층", phone: "010-1234-5678" },
+    lookup: [
+      { zip: "12345", road: "체험시 예시구 연습로 12" },
+      { zip: "12346", road: "체험시 예시구 연습로 14" },
+    ],
+    phoneOk: /^010-\d{4}-\d{4}$/,
+    asPhone: (d: string) => [d.slice(0, 3), d.slice(3, 7), d.slice(7, 11)].filter(Boolean).join("-"),
+    sec,
+    zipErr: (sys: boolean) => (sys ? "'주소 찾기'로 주소를 골라 주세요." : "우편번호 5자리를 적어 주세요."),
+    roadErr: "주소를 적어 주세요.",
+    detailErr: "상세 주소를 적어 주세요.",
+    phoneErr: (sys: boolean) => (sys ? "연락처 숫자 11자리를 적어 주세요." : "연락처를 010-0000-0000 형식(하이픈 포함)으로 적어 주세요."),
+    line: (typed: number, t: string) => `직접 친 글자 ${typed}자 · ${t}`,
+    saved: (sys: boolean, line: string) =>
+      `${sys ? "시스템이" : "사용자가"} 떠안은 경우: 배송지를 저장했어요 — ${line}. 정확한 주소·형식이라는 복잡성은 그대로이고, 누가 떠안았느냐만 달라요. 걸린 시간은 사람마다 달라요.`,
+    legend: "복잡성을 누가 떠안나요?",
+    user: "사용자가 떠안음",
+    system: "시스템이 떠안음",
+    sampleLead: "체험용 가짜 배송지: (",
+    find: "주소 찾기",
+    results: "주소 찾기 결과",
+    zip: "우편번호",
+    road: "주소",
+    detail: "상세 주소",
+    phone: "연락처",
+    hintUser: "010-0000-0000 형식으로, 하이픈까지 직접",
+    hintSystem: "숫자만 치면 하이픈은 알아서 들어가요",
+    save: "배송지 저장",
+    note: "입력은 이 화면 안에서만 쓰고 어디에도 보내지 않아요. 주소 찾기 결과도 체험용 가짜예요.",
+  },
+  en: {
+    sample: { zip: "12345", road: "12 Practice Rd, Sample City", detail: "Floor 3", phone: "555-123-4567" },
+    lookup: [
+      { zip: "12345", road: "12 Practice Rd, Sample City" },
+      { zip: "12346", road: "14 Practice Rd, Sample City" },
+    ],
+    phoneOk: /^\d{3}-\d{3}-\d{4}$/,
+    asPhone: (d: string) => [d.slice(0, 3), d.slice(3, 6), d.slice(6, 10)].filter(Boolean).join("-"),
+    sec: (ms: number) => `${(ms / 1000).toFixed(2)}s`,
+    zipErr: (sys: boolean) => (sys ? "Choose an address with 'Find address'." : "Enter the 5-digit postal code."),
+    roadErr: "Enter the street address.",
+    detailErr: "Enter the detail line.",
+    phoneErr: (sys: boolean) =>
+      sys ? "Enter the 10 digits of the phone number." : "Enter the phone number as 555-000-0000 (with hyphens).",
+    line: (typed: number, t: string) => `Typed ${typed} ${typed === 1 ? "character" : "characters"} · ${t}`,
+    saved: (sys: boolean, line: string) =>
+      `When the ${sys ? "system" : "user"} carries it: shipping address saved — ${line}. The complexity of an accurate address and format stays the same; only who carries it changes. Time taken varies from person to person.`,
+    legend: "Who carries the complexity?",
+    user: "User carries it",
+    system: "System carries it",
+    sampleLead: "Fake shipping address for this demo: (",
+    find: "Find address",
+    results: "Find address results",
+    zip: "Postal code",
+    road: "Street address",
+    detail: "Detail line",
+    phone: "Phone",
+    hintUser: "As 555-000-0000, typing the hyphens yourself",
+    hintSystem: "Type just the digits and the hyphens go in by themselves",
+    save: "Save address",
+    note: "What you type is used only on this screen and isn't sent anywhere. The 'Find address' results are fake too.",
+  },
+};
 
-export function TeslersLaw() {
+export function TeslersLaw({ locale = "ko" }: { locale?: Locale }) {
+  const tx = TESLER_TEXT[locale];
+  const SAMPLE = tx.sample;
   const id = useId();
   const [who, setWho] = useState<Who>("user");
   const [v, setV] = useState(EMPTY);
@@ -80,34 +141,34 @@ export function TeslersLaw() {
     e.preventDefault();
     const sys = who === "system";
     const problem = !/^\d{5}$/.test(v.zip)
-      ? sys ? "'주소 찾기'로 주소를 골라 주세요." : "우편번호 5자리를 적어 주세요."
-      : !v.road.trim() ? "주소를 적어 주세요."
-      : !v.detail.trim() ? "상세 주소를 적어 주세요."
-      : !/^010-\d{4}-\d{4}$/.test(v.phone) ? (sys ? "연락처 숫자 11자리를 적어 주세요." : "연락처를 010-0000-0000 형식(하이픈 포함)으로 적어 주세요.")
+      ? tx.zipErr(sys)
+      : !v.road.trim() ? tx.roadErr
+      : !v.detail.trim() ? tx.detailErr
+      : !tx.phoneOk.test(v.phone) ? tx.phoneErr(sys)
       : "";
     setErr(problem);
     if (problem) return setMsg("");
     // 사용자가 직접 친 글자: 사용자가 떠안으면 네 칸 모두, 시스템이 떠안으면 상세 주소와 연락처 숫자만
     const typed = sys ? v.detail.length + digits(v.phone).length : v.zip.length + v.road.length + v.detail.length + v.phone.length;
     const ms = t0.current === null ? 0 : performance.now() - t0.current;
-    const line = `직접 친 글자 ${typed}자 · ${sec(ms)}`;
+    const line = tx.line(typed, tx.sec(ms));
     setLog((l) => ({ ...l, [who]: line }));
-    setMsg(`${sys ? "시스템이" : "사용자가"} 떠안은 경우: 배송지를 저장했어요 — ${line}. 정확한 주소·형식이라는 복잡성은 그대로이고, 누가 떠안았느냐만 달라요. 걸린 시간은 사람마다 달라요.`);
+    setMsg(tx.saved(sys, line));
   };
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Pills
-        legend="복잡성을 누가 떠안나요?"
+        legend={tx.legend}
         value={who}
         options={[
-          { value: "user", label: "사용자가 떠안음" },
-          { value: "system", label: "시스템이 떠안음" },
+          { value: "user", label: tx.user },
+          { value: "system", label: tx.system },
         ]}
         onChange={reset}
       />
       <p className="mt-3 rounded-xl bg-plate p-3 text-sm">
-        체험용 가짜 배송지: ({SAMPLE.zip}) {SAMPLE.road}, {SAMPLE.detail} · {SAMPLE.phone}
+        {tx.sampleLead}{SAMPLE.zip}) {SAMPLE.road}, {SAMPLE.detail} · {SAMPLE.phone}
       </p>
       <form
         className="mt-3 space-y-2"
@@ -120,11 +181,11 @@ export function TeslersLaw() {
         {who === "system" && (
           <div>
             <button type="button" className={secondaryBtn} onClick={() => setLookup(true)} aria-expanded={lookup}>
-              주소 찾기
+              {tx.find}
             </button>
             {lookup && (
-              <ul className="mt-2 space-y-1" aria-label="주소 찾기 결과">
-                {LOOKUP.map((a) => (
+              <ul className="mt-2 space-y-1" aria-label={tx.results}>
+                {tx.lookup.map((a) => (
                   <li key={a.zip}>
                     <button
                       type="button"
@@ -145,22 +206,22 @@ export function TeslersLaw() {
         )}
         <div className="grid grid-cols-[6.5rem_1fr] gap-2">
           <div>
-            <label htmlFor={`${id}-zip`} className="text-sm font-bold">우편번호</label>
+            <label htmlFor={`${id}-zip`} className="text-sm font-bold">{tx.zip}</label>
             <input id={`${id}-zip`} className={field} inputMode="numeric" autoComplete="off" readOnly={who === "system"} value={v.zip} onChange={(e) => set("zip", e.target.value)} />
           </div>
           <div className="min-w-0">
-            <label htmlFor={`${id}-road`} className="text-sm font-bold">주소</label>
+            <label htmlFor={`${id}-road`} className="text-sm font-bold">{tx.road}</label>
             <input id={`${id}-road`} className={field} autoComplete="off" readOnly={who === "system"} value={v.road} onChange={(e) => set("road", e.target.value)} />
           </div>
         </div>
         <div>
-          <label htmlFor={`${id}-detail`} className="text-sm font-bold">상세 주소</label>
+          <label htmlFor={`${id}-detail`} className="text-sm font-bold">{tx.detail}</label>
           <input id={`${id}-detail`} ref={detail} className={field} autoComplete="off" value={v.detail} onChange={(e) => set("detail", e.target.value)} />
         </div>
         <div>
-          <label htmlFor={`${id}-phone`} className="text-sm font-bold">연락처</label>
+          <label htmlFor={`${id}-phone`} className="text-sm font-bold">{tx.phone}</label>
           <p id={`${id}-hint`} className="text-xs text-ink-muted">
-            {who === "user" ? "010-0000-0000 형식으로, 하이픈까지 직접" : "숫자만 치면 하이픈은 알아서 들어가요"}
+            {who === "user" ? tx.hintUser : tx.hintSystem}
           </p>
           <input
             id={`${id}-phone`}
@@ -169,39 +230,77 @@ export function TeslersLaw() {
             autoComplete="off"
             aria-describedby={`${id}-hint`}
             value={v.phone}
-            onChange={(e) => set("phone", who === "system" ? asPhone(digits(e.target.value)) : e.target.value)}
+            onChange={(e) => set("phone", who === "system" ? tx.asPhone(digits(e.target.value)) : e.target.value)}
           />
         </div>
         <button type="submit" className={primaryBtn}>
-          배송지 저장
+          {tx.save}
         </button>
       </form>
       <Live className="mt-2 font-semibold">{err ? `⚠ ${err}` : msg}</Live>
       <dl className="mt-1 grid grid-cols-2 gap-2 text-center">
         {(["user", "system"] as const).map((k) => (
           <div key={k} className={`rounded-xl p-2 ${k === who ? "bg-accent-soft" : "bg-plate"}`}>
-            <dt className="text-xs text-ink-muted">{k === "user" ? "사용자가 떠안음" : "시스템이 떠안음"}</dt>
+            <dt className="text-xs text-ink-muted">{k === "user" ? tx.user : tx.system}</dt>
             <dd className="text-sm font-bold">{log[k] ?? "—"}</dd>
           </div>
         ))}
       </dl>
-      <p className={note}>입력은 이 화면 안에서만 쓰고 어디에도 보내지 않아요. 주소 찾기 결과도 체험용 가짜예요.</p>
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }
 
 /* ───────── 오컴의 면도날: 덜어 내되 과제는 남긴다 ───────── */
 
-const PARTS = [
-  { id: "banner", label: "장식 배너 '알림을 똑똑하게!'", need: false },
-  { id: "email", label: "새 댓글 이메일 알림 스위치", need: true },
-  { id: "email2", label: "'이메일로 댓글 받기' 체크 (같은 기능)", need: false },
-  { id: "help", label: "알림 도움말 긴 문단", need: false },
-  { id: "ad", label: "프리미엄 광고 카드", need: false },
-  { id: "save", label: "저장 버튼", need: true },
-] as const;
+const OCCAM_TEXT = {
+  ko: {
+    parts: [
+      { id: "banner", label: "장식 배너 '알림을 똑똑하게!'", need: false },
+      { id: "email", label: "새 댓글 이메일 알림 스위치", need: true },
+      { id: "email2", label: "'이메일로 댓글 받기' 체크 (같은 기능)", need: false },
+      { id: "help", label: "알림 도움말 긴 문단", need: false },
+      { id: "ad", label: "프리미엄 광고 카드", need: false },
+      { id: "save", label: "저장 버튼", need: true },
+    ],
+    lost: (label: string) =>
+      `'${label}'까지 빼서 과제(새 댓글 이메일 알림 켜고 저장)를 할 수 없어요 — IxDF가 주의하라는 지나친 단순화예요.`,
+    done: (all: number, left: number) =>
+      `요소 ${all}개 → ${left}개. 과제는 그대로 할 수 있고 더 덜어 낼 것이 없어요 — Laws of UX가 말하는 '끝난' 상태예요.`,
+    more: (all: number, left: number) =>
+      `요소 ${all}개 → ${left}개. 과제는 그대로 할 수 있어요. 아직 덜어 낼 요소가 있을까요?`,
+    goal: "이 화면의 목적: 새 댓글 이메일 알림을 켜고 저장하기",
+    legend: "남길 요소 (체크를 풀면 화면에서 빠져요)",
+    preview: "미리 보기 · 알림 설정",
+    empty: "빈 화면",
+    note: "무엇이 ‘필요한’ 요소인지는 화면의 목적과 사용자에 따라 달라요 — 이 체험에서는 목적을 하나로 정해 두었어요.",
+  },
+  en: {
+    parts: [
+      { id: "banner", label: "Decorative banner 'Smarter notifications!'", need: false },
+      { id: "email", label: "Email me about new comments switch", need: true },
+      { id: "email2", label: "'Get comments by email' checkbox (same feature)", need: false },
+      { id: "help", label: "Long paragraph of notification help", need: false },
+      { id: "ad", label: "Premium ad card", need: false },
+      { id: "save", label: "Save button", need: true },
+    ],
+    lost: (label: string) =>
+      `With '${label}' removed too, the task (turn on new-comment email alerts and save) can't be done — the oversimplification IxDF warns about.`,
+    done: (all: number, left: number) =>
+      `${all} elements → ${left}. The task can still be done and there's nothing more to remove — the 'finished' state Laws of UX describes.`,
+    more: (all: number, left: number) =>
+      `${all} elements → ${left}. The task can still be done. Is there anything else left to remove?`,
+    goal: "This screen's purpose: turn on new-comment email alerts and save",
+    legend: "Elements to keep (uncheck to remove them from the screen)",
+    preview: "Preview · Notification settings",
+    empty: "Empty screen",
+    note: "What counts as a ‘needed’ element depends on the screen's purpose and its users — this demo fixes a single purpose.",
+  },
+};
 
-export function OccamsRazor() {
+export function OccamsRazor({ locale = "ko" }: { locale?: Locale }) {
+  const tx = OCCAM_TEXT[locale];
+  const PARTS = tx.parts;
   const [keep, setKeep] = useState<Set<string>>(() => new Set(PARTS.map((p) => p.id)));
   const toggle = (id: string) =>
     setKeep((s) => {
@@ -214,16 +313,16 @@ export function OccamsRazor() {
   const left = PARTS.filter((p) => keep.has(p.id));
   const needN = PARTS.filter((p) => p.need).length;
   const status = lost.length
-    ? `'${lost[0].label}'까지 빼서 과제(새 댓글 이메일 알림 켜고 저장)를 할 수 없어요 — IxDF가 주의하라는 지나친 단순화예요.`
+    ? tx.lost(lost[0].label)
     : left.length === needN
-      ? `요소 ${PARTS.length}개 → ${left.length}개. 과제는 그대로 할 수 있고 더 덜어 낼 것이 없어요 — Laws of UX가 말하는 '끝난' 상태예요.`
-      : `요소 ${PARTS.length}개 → ${left.length}개. 과제는 그대로 할 수 있어요. 아직 덜어 낼 요소가 있을까요?`;
+      ? tx.done(PARTS.length, left.length)
+      : tx.more(PARTS.length, left.length);
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <p className="text-sm font-bold">이 화면의 목적: 새 댓글 이메일 알림을 켜고 저장하기</p>
+      <p className="text-sm font-bold">{tx.goal}</p>
       <fieldset className="mt-2">
-        <legend className="text-sm font-bold text-ink-muted">남길 요소 (체크를 풀면 화면에서 빠져요)</legend>
+        <legend className="text-sm font-bold text-ink-muted">{tx.legend}</legend>
         <ul className="mt-1 space-y-1">
           {PARTS.map((p) => (
             <li key={p.id}>
@@ -236,8 +335,8 @@ export function OccamsRazor() {
         </ul>
       </fieldset>
       <div className="mt-3 space-y-1.5 rounded-xl border border-line p-3" aria-hidden="true" data-preview>
-        <p className="text-xs font-bold text-ink-muted">미리 보기 · 알림 설정</p>
-        {left.length === 0 && <p className="text-sm text-ink-muted">빈 화면</p>}
+        <p className="text-xs font-bold text-ink-muted">{tx.preview}</p>
+        {left.length === 0 && <p className="text-sm text-ink-muted">{tx.empty}</p>}
         {left.map((p) => (
           <div
             key={p.id}
@@ -248,7 +347,7 @@ export function OccamsRazor() {
         ))}
       </div>
       <Live className="mt-2 font-semibold">{status}</Live>
-      <p className={note}>무엇이 &lsquo;필요한&rsquo; 요소인지는 화면의 목적과 사용자에 따라 달라요 — 이 체험에서는 목적을 하나로 정해 두었어요.</p>
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }

@@ -191,29 +191,48 @@ export function Proximity({ locale = "ko" }: { locale?: Locale }) {
 /* ───────── 유사성 ───────── */
 
 type SimMode = "none" | "color" | "shape" | "size";
-const SIM_TEXT: Record<SimMode, string> = {
-  none: "모두 같아 12개가 한 덩어리로 보이기 쉬워요.",
-  color: "색: 파랑인 1·3번째 줄과 파랑이 아닌 2번째 줄이 갈려 가로줄로 보이기 쉬워요. 떨어져 있는 1·3번째 줄도 같은 무리로 보여요.",
-  shape: "모양: 원 칸과 네모 칸이 번갈아, 가로줄이 아니라 세로 4줄로 보이기 쉬워요(NN/g 그림과 같은 배치).",
-  size: "크기: 큰 점 칸과 작은 점 칸이 번갈아, 세로줄로 갈려 보이기 쉬워요.",
+const SIM_TEXT = {
+  ko: {
+    result: {
+      none: "모두 같아 12개가 한 덩어리로 보이기 쉬워요.",
+      color: "색: 파랑인 1·3번째 줄과 파랑이 아닌 2번째 줄이 갈려 가로줄로 보이기 쉬워요. 떨어져 있는 1·3번째 줄도 같은 무리로 보여요.",
+      shape: "모양: 원 칸과 네모 칸이 번갈아, 가로줄이 아니라 세로 4줄로 보이기 쉬워요(NN/g 그림과 같은 배치).",
+      size: "크기: 큰 점 칸과 작은 점 칸이 번갈아, 세로줄로 갈려 보이기 쉬워요.",
+    } as Record<SimMode, string>,
+    legend: "같게 할 성질",
+    options: { none: "없음", color: "색", shape: "모양", size: "크기" },
+    caption: "점 3줄 × 4칸 — 간격은 모두 같아요",
+  },
+  en: {
+    result: {
+      none: "Everything is the same, so all 12 dots tend to look like one clump.",
+      color: "Color: the blue 1st and 3rd rows split from the non-blue 2nd row, so they tend to look like horizontal rows. The 1st and 3rd rows, though apart, also look like one group.",
+      shape: "Shape: circle columns and square columns alternate, so they tend to look like 4 vertical columns rather than rows (the same layout as NN/g's figure).",
+      size: "Size: columns of large dots and small dots alternate, so they tend to split into vertical columns.",
+    } as Record<SimMode, string>,
+    legend: "Property to match",
+    options: { none: "None", color: "Color", shape: "Shape", size: "Size" },
+    caption: "Dots, 3 rows × 4 columns — all gaps are equal",
+  },
 };
 
-export function Similarity() {
+export function Similarity({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SIM_TEXT[locale];
   const [mode, setMode] = useState<SimMode>("none");
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Pills
-        legend="같게 할 성질"
+        legend={tx.legend}
         value={mode}
         options={[
-          { value: "none", label: "없음" },
-          { value: "color", label: "색" },
-          { value: "shape", label: "모양" },
-          { value: "size", label: "크기" },
+          { value: "none", label: tx.options.none },
+          { value: "color", label: tx.options.color },
+          { value: "shape", label: tx.options.shape },
+          { value: "size", label: tx.options.size },
         ]}
         onChange={setMode}
       />
-      <Stage caption="점 3줄 × 4칸 — 간격은 모두 같아요" result={SIM_TEXT[mode]}>
+      <Stage caption={tx.caption} result={tx.result[mode]}>
         <div className="grid grid-cols-4 gap-3.5">
           {[0, 1, 2].flatMap((r) =>
             [0, 1, 2, 3].map((c) => (
@@ -289,26 +308,46 @@ export function CommonRegion({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 연결성 ───────── */
 
-export function UniformConnectedness() {
+const CONNECT_TEXT = {
+  ko: {
+    legend: "잇는 선",
+    off: "없음",
+    on: "다른 모양끼리 잇기",
+    caption: "점 6개 — 간격은 모두 같아요",
+    linked: "2·3번째, 4·5번째를 선으로 이었어요. 원과 네모로 모양이 달라도 이어진 둘씩 묶여 보이기 쉬워요 — 연결성은 작은 차이를 뒤집을 만큼 강해요(NN/g).",
+    plain: "선이 없으면 같은 모양 둘씩(원 둘·네모 둘·원 둘) 묶여 보이기 쉬워요 — 유사성.",
+  },
+  en: {
+    legend: "Connecting lines",
+    off: "None",
+    on: "Connect different shapes",
+    caption: "6 dots — all gaps are equal",
+    linked: "Lines now join the 2nd and 3rd, and the 4th and 5th dots. Even though circles and squares differ in shape, the joined pairs tend to look grouped — connectedness is strong enough to override small differences (NN/g).",
+    plain: "Without lines, same shapes tend to pair up (two circles, two squares, two circles) — similarity.",
+  },
+};
+
+export function UniformConnectedness({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CONNECT_TEXT[locale];
   const [lines, setLines] = useState(false);
   const shapes: Shape[] = ["circle", "circle", "square", "square", "circle", "circle"];
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Pills
-        legend="잇는 선"
+        legend={tx.legend}
         value={lines ? "on" : "off"}
         options={[
-          { value: "off", label: "없음" },
-          { value: "on", label: "다른 모양끼리 잇기" },
+          { value: "off", label: tx.off },
+          { value: "on", label: tx.on },
         ]}
         onChange={(v) => setLines(v === "on")}
       />
       <Stage
-        caption="점 6개 — 간격은 모두 같아요"
+        caption={tx.caption}
         result={
           lines
-            ? "2·3번째, 4·5번째를 선으로 이었어요. 원과 네모로 모양이 달라도 이어진 둘씩 묶여 보이기 쉬워요 — 연결성은 작은 차이를 뒤집을 만큼 강해요(NN/g)."
-            : "선이 없으면 같은 모양 둘씩(원 둘·네모 둘·원 둘) 묶여 보이기 쉬워요 — 유사성."
+            ? tx.linked
+            : tx.plain
         }
       >
         <div className="relative h-5" style={{ width: 5 * 38 + 20 }}>
@@ -680,9 +719,40 @@ export function Continuity({ locale = "ko" }: { locale?: Locale }) {
 /* ───────── 공동 운명 ───────── */
 
 const GROUPS = { even: [1, 3, 4, 6], left: [0, 1, 2, 3] };
-const GROUP_LABEL = { even: "2·4·5·7번", left: "1~4번" };
+const FATE_TEXT = {
+  ko: {
+    groupLabel: { even: "2·4·5·7번", left: "1~4번" },
+    arrows: (g: string) => `${g} 점에만 같은 방향 화살표를 달았어요. 움직이지 않아도 화살표 같은 단서로 한 무리로 보일 수 있어요(IxDF).`,
+    moving: (g: string) => `${g} 점이 같이 오르내려, 가만있는 나머지와 따로 한 무리로 보이기 쉬워요(NN/g).`,
+    still: "모두 멈춰 있어 8개가 한 줄로 보여요. '움직이기'를 눌러 보세요.",
+    legendGroup: "같이 움직일 점",
+    legendView: "보여 주는 방법",
+    motion: "움직임",
+    arrowsOpt: "화살표(멈춘 그림)",
+    reduced: "움직임 줄이기 설정이 켜져 있어 멈춘 그림으로 먼저 보여 드려요. '움직임'을 고르고 버튼을 누를 때만 움직여요.",
+    stop: "멈춤",
+    play: "움직이기",
+    caption: "점 8개 — 번호는 왼쪽부터",
+  },
+  en: {
+    groupLabel: { even: "2, 4, 5, 7", left: "1–4" },
+    arrows: (g: string) => `Only dots ${g} have arrows pointing the same way. Even without motion, a cue like arrows can make them look like one group (IxDF).`,
+    moving: (g: string) => `Dots ${g} rise and fall together, so they tend to look like one group apart from the still ones (NN/g).`,
+    still: "Everything is still, so the 8 dots look like one row. Press 'Move' to try it.",
+    legendGroup: "Dots that move together",
+    legendView: "How to show it",
+    motion: "Motion",
+    arrowsOpt: "Arrows (still image)",
+    reduced: "Reduce motion is on, so we show a still image first. Dots move only when you choose 'Motion' and press the button.",
+    stop: "Stop",
+    play: "Move",
+    caption: "8 dots — numbered from the left",
+  },
+};
 
-export function CommonFate() {
+export function CommonFate({ locale = "ko" }: { locale?: Locale }) {
+  const tx = FATE_TEXT[locale];
+  const GROUP_LABEL = tx.groupLabel;
   const reduced = useReducedMotion();
   const [group, setGroup] = useState<keyof typeof GROUPS>("even");
   const [view, setView] = useState<"motion" | "arrows" | null>(null);
@@ -699,14 +769,14 @@ export function CommonFate() {
   }, [shown, playing, group]);
   const text =
     shown === "arrows"
-      ? `${GROUP_LABEL[group]} 점에만 같은 방향 화살표를 달았어요. 움직이지 않아도 화살표 같은 단서로 한 무리로 보일 수 있어요(IxDF).`
+      ? tx.arrows(GROUP_LABEL[group])
       : playing
-        ? `${GROUP_LABEL[group]} 점이 같이 오르내려, 가만있는 나머지와 따로 한 무리로 보이기 쉬워요(NN/g).`
-        : "모두 멈춰 있어 8개가 한 줄로 보여요. '움직이기'를 눌러 보세요.";
+        ? tx.moving(GROUP_LABEL[group])
+        : tx.still;
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Pills
-        legend="같이 움직일 점"
+        legend={tx.legendGroup}
         value={group}
         options={[
           { value: "even", label: GROUP_LABEL.even },
@@ -716,11 +786,11 @@ export function CommonFate() {
       />
       <div className="mt-3">
         <Pills
-          legend="보여 주는 방법"
+          legend={tx.legendView}
           value={shown}
           options={[
-            { value: "motion", label: "움직임" },
-            { value: "arrows", label: "화살표(멈춘 그림)" },
+            { value: "motion", label: tx.motion },
+            { value: "arrows", label: tx.arrowsOpt },
           ]}
           onChange={(v) => {
             setView(v);
@@ -728,13 +798,13 @@ export function CommonFate() {
           }}
         />
       </div>
-      {reduced && <p className="mt-2 text-sm text-ink-muted">{"움직임 줄이기 설정이 켜져 있어 멈춘 그림으로 먼저 보여 드려요. '움직임'을 고르고 버튼을 누를 때만 움직여요."}</p>}
+      {reduced && <p className="mt-2 text-sm text-ink-muted">{tx.reduced}</p>}
       {shown === "motion" && (
         <button type="button" className={`${secondaryBtn} mt-3`} onClick={() => setPlaying(!playing)}>
-          {playing ? "멈춤" : "움직이기"}
+          {playing ? tx.stop : tx.play}
         </button>
       )}
-      <Stage caption="점 8개 — 번호는 왼쪽부터" result={text}>
+      <Stage caption={tx.caption} result={text}>
         <div ref={row} className="flex gap-2 pt-6">
           {Array.from({ length: 8 }, (_, i) => {
             const on = members.includes(i);
@@ -756,39 +826,67 @@ export function CommonFate() {
 
 /* ───────── 대칭성 ───────── */
 
-export function Symmetry() {
+const SYM_TEXT = {
+  ko: {
+    legend: "배치",
+    sym: "대칭",
+    skew: "한쪽으로 쏠림",
+    axis: "가운데 축 보이기",
+    caption: "검색 서비스 첫 화면 모형",
+    symResult: "제목·검색창·두 버튼이 가운데 축에 맞춰 양쪽이 거울처럼 같아, 한 묶음으로 균형 있게 보이기 쉬워요(IxDF — 구글 첫 화면은 거의 대칭).",
+    skewResult: "요소가 왼쪽으로 몰리고 크기도 제각각이라 한쪽으로 기울어 보여요. 대칭이 아니어도 크기가 다른 요소를 가상의 중심에 맞추면 균형을 잡을 수 있어요(IxDF).",
+    title: "찾기",
+    search: "검색",
+    suggest: "추천",
+  },
+  en: {
+    legend: "Layout",
+    sym: "Symmetrical",
+    skew: "Lopsided",
+    axis: "Show the center axis",
+    caption: "Mock-up of a search service home page",
+    symResult: "The title, search box and two buttons line up on the center axis and mirror each other, so they tend to look like one balanced group (IxDF — Google's home page is nearly symmetrical).",
+    skewResult: "The elements crowd to the left and vary in size, so it looks tilted to one side. Even without symmetry, you can achieve balance by arranging elements of different sizes around an imaginary center point (IxDF).",
+    title: "Find",
+    search: "Search",
+    suggest: "Suggest",
+  },
+};
+
+export function Symmetry({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SYM_TEXT[locale];
   const [sym, setSym] = useState(true);
   const [axis, setAxis] = useState(false);
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Pills
-        legend="배치"
+        legend={tx.legend}
         value={sym ? "sym" : "skew"}
         options={[
-          { value: "sym", label: "대칭" },
-          { value: "skew", label: "한쪽으로 쏠림" },
+          { value: "sym", label: tx.sym },
+          { value: "skew", label: tx.skew },
         ]}
         onChange={(v) => setSym(v === "sym")}
       />
       <label className="mt-3 flex items-center gap-2 text-sm">
         <input type="checkbox" checked={axis} onChange={(e) => setAxis(e.target.checked)} className="size-4 accent-[var(--accent)]" />
-        가운데 축 보이기
+        {tx.axis}
       </label>
       <Stage
-        caption="검색 서비스 첫 화면 모형"
+        caption={tx.caption}
         result={
           sym
-            ? "제목·검색창·두 버튼이 가운데 축에 맞춰 양쪽이 거울처럼 같아, 한 묶음으로 균형 있게 보이기 쉬워요(IxDF — 구글 첫 화면은 거의 대칭)."
-            : "요소가 왼쪽으로 몰리고 크기도 제각각이라 한쪽으로 기울어 보여요. 대칭이 아니어도 크기가 다른 요소를 가상의 중심에 맞추면 균형을 잡을 수 있어요(IxDF)."
+            ? tx.symResult
+            : tx.skewResult
         }
       >
         <div className={`relative flex w-full max-w-72 flex-col gap-3 py-2 ${sym ? "items-center" : "items-start"}`}>
           {axis && <span className="absolute inset-y-0 left-1/2 w-0 border-l-2 border-dashed border-accent" />}
-          <span className={`font-black ${sym ? "text-2xl" : "text-xl"}`}>찾기</span>
+          <span className={`font-black ${sym ? "text-2xl" : "text-xl"}`}>{tx.title}</span>
           <span className={`h-9 rounded-full border-2 border-ink-muted ${sym ? "w-56" : "w-40"}`} />
           <span className={`flex gap-2 ${sym ? "" : "items-end"}`}>
-            <span className={`rounded-lg bg-plate py-2 text-center text-sm font-bold ${sym ? "w-20" : "w-14"}`}>검색</span>
-            <span className={`rounded-lg bg-plate text-center text-sm font-bold ${sym ? "w-20 py-2" : "w-28 py-4"}`}>추천</span>
+            <span className={`rounded-lg bg-plate py-2 text-center text-sm font-bold ${sym ? "w-20" : "w-14"}`}>{tx.search}</span>
+            <span className={`rounded-lg bg-plate text-center text-sm font-bold ${sym ? "w-20 py-2" : "w-28 py-4"}`}>{tx.suggest}</span>
           </span>
         </div>
       </Stage>

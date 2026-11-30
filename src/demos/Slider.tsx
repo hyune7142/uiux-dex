@@ -1,10 +1,17 @@
 "use client";
 
 import { useId, useState } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel } from "./ui";
 
+const TEXT = {
+  ko: { label: "화면 밝기", hint: "손잡이를 끌거나 ←/→, Home/End로 바꿔 보세요." },
+  en: { label: "Screen brightness", hint: "Drag the handle or use ←/→ and Home/End to change it." },
+};
+
 /** 네이티브 range 슬라이더: 끌기·←/→·Home/End를 브라우저가 처리, 단위는 aria-valuetext로. */
-export default function Slider() {
+export default function Slider({ locale = "ko" }: { locale?: Locale }) {
+  const x = TEXT[locale];
   const id = useId();
   const [v, setV] = useState(70);
 
@@ -12,7 +19,7 @@ export default function Slider() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="flex items-center justify-between">
         <label htmlFor={id} className="text-sm font-bold text-ink-muted">
-          화면 밝기
+          {x.label}
         </label>
         <output htmlFor={id} className="text-sm font-bold text-ink tabular-nums">
           {v}%
@@ -38,7 +45,7 @@ export default function Slider() {
           ☀
         </span>
       </div>
-      <p className="mt-3 text-xs text-ink-muted">손잡이를 끌거나 ←/→, Home/End로 바꿔 보세요.</p>
+      <p className="mt-3 text-xs text-ink-muted">{x.hint}</p>
     </div>
   );
 }

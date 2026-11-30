@@ -174,15 +174,57 @@ const CAP = 64;
 const LOW = 40;
 const HIGH = 56;
 
+const METER_TEXT = {
+  ko: {
+    full: "거의 찼어요",
+    much: "많이 썼어요",
+    plenty: "넉넉해요",
+    label: "저장 공간",
+    valuetext: (c: number, u: number) => `${c}GB 중 ${u}GB 사용`,
+    usedLine: (c: number, u: number) => (
+      <>
+        {c}GB 중 {u}GB 사용
+      </>
+    ),
+    video: "동영상 받기 +12GB",
+    photos: "사진 정리 −6GB",
+    note: (
+      <>
+        미터는 키 조작이 없어요 — 값은 앱이 바꿔요. {LOW}GB부터 &lsquo;많이&rsquo;, {HIGH}GB부터 &lsquo;거의 찼어요&rsquo;(low·high), 적을수록 좋아요(optimum).
+      </>
+    ),
+  },
+  en: {
+    full: "Almost full",
+    much: "Using a lot",
+    plenty: "Plenty left",
+    label: "Storage",
+    valuetext: (c: number, u: number) => `${u} GB of ${c} GB used`,
+    usedLine: (c: number, u: number) => (
+      <>
+        {u} GB of {c} GB used
+      </>
+    ),
+    video: "Download video +12 GB",
+    photos: "Clean up photos −6 GB",
+    note: (
+      <>
+        A meter has no keyboard controls — the app changes the value. From {LOW} GB it&rsquo;s &lsquo;a lot&rsquo;, from {HIGH} GB &lsquo;almost full&rsquo; (low·high); lower is better (optimum).
+      </>
+    ),
+  },
+};
+
 /** 미터: role="meter"(APG). 범위 안의 지금 값만 보이고 키 조작은 없다. 값은 앱 동작(버튼)이 바꾼다. */
-export function Meter() {
+export function Meter({ locale = "ko" }: { locale?: Locale }) {
+  const x = METER_TEXT[locale];
   const id = useId();
   const [used, setUsed] = useState(18);
-  const level = used >= HIGH ? "거의 찼어요" : used >= LOW ? "많이 썼어요" : "넉넉해요";
+  const level = used >= HIGH ? x.full : used >= LOW ? x.much : x.plenty;
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <p id={`${id}-l`} className={labelCls}>
-        저장 공간
+        {x.label}
       </p>
       <div
         role="meter"
@@ -190,30 +232,26 @@ export function Meter() {
         aria-valuemin={0}
         aria-valuemax={CAP}
         aria-valuenow={used}
-        aria-valuetext={`${CAP}GB 중 ${used}GB 사용`}
+        aria-valuetext={x.valuetext(CAP, used)}
         className="mt-2 h-3 overflow-hidden rounded-full bg-plate"
       >
         <div className={`h-full rounded-full ${used >= HIGH ? "bg-ink" : "bg-accent"}`} style={{ width: `${(used / CAP) * 100}%` }} />
       </div>
       <p className="mt-2 flex justify-between gap-2 text-sm">
-        <span>
-          {CAP}GB 중 {used}GB 사용
-        </span>
+        <span>{x.usedLine(CAP, used)}</span>
         <span data-level className="font-semibold text-ink-muted">
           {level}
         </span>
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" disabled={used >= CAP} onClick={() => setUsed((u) => Math.min(CAP, u + 12))} className={`${secondaryBtn} disabled:opacity-50`}>
-          동영상 받기 +12GB
+          {x.video}
         </button>
         <button type="button" disabled={used <= 0} onClick={() => setUsed((u) => Math.max(0, u - 6))} className={`${secondaryBtn} disabled:opacity-50`}>
-          사진 정리 −6GB
+          {x.photos}
         </button>
       </div>
-      <p className="mt-2 text-xs text-ink-muted">
-        미터는 키 조작이 없어요 — 값은 앱이 바꿔요. {LOW}GB부터 &lsquo;많이&rsquo;, {HIGH}GB부터 &lsquo;거의 찼어요&rsquo;(low·high), 적을수록 좋아요(optimum).
-      </p>
+      <p className="mt-2 text-xs text-ink-muted">{x.note}</p>
     </div>
   );
 }
@@ -538,15 +576,33 @@ export function BackLink({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 언어 전환 ───────── */
 
-const LANGS = [
-  { code: "ko", name: "한국어", title: "이용 안내", body: "이 서비스는 신청서를 온라인으로 받아요." },
-  { code: "en", name: "English", title: "How to use", body: "This service takes applications online." },
-  { code: "ja", name: "日本語", title: "ご利用案内", body: "このサービスでは申請をオンラインで受け付けます。" },
-];
+// 언어 이름은 그 언어로 쓴다(GOV.UK). 영어판 첫 화면에 한글이 없도록 영어판 목록은 한국어 대신 스페인어를 둔다.
+const LANGUAGE_TEXT = {
+  ko: {
+    langs: [
+      { code: "ko", name: "한국어", title: "이용 안내", body: "이 서비스는 신청서를 온라인으로 받아요." },
+      { code: "en", name: "English", title: "How to use", body: "This service takes applications online." },
+      { code: "ja", name: "日本語", title: "ご利用案内", body: "このサービスでは申請をオンラインで受け付けます。" },
+    ],
+    nav: "언어",
+    switched: (name: string) => `${name} 판으로 바꿨어요 (체험이라 주소는 그대로예요)`,
+  },
+  en: {
+    langs: [
+      { code: "en", name: "English", title: "How to use", body: "This service takes applications online." },
+      { code: "es", name: "Español", title: "Cómo usar", body: "Este servicio recibe solicitudes en línea." },
+      { code: "ja", name: "日本語", title: "ご利用案内", body: "このサービスでは申請をオンラインで受け付けます。" },
+    ],
+    nav: "Language",
+    switched: (name: string) => `Switched to the ${name} version (it's a demo, so the address stays the same)`,
+  },
+};
 
 /** 언어 전환: GOV.UK 언어 내비게이션 구성 — 지금 언어는 aria-current 글, 나머지는 hreflang 링크. */
-export function LanguageSwitcher() {
-  const [cur, setCur] = useState("ko");
+export function LanguageSwitcher({ locale = "ko" }: { locale?: Locale }) {
+  const x = LANGUAGE_TEXT[locale];
+  const LANGS = x.langs;
+  const [cur, setCur] = useState(LANGS[0].code);
   const [msg, setMsg] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -557,7 +613,7 @@ export function LanguageSwitcher() {
   const page = LANGS.find((l) => l.code === cur)!;
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <nav aria-label="언어" className="flex justify-end">
+      <nav aria-label={x.nav} className="flex justify-end">
         <ul className="flex flex-wrap gap-x-4 text-sm">
           {LANGS.map((l) => (
             <li key={l.code}>
@@ -575,7 +631,7 @@ export function LanguageSwitcher() {
                     e.preventDefault(); // 체험이라 다른 주소로 가지 않고 내용만 바꾼다
                     moved.current = true;
                     setCur(l.code);
-                    setMsg(`${l.name} 판으로 바꿨어요 (체험이라 주소는 그대로예요)`);
+                    setMsg(x.switched(l.name));
                   }}
                   className={linkCls}
                 >
@@ -644,10 +700,28 @@ export function Disclosure({ locale = "ko" }: { locale?: Locale }) {
 const SPLIT_MAX = 70;
 const BODY_MIN = 96 + 12; // 본문 칸 최소 폭(min-w-24) + 막대 폭(w-3)
 const SPLIT_STEP = 10;
-const MAILS = ["회의 일정 바뀌었어요", "견적서 보내 드려요", "이번 주 소식"];
+const SPLITTER_TEXT = {
+  ko: {
+    mails: ["회의 일정 바뀌었어요", "견적서 보내 드려요", "이번 주 소식"],
+    label: "메일 목록",
+    body: "목요일 회의를 금요일 오후 2시로 옮겨요.",
+    list: "목록 ",
+    collapsed: " (접힘)",
+    hint: "막대를 끌거나, Tab으로 막대에 가서 ←/→ 10%씩 · Enter 접기/되돌리기 · Home/End 끝까지",
+  },
+  en: {
+    mails: ["Meeting time changed", "Here's the quote", "This week's news"],
+    label: "Mail list",
+    body: "We're moving Thursday's meeting to Friday at 2 PM.",
+    list: "List ",
+    collapsed: " (collapsed)",
+    hint: "Drag the bar, or Tab to it and press ←/→ for 10% steps · Enter to collapse/restore · Home/End to the ends",
+  },
+};
 
 /** 분할 조절 막대: APG window splitter — focusable separator, ←/→·Enter(접기/되돌리기)·Home/End, 끌기. F6은 없다. */
-export function Splitter() {
+export function Splitter({ locale = "ko" }: { locale?: Locale }) {
+  const x = SPLITTER_TEXT[locale];
   const id = useId();
   const [pct, setPct] = useState(40);
   const last = useRef(40);
@@ -690,9 +764,9 @@ export function Splitter() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div ref={box} className="flex h-44 overflow-hidden rounded-xl border border-line">
-        <section id={`${id}-list`} aria-label="메일 목록" hidden={pct === 0} style={{ width: `${pct}%` }} className="shrink-0 overflow-hidden bg-plate p-2 text-sm">
+        <section id={`${id}-list`} aria-label={x.label} hidden={pct === 0} style={{ width: `${pct}%` }} className="shrink-0 overflow-hidden bg-plate p-2 text-sm">
           <ul className="space-y-1">
-            {MAILS.map((m) => (
+            {x.mails.map((m) => (
               <li key={m} className="truncate">
                 {m}
               </li>
@@ -703,7 +777,7 @@ export function Splitter() {
           role="separator"
           tabIndex={0}
           aria-orientation="vertical"
-          aria-label="메일 목록"
+          aria-label={x.label}
           aria-controls={`${id}-list`}
           aria-valuenow={pct}
           aria-valuemin={0}
@@ -716,14 +790,15 @@ export function Splitter() {
           <span aria-hidden="true" className="h-8 w-1 rounded-full bg-ink-muted" />
         </div>
         <div data-split-body className="min-w-24 flex-1 p-2 text-sm">
-          <p className="font-bold">회의 일정 바뀌었어요</p>
-          <p className="mt-1 text-ink-muted">목요일 회의를 금요일 오후 2시로 옮겨요.</p>
+          <p className="font-bold">{x.mails[0]}</p>
+          <p className="mt-1 text-ink-muted">{x.body}</p>
         </div>
       </div>
       <p data-split className="mt-2 text-sm text-ink-muted">
-        목록 {pct}%{pct === 0 ? " (접힘)" : ""}
+        {x.list}
+        {pct}%{pct === 0 ? x.collapsed : ""}
       </p>
-      <p className="text-xs text-ink-muted">막대를 끌거나, Tab으로 막대에 가서 ←/→ 10%씩 · Enter 접기/되돌리기 · Home/End 끝까지</p>
+      <p className="text-xs text-ink-muted">{x.hint}</p>
     </div>
   );
 }

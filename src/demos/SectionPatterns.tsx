@@ -21,40 +21,77 @@ function Status({ msg }: { msg: string }) {
   );
 }
 
+const STICKY_TEXT = {
+  ko: {
+    long: "본문이 길면 두 배치 모두 푸터가 본문 뒤로 밀려나요 — 끝까지 스크롤해야 보여요.",
+    shortSticky: "본문이 짧아도 푸터가 화면 맨 아래에 붙어 있어요.",
+    shortPlain: "본문이 짧으면 푸터가 본문 바로 밑에 떠서 그 아래가 비어요.",
+    layout: "배치",
+    sticky: "스티키 푸터",
+    plain: "그냥 쌓기",
+    body: "본문",
+    short: "짧게",
+    longOpt: "길게",
+    mock: "화면 모형",
+    header: "머리 · 로고",
+    login: "로그인해 주세요.",
+    para: (n: number) => <>안내 문단 {n} — 본문이 화면보다 길어지면 푸터는 맨 끝으로 밀려나요.</>,
+    footer: "푸터 · 회사 정보 · 이용 약관",
+    notePre: "스티키 푸터는 ",
+    notePost: "로 본문 줄만 남는 높이를 가져가요.",
+  },
+  en: {
+    long: "With long content, the footer is pushed below the content in both layouts — you have to scroll to the end to see it.",
+    shortSticky: "Even with short content, the footer stays at the bottom of the screen.",
+    shortPlain: "With short content, the footer floats right under the content and leaves empty space below it.",
+    layout: "Layout",
+    sticky: "Sticky footer",
+    plain: "Just stack",
+    body: "Content",
+    short: "Short",
+    longOpt: "Long",
+    mock: "Screen mockup",
+    header: "Header · Logo",
+    login: "Please log in.",
+    para: (n: number) => <>Info paragraph {n} — when the content gets taller than the screen, the footer is pushed to the very end.</>,
+    footer: "Footer · Company info · Terms of use",
+    notePre: "A sticky footer uses ",
+    notePost: " so only the content row takes the leftover height.",
+  },
+};
+
 /** 스티키 푸터: 고정 높이 화면 모형 안에서 본문 길이·배치를 바꿔 푸터 자리를 비교한다. */
-export function StickyFooter() {
+export function StickyFooter({ locale = "ko" }: { locale?: Locale }) {
+  const tx = STICKY_TEXT[locale];
   const [layout, setLayout] = useState<"sticky" | "plain">("sticky");
   const [len, setLen] = useState<"short" | "long">("short");
   const sticky = layout === "sticky";
-  const msg =
-    len === "long"
-      ? "본문이 길면 두 배치 모두 푸터가 본문 뒤로 밀려나요 — 끝까지 스크롤해야 보여요."
-      : sticky
-        ? "본문이 짧아도 푸터가 화면 맨 아래에 붙어 있어요."
-        : "본문이 짧으면 푸터가 본문 바로 밑에 떠서 그 아래가 비어요.";
+  const msg = len === "long" ? tx.long : sticky ? tx.shortSticky : tx.shortPlain;
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
-      <Seg legend="배치" value={layout} onChange={setLayout} options={[["sticky", "스티키 푸터"], ["plain", "그냥 쌓기"]]} />
-      <Seg legend="본문" value={len} onChange={setLen} options={[["short", "짧게"], ["long", "길게"]]} />
-      <div role="region" aria-label="화면 모형" tabIndex={0} className="h-60 overflow-y-auto rounded-xl border border-line bg-plate">
+      <Seg legend={tx.layout} value={layout} onChange={setLayout} options={[["sticky", tx.sticky], ["plain", tx.plain]]} />
+      <Seg legend={tx.body} value={len} onChange={setLen} options={[["short", tx.short], ["long", tx.longOpt]]} />
+      <div role="region" aria-label={tx.mock} tabIndex={0} className="h-60 overflow-y-auto rounded-xl border border-line bg-plate">
         <div className="min-h-full p-2" style={sticky ? { display: "grid", gridTemplateRows: "auto 1fr auto", gap: 8 } : { display: "grid", alignContent: "start", gap: 8 }}>
-          <div className={bar}>머리 · 로고</div>
+          <div className={bar}>{tx.header}</div>
           <div className="space-y-2 px-1 text-sm">
-            <p>로그인해 주세요.</p>
+            <p>{tx.login}</p>
             {len === "long" &&
               Array.from({ length: 7 }, (_, i) => (
                 <p key={i} className="text-ink-muted">
-                  안내 문단 {i + 1} — 본문이 화면보다 길어지면 푸터는 맨 끝으로 밀려나요.
+                  {tx.para(i + 1)}
                 </p>
               ))}
           </div>
           <div data-footer className="rounded-lg bg-surface px-2 py-1.5 text-xs text-ink-muted">
-            푸터 · 회사 정보 · 이용 약관
+            {tx.footer}
           </div>
         </div>
       </div>
       <p className="text-xs text-ink-muted">
-        스티키 푸터는 <code>grid-template-rows: auto 1fr auto</code>로 본문 줄만 남는 높이를 가져가요.
+        {tx.notePre}
+        <code>grid-template-rows: auto 1fr auto</code>
+        {tx.notePost}
       </p>
       <Status msg={msg} />
     </div>
@@ -218,17 +255,53 @@ export function ComparisonTable() {
   );
 }
 
-const LANDMARKS = [
-  { id: "banner", role: "banner", el: "<header>", name: "", area: "머리 · 로고" },
-  { id: "search", role: "search", el: "<search>", name: "", area: "사이트 검색" },
-  { id: "nav", role: "navigation", el: '<nav aria-label="주 메뉴">', name: "주 메뉴", area: "주 메뉴" },
-  { id: "main", role: "main", el: "<main>", name: "", area: "본문 · 오늘의 글" },
-  { id: "aside", role: "complementary", el: "<aside>", name: "관련 글", area: "관련 글" },
-  { id: "footer", role: "contentinfo", el: "<footer>", name: "", area: "푸터 · 저작권" },
-];
+const LANDMARK_TEXT = {
+  ko: {
+    landmarks: [
+      { id: "banner", role: "banner", el: "<header>", name: "", area: "머리 · 로고" },
+      { id: "search", role: "search", el: "<search>", name: "", area: "사이트 검색" },
+      { id: "nav", role: "navigation", el: '<nav aria-label="주 메뉴">', name: "주 메뉴", area: "주 메뉴" },
+      { id: "main", role: "main", el: "<main>", name: "", area: "본문 · 오늘의 글" },
+      { id: "aside", role: "complementary", el: "<aside>", name: "관련 글", area: "관련 글" },
+      { id: "footer", role: "contentinfo", el: "<footer>", name: "", area: "푸터 · 저작권" },
+    ],
+    legend: "구역",
+    rolesOn: "구역에 역할을 붙였어요 — 랜드마크 6개.",
+    divsOn: "모두 div로 바꿨어요 — 랜드마크가 없어요.",
+    roles: "역할 붙임",
+    divs: "div만",
+    mock: "페이지 모형",
+    listTitle: "랜드마크 목록",
+    listNote: "이 사전의 체험: 화면 낭독기의 랜드마크 목록을 흉내 낸 버튼이에요. 모형은 페이지에 진짜 랜드마크를 더하지 않도록 div로 그렸어요.",
+    moved: (role: string, name: string, i: number, n: number) => `${role}${name ? ` ‘${name}’` : ""} 랜드마크에 왔어요 (${i}/${n}).`,
+    none: "랜드마크가 없어요 — 구역 사이를 건너뛸 목적지가 없어요.",
+  },
+  en: {
+    landmarks: [
+      { id: "banner", role: "banner", el: "<header>", name: "", area: "Header · logo" },
+      { id: "search", role: "search", el: "<search>", name: "", area: "Site search" },
+      { id: "nav", role: "navigation", el: '<nav aria-label="Main menu">', name: "Main menu", area: "Main menu" },
+      { id: "main", role: "main", el: "<main>", name: "", area: "Main content · today's post" },
+      { id: "aside", role: "complementary", el: "<aside>", name: "Related posts", area: "Related posts" },
+      { id: "footer", role: "contentinfo", el: "<footer>", name: "", area: "Footer · copyright" },
+    ],
+    legend: "Regions",
+    rolesOn: "Added roles to the regions — 6 landmarks.",
+    divsOn: "Changed everything to divs — there are no landmarks.",
+    roles: "With roles",
+    divs: "Divs only",
+    mock: "Page mock-up",
+    listTitle: "Landmarks list",
+    listNote: "This dictionary's demo: buttons that imitate a screen reader's landmarks list. The mock-up is drawn with divs so it doesn't add real landmarks to the page.",
+    moved: (role: string, name: string, i: number, n: number) => `Moved to the ${role}${name ? ` “${name}”` : ""} landmark (${i}/${n}).`,
+    none: "There are no landmarks — nowhere to jump to between regions.",
+  },
+};
 
 /** 랜드마크: 모형 구역에 역할을 붙이면 '랜드마크 목록'으로 구역 사이를 옮겨 다닐 수 있다(화면 낭독기 목록 흉내). */
-export function Landmarks() {
+export function Landmarks({ locale = "ko" }: { locale?: Locale }) {
+  const tx = LANDMARK_TEXT[locale];
+  const LANDMARKS = tx.landmarks;
   const [mode, setMode] = useState<"roles" | "divs">("roles");
   const [at, setAt] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
@@ -252,16 +325,16 @@ export function Landmarks() {
   return (
     <div className={`${panel} mx-auto max-w-xl space-y-3`}>
       <Seg
-        legend="구역"
+        legend={tx.legend}
         value={mode}
         onChange={(v) => {
           setMode(v);
           setAt(null);
-          setMsg(v === "roles" ? "구역에 역할을 붙였어요 — 랜드마크 6개." : "모두 div로 바꿨어요 — 랜드마크가 없어요.");
+          setMsg(v === "roles" ? tx.rolesOn : tx.divsOn);
         }}
-        options={[["roles", "역할 붙임"], ["divs", "div만"]]}
+        options={[["roles", tx.roles], ["divs", tx.divs]]}
       />
-      <div aria-label="페이지 모형" role="group" className={`${mock} grid gap-2`} style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2fr)" }}>
+      <div aria-label={tx.mock} role="group" className={`${mock} grid gap-2`} style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2fr)" }}>
         <div className="col-span-2 grid gap-2" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)" }}>
           {box("banner", "")}
           {box("search", "")}
@@ -274,8 +347,8 @@ export function Landmarks() {
         {box("footer", "col-span-2")}
       </div>
       <div>
-        <h4 className="text-sm font-bold">랜드마크 목록</h4>
-        <p className="text-xs text-ink-muted">이 사전의 체험: 화면 낭독기의 랜드마크 목록을 흉내 낸 버튼이에요. 모형은 페이지에 진짜 랜드마크를 더하지 않도록 div로 그렸어요.</p>
+        <h4 className="text-sm font-bold">{tx.listTitle}</h4>
+        <p className="text-xs text-ink-muted">{tx.listNote}</p>
         {roles ? (
           <ol className="mt-2 flex flex-wrap gap-1.5">
             {LANDMARKS.map((l, i) => (
@@ -287,7 +360,7 @@ export function Landmarks() {
                   onClick={() => {
                     setAt(l.id);
                     refs.current[l.id]?.focus();
-                    setMsg(`${l.role}${l.name ? ` ‘${l.name}’` : ""} 랜드마크에 왔어요 (${i + 1}/${LANDMARKS.length}).`);
+                    setMsg(tx.moved(l.role, l.name, i + 1, LANDMARKS.length));
                   }}
                 >
                   {l.role}
@@ -297,7 +370,7 @@ export function Landmarks() {
             ))}
           </ol>
         ) : (
-          <p className="mt-2 text-sm">랜드마크가 없어요 — 구역 사이를 건너뛸 목적지가 없어요.</p>
+          <p className="mt-2 text-sm">{tx.none}</p>
         )}
       </div>
       <Status msg={msg} />

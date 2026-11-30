@@ -401,8 +401,38 @@ export function JakobsLaw({ locale = "ko" }: { locale?: Locale }) {
 const NUMBERS = { plain: "5829174630", chunked: "7314082596" };
 const chunk = (s: string) => `${s.slice(0, 3)}-${s.slice(3, 7)}-${s.slice(7)}`;
 
+const MILLER_TEXT = {
+  ko: {
+    label: "보여 주는 방식",
+    plainOpt: "붙여서 (10자리)",
+    chunkedOpt: "끊어서 (3·4·3)",
+    show: "3초 보기",
+    recall: "방금 본 숫자를 기억나는 대로 적어 보세요",
+    check: "확인",
+    idle: "방식을 고르고 3초 보기를 누르세요. 두 방식을 다 해 보고 비교해요.",
+    scores: "맞은 자리 수",
+    plain: "붙여서",
+    chunked: "끊어서",
+    note: "숫자 10개는 기억하기 벅차지만, 덩어리 3개로 끊으면 훨씬 쉬워져요. 핵심은 ‘7개’가 아니라 덩어리로 묶기(청킹)예요.",
+  },
+  en: {
+    label: "How it's shown",
+    plainOpt: "Run together (10 digits)",
+    chunkedOpt: "Chunked (3·4·3)",
+    show: "Show for 3 seconds",
+    recall: "Type the number you just saw, as best you remember it",
+    check: "Check",
+    idle: "Choose a format and press Show for 3 seconds. Try both formats and compare.",
+    scores: "Digits correct",
+    plain: "Run together",
+    chunked: "Chunked",
+    note: "Ten digits are hard to remember, but split into three chunks they get much easier. The point isn't ‘seven items’ — it's grouping into chunks (chunking).",
+  },
+};
+
 /** 밀러의 법칙(청킹) 체험: 10자리 숫자를 붙여서/끊어서 3초 보여 주고, 기억나는 대로 적게 해 맞은 자리 수를 비교한다. */
-export function MillersLaw() {
+export function MillersLaw({ locale = "ko" }: { locale?: Locale }) {
+  const tx = MILLER_TEXT[locale];
   const [mode, setMode] = useState<"plain" | "chunked">("plain");
   const [step, setStep] = useState<"idle" | "show" | "recall">("idle");
   const [text, setText] = useState("");
@@ -432,16 +462,16 @@ export function MillersLaw() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="flex flex-wrap items-end gap-3">
         <Pick
-          label="보여 주는 방식"
+          label={tx.label}
           value={mode}
           options={[
-            { value: "plain", label: "붙여서 (10자리)" },
-            { value: "chunked", label: "끊어서 (3·4·3)" },
+            { value: "plain", label: tx.plainOpt },
+            { value: "chunked", label: tx.chunkedOpt },
           ]}
           onChange={(v) => (timers.clear(), setMode(v), setStep("idle"))}
         />
         <button type="button" className={primaryBtn} onClick={show} disabled={step === "show"}>
-          3초 보기
+          {tx.show}
         </button>
       </div>
       <div ref={box} tabIndex={-1} className="mt-3 outline-none">
@@ -453,7 +483,7 @@ export function MillersLaw() {
         {step === "recall" && (
           <form onSubmit={submit}>
             <label htmlFor={id} className="block text-base font-bold">
-              방금 본 숫자를 기억나는 대로 적어 보세요
+              {tx.recall}
             </label>
             <div className="mt-2 flex gap-2">
               <input
@@ -466,26 +496,24 @@ export function MillersLaw() {
                 className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-sm text-ink"
               />
               <button type="submit" className={primaryBtn}>
-                확인
+                {tx.check}
               </button>
             </div>
           </form>
         )}
-        {step === "idle" && <p className="text-sm text-ink-muted">방식을 고르고 3초 보기를 누르세요. 두 방식을 다 해 보고 비교해요.</p>}
+        {step === "idle" && <p className="text-sm text-ink-muted">{tx.idle}</p>}
       </div>
       {(scores.plain !== undefined || scores.chunked !== undefined) && (
-        <dl className="mt-3 grid grid-cols-2 gap-1.5 text-center" aria-label="맞은 자리 수">
+        <dl className="mt-3 grid grid-cols-2 gap-1.5 text-center" aria-label={tx.scores}>
           {(["plain", "chunked"] as const).map((k) => (
             <div key={k} className="rounded-lg bg-plate p-2">
-              <dt className="text-xs text-ink-muted">{k === "plain" ? "붙여서" : "끊어서"}</dt>
+              <dt className="text-xs text-ink-muted">{k === "plain" ? tx.plain : tx.chunked}</dt>
               <dd className="text-lg font-bold tabular-nums">{scores[k] !== undefined ? `${scores[k]} / 10` : "—"}</dd>
             </div>
           ))}
         </dl>
       )}
-      <p className="mt-2 text-xs text-ink-muted">
-        숫자 10개는 기억하기 벅차지만, 덩어리 3개로 끊으면 훨씬 쉬워져요. 핵심은 &lsquo;7개&rsquo;가 아니라 덩어리로 묶기(청킹)예요.
-      </p>
+      <p className="mt-2 text-xs text-ink-muted">{tx.note}</p>
     </div>
   );
 }

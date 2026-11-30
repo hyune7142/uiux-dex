@@ -327,7 +327,34 @@ export function Cascader() {
 
 /* ───────── 이동 목록 ───────── */
 
-const COLUMNS = ["주문 번호", "주문일", "고객 이름", "상품명", "수량", "금액", "배송 상태"];
+const TRANSFER_TEXT = {
+  ko: {
+    columns: ["주문 번호", "주문일", "고객 이름", "상품명", "수량", "금액", "배송 상태"],
+    initial: ["주문 번호", "금액"],
+    pickAdd: "추가할 열을 먼저 골라 주세요 (Space)",
+    added: (n: number) => `${n}개를 '보일 열'에 추가했어요`,
+    pickRemove: "뺄 열을 먼저 골라 주세요 (Space)",
+    removed: (n: number) => `${n}개를 뺐어요`,
+    left: "고를 수 있는 열",
+    right: "보일 열",
+    add: "추가 ",
+    remove: " 빼기",
+    hint: "↑/↓ 이동, Space 고르기, Shift+↑/↓ 옮기며 고르기, Ctrl+A(⌘A) 모두, 왼쪽 Enter = 추가, 오른쪽 Delete = 빼기",
+  },
+  en: {
+    columns: ["Order number", "Order date", "Customer name", "Product", "Quantity", "Amount", "Shipping status"],
+    initial: ["Order number", "Amount"],
+    pickAdd: "Select columns to add first (Space)",
+    added: (n: number) => `Added ${n} ${n === 1 ? "column" : "columns"} to 'Visible'`,
+    pickRemove: "Select columns to remove first (Space)",
+    removed: (n: number) => `Removed ${n} ${n === 1 ? "column" : "columns"}`,
+    left: "Available",
+    right: "Visible",
+    add: "Add ",
+    remove: " Remove",
+    hint: "↑/↓ move, Space selects, Shift+↑/↓ moves while selecting, Ctrl+A (⌘A) all, Enter in the left list = Add, Delete in the right list = Remove",
+  },
+};
 
 function TransferSide({
   id,
@@ -411,9 +438,11 @@ function TransferSide({
 }
 
 /** 이동 목록: APG '순서를 바꿀 수 있는 리스트박스' 예제 2처럼 여러 개 골라 옮긴다. */
-export function TransferList() {
+export function TransferList({ locale = "ko" }: { locale?: Locale }) {
+  const x = TRANSFER_TEXT[locale];
+  const COLUMNS = x.columns;
   const id = useId();
-  const [right, setRight] = useState<string[]>(["주문 번호", "금액"]);
+  const [right, setRight] = useState<string[]>(x.initial);
   const [selL, setSelL] = useState<Set<string>>(new Set());
   const [selR, setSelR] = useState<Set<string>>(new Set());
   const [msg, setMsg] = useState("");
@@ -422,16 +451,16 @@ export function TransferList() {
   const left = COLUMNS.filter((c) => !right.includes(c));
 
   const add = () => {
-    if (!selL.size) return setMsg("추가할 열을 먼저 골라 주세요 (Space)");
+    if (!selL.size) return setMsg(x.pickAdd);
     setRight(COLUMNS.filter((c) => right.includes(c) || selL.has(c)));
-    setMsg(`${selL.size}개를 '보일 열'에 추가했어요`);
+    setMsg(x.added(selL.size));
     setSelL(new Set());
     leftRef.current?.focus(); // 초점은 원래 목록에 — 누른 버튼이 꺼져도 길을 잃지 않게
   };
   const remove = () => {
-    if (!selR.size) return setMsg("뺄 열을 먼저 골라 주세요 (Space)");
+    if (!selR.size) return setMsg(x.pickRemove);
     setRight(right.filter((c) => !selR.has(c)));
-    setMsg(`${selR.size}개를 뺐어요`);
+    setMsg(x.removed(selR.size));
     setSelR(new Set());
     rightRef.current?.focus();
   };
@@ -440,19 +469,21 @@ export function TransferList() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-        <TransferSide id={`${id}-l`} title="고를 수 있는 열" items={left} sel={selL} setSel={setSelL} onEnter={add} enterKey="Enter" listRef={leftRef} />
+        <TransferSide id={`${id}-l`} title={x.left} items={left} sel={selL} setSel={setSelL} onEnter={add} enterKey="Enter" listRef={leftRef} />
         <div className="flex flex-col gap-2">
           <button type="button" onClick={add} disabled={!selL.size} className={move}>
-            추가 <span aria-hidden="true">→</span>
+            {x.add}
+            <span aria-hidden="true">→</span>
           </button>
           <button type="button" onClick={remove} disabled={!selR.size} className={move}>
-            <span aria-hidden="true">←</span> 빼기
+            <span aria-hidden="true">←</span>
+            {x.remove}
           </button>
         </div>
-        <TransferSide id={`${id}-r`} title="보일 열" items={right} sel={selR} setSel={setSelR} onEnter={remove} enterKey="Delete" listRef={rightRef} />
+        <TransferSide id={`${id}-r`} title={x.right} items={right} sel={selR} setSel={setSelR} onEnter={remove} enterKey="Delete" listRef={rightRef} />
       </div>
       <Status>{msg}</Status>
-      <p className="text-xs text-ink-muted">↑/↓ 이동, Space 고르기, Shift+↑/↓ 옮기며 고르기, Ctrl+A(⌘A) 모두, 왼쪽 Enter = 추가, 오른쪽 Delete = 빼기</p>
+      <p className="text-xs text-ink-muted">{x.hint}</p>
     </div>
   );
 }
@@ -603,10 +634,29 @@ export function TreeSelect() {
 
 /* ───────── 멘션 입력 ───────── */
 
-const PEOPLE = ["김하나", "김민준", "이서연", "박지호", "최유나"];
+const MENTIONS_TEXT = {
+  ko: {
+    people: ["김하나", "김민준", "이서연", "박지호", "최유나"],
+    label: "댓글",
+    hint: "@를 치면 팀원을 언급할 수 있어요",
+    list: "언급할 팀원",
+    found: (n: number) => `팀원 ${n}명 — ↑/↓로 고르고 Enter`,
+    none: "찾는 사람이 없어요",
+  },
+  en: {
+    people: ["Hana Kim", "Minjun Kim", "Seoyeon Lee", "Jun Park", "Yuna Choi"],
+    label: "Comment",
+    hint: "Type @ to mention a teammate",
+    list: "Teammates to mention",
+    found: (n: number) => `${n} ${n === 1 ? "teammate" : "teammates"} — choose with ↑/↓ and press Enter`,
+    none: "No one found",
+  },
+};
 
 /** 멘션 입력: 초점은 글 칸에 두고 @ 뒤 글자로 거른 후보를 aria-activedescendant로 가리킨다. */
-export function Mentions() {
+export function Mentions({ locale = "ko" }: { locale?: Locale }) {
+  const x = MENTIONS_TEXT[locale];
+  const PEOPLE = x.people;
   const id = useId();
   const [text, setText] = useState("");
   const [caret, setCaret] = useState(0);
@@ -622,7 +672,7 @@ export function Mentions() {
 
   const match = text.slice(0, caret).match(/(^|\s)@([^\s@]*)$/);
   const query = match?.[2] ?? "";
-  const options = match ? PEOPLE.filter((p) => p.includes(query)) : [];
+  const options = match ? PEOPLE.filter((p) => p.toLowerCase().includes(query.toLowerCase())) : [];
   const open = !!match && !dismissed;
   const cur = Math.min(active, Math.max(options.length - 1, 0));
 
@@ -651,10 +701,10 @@ export function Mentions() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <label htmlFor={`${id}-a`} className={labelCls}>
-        댓글
+        {x.label}
       </label>
       <p id={`${id}-h`} className="mt-1 text-xs text-ink-muted">
-        @를 치면 팀원을 언급할 수 있어요
+        {x.hint}
       </p>
       <textarea
         ref={area}
@@ -675,7 +725,7 @@ export function Mentions() {
         className="mt-2 w-full resize-none rounded-xl border border-line bg-surface p-3 text-base text-ink focus:border-accent"
       />
       {open && options.length > 0 && (
-        <ul id={`${id}-l`} role="listbox" aria-label="언급할 팀원" className="mt-1 rounded-xl border border-line bg-surface p-1">
+        <ul id={`${id}-l`} role="listbox" aria-label={x.list} className="mt-1 rounded-xl border border-line bg-surface p-1">
           {options.map((p, i) => (
             <li
               key={p}
@@ -693,15 +743,39 @@ export function Mentions() {
           ))}
         </ul>
       )}
-      <Status>{open ? (options.length ? `팀원 ${options.length}명 — ↑/↓로 고르고 Enter` : "찾는 사람이 없어요") : ""}</Status>
+      <Status>{open ? (options.length ? x.found(options.length) : x.none) : ""}</Status>
     </div>
   );
 }
 
 /* ───────── 글자 수 세기 ───────── */
 
+const COUNT_TEXT = {
+  ko: {
+    remaining: (n: number) => `${n}자 남았어요`,
+    over: (n: number) => `${n}자 넘었어요`,
+    error: (max: number) => `신청 사유는 ${max}자 이내로 줄여 주세요`,
+    sent: "보냈어요 (체험용이라 실제로 보내지 않아요)",
+    label: "신청 사유",
+    hint: "자 이내로 적어 주세요",
+    threshold: "75%를 넘었을 때만 보이기(문턱)",
+    submit: "보내기",
+  },
+  en: {
+    remaining: (n: number) => `${n} ${n === 1 ? "character" : "characters"} remaining`,
+    over: (n: number) => `${n} ${n === 1 ? "character" : "characters"} too many`,
+    error: (max: number) => `Shorten the reason to ${max} characters or fewer`,
+    sent: "Sent (this is a demo, so nothing was actually sent)",
+    label: "Reason for request",
+    hint: " characters max",
+    threshold: "Show only after 75% (threshold)",
+    submit: "Send",
+  },
+};
+
 /** 글자 수 세기(GOV.UK·NHS): 넘겨도 막지 않고, 화면 낭독기에는 치기를 멈췄을 때 알린다. */
-export function CharacterCount() {
+export function CharacterCount({ locale = "ko" }: { locale?: Locale }) {
+  const x = COUNT_TEXT[locale];
   const id = useId();
   const MAX = 50;
   const [v, setV] = useState("");
@@ -710,7 +784,7 @@ export function CharacterCount() {
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
   const left = MAX - v.length;
-  const countText = left >= 0 ? `${left}자 남았어요` : `${-left}자 넘었어요`;
+  const countText = left >= 0 ? x.remaining(left) : x.over(-left);
   const visible = !threshold || v.length >= MAX * 0.75;
   useEffect(() => {
     if (!v) return;
@@ -723,16 +797,17 @@ export function CharacterCount() {
       noValidate
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
-        setError(left < 0 ? `신청 사유는 ${MAX}자 이내로 줄여 주세요` : "");
-        setMsg(left < 0 ? "" : "보냈어요 (체험용이라 실제로 보내지 않아요)");
+        setError(left < 0 ? x.error(MAX) : "");
+        setMsg(left < 0 ? "" : x.sent);
       }}
       className={`${panel} mx-auto max-w-md`}
     >
       <label htmlFor={`${id}-a`} className={labelCls}>
-        신청 사유
+        {x.label}
       </label>
       <p id={`${id}-h`} className="mt-1 text-xs text-ink-muted">
-        {MAX}자 이내로 적어 주세요
+        {MAX}
+        {x.hint}
       </p>
       {error && (
         <p id={`${id}-e`} className="mt-1 text-sm font-semibold text-ink">
@@ -757,10 +832,10 @@ export function CharacterCount() {
       </p>
       <label className="mt-2 flex items-center gap-2 text-sm">
         <input type="checkbox" checked={threshold} onChange={(e) => setThreshold(e.target.checked)} className="size-4 accent-[var(--accent)]" />
-        75%를 넘었을 때만 보이기(문턱)
+        {x.threshold}
       </label>
       <button type="submit" className={`${primaryBtn} mt-3`}>
-        보내기
+        {x.submit}
       </button>
       <Status>{msg}</Status>
     </form>
@@ -772,15 +847,35 @@ export function CharacterCount() {
 const group = "mt-2 flex h-11 items-stretch overflow-hidden rounded-xl border border-line bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent";
 const addon = "flex shrink-0 items-center bg-plate px-3 text-sm text-ink-muted";
 
+const INPUT_GROUP_TEXT = {
+  ko: {
+    site: "홈페이지",
+    coupon: "쿠폰 코드",
+    applied: (c: string) => `'${c}' 쿠폰을 적용했어요 (체험)`,
+    empty: "쿠폰 코드를 넣어 주세요",
+    apply: "적용",
+    note: "덧붙임 글·버튼이 칸과 한 테두리 안에 있어요. 초점이 가면 묶음 전체에 초점 테두리가 생겨요.",
+  },
+  en: {
+    site: "Website",
+    coupon: "Coupon code",
+    applied: (c: string) => `Applied coupon '${c}' (demo)`,
+    empty: "Enter a coupon code",
+    apply: "Apply",
+    note: "The addon text and button sit inside the same border as the field. When the field gets focus, the whole group gets the focus ring.",
+  },
+};
+
 /** 입력 덧붙임 묶음: 라벨·도움말은 묶음 바깥, 덧붙임 글은 aria-describedby로 칸에 잇는다(부트스트랩). */
-export function InputGroup() {
+export function InputGroup({ locale = "ko" }: { locale?: Locale }) {
+  const x = INPUT_GROUP_TEXT[locale];
   const id = useId();
   const [coupon, setCoupon] = useState("");
   const [msg, setMsg] = useState("");
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <label htmlFor={`${id}-u`} className={labelCls}>
-        홈페이지
+        {x.site}
       </label>
       <div className={group}>
         <span id={`${id}-p`} className={addon}>
@@ -790,19 +885,19 @@ export function InputGroup() {
       </div>
 
       <label htmlFor={`${id}-c`} className={`${labelCls} mt-4`}>
-        쿠폰 코드
+        {x.coupon}
       </label>
       <div className={group}>
         <input id={`${id}-c`} value={coupon} onChange={(e) => setCoupon(e.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-base text-ink focus-visible:outline-none" />
         <button
           type="button"
-          onClick={() => setMsg(coupon.trim() ? `'${coupon.trim()}' 쿠폰을 적용했어요 (체험)` : "쿠폰 코드를 넣어 주세요")}
+          onClick={() => setMsg(coupon.trim() ? x.applied(coupon.trim()) : x.empty)}
           className="shrink-0 border-l border-line bg-plate px-4 text-sm font-semibold text-ink focus-visible:-outline-offset-2"
         >
-          적용
+          {x.apply}
         </button>
       </div>
-      <p className="mt-1 text-xs text-ink-muted">덧붙임 글·버튼이 칸과 한 테두리 안에 있어요. 초점이 가면 묶음 전체에 초점 테두리가 생겨요.</p>
+      <p className="mt-1 text-xs text-ink-muted">{x.note}</p>
       <Status>{msg}</Status>
     </div>
   );
@@ -810,17 +905,39 @@ export function InputGroup() {
 
 /* ───────── 필드셋 ───────── */
 
+const FIELDSET_TEXT = {
+  ko: {
+    ship: "배송 방법",
+    options: ["택배", "퀵", "직접 받기"],
+    same: "주문자 주소와 같아요",
+    address: "받는 주소",
+    street: "도로명 주소",
+    detail: "상세 주소",
+    off: "받는 주소 칸을 모두 껐어요 — 주문자 주소로 보내요",
+  },
+  en: {
+    ship: "Shipping method",
+    options: ["Standard", "Express courier", "Pick up in store"],
+    same: "Same as billing address",
+    address: "Delivery address",
+    street: "Street address",
+    detail: "Apt, suite, unit",
+    off: "Turned off all delivery address fields — shipping to the billing address",
+  },
+};
+
 /** 필드셋: legend가 묶음 이름, <fieldset disabled> 한 줄로 안의 칸이 모두 꺼진다(MDN). */
-export function Fieldset() {
+export function Fieldset({ locale = "ko" }: { locale?: Locale }) {
+  const x = FIELDSET_TEXT[locale];
   const id = useId();
   const [same, setSame] = useState(false);
-  const [ship, setShip] = useState("택배");
+  const [ship, setShip] = useState(x.options[0]);
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <fieldset className="rounded-xl border border-line p-3">
-        <legend className="px-1 text-sm font-bold">배송 방법</legend>
+        <legend className="px-1 text-sm font-bold">{x.ship}</legend>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
-          {["택배", "퀵", "직접 받기"].map((o) => (
+          {x.options.map((o) => (
             <label key={o} className="flex items-center gap-1.5 text-sm">
               <input type="radio" name={`${id}-ship`} checked={ship === o} onChange={() => setShip(o)} className="size-4 accent-[var(--accent)]" />
               {o}
@@ -831,30 +948,56 @@ export function Fieldset() {
 
       <label className="mt-4 flex items-center gap-2 text-sm">
         <input type="checkbox" checked={same} onChange={(e) => setSame(e.target.checked)} className="size-4 accent-[var(--accent)]" />
-        주문자 주소와 같아요
+        {x.same}
       </label>
       <fieldset disabled={same} className="mt-2 rounded-xl border border-line p-3 disabled:opacity-60">
-        <legend className="px-1 text-sm font-bold">받는 주소</legend>
+        <legend className="px-1 text-sm font-bold">{x.address}</legend>
         <label htmlFor={`${id}-r`} className={labelCls}>
-          도로명 주소
+          {x.street}
         </label>
         <input id={`${id}-r`} className={`${field} mt-1`} />
         <label htmlFor={`${id}-d`} className={`${labelCls} mt-3`}>
-          상세 주소
+          {x.detail}
         </label>
         <input id={`${id}-d`} className={`${field} mt-1`} />
       </fieldset>
-      <Status>{same ? "받는 주소 칸을 모두 껐어요 — 주문자 주소로 보내요" : ""}</Status>
+      <Status>{same ? x.off : ""}</Status>
     </div>
   );
 }
 
 /* ───────── 제자리 편집 ───────── */
 
+const INLINE_EDIT_TEXT = {
+  ko: {
+    initial: "새 프로젝트",
+    empty: "이름을 적어 주세요",
+    saved: "저장했어요",
+    cancelled: "고치지 않고 돌아왔어요",
+    label: "프로젝트 이름",
+    save: "저장",
+    cancel: "취소",
+    rename: "프로젝트 이름 바꾸기",
+    hint: "✎로 고치기, Enter 저장, Esc 취소",
+  },
+  en: {
+    initial: "New project",
+    empty: "Enter a name",
+    saved: "Saved",
+    cancelled: "Went back without changes",
+    label: "Project name",
+    save: "Save",
+    cancel: "Cancel",
+    rename: "Rename project",
+    hint: "✎ to edit, Enter saves, Esc cancels",
+  },
+};
+
 /** 제자리 편집: 글 ↔ 입력칸. Enter 저장, Esc 취소, 끝나면 '이름 바꾸기' 버튼으로 초점. */
-export function InlineEdit() {
+export function InlineEdit({ locale = "ko" }: { locale?: Locale }) {
+  const x = INLINE_EDIT_TEXT[locale];
   const id = useId();
-  const [name, setName] = useState("새 프로젝트");
+  const [name, setName] = useState(x.initial);
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
@@ -875,15 +1018,15 @@ export function InlineEdit() {
     setMsg(text);
   };
   const save = () => {
-    if (!draft.trim()) return setError("이름을 적어 주세요");
+    if (!draft.trim()) return setError(x.empty);
     setName(draft.trim());
-    finish("저장했어요");
+    finish(x.saved);
   };
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <p id={`${id}-l`} className={labelCls}>
-        프로젝트 이름
+        {x.label}
       </p>
       {editing ? (
         <form
@@ -904,15 +1047,15 @@ export function InlineEdit() {
               onKeyDown={(e) => {
                 if (e.key === "Escape") {
                   stop(e);
-                  finish("고치지 않고 돌아왔어요");
+                  finish(x.cancelled);
                 }
               }}
               className={`${field} aria-invalid:border-2 aria-invalid:border-ink`}
             />
-            <button type="submit" aria-label="저장" className={`${primaryBtn} shrink-0 px-3`}>
+            <button type="submit" aria-label={x.save} className={`${primaryBtn} shrink-0 px-3`}>
               <span aria-hidden="true">✓</span>
             </button>
-            <button type="button" aria-label="취소" onClick={() => finish("고치지 않고 돌아왔어요")} className={`${secondaryBtn} shrink-0 px-3`}>
+            <button type="button" aria-label={x.cancel} onClick={() => finish(x.cancelled)} className={`${secondaryBtn} shrink-0 px-3`}>
               <span aria-hidden="true">✕</span>
             </button>
           </div>
@@ -929,7 +1072,7 @@ export function InlineEdit() {
           <button
             ref={editBtn}
             type="button"
-            aria-label="프로젝트 이름 바꾸기"
+            aria-label={x.rename}
             onClick={() => {
               setDraft(name);
               setMsg("");
@@ -942,7 +1085,7 @@ export function InlineEdit() {
         </div>
       )}
       <Status>{msg}</Status>
-      <p className="text-xs text-ink-muted">✎로 고치기, Enter 저장, Esc 취소</p>
+      <p className="text-xs text-ink-muted">{x.hint}</p>
     </div>
   );
 }

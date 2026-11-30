@@ -189,13 +189,37 @@ export function Neumorphism({ locale = "ko" }: { locale?: Locale }) {
 /* ───────── 플랫 디자인·스큐어모피즘: 같은 화면을 세 스타일로 ───────── */
 
 type Surface = "skeuo" | "flat" | "flat2";
-const SURFACE_TEXT: Record<Surface, string> = {
-  skeuo: "스큐어모피즘: 휴지통은 뚜껑 있는 실물처럼, 버튼은 광택과 입체로, 입력 칸은 파인 듯 — 무엇을 하는지 실물에 기대 알려 줘요.",
-  flat: "플랫(완전히 평평): 광택·입체가 없어요. 버튼과 링크가 글자와 비슷해져 무엇을 누를 수 있는지 단서가 약해요(NN/g).",
-  flat2: "플랫 2.0: 대부분 평평하되 버튼은 채우고 링크엔 밑줄, 떠 있는 버튼에만 은은한 그림자 — 단순함과 단서를 함께(NN/g).",
+const SURFACE_TEXT = {
+  ko: {
+    result: {
+      skeuo: "스큐어모피즘: 휴지통은 뚜껑 있는 실물처럼, 버튼은 광택과 입체로, 입력 칸은 파인 듯 — 무엇을 하는지 실물에 기대 알려 줘요.",
+      flat: "플랫(완전히 평평): 광택·입체가 없어요. 버튼과 링크가 글자와 비슷해져 무엇을 누를 수 있는지 단서가 약해요(NN/g).",
+      flat2: "플랫 2.0: 대부분 평평하되 버튼은 채우고 링크엔 밑줄, 떠 있는 버튼에만 은은한 그림자 — 단순함과 단서를 함께(NN/g).",
+    } as Record<Surface, string>,
+    trash: "휴지통 3개",
+    empty: "모두 비우기",
+    search: "메모 검색",
+    save: "저장",
+    legend: "스타일",
+    options: { skeuo: "스큐어모피즘", flat: "플랫", flat2: "플랫 2.0" },
+  },
+  en: {
+    result: {
+      skeuo: "Skeuomorphism: the trash can looks like a real one with a lid, the button is glossy and 3D, the input looks carved in — it leans on real objects to show what each thing does.",
+      flat: "Flat (completely flat): no gloss or 3D. Buttons and links start to look like plain text, so the cues for what you can click are weak (NN/g).",
+      flat2: "Flat 2.0: mostly flat, but the button is filled, the link is underlined, and only the floating button gets a subtle shadow — simplicity and cues together (NN/g).",
+    } as Record<Surface, string>,
+    trash: "Trash · 3 items",
+    empty: "Empty all",
+    search: "Search notes",
+    save: "Save",
+    legend: "Style",
+    options: { skeuo: "Skeuomorphism", flat: "Flat", flat2: "Flat 2.0" },
+  },
 };
 
-function SurfaceStyles({ initial }: { initial: Surface }) {
+function SurfaceStyles({ initial, locale = "ko" }: { initial: Surface; locale?: Locale }) {
+  const x = SURFACE_TEXT[locale];
   const [s, setS] = useState<Surface>(initial);
   const skeuo = s === "skeuo";
   return (
@@ -204,26 +228,26 @@ function SurfaceStyles({ initial }: { initial: Surface }) {
         <div className="flex items-center gap-3">
           <span className={`flex size-12 items-center justify-center text-2xl ${skeuo ? "rounded-lg bg-[linear-gradient(#cfd4da,#8d96a0)] shadow-[inset_0_2px_0_rgb(255_255_255/0.6),0_3px_6px_rgb(0_0_0/0.35)]" : ""}`}>{skeuo ? "🗑️" : <TrashLine />}</span>
           <div className="flex-1">
-            <p className="text-sm font-bold">휴지통 3개</p>
-            <p className={`text-sm ${s === "flat" ? "" : "underline underline-offset-4"} ${s === "flat" ? "" : "text-accent"} ${skeuo ? "text-[#1a4fa0] dark:text-[#9cc3ff]" : ""}`}>모두 비우기</p>
+            <p className="text-sm font-bold">{x.trash}</p>
+            <p className={`text-sm ${s === "flat" ? "" : "underline underline-offset-4"} ${s === "flat" ? "" : "text-accent"} ${skeuo ? "text-[#1a4fa0] dark:text-[#9cc3ff]" : ""}`}>{x.empty}</p>
           </div>
         </div>
-        <div className={`mt-3 h-10 rounded-lg px-3 text-sm leading-10 ${skeuo ? "bg-white/80 shadow-[inset_0_2px_4px_rgb(0_0_0/0.35)] dark:bg-black/40" : s === "flat" ? "bg-plate" : "border border-line bg-surface"}`}>메모 검색</div>
+        <div className={`mt-3 h-10 rounded-lg px-3 text-sm leading-10 ${skeuo ? "bg-white/80 shadow-[inset_0_2px_4px_rgb(0_0_0/0.35)] dark:bg-black/40" : s === "flat" ? "bg-plate" : "border border-line bg-surface"}`}>{x.search}</div>
         <div className="mt-3 flex items-center gap-2">
           <span
             className={`inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold ${
               skeuo ? "bg-[linear-gradient(#6aa8ff,#1f5fd1)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_2px_4px_rgb(0_0_0/0.4)]" : s === "flat" ? "text-ink" : "bg-accent text-accent-ink"
             }`}
           >
-            저장
+            {x.save}
           </span>
           <span className={`ml-auto flex size-11 items-center justify-center rounded-full text-xl ${skeuo ? "bg-[linear-gradient(#ffb36b,#e0701c)] text-white shadow-[0_3px_6px_rgb(0_0_0/0.4)]" : s === "flat" ? "bg-plate" : "bg-accent text-accent-ink shadow-[0_4px_10px_rgb(0_0_0/0.18)]"}`}>+</span>
         </div>
       </div>
       <div className="mt-3">
-        <Pills legend="스타일" value={s} options={[{ value: "skeuo", label: "스큐어모피즘" }, { value: "flat", label: "플랫" }, { value: "flat2", label: "플랫 2.0" }]} onChange={setS} />
+        <Pills legend={x.legend} value={s} options={[{ value: "skeuo", label: x.options.skeuo }, { value: "flat", label: x.options.flat }, { value: "flat2", label: x.options.flat2 }]} onChange={setS} />
       </div>
-      <Live className="mt-2">{SURFACE_TEXT[s]}</Live>
+      <Live className="mt-2">{x.result[s]}</Live>
     </div>
   );
 }
@@ -236,20 +260,47 @@ function TrashLine() {
   );
 }
 
-export const FlatDesign = () => <SurfaceStyles initial="flat" />;
-export const Skeuomorphism = () => <SurfaceStyles initial="skeuo" />;
+export const FlatDesign = ({ locale = "ko" }: { locale?: Locale }) => <SurfaceStyles initial="flat" locale={locale} />;
+export const Skeuomorphism = ({ locale = "ko" }: { locale?: Locale }) => <SurfaceStyles initial="skeuo" locale={locale} />;
 
 /* ───────── 미니멀리즘·브루탈리즘: 같은 요금 카드를 네 스타일로 ───────── */
 
 type Landing = "busy" | "minimal" | "brut" | "neo";
-const LANDING_TEXT: Record<Landing, string> = {
-  busy: "꽉 찬: 배지·그라디언트·그림자·여러 색이 서로 눈길을 다퉈요.",
-  minimal: "미니멀: 흑백에 강조색은 버튼 하나, 넓은 여백, 큰 글자 — 꼭 필요한 것만 남겼어요(NN/g 특징).",
-  brut: "브루탈(날것): 기본 글꼴·검은 글자·파란 밑줄 링크, 꾸밈 없는 HTML 그대로(NN/g·Smashing Magazine).",
-  neo: "네오 브루탈리즘: 강한 색 면, 두꺼운 검정 테두리, 흐림 없는 오프셋 그림자, 그라디언트 없음(NN/g).",
+const LANDING_TEXT = {
+  ko: {
+    result: {
+      busy: "꽉 찬: 배지·그라디언트·그림자·여러 색이 서로 눈길을 다퉈요.",
+      minimal: "미니멀: 흑백에 강조색은 버튼 하나, 넓은 여백, 큰 글자 — 꼭 필요한 것만 남겼어요(NN/g 특징).",
+      brut: "브루탈(날것): 기본 글꼴·검은 글자·파란 밑줄 링크, 꾸밈 없는 HTML 그대로(NN/g·Smashing Magazine).",
+      neo: "네오 브루탈리즘: 강한 색 면, 두꺼운 검정 테두리, 흐림 없는 오프셋 그림자, 그라디언트 없음(NN/g).",
+    } as Record<Landing, string>,
+    badges: ["인기!", "30% 할인", "한정"],
+    plan: "프로 요금제",
+    price: "월 9,900원",
+    perks: "✨ 무제한 저장 · 🚀 빠른 동기화 · 💬 우선 지원 · 🎁 보너스",
+    start: "시작하기",
+    legend: "스타일",
+    options: { busy: "꽉 찬", minimal: "미니멀", brut: "날것", neo: "네오 브루탈" },
+  },
+  en: {
+    result: {
+      busy: "Busy: badges, gradients, shadows and many colors all compete for attention.",
+      minimal: "Minimal: black and white with one accent color on the button, generous whitespace, large type — only what's essential remains (NN/g's characteristics).",
+      brut: "Brutal (raw): default font, black text, blue underlined link — plain, undecorated HTML as is (NN/g, Smashing Magazine).",
+      neo: "Neobrutalism: bold color blocks, thick black borders, offset shadows with no blur, no gradients (NN/g).",
+    } as Record<Landing, string>,
+    badges: ["Popular!", "30% off", "Limited"],
+    plan: "Pro plan",
+    price: "$9.90/mo",
+    perks: "✨ Unlimited storage · 🚀 Fast sync · 💬 Priority support · 🎁 Bonus",
+    start: "Get started",
+    legend: "Style",
+    options: { busy: "Busy", minimal: "Minimal", brut: "Raw", neo: "Neobrutal" },
+  },
 };
 
-function LandingStyles({ initial }: { initial: Landing }) {
+function LandingStyles({ initial, locale = "ko" }: { initial: Landing; locale?: Locale }) {
+  const x = LANDING_TEXT[locale];
   const [m, setM] = useState<Landing>(initial);
   const card = {
     busy: "rounded-2xl bg-[linear-gradient(135deg,#ff9a9e,#fad0c4,#a1c4fd)] p-4 text-[#1d1d1f] shadow-[0_10px_24px_rgb(0_0_0/0.25)]",
@@ -263,37 +314,37 @@ function LandingStyles({ initial }: { initial: Landing }) {
         <div className={card}>
           {m === "busy" && (
             <p className="flex flex-wrap gap-1 text-[11px] font-bold">
-              <span className="rounded-full bg-[#ff006e] px-2 text-white">인기!</span>
-              <span className="rounded-full bg-[#3a86ff] px-2 text-white">30% 할인</span>
-              <span className="rounded-full bg-[#06d6a0] px-2 text-black">한정</span>
+              <span className="rounded-full bg-[#ff006e] px-2 text-white">{x.badges[0]}</span>
+              <span className="rounded-full bg-[#3a86ff] px-2 text-white">{x.badges[1]}</span>
+              <span className="rounded-full bg-[#06d6a0] px-2 text-black">{x.badges[2]}</span>
             </p>
           )}
-          <p className={m === "minimal" ? "text-sm text-ink-muted" : "text-sm font-bold"}>프로 요금제</p>
-          <p className={m === "minimal" ? "mt-2 text-4xl font-bold tracking-tight" : m === "brut" ? "mt-1 text-xl" : "mt-1 text-2xl font-black"}>월 9,900원</p>
-          {m === "busy" && <p className="mt-1 text-xs">✨ 무제한 저장 · 🚀 빠른 동기화 · 💬 우선 지원 · 🎁 보너스</p>}
+          <p className={m === "minimal" ? "text-sm text-ink-muted" : "text-sm font-bold"}>{x.plan}</p>
+          <p className={m === "minimal" ? "mt-2 text-4xl font-bold tracking-tight" : m === "brut" ? "mt-1 text-xl" : "mt-1 text-2xl font-black"}>{x.price}</p>
+          {m === "busy" && <p className="mt-1 text-xs">{x.perks}</p>}
           {m === "brut" ? (
-            <p className="mt-2 text-sm text-[#0000ee] underline">시작하기</p>
+            <p className="mt-2 text-sm text-[#0000ee] underline">{x.start}</p>
           ) : (
             <span
               className={`mt-3 inline-flex h-10 items-center px-4 text-sm font-bold ${
                 m === "busy" ? "rounded-full bg-[linear-gradient(90deg,#ff006e,#8338ec)] text-white shadow-lg" : m === "minimal" ? "rounded-lg bg-accent text-accent-ink" : "border-[3px] border-black bg-[#ff7ac6] text-black shadow-[3px_3px_0_#000]"
               }`}
             >
-              시작하기
+              {x.start}
             </span>
           )}
         </div>
       </div>
       <div className="mt-3">
-        <Pills legend="스타일" value={m} options={[{ value: "busy", label: "꽉 찬" }, { value: "minimal", label: "미니멀" }, { value: "brut", label: "날것" }, { value: "neo", label: "네오 브루탈" }]} onChange={setM} />
+        <Pills legend={x.legend} value={m} options={[{ value: "busy", label: x.options.busy }, { value: "minimal", label: x.options.minimal }, { value: "brut", label: x.options.brut }, { value: "neo", label: x.options.neo }]} onChange={setM} />
       </div>
-      <Live className="mt-2">{LANDING_TEXT[m]}</Live>
+      <Live className="mt-2">{x.result[m]}</Live>
     </div>
   );
 }
 
-export const Minimalism = () => <LandingStyles initial="minimal" />;
-export const Brutalism = () => <LandingStyles initial="neo" />;
+export const Minimalism = ({ locale = "ko" }: { locale?: Locale }) => <LandingStyles initial="minimal" locale={locale} />;
+export const Brutalism = ({ locale = "ko" }: { locale?: Locale }) => <LandingStyles initial="neo" locale={locale} />;
 
 /* ───────── 엘리베이션: 단계 바꾸기, 호버하면 한 단계 위로 ───────── */
 
@@ -444,7 +495,25 @@ export function Shadow({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 모서리 반경: 값 조절 + 겹친 모서리 맞추기 ───────── */
 
-export function CornerRadius() {
+const RADIUS_TEXT = {
+  ko: {
+    label: "모서리 반경 (border-radius)",
+    check: (pad: number) => `안쪽 반경 = 바깥 − 여백(${pad}px)`,
+    fit: (r: number, pad: number, inner: number) => `안쪽 그림은 ${r} − ${pad} = ${inner}px로 맞췄어요 — 두 모서리가 나란히 보여요(머티리얼 3 optical roundness).`,
+    same: (r: number) => `안쪽도 같은 ${r}px라 두 모서리 사이 틈이 고르지 않아 보여요.`,
+    note: "참고 값: 플루언트 기본 4px, 애틀래시안 버튼 6px·카드 8px·모달 12px, 머티리얼 3 0~48dp 10단계.",
+  },
+  en: {
+    label: "Corner radius (border-radius)",
+    check: (pad: number) => `Inner radius = outer − padding (${pad}px)`,
+    fit: (r: number, pad: number, inner: number) => `The inner image is set to ${r} − ${pad} = ${inner}px — the two corners look parallel (Material 3 optical roundness).`,
+    same: (r: number) => `The inner image also uses ${r}px, so the gap between the two corners looks uneven.`,
+    note: "Reference values: Fluent default 4px; Atlassian buttons 6px · cards 8px · modals 12px; Material 3 has 10 steps from 0 to 48dp.",
+  },
+};
+
+export function CornerRadius({ locale = "ko" }: { locale?: Locale }) {
+  const x = RADIUS_TEXT[locale];
   const [r, setR] = useState(24);
   const [fit, setFit] = useState(true);
   const pad = 12;
@@ -454,15 +523,25 @@ export function CornerRadius() {
       <div aria-hidden="true" className="flex h-48 items-center justify-center rounded-xl bg-canvas">
         <div className="w-56 bg-surface text-ink shadow-[0_0_0_1px_var(--line)]" style={{ borderRadius: r, padding: pad }}>
           <div className="h-20 bg-[linear-gradient(135deg,#ff5d8f,#3a86ff)]" style={{ borderRadius: inner }} />
-          <p className="mt-2 px-1 text-sm font-bold">바깥 {r}px · 안쪽 {inner}px</p>
+          <p className="mt-2 px-1 text-sm font-bold">
+            {locale === "en" ? (
+              <>
+                Outer {r}px · Inner {inner}px
+              </>
+            ) : (
+              <>
+                바깥 {r}px · 안쪽 {inner}px
+              </>
+            )}
+          </p>
         </div>
       </div>
       <div className="mt-3 space-y-1">
-        <Range label="모서리 반경 (border-radius)" value={r} min={0} max={48} step={2} onChange={setR} />
-        <Check label={`안쪽 반경 = 바깥 − 여백(${pad}px)`} checked={fit} onChange={setFit} />
+        <Range label={x.label} value={r} min={0} max={48} step={2} onChange={setR} />
+        <Check label={x.check(pad)} checked={fit} onChange={setFit} />
       </div>
-      <Live className="mt-1">{fit ? `안쪽 그림은 ${r} − ${pad} = ${inner}px로 맞췄어요 — 두 모서리가 나란히 보여요(머티리얼 3 optical roundness).` : `안쪽도 같은 ${r}px라 두 모서리 사이 틈이 고르지 않아 보여요.`}</Live>
-      <p className={note}>참고 값: 플루언트 기본 4px, 애틀래시안 버튼 6px·카드 8px·모달 12px, 머티리얼 3 0~48dp 10단계.</p>
+      <Live className="mt-1">{fit ? x.fit(r, pad, inner) : x.same(r)}</Live>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }
@@ -471,23 +550,45 @@ export function CornerRadius() {
 
 type PillMode = "999" | "50" | "8";
 
-export function PillShape() {
+const PILL_TEXT = {
+  ko: {
+    live: {
+      "999": "999px: 높이 절반보다 큰 값이라 높이가 바뀌어도 양 끝이 늘 반원이에요 — 알약 모양.",
+      "50": "50%: 가로는 폭의, 세로는 높이의 절반이라 가로로 긴 버튼은 양 끝이 타원이 돼요(MDN).",
+      "8": "8px: 모서리만 살짝 둥근 네모예요 — 알약이 아니에요.",
+    },
+    subscribe: "구독하기",
+    tags: ["디자인", "모션"],
+    legend: "border-radius 값",
+    height: "버튼 높이",
+  },
+  en: {
+    live: {
+      "999": "999px: larger than half the height, so both ends stay semicircles even when the height changes — a pill shape.",
+      "50": "50%: half the width horizontally and half the height vertically, so a wide button gets elliptical ends (MDN).",
+      "8": "8px: a rectangle with only slightly rounded corners — not a pill.",
+    },
+    subscribe: "Subscribe",
+    tags: ["Design", "Motion"],
+    legend: "border-radius value",
+    height: "Button height",
+  },
+};
+
+export function PillShape({ locale = "ko" }: { locale?: Locale }) {
+  const x = PILL_TEXT[locale];
   const [mode, setMode] = useState<PillMode>("999");
   const [h, setH] = useState(44);
   const radius = mode === "999" ? "999px" : mode === "50" ? "50%" : "8px";
-  const text = {
-    "999": "999px: 높이 절반보다 큰 값이라 높이가 바뀌어도 양 끝이 늘 반원이에요 — 알약 모양.",
-    "50": "50%: 가로는 폭의, 세로는 높이의 절반이라 가로로 긴 버튼은 양 끝이 타원이 돼요(MDN).",
-    "8": "8px: 모서리만 살짝 둥근 네모예요 — 알약이 아니에요.",
-  }[mode];
+  const text = x.live[mode];
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className="flex h-40 flex-col items-center justify-center gap-3 rounded-xl bg-canvas">
         <span className="inline-flex items-center bg-accent px-8 text-sm font-bold text-accent-ink" style={{ height: h, borderRadius: radius }}>
-          구독하기
+          {x.subscribe}
         </span>
         <span className="flex gap-2">
-          {["디자인", "모션"].map((t) => (
+          {x.tags.map((t) => (
             <span key={t} className="inline-flex h-8 items-center border border-line bg-surface px-3 text-[13px] font-medium text-ink" style={{ borderRadius: radius }}>
               {t}
             </span>
@@ -495,8 +596,8 @@ export function PillShape() {
         </span>
       </div>
       <div className="mt-3 space-y-1">
-        <Pills legend="border-radius 값" value={mode} options={[{ value: "999", label: "999px" }, { value: "50", label: "50%" }, { value: "8", label: "8px" }]} onChange={setMode} />
-        <Range label="버튼 높이" value={h} min={28} max={64} step={4} onChange={setH} />
+        <Pills legend={x.legend} value={mode} options={[{ value: "999", label: "999px" }, { value: "50", label: "50%" }, { value: "8", label: "8px" }]} onChange={setMode} />
+        <Range label={x.height} value={h} min={28} max={64} step={4} onChange={setH} />
       </div>
       <Live className="mt-1">{text}</Live>
     </div>

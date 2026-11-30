@@ -31,12 +31,12 @@ describe("검색·AI 노출", () => {
     expect(urls).toContain(`${SITE_URL}/en`);
     expect(urls).toContain(`${SITE_URL}/en/components/toggle`);
     expect(urls).toContain(`${SITE_URL}/en/compare/toggle-vs-checkbox`);
-    expect(urls).not.toContain(`${SITE_URL}/en/components/meatball-menu`); // 영어판 없음
+    expect(urls).not.toContain(`${SITE_URL}/en/components/cascader`); // 영어판 없음
     expect(urls).not.toContain(`${SITE_URL}/en/vibe-coding`);
     const langs = { ko: `${SITE_URL}/components/toggle`, en: `${SITE_URL}/en/components/toggle`, "x-default": `${SITE_URL}/components/toggle` };
     expect(map.find((e) => e.url === langs.ko)?.alternates?.languages).toEqual(langs);
     expect(map.find((e) => e.url === langs.en)?.alternates?.languages).toEqual(langs);
-    expect(map.find((e) => e.url === `${SITE_URL}/components/meatball-menu`)?.alternates).toBeUndefined();
+    expect(map.find((e) => e.url === `${SITE_URL}/components/cascader`)?.alternates).toBeUndefined();
   });
 
   it("언어 짝·정규 주소(T-20): 짝이 있을 때만 hreflang, 영어 정규 주소는 자기 주소", () => {
@@ -45,7 +45,7 @@ describe("검색·AI 노출", () => {
       languages: { ko: "/components/toggle", en: "/en/components/toggle", "x-default": "/components/toggle" },
     });
     expect(alternatesFor("/components/toggle", "en", true).canonical).toBe("/en/components/toggle");
-    expect(alternatesFor("/components/meatball-menu", "ko", false)).toEqual({ canonical: "/components/meatball-menu" });
+    expect(alternatesFor("/components/cascader", "ko", false)).toEqual({ canonical: "/components/cascader" });
     expect(alternatesFor("/", "en", true).canonical).toBe("/en");
   });
 

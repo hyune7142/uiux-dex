@@ -490,7 +490,51 @@ export function Prose() {
 
 /* ───────── 폼 ───────── */
 
-export function Form() {
+const FORM_TEXT = {
+  ko: {
+    nameErr: "이름을 입력해 주세요",
+    emailErr: "이메일을 example@domain.com 꼴로 입력해 주세요",
+    termsErr: "약관에 동의해 주세요",
+    sent: "가입 신청을 보냈어요. (흉내)",
+    optional: " (선택)",
+    required: " (필수)",
+    show: "표시",
+    showOptional: "선택 칸만 표시",
+    showRequired: "필수 칸만 표시",
+    form: "회원가입",
+    sumPre: () => "고칠 곳이 ",
+    sumPost: () => "개 있어요",
+    fields: { name: "이름", email: "이메일", phone: "전화번호" },
+    terms: "약관",
+    agree: "이용 약관에 동의해요",
+    submit: "가입하기",
+    noteOptional: "대부분 필수라 선택 칸에만 '(선택)'을 붙였어요(카본).",
+    noteRequired: "대부분 선택일 때 쓰는 방식이에요 — 여기처럼 대부분 필수면 표시가 많아져요(카본).",
+  },
+  en: {
+    nameErr: "Enter your name",
+    emailErr: "Enter your email in the format example@domain.com",
+    termsErr: "Agree to the terms",
+    sent: "Sent your sign-up request. (simulated)",
+    optional: " (optional)",
+    required: " (required)",
+    show: "Mark",
+    showOptional: "Optional fields",
+    showRequired: "Required fields",
+    form: "Sign up",
+    sumPre: (n: number) => (n === 1 ? "There is " : "There are "),
+    sumPost: (n: number) => (n === 1 ? " problem to fix" : " problems to fix"),
+    fields: { name: "Name", email: "Email", phone: "Phone number" },
+    terms: "Terms",
+    agree: "I agree to the terms of service",
+    submit: "Sign up",
+    noteOptional: "Most fields are required, so only the optional one is marked '(optional)' (Carbon).",
+    noteRequired: "This is for forms where most fields are optional — when most are required, as here, you end up with lots of marks (Carbon).",
+  },
+};
+
+export function Form({ locale = "ko" }: { locale?: Locale }) {
+  const x = FORM_TEXT[locale];
   const [mark, setMark] = useState<"optional" | "required">("optional");
   const [errors, setErrors] = useState<{ id: string; msg: string }[]>([]);
   const [ok, setOk] = useState("");
@@ -502,21 +546,25 @@ export function Form() {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
     const list: { id: string; msg: string }[] = [];
-    if (!String(d.get("name")).trim()) list.push({ id: f("name"), msg: "이름을 입력해 주세요" });
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(d.get("email")))) list.push({ id: f("email"), msg: "이메일을 example@domain.com 꼴로 입력해 주세요" });
-    if (!d.get("terms")) list.push({ id: f("terms"), msg: "약관에 동의해 주세요" });
+    if (!String(d.get("name")).trim()) list.push({ id: f("name"), msg: x.nameErr });
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(d.get("email")))) list.push({ id: f("email"), msg: x.emailErr });
+    if (!d.get("terms")) list.push({ id: f("terms"), msg: x.termsErr });
     setErrors(list);
-    setOk(list.length ? "" : "가입 신청을 보냈어요. (흉내)");
+    setOk(list.length ? "" : x.sent);
     if (list.length) requestAnimationFrame(() => summary.current?.focus());
   };
-  const tag = (required: boolean) => (mark === "optional" ? (required ? "" : " (선택)") : required ? " (필수)" : "");
+  const tag = (required: boolean) => (mark === "optional" ? (required ? "" : x.optional) : required ? x.required : "");
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
-      <Seg legend="표시" value={mark} onChange={setMark} options={[["optional", "선택 칸만 표시"], ["required", "필수 칸만 표시"]]} />
-      <form onSubmit={onSubmit} noValidate aria-label="회원가입" className="space-y-3 rounded-xl border border-line bg-surface p-3">
+      <Seg legend={x.show} value={mark} onChange={setMark} options={[["optional", x.showOptional], ["required", x.showRequired]]} />
+      <form onSubmit={onSubmit} noValidate aria-label={x.form} className="space-y-3 rounded-xl border border-line bg-surface p-3">
         {errors.length > 0 && (
           <div ref={summary} tabIndex={-1} role="alert" className="rounded-lg border-2 border-[var(--warn)] p-2 text-sm">
-            <p className="font-bold">고칠 곳이 {errors.length}개 있어요</p>
+            <p className="font-bold">
+              {x.sumPre(errors.length)}
+              {errors.length}
+              {x.sumPost(errors.length)}
+            </p>
             <ul className="list-disc ps-5">
               {errors.map((e) => (
                 <li key={e.id}>
@@ -530,9 +578,9 @@ export function Form() {
         )}
         {(
           [
-            ["name", "이름", "text", "name", true],
-            ["email", "이메일", "email", "email", true],
-            ["phone", "전화번호", "tel", "tel", false],
+            ["name", x.fields.name, "text", "name", true],
+            ["email", x.fields.email, "email", "email", true],
+            ["phone", x.fields.phone, "tel", "tel", false],
           ] as const
         ).map(([k, l, type, ac, req]) => (
           <div key={k}>
@@ -549,10 +597,13 @@ export function Form() {
           </div>
         ))}
         <fieldset>
-          <legend className={label}>약관{tag(true)}</legend>
+          <legend className={label}>
+            {x.terms}
+            {tag(true)}
+          </legend>
           <label className="mt-1 flex items-center gap-2 text-sm">
             <input id={f("terms")} name="terms" type="checkbox" aria-invalid={!!has("terms")} aria-describedby={has("terms") ? `${f("terms")}-e` : undefined} className="size-4 accent-accent" />
-            이용 약관에 동의해요
+            {x.agree}
           </label>
           {has("terms") && (
             <p id={`${f("terms")}-e`} className={err}>
@@ -561,10 +612,10 @@ export function Form() {
           )}
         </fieldset>
         <button type="submit" className={primaryBtn}>
-          가입하기
+          {x.submit}
         </button>
       </form>
-      <Status msg={ok || (mark === "optional" ? "대부분 필수라 선택 칸에만 '(선택)'을 붙였어요(카본)." : "대부분 선택일 때 쓰는 방식이에요 — 여기처럼 대부분 필수면 표시가 많아져요(카본).")} />
+      <Status msg={ok || (mark === "optional" ? x.noteOptional : x.noteRequired)} />
     </div>
   );
 }

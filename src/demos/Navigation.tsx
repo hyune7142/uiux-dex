@@ -128,17 +128,42 @@ export function NavigationBar({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
-const GROUPS = [
-  { title: "가전", links: ["냉장고", "세탁기", "TV"] },
-  { title: "가구", links: ["소파", "책상", "의자"] },
-  { title: "생활", links: ["수납", "조명", "침구"] },
-];
+const MEGA_TEXT = {
+  ko: {
+    groups: [
+      { title: "가전", links: ["냉장고", "세탁기", "TV"] },
+      { title: "가구", links: ["소파", "책상", "의자"] },
+      { title: "생활", links: ["수납", "조명", "침구"] },
+    ],
+    home: "홈",
+    nav: "예시 주 메뉴",
+    category: "카테고리 ",
+    events: "이벤트",
+    hint: "'카테고리'를 누르거나 마우스를 0.5초 올려 두면 펼쳐져요",
+    moved: (p: string) => `'${p}' 페이지로 옮겼어요 (체험)`,
+  },
+  en: {
+    groups: [
+      { title: "Electronics", links: ["Fridges", "Washers", "TVs"] },
+      { title: "Furniture", links: ["Sofas", "Desks", "Chairs"] },
+      { title: "Living", links: ["Storage", "Lighting", "Bedding"] },
+    ],
+    home: "Home",
+    nav: "Sample main menu",
+    category: "Categories ",
+    events: "Events",
+    hint: "Press 'Categories' or rest the pointer on it for 0.5s to open it",
+    moved: (p: string) => `Moved to the '${p}' page (demo)`,
+  },
+};
 
 /** 메가 메뉴: 펼침 버튼(aria-expanded) + 묶음 링크 판. 마우스는 0.5초 머물러야 열리고, Esc·판 밖 Tab은 닫는다. */
-export function MegaMenu() {
+export function MegaMenu({ locale = "ko" }: { locale?: Locale }) {
+  const x = MEGA_TEXT[locale];
+  const GROUPS = x.groups;
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [page, setPage] = useState("홈");
+  const [page, setPage] = useState(x.home);
   const btn = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -152,7 +177,7 @@ export function MegaMenu() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="relative h-72 overflow-hidden rounded-xl border border-line bg-surface">
         <nav
-          aria-label="예시 주 메뉴"
+          aria-label={x.nav}
           onMouseLeave={() => later(false)}
           onKeyDown={(e) => {
             if (e.key === "Escape" && open) {
@@ -180,7 +205,8 @@ export function MegaMenu() {
                 onMouseEnter={() => later(true)}
                 className="flex h-9 items-center gap-1 rounded-lg px-2 hover:bg-plate aria-expanded:text-accent"
               >
-                카테고리 <span aria-hidden="true">{open ? "▴" : "▾"}</span>
+                {x.category}
+                <span aria-hidden="true">{open ? "▴" : "▾"}</span>
               </button>
               <div id={id} hidden={!open} onMouseEnter={() => clearTimeout(timer.current)} className="absolute inset-x-0 top-12 z-10 border-b border-line bg-surface p-4 shadow-lg">
                 <div className="grid grid-cols-3 gap-3">
@@ -215,15 +241,15 @@ export function MegaMenu() {
             </li>
             <li>
               <a
-                href="#이벤트"
-                aria-current={page === "이벤트" ? "page" : undefined}
+                href={`#${x.events}`}
+                aria-current={page === x.events ? "page" : undefined}
                 onClick={(e) => {
                   e.preventDefault();
-                  setPage("이벤트");
+                  setPage(x.events);
                 }}
                 className="px-2 text-ink-muted aria-[current=page]:text-accent"
               >
-                이벤트
+                {x.events}
               </a>
             </li>
           </ul>
@@ -237,26 +263,44 @@ export function MegaMenu() {
           </div>
         </div>
       </div>
-      <Status>{page === "홈" ? "'카테고리'를 누르거나 마우스를 0.5초 올려 두면 펼쳐져요" : `'${page}' 페이지로 옮겼어요 (체험)`}</Status>
+      <Status>{page === x.home ? x.hint : x.moved(page)}</Status>
     </div>
   );
 }
 
-const SIDE = [
-  { name: "대시보드" },
-  { name: "주문" },
-  { name: "설정", children: ["계정", "알림", "보안"] },
-  { name: "도움말" },
+type SideKey = "dashboard" | "orders" | "settings" | "account" | "alerts" | "security" | "help";
+
+const SIDE: { name: SideKey; children?: SideKey[] }[] = [
+  { name: "dashboard" },
+  { name: "orders" },
+  { name: "settings", children: ["account", "alerts", "security"] },
+  { name: "help" },
 ];
 
+const SIDE_TEXT = {
+  ko: {
+    labels: { dashboard: "대시보드", orders: "주문", settings: "설정", account: "계정", alerts: "알림", security: "보안", help: "도움말" },
+    nav: "관리 메뉴",
+    crumb: "설정 ›",
+    note: "메뉴는 본문 옆에 늘 펼쳐져 있어요. '설정' 묶음은 눌러서 접고 펼 수 있어요.",
+  },
+  en: {
+    labels: { dashboard: "Dashboard", orders: "Orders", settings: "Settings", account: "Account", alerts: "Notifications", security: "Security", help: "Help" },
+    nav: "Admin",
+    crumb: "Settings ›",
+    note: "The menu always stays open next to the content. Tap the 'Settings' group to collapse or expand it.",
+  },
+};
+
 /** 사이드 내비게이션: 링크 목록 + 펼침 버튼 묶음. 지금 페이지는 aria-current, 화살표 조작은 없다(Tab으로 지남). */
-export function SideNavigation() {
+export function SideNavigation({ locale = "ko" }: { locale?: Locale }) {
+  const x = SIDE_TEXT[locale];
   const id = useId();
-  const [cur, setCur] = useState("알림");
+  const [cur, setCur] = useState<SideKey>("alerts");
   const [open, setOpen] = useState(true);
-  const link = (name: string, sub = false) => (
+  const link = (name: SideKey, sub = false) => (
     <a
-      href={`#${name}`}
+      href={`#${x.labels[name]}`}
       aria-current={cur === name ? "page" : undefined}
       onClick={(e) => {
         e.preventDefault();
@@ -264,14 +308,14 @@ export function SideNavigation() {
       }}
       className={`relative flex h-9 items-center rounded-lg text-sm font-semibold text-ink-muted hover:bg-surface aria-[current=page]:bg-surface aria-[current=page]:text-accent aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-1.5 aria-[current=page]:before:left-0 aria-[current=page]:before:w-1 aria-[current=page]:before:rounded aria-[current=page]:before:bg-accent ${sub ? "pl-7" : "pl-3"}`}
     >
-      {name}
+      {x.labels[name]}
     </a>
   );
   const inGroup = SIDE[2].children!.includes(cur);
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="flex min-h-64 overflow-hidden rounded-xl border border-line">
-        <nav aria-label="관리 메뉴" className="w-36 shrink-0 bg-plate p-2">
+        <nav aria-label={x.nav} className="w-36 shrink-0 bg-plate p-2">
           <ul className="space-y-1">
             {SIDE.map((s) =>
               s.children ? (
@@ -283,7 +327,7 @@ export function SideNavigation() {
                     onClick={() => setOpen(!open)}
                     className={`flex h-9 w-full items-center justify-between rounded-lg px-3 text-sm font-semibold hover:bg-surface ${inGroup && !open ? "text-accent" : "text-ink-muted"}`}
                   >
-                    {s.name}
+                    {x.labels[s.name]}
                     <span aria-hidden="true">{open ? "▴" : "▾"}</span>
                   </button>
                   <ul id={id} hidden={!open} className="mt-1 space-y-1">
@@ -299,8 +343,8 @@ export function SideNavigation() {
           </ul>
         </nav>
         <div className="min-w-0 flex-1 bg-surface p-3">
-          <p className="text-xs text-ink-muted">{inGroup ? "설정 ›" : " "}</p>
-          <p className="font-bold">{cur}</p>
+          <p className="text-xs text-ink-muted">{inGroup ? x.crumb : " "}</p>
+          <p className="font-bold">{x.labels[cur]}</p>
           <div aria-hidden="true" className="mt-2 space-y-2">
             <div className="h-3 w-3/4 rounded bg-plate" />
             <div className="h-3 rounded bg-plate" />
@@ -308,15 +352,46 @@ export function SideNavigation() {
           </div>
         </div>
       </div>
-      <p className="mt-2 text-xs text-ink-muted">메뉴는 본문 옆에 늘 펼쳐져 있어요. &apos;설정&apos; 묶음은 눌러서 접고 펼 수 있어요.</p>
+      <p className="mt-2 text-xs text-ink-muted">{x.note}</p>
     </div>
   );
 }
 
 const STEPS = ["장바구니", "배송", "결제"];
 
+const STEP_TEXT = {
+  ko: {
+    steps: STEPS,
+    nav: "주문 단계",
+    state: { 완료: "완료", 현재: "현재", 남음: "남음" },
+    done: "주문 완료",
+    heading: (k: number, n: number, s: string) => `${k}/${n}단계 · ${s}`,
+    doneNote: "체험이라 실제로 주문되지 않았어요.",
+    note: "끝낸 단계(✓)는 눌러서 돌아갈 수 있어요.",
+    restart: "처음부터",
+    prev: "이전",
+    order: "주문하기",
+    next: "다음",
+  },
+  en: {
+    steps: ["Cart", "Shipping", "Payment"],
+    nav: "Checkout steps",
+    state: { 완료: "completed", 현재: "current", 남음: "not started" },
+    done: "Order placed",
+    heading: (k: number, n: number, s: string) => `Step ${k} of ${n} · ${s}`,
+    doneNote: "This is a demo, so no order was actually placed.",
+    note: "You can tap a completed step (✓) to go back to it.",
+    restart: "Start over",
+    prev: "Back",
+    order: "Place order",
+    next: "Next",
+  },
+};
+
 /** 단계 표시기: <ol>, 지금 단계 aria-current="step", 끝낸 단계만 돌아가기 가능. 단계가 바뀌면 그 화면 제목으로 초점. */
-export function StepIndicator() {
+export function StepIndicator({ locale = "ko" }: { locale?: Locale }) {
+  const x = STEP_TEXT[locale];
+  const STEPS = x.steps;
   const [step, setStep] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -330,7 +405,7 @@ export function StepIndicator() {
   const done = step === STEPS.length;
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <nav aria-label="주문 단계">
+      <nav aria-label={x.nav}>
         <ol className="flex items-start">
           {STEPS.map((s, i) => {
             const state = i < step ? "완료" : i === step ? "현재" : "남음";
@@ -347,7 +422,7 @@ export function StepIndicator() {
             const name = (
               <span className={`text-sm ${state === "현재" ? "font-bold text-ink" : state === "완료" ? "font-semibold" : "text-ink-muted"}`}>
                 {s}
-                <span className="sr-only"> ({state})</span>
+                <span className="sr-only"> ({x.state[state]})</span>
               </span>
             );
             return (
@@ -373,23 +448,23 @@ export function StepIndicator() {
       </nav>
       <div className="mt-4 rounded-xl border border-line bg-surface p-4">
         <h4 ref={heading} tabIndex={-1} className="font-bold outline-none">
-          {done ? "주문 완료" : `${step + 1}/${STEPS.length}단계 · ${STEPS[step]}`}
+          {done ? x.done : x.heading(step + 1, STEPS.length, STEPS[step])}
         </h4>
-        <p className="mt-1 text-sm text-ink-muted">{done ? "체험이라 실제로 주문되지 않았어요." : "끝낸 단계(✓)는 눌러서 돌아갈 수 있어요."}</p>
+        <p className="mt-1 text-sm text-ink-muted">{done ? x.doneNote : x.note}</p>
         <div className="mt-3 flex gap-2">
           {done ? (
             <button type="button" className={secondaryBtn} onClick={() => go(0)}>
-              처음부터
+              {x.restart}
             </button>
           ) : (
             <>
               {step > 0 && (
                 <button type="button" className={secondaryBtn} onClick={() => go(step - 1)}>
-                  이전
+                  {x.prev}
                 </button>
               )}
               <button type="button" className={primaryBtn} onClick={() => go(step + 1)}>
-                {step === STEPS.length - 1 ? "주문하기" : "다음"}
+                {step === STEPS.length - 1 ? x.order : x.next}
               </button>
             </>
           )}
@@ -407,18 +482,45 @@ const SLIDES = [
   { t: "앱 쿠폰", c: "bg-accent-soft" },
 ];
 
+const PAGE_TEXT = {
+  ko: {
+    slides: SLIDES,
+    role: "캐러셀",
+    label: "이번 주 소식",
+    prev: "이전 장",
+    next: "다음 장",
+    dot: (k: number) => `${k}번째 장`,
+  },
+  en: {
+    slides: [
+      { t: "Summer sale", c: "bg-accent-soft" },
+      { t: "New arrivals", c: "bg-plate" },
+      { t: "Free shipping", c: "bg-accent-soft" },
+      { t: "Review event", c: "bg-plate" },
+      { t: "App coupon", c: "bg-accent-soft" },
+    ],
+    role: "carousel",
+    label: "This week’s news",
+    prev: "Previous slide",
+    next: "Next slide",
+    dot: (k: number) => `Slide ${k}`,
+  },
+};
+
 /** 페이지 표시점: 점마다 이름 있는 버튼(지금 것 aria-current), 누르는 영역 24px 이상. 이전·다음과 '3 / 5' 글을 함께. */
-export function PageIndicator() {
+export function PageIndicator({ locale = "ko" }: { locale?: Locale }) {
+  const x = PAGE_TEXT[locale];
+  const SLIDES = x.slides;
   const [i, setI] = useState(0);
   const n = SLIDES.length;
   return (
     <div className={`${panel} mx-auto max-w-sm`}>
-      <section aria-roledescription="캐러셀" aria-label="이번 주 소식">
+      <section aria-roledescription={x.role} aria-label={x.label}>
         <div className={`grid h-32 place-items-center rounded-xl text-lg font-bold ${SLIDES[i].c}`} aria-live="polite">
           {SLIDES[i].t}
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <button type="button" aria-label="이전 장" disabled={i === 0} onClick={() => setI(i - 1)} className={`${iconBtn} disabled:opacity-40`}>
+          <button type="button" aria-label={x.prev} disabled={i === 0} onClick={() => setI(i - 1)} className={`${iconBtn} disabled:opacity-40`}>
             <span aria-hidden="true">‹</span>
           </button>
           <div className="flex items-center">
@@ -426,7 +528,7 @@ export function PageIndicator() {
               <button
                 key={s.t}
                 type="button"
-                aria-label={`${k + 1}번째 장`}
+                aria-label={x.dot(k + 1)}
                 aria-current={k === i ? "true" : undefined}
                 onClick={() => setI(k)}
                 className="group grid h-8 w-7 place-items-center rounded-full"
@@ -435,7 +537,7 @@ export function PageIndicator() {
               </button>
             ))}
           </div>
-          <button type="button" aria-label="다음 장" disabled={i === n - 1} onClick={() => setI(i + 1)} className={`${iconBtn} disabled:opacity-40`}>
+          <button type="button" aria-label={x.next} disabled={i === n - 1} onClick={() => setI(i + 1)} className={`${iconBtn} disabled:opacity-40`}>
             <span aria-hidden="true">›</span>
           </button>
         </div>
@@ -447,15 +549,37 @@ export function PageIndicator() {
   );
 }
 
-const SECTIONS = [
-  { id: "apply", t: "신청 방법", p: "주문 내역에서 '환불 신청'을 눌러요. 사진을 함께 올리면 빨라요." },
-  { id: "period", t: "신청 기간", p: "받은 날로부터 7일 안에 신청할 수 있어요. 주말도 셈에 들어가요." },
-  { id: "fee", t: "배송비", p: "단순 변심이면 왕복 배송비 6,000원을 빼고 돌려드려요." },
-  { id: "refund", t: "돌려받는 때", p: "물건이 창고에 도착하면 3영업일 안에 결제 수단으로 돌려드려요." },
-];
+const TOC_TEXT = {
+  ko: {
+    sections: [
+      { id: "apply", t: "신청 방법", p: "주문 내역에서 '환불 신청'을 눌러요. 사진을 함께 올리면 빨라요." },
+      { id: "period", t: "신청 기간", p: "받은 날로부터 7일 안에 신청할 수 있어요. 주말도 셈에 들어가요." },
+      { id: "fee", t: "배송비", p: "단순 변심이면 왕복 배송비 6,000원을 빼고 돌려드려요." },
+      { id: "refund", t: "돌려받는 때", p: "물건이 창고에 도착하면 3영업일 안에 결제 수단으로 돌려드려요." },
+    ],
+    nav: "이 페이지 목차",
+    heading: "이 페이지에서",
+    region: "환불 안내 글",
+    title: "환불 안내",
+  },
+  en: {
+    sections: [
+      { id: "apply", t: "How to apply", p: "Tap 'Request refund' in your order history. Attaching a photo speeds things up." },
+      { id: "period", t: "Deadline", p: "You can apply within 7 days of receiving the item. Weekends count too." },
+      { id: "fee", t: "Shipping fee", p: "If you simply changed your mind, we refund you minus the $6.00 round-trip shipping fee." },
+      { id: "refund", t: "When you get paid back", p: "Once the item reaches our warehouse, we refund your payment method within 3 business days." },
+    ],
+    nav: "On this page",
+    heading: "On this page",
+    region: "Refund guide",
+    title: "Refund guide",
+  },
+};
 
 /** 목차: 같은 글 안 구역으로 건너뛰는 링크. 글 상자를 스크롤하면 지금 읽는 구역 링크에 aria-current. */
-export function TableOfContents() {
+export function TableOfContents({ locale = "ko" }: { locale?: Locale }) {
+  const x = TOC_TEXT[locale];
+  const SECTIONS = x.sections;
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const [cur, setCur] = useState(SECTIONS[0].id);
@@ -473,8 +597,8 @@ export function TableOfContents() {
   return (
     <div className={`${panel} mx-auto max-w-lg`}>
       <div className="flex flex-col gap-3 sm:flex-row-reverse">
-        <nav aria-label="이 페이지 목차" className="shrink-0 sm:w-32">
-          <p className="text-xs font-bold text-ink-muted">이 페이지에서</p>
+        <nav aria-label={x.nav} className="shrink-0 sm:w-32">
+          <p className="text-xs font-bold text-ink-muted">{x.heading}</p>
           <ol className="mt-2 flex flex-wrap gap-x-3 gap-y-1 border-line sm:block sm:space-y-1 sm:border-l-2">
             {SECTIONS.map((s) => (
               <li key={s.id}>
@@ -496,8 +620,8 @@ export function TableOfContents() {
             ))}
           </ol>
         </nav>
-        <div ref={box} onScroll={onScroll} tabIndex={0} role="region" aria-label="환불 안내 글" className="relative h-52 min-w-0 overflow-y-auto sm:flex-1 rounded-xl border border-line bg-surface p-4">
-          <h4 className="text-lg font-bold">환불 안내</h4>
+        <div ref={box} onScroll={onScroll} tabIndex={0} role="region" aria-label={x.region} className="relative h-52 min-w-0 overflow-y-auto sm:flex-1 rounded-xl border border-line bg-surface p-4">
+          <h4 className="text-lg font-bold">{x.title}</h4>
           {SECTIONS.map((s) => (
             <section key={s.id} aria-labelledby={`${id}-${s.id}`} className="mt-4">
               <h5 id={`${id}-${s.id}`} tabIndex={-1} className="font-bold outline-none">
@@ -518,34 +642,60 @@ export function TableOfContents() {
   );
 }
 
+const SKIP_TEXT = {
+  ko: {
+    intro: "아래 모형 페이지는 Tab을 누르면 맨 앞에 '본문 바로가기'가 나타나요.",
+    skipped: "본문으로 건너뛰었어요 — 메뉴 6개를 지나지 않았어요",
+    skip: "본문 바로가기",
+    nav: "모형 페이지 메뉴",
+    menu: ["소개", "상품", "매장", "고객센터", "로그인", "장바구니"],
+    clicked: (m: string) => `'${m}' 메뉴를 눌렀어요 (체험)`,
+    heading: "오늘의 추천 상품",
+    firstBtn: "본문 첫 버튼을 눌렀어요",
+    more: "자세히 보기",
+  },
+  en: {
+    intro: "In the mock page below, pressing Tab makes 'Skip to main content' appear first.",
+    skipped: "Skipped to the main content — without going through the 6 menu items",
+    skip: "Skip to main content",
+    nav: "Mock page menu",
+    menu: ["About", "Products", "Stores", "Support", "Sign in", "Cart"],
+    clicked: (m: string) => `Clicked the '${m}' menu (demo)`,
+    heading: "Today’s picks",
+    firstBtn: "Clicked the first button in the main content",
+    more: "View details",
+  },
+};
+
 /** 건너뛰기 링크: 모형 페이지의 첫 Tab 자리에서만 보이고, 누르면 메뉴를 건너 본문 제목으로 초점. */
-export function SkipLink() {
+export function SkipLink({ locale = "ko" }: { locale?: Locale }) {
+  const x = SKIP_TEXT[locale];
   const id = useId();
   const [msg, setMsg] = useState("");
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <p className="text-sm text-ink-muted">아래 모형 페이지는 Tab을 누르면 맨 앞에 &apos;본문 바로가기&apos;가 나타나요.</p>
+      <p className="text-sm text-ink-muted">{x.intro}</p>
       <div className="relative mt-2 overflow-hidden rounded-xl border border-line bg-surface">
         <a
           href={`#${id}`}
           onClick={(e) => {
             e.preventDefault();
             document.getElementById(id)?.focus();
-            setMsg("본문으로 건너뛰었어요 — 메뉴 6개를 지나지 않았어요");
+            setMsg(x.skipped);
           }}
           className="absolute top-2 left-2 z-10 -translate-y-16 rounded-lg bg-accent px-3 py-2 text-sm font-bold text-accent-ink focus:translate-y-0"
         >
-          본문 바로가기
+          {x.skip}
         </a>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-3 text-sm">
           <span aria-hidden="true" className="h-3 w-10 rounded bg-ink" />
-          <nav aria-label="모형 페이지 메뉴">
+          <nav aria-label={x.nav}>
             <ul className="flex flex-wrap gap-x-3 gap-y-1">
-              {["소개", "상품", "매장", "고객센터", "로그인", "장바구니"].map((m) => (
+              {x.menu.map((m) => (
                 <li key={m}>
                   <a href={`#${m}`} onClick={(e) => {
                       e.preventDefault();
-                      setMsg(`'${m}' 메뉴를 눌렀어요 (체험)`);
+                      setMsg(x.clicked(m));
                     }} className="font-semibold text-ink-muted hover:text-ink">
                     {m}
                   </a>
@@ -556,10 +706,10 @@ export function SkipLink() {
         </div>
         <div className="p-3">
           <h4 id={id} tabIndex={-1} className="font-bold outline-none focus:underline focus:decoration-accent focus:decoration-2 focus:underline-offset-4">
-            오늘의 추천 상품
+            {x.heading}
           </h4>
-          <button type="button" onClick={() => setMsg("본문 첫 버튼을 눌렀어요")} className={`${secondaryBtn} mt-2 h-9`}>
-            자세히 보기
+          <button type="button" onClick={() => setMsg(x.firstBtn)} className={`${secondaryBtn} mt-2 h-9`}>
+            {x.more}
           </button>
         </div>
       </div>
@@ -568,14 +718,33 @@ export function SkipLink() {
   );
 }
 
-const MENUS = [
-  { name: "파일", items: ["새 문서", "열기", "저장"] },
-  { name: "편집", items: ["실행 취소", "복사", "붙여넣기"] },
-  { name: "보기", items: ["글자 크게", "전체 화면"] },
-];
+const MENUBAR_TEXT = {
+  ko: {
+    menus: [
+      { name: "파일", items: ["새 문서", "열기", "저장"] },
+      { name: "편집", items: ["실행 취소", "복사", "붙여넣기"] },
+      { name: "보기", items: ["글자 크게", "전체 화면"] },
+    ],
+    ran: (name: string) => `'${name}'을(를) 실행했어요 (체험)`,
+    label: "글 편집기 메뉴",
+    hint: "메뉴 이름에서 ←/→, ↓로 열어 보세요",
+  },
+  en: {
+    menus: [
+      { name: "File", items: ["New document", "Open", "Save"] },
+      { name: "Edit", items: ["Undo", "Copy", "Paste"] },
+      { name: "View", items: ["Larger text", "Full screen"] },
+    ],
+    ran: (name: string) => `Ran '${name}' (demo)`,
+    label: "Document editor menu",
+    hint: "Use ←/→ on the menu names and ↓ to open one",
+  },
+};
 
 /** APG 메뉴바: Tab은 한 번만 멈추고 ←/→로 메뉴 이름, ↓·Enter로 열어 첫 명령, 열린 채 ←/→는 옆 메뉴, Esc는 닫고 이름으로. */
-export function Menubar() {
+export function Menubar({ locale = "ko" }: { locale?: Locale }) {
+  const x = MENUBAR_TEXT[locale];
+  const MENUS = x.menus;
   const id = useId();
   const [top, setTop] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
@@ -604,7 +773,7 @@ export function Menubar() {
     topRefs.current[top]?.focus();
   };
   const run = (name: string) => {
-    setMsg(`'${name}'을(를) 실행했어요 (체험)`);
+    setMsg(x.ran(name));
     close();
   };
 
@@ -650,7 +819,7 @@ export function Menubar() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="min-h-56 rounded-xl border border-line bg-surface">
-        <ul role="menubar" aria-label="글 편집기 메뉴" className="relative flex gap-1 border-b border-line p-1">
+        <ul role="menubar" aria-label={x.label} className="relative flex gap-1 border-b border-line p-1">
           {MENUS.map((m, i) => (
             <li key={m.name} role="none" className="relative">
               <button
@@ -707,7 +876,7 @@ export function Menubar() {
           <div className="h-3 w-4/5 rounded bg-plate" />
         </div>
       </div>
-      <Status>{msg || "메뉴 이름에서 ←/→, ↓로 열어 보세요"}</Status>
+      <Status>{msg || x.hint}</Status>
     </div>
   );
 }

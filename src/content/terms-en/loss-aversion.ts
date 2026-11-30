@@ -5,7 +5,7 @@ const term: TermEn = {
   tagline: "For the same amount, the pain of losing outweighs the joy of gaining",
   summary: "The tendency to feel a loss more strongly than a gain of the same size, tilting judgment toward avoiding losses. It was set out in Kahneman and Tversky's prospect theory (1979, Econometrica), and a later study (Tversky & Kahneman, 1992) estimated that losses carry about 2.25 times the weight of equal gains.",
   usage: [
-    "How it's measured: to accept a bet with a 50–50 chance of losing ₩10,000 or winning ₩X, people usually say X must be much larger than ₩10,000 (around ₩20,000) — this is where the estimate of a loss coefficient of about 2 comes from (Tversky & Kahneman, 1992). Nielsen Norman Group also sums it up as \"losses loom larger than gains\".",
+    "How it's measured: to accept a bet with a 50–50 chance of losing $10 or winning $X (the amounts are this dictionary's example), people usually say X must be much larger than $10 (around $20) — this is where the estimate of a loss coefficient of about 2 comes from (Tversky & Kahneman, 1992). Nielsen Norman Group also sums it up as \"losses loom larger than gains\".",
     "On screen, ease what users worry about losing — 'Cancel anytime', 'Refunds within 30 days', a confirmation before leaving when there's unsaved text, and an undo button.",
     "Ethical caution: holding on to users by scaring them with loss — 'If you don't act now, the offer disappears', or 'Are you sure you want to lose all your history?' on a cancellation screen — is deceptive design. The size of the effect also varies by situation, with counterarguments that it's weak for small amounts (Gal & Rucker, 2018).",
   ],

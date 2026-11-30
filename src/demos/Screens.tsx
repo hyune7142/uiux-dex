@@ -266,8 +266,38 @@ export function Onboarding({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
+const SPLASH_TEXT = {
+  ko: {
+    legend: "실행 화면",
+    splash: "스플래시",
+    launch: "런치 스크린",
+    off: "꺼짐",
+    logo: "모",
+    brand: "모아",
+    turnOn: "앱 켜기",
+    again: "다시 켜기",
+    loadingSplash: "로고 화면 — 앱이 준비되는 동안만 보여요.",
+    loadingLaunch: "첫 화면과 똑같은 빈 틀 — 넘어갈 때 번쩍임이 없어요.",
+    home: "첫 화면이 떴어요. 남은 데이터는 이 안에서 스켈레톤으로 기다려요.",
+  },
+  en: {
+    legend: "Launch view",
+    splash: "Splash",
+    launch: "Launch screen",
+    off: "Off",
+    logo: "M",
+    brand: "Moa",
+    turnOn: "Open app",
+    again: "Open again",
+    loadingSplash: "Logo screen — shown only while the app gets ready.",
+    loadingLaunch: "An empty frame identical to the first screen — no flash when it switches over.",
+    home: "The first screen is up. Remaining data waits inside it as a skeleton.",
+  },
+};
+
 /** 스플래시 화면: '앱 켜기'를 누르면 고른 실행 화면이 잠깐 보이고(준비될 때까지만) 첫 화면으로 바뀐다. */
-export function SplashScreen() {
+export function SplashScreen({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SPLASH_TEXT[locale];
   const [kind, setKind] = useState<"splash" | "launch">("splash");
   const [phase, setPhase] = useState<"off" | "loading" | "home">("off");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -291,24 +321,24 @@ export function SplashScreen() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Seg
-        legend="실행 화면"
+        legend={tx.legend}
         value={kind}
         onChange={(v) => {
           setKind(v);
           setPhase("off");
         }}
         options={[
-          ["splash", "스플래시"],
-          ["launch", "런치 스크린"],
+          ["splash", tx.splash],
+          ["launch", tx.launch],
         ]}
       />
       <div className="mt-3 flex items-center gap-4">
         <div aria-hidden="true" className="relative h-52 w-28 shrink-0 overflow-hidden rounded-2xl border-4 border-ink/80 bg-surface">
-          {phase === "off" && <div className="grid h-full place-items-center bg-plate text-xs text-ink-muted">꺼짐</div>}
+          {phase === "off" && <div className="grid h-full place-items-center bg-plate text-xs text-ink-muted">{tx.off}</div>}
           {phase === "loading" &&
             (kind === "splash" ? (
               <div className="grid h-full place-items-center bg-accent">
-                <span className="grid size-12 place-items-center rounded-2xl bg-accent-ink text-lg font-black text-accent">모</span>
+                <span className="grid size-12 place-items-center rounded-2xl bg-accent-ink text-lg font-black text-accent">{tx.logo}</span>
               </div>
             ) : (
               <div className="h-full bg-surface">
@@ -323,18 +353,18 @@ export function SplashScreen() {
             ))}
           {phase === "home" && (
             <div className="h-full bg-surface">
-              <div className="flex h-6 items-center border-b border-line px-2 text-[10px] font-bold">모아</div>
+              <div className="flex h-6 items-center border-b border-line px-2 text-[10px] font-bold">{tx.brand}</div>
               {homeRows}
             </div>
           )}
         </div>
         <div className="min-w-0 flex-1">
           <button type="button" onClick={launch} className={primaryBtn}>
-            {phase === "off" ? "앱 켜기" : "다시 켜기"}
+            {phase === "off" ? tx.turnOn : tx.again}
           </button>
           <p role="status" className="mt-2 min-h-16 text-xs text-ink-muted">
-            {phase === "loading" && (kind === "splash" ? "로고 화면 — 앱이 준비되는 동안만 보여요." : "첫 화면과 똑같은 빈 틀 — 넘어갈 때 번쩍임이 없어요.")}
-            {phase === "home" && "첫 화면이 떴어요. 남은 데이터는 이 안에서 스켈레톤으로 기다려요."}
+            {phase === "loading" && (kind === "splash" ? tx.loadingSplash : tx.loadingLaunch)}
+            {phase === "home" && tx.home}
           </p>
         </div>
       </div>
@@ -347,79 +377,145 @@ const DATA = {
   30: { kpi: [["매출", "5,120만", 8], ["주문", "1,402", -2], ["방문", "41,200", 6], ["전환율", "3.4%", 0.2]], bars: [50, 62, 45, 58, 66, 72, 60, 78, 84, 70] },
 } as const;
 
+const DASHBOARD_TEXT = {
+  ko: {
+    kpiNames: ["매출", "주문", "방문", "전환율"],
+    revenue: { 7: "1,240만", 30: "5,120만" },
+    period: "기간",
+    last7: "최근 7일",
+    last30: "최근 30일",
+    legend: "화면 폭",
+    wide: "넓은 화면",
+    narrow: "좁은 화면",
+    kpiLabel: "핵심 지표",
+    up: " 올랐어요",
+    down: " 내렸어요",
+    daily: "일별 매출",
+    chartSr: (max: number, last: number | undefined) => <>가장 높은 날 매출 지수 {max}, 마지막 날 {last}</>,
+    todo: "처리할 주문",
+    orders: ["#1042 배송 준비", "#1041 환불 요청", "#1039 문의 답변"],
+    status: (p: number, v: string, c: number) => <>최근 {p}일 매출 {v}원, 지난 기간보다 {c}% 올랐어요.</>,
+  },
+  en: {
+    kpiNames: ["Revenue", "Orders", "Visits", "Conversion rate"],
+    revenue: { 7: "$12,400", 30: "$51,200" },
+    period: "Period",
+    last7: "Last 7 days",
+    last30: "Last 30 days",
+    legend: "Screen width",
+    wide: "Wide screen",
+    narrow: "Narrow screen",
+    kpiLabel: "Key metrics",
+    up: " up",
+    down: " down",
+    daily: "Daily revenue",
+    chartSr: (max: number, last: number | undefined) => <>Highest day revenue index {max}, last day {last}</>,
+    todo: "Orders to handle",
+    orders: ["#1042 Preparing shipment", "#1041 Refund requested", "#1039 Reply to inquiry"],
+    status: (p: number, v: string, c: number) => <>Revenue over the last {p} days: {v}, up {c}% from the previous period.</>,
+  },
+};
+
 /** 대시보드 레이아웃: 기간을 바꾸면 지표가 바뀌고 요약을 알린다. 좁은 화면이면 지표 2×2 → 그래프 → 목록 순으로 쌓인다. */
-export function DashboardLayout() {
+export function DashboardLayout({ locale = "ko" }: { locale?: Locale }) {
+  const tx = DASHBOARD_TEXT[locale];
   const id = useId();
   const [period, setPeriod] = useState<7 | 30>(7);
   const [wide, setWide] = useState<"wide" | "narrow">("wide");
-  const d = DATA[period];
+  const raw = DATA[period];
+  const d = { bars: raw.bars, kpi: raw.kpi.map(([, val, ch], i) => [tx.kpiNames[i], i === 0 ? tx.revenue[period] : val, ch] as const) };
   const isWide = wide === "wide";
   const max = Math.max(...d.bars);
   return (
     <div className={`${panel} mx-auto max-w-lg`}>
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor={id} className="text-sm font-bold text-ink-muted">
-          기간
+          {tx.period}
         </label>
         <select id={id} value={period} onChange={(e) => setPeriod(Number(e.target.value) as 7 | 30)} className="h-9 rounded-lg border border-line bg-surface px-2 text-sm">
-          <option value={7}>최근 7일</option>
-          <option value={30}>최근 30일</option>
+          <option value={7}>{tx.last7}</option>
+          <option value={30}>{tx.last30}</option>
         </select>
       </div>
       <div className="mt-2">
         <Seg
-          legend="화면 폭"
+          legend={tx.legend}
           value={wide}
           onChange={setWide}
           options={[
-            ["wide", "넓은 화면"],
-            ["narrow", "좁은 화면"],
+            ["wide", tx.wide],
+            ["narrow", tx.narrow],
           ]}
         />
       </div>
       <div className={`mx-auto mt-3 space-y-2 rounded-xl bg-plate p-2 ${isWide ? "" : "max-w-56"}`}>
-        <ul aria-label="핵심 지표" className={`grid gap-2 ${isWide ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-2"}`}>
+        <ul aria-label={tx.kpiLabel} className={`grid gap-2 ${isWide ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-2"}`}>
           {d.kpi.map(([name, val, ch]) => (
             <li key={name} className="min-w-0 rounded-lg bg-surface p-2">
               <p className="text-[11px] font-semibold text-ink-muted">{name}</p>
               <p className="truncate text-sm font-bold tabular-nums">{val}</p>
               <p className="text-[11px] font-semibold tabular-nums">
-                {ch >= 0 ? "▲" : "▼"} {Math.abs(ch)}%<span className="sr-only">{ch >= 0 ? " 올랐어요" : " 내렸어요"}</span>
+                {ch >= 0 ? "▲" : "▼"} {Math.abs(ch)}%<span className="sr-only">{ch >= 0 ? tx.up : tx.down}</span>
               </p>
             </li>
           ))}
         </ul>
         <div className={`grid gap-2 ${isWide ? "grid-cols-1 sm:grid-cols-[2fr_1fr]" : "grid-cols-1"}`}>
-          <section aria-label="일별 매출" className="rounded-lg bg-surface p-2">
-            <p className="text-[11px] font-semibold text-ink-muted">일별 매출</p>
+          <section aria-label={tx.daily} className="rounded-lg bg-surface p-2">
+            <p className="text-[11px] font-semibold text-ink-muted">{tx.daily}</p>
             <div aria-hidden="true" className="mt-1 flex h-16 items-end gap-1">
               {d.bars.map((b, i) => (
                 <div key={i} className="flex-1 rounded-t bg-accent" style={{ height: `${(b / max) * 100}%` }} />
               ))}
             </div>
-            <p className="sr-only">가장 높은 날 매출 지수 {max}, 마지막 날 {d.bars.at(-1)}</p>
+            <p className="sr-only">{tx.chartSr(max, d.bars.at(-1))}</p>
           </section>
-          <section aria-label="처리할 주문" className="rounded-lg bg-surface p-2 text-[11px]">
-            <p className="font-semibold text-ink-muted">처리할 주문</p>
+          <section aria-label={tx.todo} className="rounded-lg bg-surface p-2 text-[11px]">
+            <p className="font-semibold text-ink-muted">{tx.todo}</p>
             <ul className="mt-1 space-y-0.5">
-              <li>#1042 배송 준비</li>
-              <li>#1041 환불 요청</li>
-              <li>#1039 문의 답변</li>
+              {tx.orders.map((o) => (
+                <li key={o}>{o}</li>
+              ))}
             </ul>
           </section>
         </div>
       </div>
       <p role="status" className="mt-2 min-h-5 text-xs text-ink-muted">
-        최근 {period}일 매출 {d.kpi[0][1]}원, 지난 기간보다 {d.kpi[0][2]}% 올랐어요.
+        {tx.status(period, d.kpi[0][1], d.kpi[0][2])}
       </p>
     </div>
   );
 }
 
-const SECTIONS = ["시작하기", "앨범 만들기", "사진 올리기", "가족 초대", "자동 정리", "검색", "공유 링크", "보관함", "요금", "해지"];
+const TOP_TEXT = {
+  ko: {
+    sections: ["시작하기", "앨범 만들기", "사진 올리기", "가족 초대", "자동 정리", "검색", "공유 링크", "보관함", "요금", "해지"],
+    region: "도움말 긴 글 (스크롤)",
+    title: "모아 도움말",
+    body: " 방법을 차례로 설명해요. 화면 아래 버튼을 누르고, 안내에 따라 고르면 끝나요. 막히면 고객센터에 물어보세요.",
+    button: "↑ 맨 위로",
+    now: "지금 ",
+    nth: "번째 화면 ",
+    shown: "— 맨 위로 버튼이 나타났어요",
+    hint: "· 두 화면 넘게 내리면 버튼이 나타나요",
+  },
+  en: {
+    sections: ["Getting started", "Creating an album", "Uploading photos", "Inviting family", "Auto-organize", "Search", "Share links", "Archive", "Pricing", "Canceling"],
+    region: "Long help article (scrollable)",
+    title: "Moa Help",
+    body: ": here's how, step by step. Press the button at the bottom of the screen and choose as guided, and you're done. If you get stuck, ask customer support.",
+    button: "↑ Back to top",
+    now: "Screen ",
+    nth: " ",
+    shown: "— the Back to top button appeared",
+    hint: "· scroll down more than two screens and the button appears",
+  },
+};
 
 /** 맨 위로 버튼: 스크롤 영역을 화면 두 장 넘게 내리면 나타나고, 누르면 맨 위로 이동 + 글 제목으로 초점. */
-export function BackToTop() {
+export function BackToTop({ locale = "ko" }: { locale?: Locale }) {
+  const tx = TOP_TEXT[locale];
+  const SECTIONS = tx.sections;
   const [show, setShow] = useState(false);
   const [screens, setScreens] = useState(1);
   const scroller = useRef<HTMLDivElement>(null);
@@ -444,9 +540,9 @@ export function BackToTop() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="relative">
-        <div ref={scroller} tabIndex={0} role="region" aria-label="도움말 긴 글 (스크롤)" className="h-64 overflow-y-auto rounded-xl border border-line bg-plate p-3">
+        <div ref={scroller} tabIndex={0} role="region" aria-label={tx.region} className="h-64 overflow-y-auto rounded-xl border border-line bg-plate p-3">
           <h4 ref={heading} tabIndex={-1} className="text-lg font-bold outline-none focus-visible:outline-2 focus-visible:outline-accent">
-            모아 도움말
+            {tx.title}
           </h4>
           {SECTIONS.map((s, i) => (
             <div key={s} className="mt-4">
@@ -454,19 +550,23 @@ export function BackToTop() {
                 {i + 1}. {s}
               </h5>
               <p className="mt-1 text-xs leading-5 text-ink-muted">
-                {s} 방법을 차례로 설명해요. 화면 아래 버튼을 누르고, 안내에 따라 고르면 끝나요. 막히면 고객센터에 물어보세요.
+                {s}
+                {tx.body}
               </p>
             </div>
           ))}
         </div>
         {show && (
           <button type="button" onClick={toTop} className="absolute right-3 bottom-3 h-10 rounded-xl bg-accent px-3 text-sm font-semibold text-accent-ink shadow">
-            ↑ 맨 위로
+            {tx.button}
           </button>
         )}
       </div>
       <p className="mt-2 text-xs text-ink-muted tabular-nums">
-        지금 {screens}번째 화면 {show ? "— 맨 위로 버튼이 나타났어요" : "· 두 화면 넘게 내리면 버튼이 나타나요"}
+        {tx.now}
+        {screens}
+        {tx.nth}
+        {show ? tx.shown : tx.hint}
       </p>
     </div>
   );

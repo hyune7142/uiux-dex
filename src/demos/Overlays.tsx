@@ -6,23 +6,51 @@ import { panel, secondaryBtn } from "./ui";
 
 // 겹침 창 묶음(T-05 묶음 1)의 조작 UI: 커맨드 팔레트·라이트박스·사이드 시트·호버 카드
 
-const COMMANDS = [
-  { name: "새 메모 만들기", key: "N" },
-  { name: "어두운 모드로 바꾸기", key: "D" },
-  { name: "설정 열기", key: "," },
-  { name: "메모 내보내기", key: "E" },
-  { name: "도움말 보기", key: "?" },
-];
+const PALETTE_TEXT = {
+  ko: {
+    commands: [
+      { name: "새 메모 만들기", key: "N" },
+      { name: "어두운 모드로 바꾸기", key: "D" },
+      { name: "설정 열기", key: "," },
+      { name: "메모 내보내기", key: "E" },
+      { name: "도움말 보기", key: "?" },
+    ],
+    ran: (name: string) => `'${name}'을(를) 실행했어요`,
+    search: "명령 검색",
+    inputLabel: "명령 이름",
+    placeholder: "명령을 입력하세요",
+    listLabel: "명령",
+    count: (n: number) => `명령 ${n}개 · ↑/↓로 옮기고 Enter로 실행`,
+    none: "맞는 명령이 없어요",
+  },
+  en: {
+    commands: [
+      { name: "Create new note", key: "N" },
+      { name: "Switch to dark mode", key: "D" },
+      { name: "Open settings", key: "," },
+      { name: "Export notes", key: "E" },
+      { name: "View help", key: "?" },
+    ],
+    ran: (name: string) => `Ran '${name}'`,
+    search: "Search commands",
+    inputLabel: "Command name",
+    placeholder: "Type a command",
+    listLabel: "Commands",
+    count: (n: number) => `${n} ${n === 1 ? "command" : "commands"} · ↑/↓ to move, Enter to run`,
+    none: "No matching commands",
+  },
+};
 
 /** 모달(<dialog>) 안의 APG 콤보박스: 초점은 입력칸에 두고 aria-activedescendant로 지금 항목을 알린다. */
-export function CommandPalette() {
+export function CommandPalette({ locale = "ko" }: { locale?: Locale }) {
+  const x = PALETTE_TEXT[locale];
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const [msg, setMsg] = useState("");
-  const list = COMMANDS.filter((c) => c.name.includes(q.trim()));
+  const list = x.commands.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase()));
 
   const open = () => {
     setQ("");
@@ -43,14 +71,14 @@ export function CommandPalette() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
   const run = (name: string) => {
-    setMsg(`'${name}'을(를) 실행했어요`);
+    setMsg(x.ran(name));
     dialog.current?.close();
   };
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <button type="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClick={open} className={`${secondaryBtn} inline-flex w-full items-center justify-between`}>
-        명령 검색
+        {x.search}
         <kbd className="rounded-md border border-line px-1.5 text-xs text-ink-muted">⌘K / Ctrl+K</kbd>
       </button>
       <p role="status" className="mt-3 min-h-5 text-sm text-ink-muted">
@@ -58,7 +86,7 @@ export function CommandPalette() {
       </p>
       <dialog
         ref={dialog}
-        aria-label="명령 검색"
+        aria-label={x.search}
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
         className="mx-auto mt-[12vh] w-[min(480px,calc(100vw-32px))] rounded-2xl border border-line bg-surface p-2 text-ink shadow-2xl backdrop:bg-black/45"
       >
@@ -69,8 +97,8 @@ export function CommandPalette() {
           aria-controls={`${id}-list`}
           aria-autocomplete="list"
           aria-activedescendant={list[active] ? `${id}-${active}` : undefined}
-          aria-label="명령 이름"
-          placeholder="명령을 입력하세요"
+          aria-label={x.inputLabel}
+          placeholder={x.placeholder}
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
@@ -89,7 +117,7 @@ export function CommandPalette() {
           }}
           className="h-12 w-full rounded-xl bg-plate px-3 text-base outline-none focus-visible:outline-2 focus-visible:outline-accent"
         />
-        <ul id={`${id}-list`} role="listbox" aria-label="명령" className="mt-2 max-h-64 overflow-auto">
+        <ul id={`${id}-list`} role="listbox" aria-label={x.listLabel} className="mt-2 max-h-64 overflow-auto">
           {list.map((c, i) => (
             <li
               key={c.name}
@@ -106,7 +134,7 @@ export function CommandPalette() {
           ))}
         </ul>
         <p role="status" className="px-3 py-2 text-xs text-ink-muted">
-          {list.length ? `명령 ${list.length}개 · ↑/↓로 옮기고 Enter로 실행` : "맞는 명령이 없어요"}
+          {list.length ? x.count(list.length) : x.none}
         </p>
       </dialog>
     </div>

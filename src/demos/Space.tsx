@@ -22,27 +22,53 @@ export function govukSpacing(unit: number, viewport: number) {
 
 /* ───────── 간격 스케일 ───────── */
 
-export function SpacingScale() {
+const SCALE_TEXT = {
+  ko: {
+    title: "알림 설정",
+    desc: "받고 싶은 알림만 골라 주세요.",
+    save: "저장",
+    cancel: "취소",
+    legend: "간격 값",
+    scale: "스케일에서 (8·16·24)",
+    adhoc: "제각각 (7·13·22)",
+    liveOk: "8px 기본 단위 스케일의 8·16·24px — 다른 화면에서도 같은 단계만 써요.",
+    liveAdhoc: "7·13·22px처럼 그때그때 고른 값 — 화면이 늘수록 비슷하지만 조금씩 다른 간격이 생겨요(카본: 단계 밖 값은 피하라).",
+  },
+  en: {
+    title: "Notification settings",
+    desc: "Pick only the notifications you want.",
+    save: "Save",
+    cancel: "Cancel",
+    legend: "Spacing values",
+    scale: "From the scale (8·16·24)",
+    adhoc: "Ad hoc (7·13·22)",
+    liveOk: "8·16·24px from a scale on an 8px base unit — every other screen uses the same steps too.",
+    liveAdhoc: "Values picked on the spot, like 7·13·22px — as screens multiply, you get spacings that are close but slightly different (Carbon: avoid off-scale values).",
+  },
+};
+
+export function SpacingScale({ locale = "ko" }: { locale?: Locale }) {
+  const x = SCALE_TEXT[locale];
   const [ok, setOk] = useState(true);
   const g = ok ? [8, 16, 24] : [7, 13, 22];
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className={stage}>
         <div className="rounded-lg bg-surface shadow-[0_0_0_1px_var(--line)]" style={{ padding: g[2] }}>
-          <p className="text-base font-bold">알림 설정</p>
+          <p className="text-base font-bold">{x.title}</p>
           <p className="text-sm text-ink-muted" style={{ marginTop: g[0] }}>
-            받고 싶은 알림만 골라 주세요.
+            {x.desc}
           </p>
           <div className="flex" style={{ marginTop: g[1], gap: g[0] }}>
-            <span className="rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-accent-ink">저장</span>
-            <span className="rounded-lg px-3 py-2 text-sm font-semibold shadow-[inset_0_0_0_1px_var(--line)]">취소</span>
+            <span className="rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-accent-ink">{x.save}</span>
+            <span className="rounded-lg px-3 py-2 text-sm font-semibold shadow-[inset_0_0_0_1px_var(--line)]">{x.cancel}</span>
           </div>
         </div>
       </div>
       <div className="mt-3">
-        <Pills legend="간격 값" value={ok ? "scale" : "adhoc"} options={[{ value: "scale", label: "스케일에서 (8·16·24)" }, { value: "adhoc", label: "제각각 (7·13·22)" }]} onChange={(v) => setOk(v === "scale")} />
+        <Pills legend={x.legend} value={ok ? "scale" : "adhoc"} options={[{ value: "scale", label: x.scale }, { value: "adhoc", label: x.adhoc }]} onChange={(v) => setOk(v === "scale")} />
       </div>
-      <Live className="mt-2">{ok ? "8px 기본 단위 스케일의 8·16·24px — 다른 화면에서도 같은 단계만 써요." : "7·13·22px처럼 그때그때 고른 값 — 화면이 늘수록 비슷하지만 조금씩 다른 간격이 생겨요(카본: 단계 밖 값은 피하라)."}</Live>
+      <Live className="mt-2">{ok ? x.liveOk : x.liveAdhoc}</Live>
       <code className={code}>{`padding: ${g[2]}px; margin-top: ${g[0]}px / ${g[1]}px; gap: ${g[0]}px;`}</code>
     </div>
   );
@@ -94,22 +120,42 @@ export function BaseUnit({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 여백 ───────── */
 
-export function Whitespace() {
+const WHITESPACE_TEXT = {
+  ko: {
+    plans: ["베이직", "프로", "팀"],
+    label: "여백",
+    tight: "여백이 거의 없어 카드가 붙어 보여요 — 카본: 붙은 요소는 하나하나 처리되지 않고 지나치기 쉽다.",
+    roomy: "여백이 넉넉해 눈이 쉬어요 — 카드마다 따로 보여요.",
+    mid: "카드 사이 여백으로 세 요금제가 따로 묶여 보여요.",
+  },
+  en: {
+    plans: ["Basic", "Pro", "Team"],
+    label: "White space",
+    tight: "With almost no white space the cards look stuck together — Carbon: crowded elements aren't taken in one by one and are easy to skip.",
+    roomy: "Plenty of white space gives the eyes a rest — each card stands on its own.",
+    mid: "The white space between cards keeps the three plans visibly separate.",
+  },
+};
+const PRICES_KO = ["0", "9,900", "29,000"];
+const PRICES_EN = ["$0", "$9.90", "$29.00"];
+
+export function Whitespace({ locale = "ko" }: { locale?: Locale }) {
+  const x = WHITESPACE_TEXT[locale];
   const [s, setS] = useState(24);
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className={`${stage} grid grid-cols-3`} style={{ gap: s, padding: Math.max(8, s) }}>
-        {["베이직", "프로", "팀"].map((n, i) => (
+        {x.plans.map((n, i) => (
           <div key={n} className={`rounded-lg bg-surface text-center shadow-[0_0_0_1px_var(--line)] ${i === 1 ? "outline-2 outline-accent" : ""}`} style={{ padding: Math.max(6, s / 2) }}>
             <p className="text-xs font-bold">{n}</p>
-            <p className="text-base font-bold tabular-nums">{["0", "9,900", "29,000"][i]}원</p>
+            <p className="text-base font-bold tabular-nums">{locale === "en" ? PRICES_EN[i] : <>{PRICES_KO[i]}원</>}</p>
           </div>
         ))}
       </div>
       <div className="mt-3">
-        <Range label="여백" value={s} min={0} max={40} step={4} unit="px" onChange={setS} />
+        <Range label={x.label} value={s} min={0} max={40} step={4} unit="px" onChange={setS} />
       </div>
-      <Live className="mt-1">{s <= 4 ? "여백이 거의 없어 카드가 붙어 보여요 — 카본: 붙은 요소는 하나하나 처리되지 않고 지나치기 쉽다." : s >= 32 ? "여백이 넉넉해 눈이 쉬어요 — 카드마다 따로 보여요." : "카드 사이 여백으로 세 요금제가 따로 묶여 보여요."}</Live>
+      <Live className="mt-1">{s <= 4 ? x.tight : s >= 32 ? x.roomy : x.mid}</Live>
     </div>
   );
 }
@@ -118,13 +164,29 @@ export function Whitespace() {
 
 const DENSITY = { "0": 52, "-1": 48, "-2": 44, "-3": 40 } as const;
 
-export function Density() {
+const DENSITY_TEXT = {
+  ko: {
+    files: ["견적서_3월.pdf", "회의록_0302.docx", "디자인_시안.fig", "예산.xlsx"],
+    legend: "밀도 (머티리얼 3)",
+    base: "0 기본",
+    live: (h: number) => <>줄 높이 {h}px — 단계마다 4px씩 줄였어요(머티리얼 3). 글자 크기와 체크박스 터치 영역(48×48)은 그대로예요.</>,
+  },
+  en: {
+    files: ["Quote_March.pdf", "Meeting_notes_0302.docx", "Design_draft.fig", "Budget.xlsx"],
+    legend: "Density (Material 3)",
+    base: "0 Default",
+    live: (h: number) => <>Row height {h}px — each step takes away 4px (Material 3). Font size and the checkbox touch target (48×48) stay the same.</>,
+  },
+};
+
+export function Density({ locale = "ko" }: { locale?: Locale }) {
+  const x = DENSITY_TEXT[locale];
   const [d, setD] = useState<keyof typeof DENSITY>("0");
   const h = DENSITY[d];
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className="overflow-hidden rounded-xl bg-surface text-sm text-ink shadow-[0_0_0_1px_var(--line)]">
-        {["견적서_3월.pdf", "회의록_0302.docx", "디자인_시안.fig", "예산.xlsx"].map((f) => (
+        {x.files.map((f) => (
           <div key={f} className="flex items-center gap-3 border-b border-line px-3 last:border-0" style={{ height: h }}>
             <span className="grid size-12 shrink-0 place-items-center" style={{ marginBlock: -4 }}>
               <span className="size-4 rounded border-2 border-ink-muted" />
@@ -134,9 +196,9 @@ export function Density() {
         ))}
       </div>
       <div className="mt-3">
-        <Pills legend="밀도 (머티리얼 3)" value={d} options={[{ value: "0", label: "0 기본" }, { value: "-1", label: "-1" }, { value: "-2", label: "-2" }, { value: "-3", label: "-3" }]} onChange={setD} />
+        <Pills legend={x.legend} value={d} options={[{ value: "0", label: x.base }, { value: "-1", label: "-1" }, { value: "-2", label: "-2" }, { value: "-3", label: "-3" }]} onChange={setD} />
       </div>
-      <Live className="mt-2">줄 높이 {h}px — 단계마다 4px씩 줄였어요(머티리얼 3). 글자 크기와 체크박스 터치 영역(48×48)은 그대로예요.</Live>
+      <Live className="mt-2">{x.live(h)}</Live>
     </div>
   );
 }
@@ -514,24 +576,51 @@ const THEMES = {
   compact: { bg: "#ffffff", fg: "#1d1d1f", sub: "#5f5f66", line: "#e2e2e7", brand: "#0066cc", onBrand: "#ffffff", pad: 8 },
 };
 
-export function Theme() {
+const THEME_TEXT = {
+  ko: {
+    title: "팀 회의",
+    sub: "오후 3시 · 회의실 B",
+    cta: "참석",
+    legend: "테마",
+    opts: { light: "라이트", dark: "다크", contrast: "고대비", compact: "조밀" },
+    lead: "같은 카드, 같은 토큰 이름 — ",
+    compact: "조밀 테마는 색이 아니라 간격 값만 줄였어요(애틀래시안: 색 아닌 테마도 있다).",
+    other: "테마가 바꾼 것은 값 묶음뿐이에요(애틀래시안: 라이트·다크·고대비는 모두 테마의 예).",
+  },
+  en: {
+    title: "Team meeting",
+    sub: "3 PM · Room B",
+    cta: "Attend",
+    legend: "Theme",
+    opts: { light: "Light", dark: "Dark", contrast: "High contrast", compact: "Compact" },
+    lead: "Same card, same token names — ",
+    compact: "The compact theme only shrank the spacing values, not the colors (Atlassian: there are non-color themes too).",
+    other: "All the theme changed is the set of values (Atlassian: light, dark and high contrast are all examples of themes).",
+  },
+};
+
+export function Theme({ locale = "ko" }: { locale?: Locale }) {
+  const x = THEME_TEXT[locale];
   const [k, setK] = useState<keyof typeof THEMES>("light");
   const t = THEMES[k];
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className="rounded-xl" style={{ background: t.bg, color: t.fg, padding: t.pad, boxShadow: `0 0 0 ${k === "contrast" ? 2 : 1}px ${t.line}` }}>
-        <p className="font-bold">팀 회의</p>
+        <p className="font-bold">{x.title}</p>
         <p className="text-sm" style={{ color: t.sub }}>
-          오후 3시 · 회의실 B
+          {x.sub}
         </p>
         <span className="inline-block rounded-lg px-3 py-1.5 text-sm font-semibold" style={{ background: t.brand, color: t.onBrand, marginTop: t.pad / 2 }}>
-          참석
+          {x.cta}
         </span>
       </div>
       <div className="mt-3">
-        <Pills legend="테마" value={k} options={[{ value: "light", label: "라이트" }, { value: "dark", label: "다크" }, { value: "contrast", label: "고대비" }, { value: "compact", label: "조밀" }]} onChange={setK} />
+        <Pills legend={x.legend} value={k} options={[{ value: "light", label: x.opts.light }, { value: "dark", label: x.opts.dark }, { value: "contrast", label: x.opts.contrast }, { value: "compact", label: x.opts.compact }]} onChange={setK} />
       </div>
-      <Live className="mt-2">같은 카드, 같은 토큰 이름 — {k === "compact" ? "조밀 테마는 색이 아니라 간격 값만 줄였어요(애틀래시안: 색 아닌 테마도 있다)." : "테마가 바꾼 것은 값 묶음뿐이에요(애틀래시안: 라이트·다크·고대비는 모두 테마의 예)."}</Live>
+      <Live className="mt-2">
+        {x.lead}
+        {k === "compact" ? x.compact : x.other}
+      </Live>
     </div>
   );
 }
@@ -561,7 +650,39 @@ function subscribeSaved(cb: () => void) {
   };
 }
 
-export function DarkMode() {
+const DARK_TEXT = {
+  ko: {
+    os: "운영체제·브라우저 설정 ",
+    now: "지금 이 사이트: ",
+    dark: "다크",
+    light: "라이트",
+    following: "(시스템을 따르는 중)",
+    remembering: "(직접 고른 값을 기억하는 중)",
+    legend: "이 사이트의 모드 (진짜로 바뀌어요)",
+    system: "시스템 따르기",
+    liveSystem: "시스템 설정을 따라요 — 운영체제에서 다크로 바꾸면 이 사이트도 따라가요(MDN prefers-color-scheme).",
+    liveSaved: (dark: boolean) => `직접 고른 ${dark ? "다크" : "라이트"}를 기억해요(localStorage) — CSS-Tricks식 바꾸기 단추. 애플 HIG는 앱 전용 설정 대신 시스템 설정을 따르라고 해요.`,
+    codeComment: "스크롤바·폼 컨트롤 색까지 (MDN color-scheme)",
+    note: "이 사전은 머리줄의 달·해 단추와 같은 장치를 써요. 색은 뒤집지 않고 다크 값을 따로 골랐어요(애플 HIG).",
+  },
+  en: {
+    os: "OS/browser setting ",
+    now: "This site right now: ",
+    dark: "Dark",
+    light: "Light",
+    following: "(following the system)",
+    remembering: "(remembering your choice)",
+    legend: "This site's mode (it really changes)",
+    system: "Follow system",
+    liveSystem: "Following the system setting — switch your OS to dark and this site follows (MDN prefers-color-scheme).",
+    liveSaved: (dark: boolean) => `Remembering your choice of ${dark ? "dark" : "light"} (localStorage) — a CSS-Tricks-style toggle button. Apple HIG says to follow the system setting instead of an app-only setting.`,
+    codeComment: "scrollbars and form controls too (MDN color-scheme)",
+    note: "This dictionary uses the same mechanism as the moon/sun button in the header. Dark colors were picked separately rather than inverted (Apple HIG).",
+  },
+};
+
+export function DarkMode({ locale = "ko" }: { locale?: Locale }) {
+  const x = DARK_TEXT[locale];
   const theme = useTheme();
   const systemDark = useSyncExternalStore(subscribeScheme, () => matchMedia("(prefers-color-scheme: dark)").matches, () => false);
   const saved = useSyncExternalStore(subscribeSaved, readSaved, () => null);
@@ -579,20 +700,22 @@ export function DarkMode() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div className={`${stage} text-sm`}>
         <p>
-          운영체제·브라우저 설정 <code className="font-mono">prefers-color-scheme</code>: <b>{systemDark ? "dark" : "light"}</b>
+          {x.os}
+          <code className="font-mono">prefers-color-scheme</code>: <b>{systemDark ? "dark" : "light"}</b>
         </p>
         <p className="mt-1">
-          지금 이 사이트: <b>{theme === "dark" ? "다크" : theme === "light" ? "라이트" : "…"}</b> {value === "system" ? "(시스템을 따르는 중)" : "(직접 고른 값을 기억하는 중)"}
+          {x.now}
+          <b>{theme === "dark" ? x.dark : theme === "light" ? x.light : "…"}</b> {value === "system" ? x.following : x.remembering}
         </p>
       </div>
       <div className="mt-3">
-        <Pills legend="이 사이트의 모드 (진짜로 바뀌어요)" value={value} options={[{ value: "system", label: "시스템 따르기" }, { value: "light", label: "라이트" }, { value: "dark", label: "다크" }]} onChange={choose} />
+        <Pills legend={x.legend} value={value} options={[{ value: "system", label: x.system }, { value: "light", label: x.light }, { value: "dark", label: x.dark }]} onChange={choose} />
       </div>
       <Live className="mt-2">
-        {value === "system" ? "시스템 설정을 따라요 — 운영체제에서 다크로 바꾸면 이 사이트도 따라가요(MDN prefers-color-scheme)." : `직접 고른 ${value === "dark" ? "다크" : "라이트"}를 기억해요(localStorage) — CSS-Tricks식 바꾸기 단추. 애플 HIG는 앱 전용 설정 대신 시스템 설정을 따르라고 해요.`}
+        {value === "system" ? x.liveSystem : x.liveSaved(value === "dark")}
       </Live>
-      <code className={code}>{`:root { color-scheme: ${theme ?? "light"}; }  /* 스크롤바·폼 컨트롤 색까지 (MDN color-scheme) */\n@media (prefers-color-scheme: dark) { … }`}</code>
-      <p className={note}>이 사전은 머리줄의 달·해 단추와 같은 장치를 써요. 색은 뒤집지 않고 다크 값을 따로 골랐어요(애플 HIG).</p>
+      <code className={code}>{`:root { color-scheme: ${theme ?? "light"}; }  /* ${x.codeComment} */\n@media (prefers-color-scheme: dark) { … }`}</code>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }

@@ -2,10 +2,10 @@ import type { TermEn } from "../schema";
 
 const term: TermEn = {
   slug: "nagging",
-  tagline: "Even after you decline, it offers only 'Later' and asks again",
+  tagline: "Even after you decline, it offers only 'Not Now' and asks again",
   summary: "A deceptive pattern that persistently interrupts what the user is trying to do with requests to do something else that may not be in their interest (deceptive.design). Each interruption takes time and attention, like a kind of tax, and as it adds up the user gives up and decides it is easier to just comply. FTC Appendix A defines it as asking repeatedly and disruptively, or keeping on asking while giving no way to decline permanently; the EDPB defines it as 'Continuous prompting' (the guidelines' footnote: closely related to 'Nagging' in the academic literature).",
   usage: [
-    "FTC Appendix A's example: asking for data or permission to allow cookies, and repeatedly presenting the options 'Yes' and 'Later' instead of 'Yes' and 'No'. deceptive.design's example: in 2018 Instagram repeatedly asked users to turn on notifications for months, and the only option to decline was \"Not Now\", so the requests kept coming (Gray et al., 2018).",
+    "FTC Appendix A's example: asking for data or permission to allow cookies, and repeatedly presenting the choices as \"Yes\" or \"Not Now\" instead of \"Yes\" or \"No\". deceptive.design's example: in 2018 Instagram repeatedly asked users to turn on notifications for months, and the only option to decline was \"Not Now\", so the requests kept coming (Gray et al., 2018).",
     "EDPB 'Continuous prompting': repeatedly asking for more personal data than necessary or for consent to new processing purposes. It can repeat on one device or across several, and users worn out by declining every time they use the service are likely to give in eventually.",
     "NN/g's example: continuing to pester about a request already declined — when mobile app permission requests keep popping up, declining takes so much effort that people may give up.",
     "Honest alternative: make the decline option a clear 'No' and remember the refusal so you don't ask again — if you must ask again, ask once, at the moment the user tries to use that feature — this dictionary's note.",
@@ -18,7 +18,7 @@ const term: TermEn = {
     { slug: "permission-priming", diff: "Permission priming is a screen that explains the reason once, at the moment you try to use a feature. NN/g cites mobile app permission requests that keep popping up as an example of nagging." },
   ],
   wrong: [
-    { text: "Offer only 'Later' as the decline option and show it again every time the app opens", why: "This is exactly the 'Yes/Later' shape that FTC Appendix A cites as an example of nagging." },
+    { text: "Offer only 'Not Now' as the decline option and show it again every time the app opens", why: "This is exactly the 'Yes/Not Now' shape that FTC Appendix A cites as an example of nagging." },
     { text: "Add a screen explaining why before asking for notification permission", slug: "permission-priming", why: "That is permission priming, which explains the reason once at the moment of using a feature. As long as it doesn't keep asking again after a refusal, it isn't nagging." },
   ],
   anatomy: {

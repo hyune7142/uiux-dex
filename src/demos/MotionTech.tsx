@@ -24,7 +24,45 @@ const useSupports = (test: string) => useSyncExternalStore(noop, () => CSS.suppo
 
 /* ───────── 스크롤 트리거 애니메이션 ───────── */
 
-export function ScrollTriggeredAnimation() {
+const SPEED_EN = [
+  { value: 300, label: "Fast 300ms" },
+  { value: 600, label: "Normal 600ms" },
+  { value: 1200, label: "Slow 1200ms" },
+];
+
+const TRIGGER_TEXT = {
+  ko: {
+    speed: SPEED,
+    time: "재생 시간",
+    play: "재생",
+    once: "처음 보일 때 한 번",
+    every: "보일 때마다",
+    top: "맨 위로",
+    yes: "이 브라우저는 CSS animation-trigger를 지원해요. 이 체험은 어디서나 되도록 IntersectionObserver로 재생해요.",
+    no: "이 브라우저에는 CSS animation-trigger가 없어요(MDN: 실험 단계). 그래서 IntersectionObserver로 재생해요.",
+    reduced: "움직임 줄이기 설정이라 카드가 움직이지 않고 바로 보여요.",
+    box: "스크롤 트리거 체험 상자",
+    down: "↓ 아래로",
+    cards: ["새 기능 하나", "새 기능 둘", "새 기능 셋"],
+  },
+  en: {
+    speed: SPEED_EN,
+    time: "Duration",
+    play: "Play",
+    once: "Once, the first time it appears",
+    every: "Every time it appears",
+    top: "Back to top",
+    yes: "This browser supports CSS animation-trigger. This demo plays with IntersectionObserver so it works everywhere.",
+    no: "This browser doesn't have CSS animation-trigger (MDN: experimental). So it plays with IntersectionObserver.",
+    reduced: "Reduce motion is on, so the cards appear right away without moving.",
+    box: "Scroll-triggered demo box",
+    down: "↓ Scroll down",
+    cards: ["New feature one", "New feature two", "New feature three"],
+  },
+};
+
+export function ScrollTriggeredAnimation({ locale = "ko" }: { locale?: Locale }) {
+  const t = TRIGGER_TEXT[locale];
   const reduced = useReducedMotion();
   const [ms, setMs] = useState(600);
   const [once, setOnce] = useState("once");
@@ -56,26 +94,32 @@ export function ScrollTriggeredAnimation() {
   return (
     <div>
       <Controls>
-        <Select label="재생 시간" value={ms} options={SPEED} onChange={setMs} />
-        <Select label="재생" value={once} options={[{ value: "once", label: "처음 보일 때 한 번" }, { value: "every", label: "보일 때마다" }]} onChange={setOnce} />
+        <Select label={t.time} value={ms} options={t.speed} onChange={setMs} />
+        <Select label={t.play} value={once} options={[{ value: "once", label: t.once }, { value: "every", label: t.every }]} onChange={setOnce} />
         <button type="button" className={secondaryBtn} onClick={() => box.current?.scrollTo({ top: 0 })}>
-          맨 위로
+          {t.top}
         </button>
       </Controls>
       <p data-support className="mt-3 text-sm text-ink-muted">
-        {css === null ? "" : css ? "이 브라우저는 CSS animation-trigger를 지원해요. 이 체험은 어디서나 되도록 IntersectionObserver로 재생해요." : "이 브라우저에는 CSS animation-trigger가 없어요(MDN: 실험 단계). 그래서 IntersectionObserver로 재생해요."}
+        {css === null ? "" : css ? t.yes : t.no}
       </p>
-      {reduced && <p className="mt-1 text-sm text-ink-muted">움직임 줄이기 설정이라 카드가 움직이지 않고 바로 보여요.</p>}
+      {reduced && <p className="mt-1 text-sm text-ink-muted">{t.reduced}</p>}
       <figure data-stage className="mt-2 min-w-0">
-        <figcaption className={caption}>
-          상자 안을 아래로 스크롤해 보세요 · 재생 <span data-played className="tabular-nums">{played}</span>번
-        </figcaption>
-        <div ref={box} tabIndex={0} role="region" aria-label="스크롤 트리거 체험 상자" className={`${scrollBox} h-56`}>
-          <p className="text-sm text-ink-muted">↓ 아래로</p>
+        {locale === "en" ? (
+          <figcaption className={caption}>
+            Scroll down inside the box · played <span data-played className="tabular-nums">{played}</span> {played === 1 ? "time" : "times"}
+          </figcaption>
+        ) : (
+          <figcaption className={caption}>
+            상자 안을 아래로 스크롤해 보세요 · 재생 <span data-played className="tabular-nums">{played}</span>번
+          </figcaption>
+        )}
+        <div ref={box} tabIndex={0} role="region" aria-label={t.box} className={`${scrollBox} h-56`}>
+          <p className="text-sm text-ink-muted">{t.down}</p>
           <div className="h-48" />
-          {["새 기능 하나", "새 기능 둘", "새 기능 셋"].map((t) => (
-            <div key={t} data-card className="mb-24 rounded-xl bg-plate p-4 font-semibold">
-              {t}
+          {t.cards.map((c) => (
+            <div key={c} data-card className="mb-24 rounded-xl bg-plate p-4 font-semibold">
+              {c}
             </div>
           ))}
         </div>
@@ -86,7 +130,31 @@ export function ScrollTriggeredAnimation() {
 
 /* ───────── 스크롤 스냅 ───────── */
 
-export function ScrollSnap() {
+const SNAP_TEXT = {
+  ko: {
+    snapped: (n: number) => `${n}번 카드에 맞춰 섰어요`,
+    between: "카드 사이에 멈췄어요",
+    none: "none (스냅 없음)",
+    proximity: "x proximity (가까우면 맞춤)",
+    mandatory: "x mandatory (반드시 맞춤)",
+    cap: "옆으로 넘기다 멈춰 보세요 · scroll-snap-type: ",
+    box: "스크롤 스냅 체험 상자",
+    card: "카드 ",
+  },
+  en: {
+    snapped: (n: number) => `Snapped to card ${n}`,
+    between: "Stopped between cards",
+    none: "none (no snap)",
+    proximity: "x proximity (snaps when close)",
+    mandatory: "x mandatory (always snaps)",
+    cap: "Swipe sideways and stop · scroll-snap-type: ",
+    box: "Scroll snap demo box",
+    card: "Card ",
+  },
+};
+
+export function ScrollSnap({ locale = "ko" }: { locale?: Locale }) {
+  const t = SNAP_TEXT[locale];
   const [type, setType] = useState("x mandatory");
   const box = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState("");
@@ -96,7 +164,7 @@ export function ScrollSnap() {
     const card = el.querySelector<HTMLElement>("[data-snap]");
     const w = (card?.offsetWidth ?? 1) + 12;
     const i = el.scrollLeft / w;
-    setAt(Math.abs(i - Math.round(i)) < 0.05 ? `${Math.round(i) + 1}번 카드에 맞춰 섰어요` : "카드 사이에 멈췄어요");
+    setAt(Math.abs(i - Math.round(i)) < 0.05 ? t.snapped(Math.round(i) + 1) : t.between);
   };
   return (
     <div>
@@ -105,9 +173,9 @@ export function ScrollSnap() {
           label="scroll-snap-type"
           value={type}
           options={[
-            { value: "none", label: "none (스냅 없음)" },
-            { value: "x proximity", label: "x proximity (가까우면 맞춤)" },
-            { value: "x mandatory", label: "x mandatory (반드시 맞춤)" },
+            { value: "none", label: t.none },
+            { value: "x proximity", label: t.proximity },
+            { value: "x mandatory", label: t.mandatory },
           ]}
           onChange={(v) => {
             setType(v);
@@ -116,12 +184,12 @@ export function ScrollSnap() {
         />
       </Controls>
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className={caption}>옆으로 넘기다 멈춰 보세요 · scroll-snap-type: {type}</figcaption>
+        <figcaption className={caption}>{t.cap}{type}</figcaption>
         <div
           ref={box}
           tabIndex={0}
           role="region"
-          aria-label="스크롤 스냅 체험 상자"
+          aria-label={t.box}
           onScroll={() => {
             clearTimeout(Number(box.current?.dataset.t));
             if (box.current) box.current.dataset.t = String(window.setTimeout(measure, 150));
@@ -131,7 +199,7 @@ export function ScrollSnap() {
         >
           {[1, 2, 3, 4, 5].map((n) => (
             <div key={n} data-snap style={{ scrollSnapAlign: "start" }} className="grid h-28 w-[70%] shrink-0 place-items-center rounded-xl bg-plate text-lg font-bold">
-              카드 {n}
+              {t.card}{n}
             </div>
           ))}
         </div>
@@ -145,7 +213,29 @@ export function ScrollSnap() {
 
 /* ───────── 부드러운 스크롤 ───────── */
 
-export function SmoothScrolling() {
+const SMOOTH_TEXT = {
+  ko: {
+    smooth: "smooth (부드럽게)",
+    instant: "instant (즉시)",
+    group: "이동할 절",
+    cap: "버튼을 누르면 상자 안에서 그 절로 옮겨요 · ",
+    box: "부드러운 스크롤 체험 상자",
+    body: "이 절의 내용",
+    note: "속도·곡선은 브라우저가 정해요(MDN). 움직임 줄이기 설정이면 사이트에서는 즉시 이동으로 바꾸길 권해요(이 사전의 설명).",
+  },
+  en: {
+    smooth: "smooth (glide)",
+    instant: "instant (jump)",
+    group: "Section to go to",
+    cap: "Press a button to move to that section inside the box · ",
+    box: "Smooth scrolling demo box",
+    body: "This section's content",
+    note: "The browser decides the speed and curve (MDN). Under the reduce-motion setting, sites should switch to an instant jump (this dictionary's note).",
+  },
+};
+
+export function SmoothScrolling({ locale = "ko" }: { locale?: Locale }) {
+  const t = SMOOTH_TEXT[locale];
   const [behavior, setBehavior] = useState<ScrollBehavior>("smooth");
   const box = useRef<HTMLDivElement>(null);
   const go = (i: number) => {
@@ -162,32 +252,32 @@ export function SmoothScrolling() {
           label="scroll-behavior"
           value={behavior}
           options={[
-            { value: "smooth", label: "smooth (부드럽게)" },
-            { value: "instant", label: "instant (즉시)" },
+            { value: "smooth", label: t.smooth },
+            { value: "instant", label: t.instant },
           ]}
           onChange={setBehavior}
         />
-        <div role="group" aria-label="이동할 절" className="flex gap-2">
+        <div role="group" aria-label={t.group} className="flex gap-2">
           {[1, 2, 3, 4].map((i) => (
             <button key={i} type="button" className={secondaryBtn} onClick={() => go(i)}>
-              {i}절로
+              {locale === "en" ? `Section ${i}` : <>{i}절로</>}
             </button>
           ))}
         </div>
       </Controls>
-      <ReducedNote />
+      <ReducedNote locale={locale} />
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className={caption}>버튼을 누르면 상자 안에서 그 절로 옮겨요 · {behavior}</figcaption>
-        <div ref={box} tabIndex={0} role="region" aria-label="부드러운 스크롤 체험 상자" className={`${scrollBox} relative h-48`}>
+        <figcaption className={caption}>{t.cap}{behavior}</figcaption>
+        <div ref={box} tabIndex={0} role="region" aria-label={t.box} className={`${scrollBox} relative h-48`}>
           {[1, 2, 3, 4].map((i) => (
             <section key={i} data-part={i} className="mb-3 h-40 rounded-xl bg-plate p-3">
-              <h4 className="font-bold">{i}절</h4>
-              <p className="text-sm text-ink-muted">이 절의 내용</p>
+              <h4 className="font-bold">{locale === "en" ? `Section ${i}` : <>{i}절</>}</h4>
+              <p className="text-sm text-ink-muted">{t.body}</p>
             </section>
           ))}
         </div>
       </figure>
-      <p className="mt-2 text-xs text-ink-muted">속도·곡선은 브라우저가 정해요(MDN). 움직임 줄이기 설정이면 사이트에서는 즉시 이동으로 바꾸길 권해요(이 사전의 설명).</p>
+      <p className="mt-2 text-xs text-ink-muted">{t.note}</p>
     </div>
   );
 }
@@ -336,13 +426,48 @@ const GOODS = [
   { name: "양말", price: 6000 },
 ];
 
-export function LayoutAnimation() {
+const GOODS_EN = ["Sneakers", "Bag", "Cap", "Watch", "Socks"];
+
+const LAYOUT_TEXT = {
+  ko: {
+    speed: SPEED,
+    time: "시간",
+    on: "있음 (새 자리로 미끄러짐)",
+    off: "없음 (비교: 순간 이동)",
+    sort: "정렬",
+    byName: "이름순",
+    byPrice: "가격순",
+    priceCap: "가격 낮은 순",
+    none: "없음",
+    livePrice: "가격 낮은 순으로 정렬됨",
+    liveName: "이름순으로 정렬됨",
+  },
+  en: {
+    speed: SPEED_EN,
+    time: "Duration",
+    on: "On (slides to the new spot)",
+    off: "Off (comparison: jumps)",
+    sort: "Sort",
+    byName: "By name",
+    byPrice: "By price",
+    priceCap: "Price, low to high",
+    none: "off",
+    livePrice: "Sorted by price, low to high",
+    liveName: "Sorted by name",
+  },
+};
+
+const usd = (won: number) => "$" + (won / 1000).toFixed(2);
+
+export function LayoutAnimation({ locale = "ko" }: { locale?: Locale }) {
+  const t = LAYOUT_TEXT[locale];
+  const goods = locale === "en" ? GOODS.map((g, i) => ({ ...g, name: GOODS_EN[i] })) : GOODS;
   const [ms, setMs] = useState(600);
   const [flip, setFlip] = useState("on");
   const [order, setOrder] = useState("name");
   const list = useRef<HTMLUListElement>(null);
   const before = useRef(new Map<string, DOMRect>());
-  const sorted = [...GOODS].sort((a, b) => (order === "price" ? a.price - b.price : a.name.localeCompare(b.name, "ko")));
+  const sorted = [...goods].sort((a, b) => (order === "price" ? a.price - b.price : a.name.localeCompare(b.name, locale)));
   const sortBy = (o: string) => {
     // First: 바꾸기 전 자리를 잰다
     before.current = new Map([...(list.current?.children ?? [])].map((el) => [(el as HTMLElement).dataset.name!, el.getBoundingClientRect()]));
@@ -364,30 +489,30 @@ export function LayoutAnimation() {
   return (
     <div>
       <Controls>
-        <Select label="시간" value={ms} options={SPEED} onChange={setMs} />
-        <Select label="FLIP" value={flip} options={[{ value: "on", label: "있음 (새 자리로 미끄러짐)" }, { value: "off", label: "없음 (비교: 순간 이동)" }]} onChange={setFlip} />
-        <div role="group" aria-label="정렬" className="flex gap-2">
+        <Select label={t.time} value={ms} options={t.speed} onChange={setMs} />
+        <Select label="FLIP" value={flip} options={[{ value: "on", label: t.on }, { value: "off", label: t.off }]} onChange={setFlip} />
+        <div role="group" aria-label={t.sort} className="flex gap-2">
           <button type="button" aria-pressed={order === "name"} onClick={() => sortBy("name")} className={`${secondaryBtn} ${pressed}`}>
-            이름순
+            {t.byName}
           </button>
           <button type="button" aria-pressed={order === "price"} onClick={() => sortBy("price")} className={`${secondaryBtn} ${pressed}`}>
-            가격순
+            {t.byPrice}
           </button>
         </div>
       </Controls>
-      <ReducedNote />
+      <ReducedNote locale={locale} />
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className={caption}>{order === "price" ? "가격 낮은 순" : "이름순"} · FLIP {flip === "on" ? `${ms}ms` : "없음"}</figcaption>
+        <figcaption className={caption}>{order === "price" ? t.priceCap : t.byName} · FLIP {flip === "on" ? `${ms}ms` : t.none}</figcaption>
         <ul ref={list} className="mt-2 space-y-2 rounded-xl bg-surface p-3">
           {sorted.map((g) => (
             <li key={g.name} data-name={g.name} className="flex justify-between rounded-lg bg-plate px-3 py-2 text-sm font-semibold">
               {g.name}
-              <span className="tabular-nums">{g.price.toLocaleString("ko-KR")}원</span>
+              <span className="tabular-nums">{locale === "en" ? usd(g.price) : <>{g.price.toLocaleString("ko-KR")}원</>}</span>
             </li>
           ))}
         </ul>
         <p role="status" className="sr-only">
-          {order === "price" ? "가격 낮은 순으로 정렬됨" : "이름순으로 정렬됨"}
+          {order === "price" ? t.livePrice : t.liveName}
         </p>
       </figure>
     </div>
@@ -544,7 +669,39 @@ export function Inertia() {
 
 /* ───────── 흔들기 ───────── */
 
-export function Shake() {
+const SHAKE_TEXT = {
+  ko: {
+    shake: "흔들기",
+    on: "있음",
+    off: "없음 (비교: 글만)",
+    width: "폭",
+    w5: "좌우 5px",
+    w15: "좌우 15px (과함)",
+    hint: "틀린 비밀번호로 로그인해 보세요 (맞는 값 1234)",
+    pw: "비밀번호",
+    error: "비밀번호가 맞지 않아요",
+    login: "로그인",
+    reduced: "움직임 줄이기 설정이라 흔들지 않고 테두리 색과 오류 글로만 알려요.",
+    note: "클라우드스케이프: 오류 때 좌우 5px, 165ms의 작은 흔들림. 흔들기는 화면 낭독기에 전해지지 않아 오류 글을 함께 둬요(이 사전의 설명).",
+  },
+  en: {
+    shake: "Shake",
+    on: "On",
+    off: "Off (comparison: text only)",
+    width: "Width",
+    w5: "5px each side",
+    w15: "15px each side (too much)",
+    hint: "Try logging in with a wrong password (the right one is 1234)",
+    pw: "Password",
+    error: "That password isn't right",
+    login: "Log in",
+    reduced: "With reduced motion on, it doesn't shake — the border color and error text alone tell you.",
+    note: "Cloudscape: on an error, a small shake of 5px each side over 165ms. A shake isn't conveyed to screen readers, so error text goes with it (this dictionary's note).",
+  },
+};
+
+export function Shake({ locale = "ko" }: { locale?: Locale }) {
+  const t = SHAKE_TEXT[locale];
   const reduced = useReducedMotion();
   const [px, setPx] = useState(5);
   const [on, setOn] = useState("on");
@@ -560,11 +717,11 @@ export function Shake() {
   return (
     <div>
       <Controls>
-        <Select label="흔들기" value={on} options={[{ value: "on", label: "있음" }, { value: "off", label: "없음 (비교: 글만)" }]} onChange={setOn} />
-        <Select label="폭" value={px} options={[{ value: 5, label: "좌우 5px" }, { value: 15, label: "좌우 15px (과함)" }]} onChange={setPx} />
+        <Select label={t.shake} value={on} options={[{ value: "on", label: t.on }, { value: "off", label: t.off }]} onChange={setOn} />
+        <Select label={t.width} value={px} options={[{ value: 5, label: t.w5 }, { value: 15, label: t.w15 }]} onChange={setPx} />
       </Controls>
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className={caption}>틀린 비밀번호로 로그인해 보세요 (맞는 값 1234)</figcaption>
+        <figcaption className={caption}>{t.hint}</figcaption>
         <form
           className="mt-2 rounded-xl bg-surface p-4"
           onSubmit={(e) => {
@@ -573,7 +730,7 @@ export function Shake() {
           }}
         >
           <label htmlFor="shake-pw" className="text-sm font-bold">
-            비밀번호
+            {t.pw}
           </label>
           <input
             ref={field}
@@ -587,23 +744,49 @@ export function Shake() {
           />
           {error && (
             <p id="shake-err" className="mt-1 text-sm font-semibold text-[#c0283a] dark:text-[#ff8a96]">
-              비밀번호가 맞지 않아요
+              {t.error}
             </p>
           )}
           <button type="submit" className={`${secondaryBtn} mt-3`}>
-            로그인
+            {t.login}
           </button>
         </form>
       </figure>
-      {reduced && <p className="mt-2 text-sm text-ink-muted">움직임 줄이기 설정이라 흔들지 않고 테두리 색과 오류 글로만 알려요.</p>}
-      <p className="mt-2 text-xs text-ink-muted">클라우드스케이프: 오류 때 좌우 5px, 165ms의 작은 흔들림. 흔들기는 화면 낭독기에 전해지지 않아 오류 글을 함께 둬요(이 사전의 설명).</p>
+      {reduced && <p className="mt-2 text-sm text-ink-muted">{t.reduced}</p>}
+      <p className="mt-2 text-xs text-ink-muted">{t.note}</p>
     </div>
   );
 }
 
 /* ───────── 카드 뒤집기 ───────── */
 
-export function CardFlip() {
+const FLIP_TEXT = {
+  ko: {
+    speed: SPEED,
+    time: "시간",
+    mode: "바꾸는 방식",
+    flip: "카드 뒤집기 (rotateY)",
+    fade: "크로스페이드 (비교)",
+    hint: "카드를 눌러 뒷면을 보세요",
+    front: "단어 카드 앞면: ",
+    back: "단어 카드 뒷면: ",
+    meaning: "뜻밖의 행운 — 우연히 좋은 것을 찾아내는 일",
+  },
+  en: {
+    speed: SPEED_EN,
+    time: "Duration",
+    mode: "Transition",
+    flip: "Card flip (rotateY)",
+    fade: "Crossfade (comparison)",
+    hint: "Click the card to see its back",
+    front: "Word card front: ",
+    back: "Word card back: ",
+    meaning: "A happy accident — finding something good by chance",
+  },
+};
+
+export function CardFlip({ locale = "ko" }: { locale?: Locale }) {
+  const t = FLIP_TEXT[locale];
   const [ms, setMs] = useState(600);
   const [mode, setMode] = useState("flip");
   const [back, setBack] = useState(false);
@@ -611,12 +794,12 @@ export function CardFlip() {
   return (
     <div>
       <Controls>
-        <Select label="시간" value={ms} options={SPEED} onChange={setMs} />
-        <Select label="바꾸는 방식" value={mode} options={[{ value: "flip", label: "카드 뒤집기 (rotateY)" }, { value: "fade", label: "크로스페이드 (비교)" }]} onChange={setMode} />
+        <Select label={t.time} value={ms} options={t.speed} onChange={setMs} />
+        <Select label={t.mode} value={mode} options={[{ value: "flip", label: t.flip }, { value: "fade", label: t.fade }]} onChange={setMode} />
       </Controls>
-      <ReducedNote />
+      <ReducedNote locale={locale} />
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className={caption}>카드를 눌러 뒷면을 보세요</figcaption>
+        <figcaption className={caption}>{t.hint}</figcaption>
         <button type="button" aria-pressed={back} onClick={() => setBack((b) => !b)} className="mt-2 block h-36 w-full max-w-72 [perspective:800px]">
           <span
             className="relative block size-full [transform-style:preserve-3d]"
@@ -624,14 +807,14 @@ export function CardFlip() {
           >
             {/* 단추 이름은 보이는 면의 글 — 숨은 면은 inert로 낭독·초점에서 뺀다 */}
             <span inert={back} className={`${face} bg-accent text-xl font-bold text-accent-ink`} style={mode === "fade" ? { opacity: back ? 0 : 1, transition: `opacity ${ms}ms` } : undefined}>
-              <span className="sr-only">단어 카드 앞면: </span>serendipity
+              <span className="sr-only">{t.front}</span>serendipity
             </span>
             <span
               inert={!back}
               className={`${face} bg-plate text-sm font-semibold text-ink`}
               style={mode === "flip" ? { transform: "rotateY(180deg)" } : { opacity: back ? 1 : 0, transition: `opacity ${ms}ms` }}
             >
-              <span className="sr-only">단어 카드 뒷면: </span>뜻밖의 행운 — 우연히 좋은 것을 찾아내는 일
+              <span className="sr-only">{t.back}</span>{t.meaning}
             </span>
           </span>
         </button>

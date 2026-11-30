@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Locale } from "@/lib/i18n";
 import { Seg } from "./Layouts";
 import { Controls, Select } from "./MotionMore";
@@ -33,7 +33,41 @@ function Check({ label, checked, onChange }: { label: string; checked: boolean; 
 const NOTCH = 30;
 const HOME = 22;
 
-export function SafeArea() {
+const SAFE_TEXT = {
+  ko: {
+    toggle: "안전 영역 적용 (env(safe-area-inset-*) 만큼 안쪽 여백)",
+    mock1: "흉내: 이 틀은 노치 ",
+    mock2: "px·홈 막대 ",
+    mock3: "px로 정해 둔 모형이에요. 이 기기의 실제 env(safe-area-inset-bottom) 값은 ",
+    zero: " (사각형 화면이면 0 — MDN)",
+    end: "이에요.",
+    phone: "휴대폰 모형",
+    title: "받은 편지함",
+    body1: "본문 1",
+    body2: "본문 2",
+    tabs: ["홈", "검색", "내 정보"],
+    on: "제목과 탭 글자가 노치·홈 막대 안쪽에 있어요. 배경색은 여전히 화면 끝까지 칠해져요.",
+    off: "제목이 노치에, 탭 글자가 홈 막대에 겹쳐요.",
+  },
+  en: {
+    toggle: "Apply the safe area (inner padding of env(safe-area-inset-*))",
+    mock1: "Simulated: this frame is a mock set to a ",
+    mock2: "px notch and a ",
+    mock3: "px home indicator. This device's actual env(safe-area-inset-bottom) value is ",
+    zero: " (0 on a rectangular screen — MDN)",
+    end: ".",
+    phone: "Phone mock",
+    title: "Inbox",
+    body1: "Body 1",
+    body2: "Body 2",
+    tabs: ["Home", "Search", "Me"],
+    on: "The title and tab labels sit inside the notch and home indicator. The background still paints to the screen edge.",
+    off: "The title overlaps the notch, and the tab labels overlap the home indicator.",
+  },
+};
+
+export function SafeArea({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SAFE_TEXT[locale];
   const [on, setOn] = useState(false);
   const probe = useRef<HTMLDivElement>(null);
   const [real, setReal] = useState<string | null>(null);
@@ -42,31 +76,37 @@ export function SafeArea() {
   }, []);
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
-      <Check label="안전 영역 적용 (env(safe-area-inset-*) 만큼 안쪽 여백)" checked={on} onChange={setOn} />
+      <Check label={tx.toggle} checked={on} onChange={setOn} />
       <p className="text-xs text-ink-muted">
-        흉내: 이 틀은 노치 {NOTCH}px·홈 막대 {HOME}px로 정해 둔 모형이에요. 이 기기의 실제 env(safe-area-inset-bottom) 값은 <span data-real>{real ?? "…"}</span>
-        {real === "0px" && " (사각형 화면이면 0 — MDN)"}이에요.
+        {tx.mock1}
+        {NOTCH}
+        {tx.mock2}
+        {HOME}
+        {tx.mock3}
+        <span data-real>{real ?? "…"}</span>
+        {real === "0px" && tx.zero}
+        {tx.end}
       </p>
       <div ref={probe} aria-hidden="true" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }} className="h-0 overflow-hidden" />
-      <div role="group" aria-label="휴대폰 모형" data-phone className="relative mx-auto h-80 w-48 overflow-hidden rounded-[2rem] border-4 border-ink bg-surface">
+      <div role="group" aria-label={tx.phone} data-phone className="relative mx-auto h-80 w-48 overflow-hidden rounded-[2rem] border-4 border-ink bg-surface">
         <div aria-hidden="true" className="absolute left-1/2 top-0 z-10 h-[22px] w-20 -translate-x-1/2 rounded-b-xl bg-ink" />
         <div aria-hidden="true" className="absolute bottom-2 left-1/2 z-10 h-1 w-16 -translate-x-1/2 rounded-full bg-ink" />
         <div className="flex h-full flex-col">
           <div data-top className="bg-accent-soft px-3 pb-2 text-sm font-bold" style={{ paddingTop: on ? NOTCH + 6 : 6 }}>
-            받은 편지함
+            {tx.title}
           </div>
           <div className="flex-1 space-y-1 p-3 text-xs text-ink-muted">
-            <p>본문 1</p>
-            <p>본문 2</p>
+            <p>{tx.body1}</p>
+            <p>{tx.body2}</p>
           </div>
           <div data-tabbar className="flex justify-around bg-accent-soft pt-2 text-xs font-semibold" style={{ paddingBottom: on ? HOME + 6 : 6 }}>
-            <span>홈</span>
-            <span>검색</span>
-            <span>내 정보</span>
+            <span>{tx.tabs[0]}</span>
+            <span>{tx.tabs[1]}</span>
+            <span>{tx.tabs[2]}</span>
           </div>
         </div>
       </div>
-      <Status msg={on ? "제목과 탭 글자가 노치·홈 막대 안쪽에 있어요. 배경색은 여전히 화면 끝까지 칠해져요." : "제목이 노치에, 탭 글자가 홈 막대에 겹쳐요."} />
+      <Status msg={on ? tx.on : tx.off} />
     </div>
   );
 }
@@ -316,7 +356,33 @@ const ROW = 32;
 const VIEW = 224;
 const OVERSCAN = 3;
 
-export function VirtualList() {
+const VIRTUAL_TEXT = {
+  ko: {
+    said: (total: number, dom: number) => `전체 ${total}줄 중 지금 그린 줄 ${dom}개`,
+    row: (n: string) => <>주문 #{n}</>,
+    check: "가상화 켜기 (보이는 줄 + 위아래 3줄만 그리기)",
+    region: "주문 5000줄 목록",
+    drawn: (total: number, b: ReactNode) => (
+      <>
+        전체 {total}줄 중 지금 그린 줄 {b}개
+      </>
+    ),
+  },
+  en: {
+    said: (total: number, dom: number) => `${dom} of ${total} rows rendered right now`,
+    row: (n: string) => <>Order #{n}</>,
+    check: "Turn on virtualization (render only visible rows + 3 above and below)",
+    region: "List of 5000 orders",
+    drawn: (total: number, b: ReactNode) => (
+      <>
+        {b} of {total} rows rendered right now
+      </>
+    ),
+  },
+};
+
+export function VirtualList({ locale = "ko" }: { locale?: Locale }) {
+  const x = VIRTUAL_TEXT[locale];
   const [on, setOn] = useState(true);
   const [top, setTop] = useState(0);
   const box = useRef<HTMLDivElement>(null);
@@ -328,20 +394,20 @@ export function VirtualList() {
     setDom(box.current?.querySelectorAll("li").length ?? 0);
   }, [first, last]);
   useEffect(() => {
-    const t = window.setTimeout(() => setSaid(`전체 ${TOTAL}줄 중 지금 그린 줄 ${dom}개`), 400);
+    const t = window.setTimeout(() => setSaid(x.said(TOTAL, dom)), 400);
     return () => clearTimeout(t);
-  }, [dom]);
+  }, [dom, x]);
   const rows = [];
   for (let i = first; i < last; i++)
     rows.push(
       <li key={i} aria-setsize={TOTAL} aria-posinset={i + 1} style={on ? { position: "absolute", top: i * ROW, height: ROW, insetInline: 0 } : { height: ROW }} className="border-b border-line px-3 text-sm leading-8">
-        주문 #{String(i + 1).padStart(4, "0")}
+        {x.row(String(i + 1).padStart(4, "0"))}
       </li>,
     );
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
       <Check
-        label="가상화 켜기 (보이는 줄 + 위아래 3줄만 그리기)"
+        label={x.check}
         checked={on}
         onChange={(v) => {
           setOn(v);
@@ -349,14 +415,19 @@ export function VirtualList() {
           setTop(0);
         }}
       />
-      <div ref={box} tabIndex={0} role="region" aria-label="주문 5000줄 목록" onScroll={(e) => setTop(e.currentTarget.scrollTop)} className={scrollBox} style={{ height: VIEW }}>
+      <div ref={box} tabIndex={0} role="region" aria-label={x.region} onScroll={(e) => setTop(e.currentTarget.scrollTop)} className={scrollBox} style={{ height: VIEW }}>
         <ul role="list" className="relative" style={on ? { height: TOTAL * ROW } : undefined}>
           {rows}
         </ul>
       </div>
       {/* 숫자는 스크롤마다 바뀌므로 화면에만 보이고, 낭독기에는 스크롤이 멈춘 뒤 한 번만 알린다 */}
       <p className="text-sm" aria-hidden="true">
-        전체 {TOTAL}줄 중 지금 그린 줄 <b data-dom className="tabular-nums">{dom}</b>개
+        {x.drawn(
+          TOTAL,
+          <b data-dom className="tabular-nums">
+            {dom}
+          </b>,
+        )}
       </p>
       <p role="status" className="sr-only">
         {said}
@@ -370,7 +441,43 @@ export function VirtualList() {
 const PAGE = 5;
 const MAX_POSTS = 30;
 
-export function Feed() {
+const FEED_TEXT = {
+  ko: {
+    intro: (
+      <>
+        글에 초점을 두고 Page Down/Page Up으로 글 사이를 옮겨 보세요. 끝에 닿으면 {PAGE}개씩 더 붙어요(흉내, 최대 {MAX_POSTS}).
+      </>
+    ),
+    title: "동네 소식",
+    post: (n: number) => <>소식 {n}</>,
+    body: "같은 꼴의 글이 이어져요.",
+    loading: "불러오는 중…",
+    loaded: (b: ReactNode, end: boolean) => (
+      <>
+        불러온 글 {b}개{end ? " — 끝이에요" : ""}
+      </>
+    ),
+  },
+  en: {
+    intro: (
+      <>
+        Focus a post and use Page Down/Page Up to move between posts. When you reach the end, {PAGE} more are added (simulated, up to {MAX_POSTS}).
+      </>
+    ),
+    title: "Neighborhood news",
+    post: (n: number) => <>Post {n}</>,
+    body: "More posts of the same shape follow.",
+    loading: "Loading…",
+    loaded: (b: ReactNode, end: boolean) => (
+      <>
+        Loaded {b} posts{end ? " — that's the end" : ""}
+      </>
+    ),
+  },
+};
+
+export function Feed({ locale = "ko" }: { locale?: Locale }) {
+  const x = FEED_TEXT[locale];
   const [count, setCount] = useState(PAGE);
   const [busy, setBusy] = useState(false);
   const feed = useRef<HTMLDivElement>(null);
@@ -398,23 +505,28 @@ export function Feed() {
   };
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
-      <p className="text-sm text-ink-muted">글에 초점을 두고 Page Down/Page Up으로 글 사이를 옮겨 보세요. 끝에 닿으면 {PAGE}개씩 더 붙어요(흉내, 최대 {MAX_POSTS}).</p>
+      <p className="text-sm text-ink-muted">{x.intro}</p>
       <div className={scrollBox} style={{ height: 260 }} onScroll={(e) => e.currentTarget.scrollTop + e.currentTarget.clientHeight > e.currentTarget.scrollHeight - 40 && more()}>
         <h3 id="feed-title" className="px-3 pt-2 text-sm font-bold">
-          동네 소식
+          {x.title}
         </h3>
         <div ref={feed} role="feed" aria-labelledby="feed-title" aria-busy={busy} onKeyDown={onKey} className="space-y-2 p-2">
           {Array.from({ length: count }, (_, i) => (
             <article key={i} tabIndex={0} aria-labelledby={`post-${i}`} aria-posinset={i + 1} aria-setsize={-1} className="rounded-lg bg-surface p-3 text-sm focus-visible:outline-2 focus-visible:outline-accent">
-              <b id={`post-${i}`}>소식 {i + 1}</b>
-              <p className="text-ink-muted">같은 꼴의 글이 이어져요.</p>
+              <b id={`post-${i}`}>{x.post(i + 1)}</b>
+              <p className="text-ink-muted">{x.body}</p>
             </article>
           ))}
         </div>
-        {busy && <p className="px-3 pb-2 text-sm text-ink-muted">불러오는 중…</p>}
+        {busy && <p className="px-3 pb-2 text-sm text-ink-muted">{x.loading}</p>}
       </div>
       <p role="status" className="text-sm">
-        불러온 글 <b data-count className="tabular-nums">{count}</b>개{count >= MAX_POSTS ? " — 끝이에요" : ""}
+        {x.loaded(
+          <b data-count className="tabular-nums">
+            {count}
+          </b>,
+          count >= MAX_POSTS,
+        )}
       </p>
     </div>
   );

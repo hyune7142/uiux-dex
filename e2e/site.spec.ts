@@ -3642,12 +3642,12 @@ test.describe("T-09 묶음 1 놀이터: 고른 값이 실제 애니메이션에 
   test("모션 안무: 순서를 고르면 요소마다 단계 × 간격(+표 줄 20ms)만큼 늦게 들어온다", async ({ page }) => {
     await page.goto(mp("choreography"));
     const delays = async () => (await stageAnims(page)).map((m) => m.delay);
-    expect(await delays()).toEqual([0, 150, 300, 320, 340, 450]);
+    await expect.poll(delays).toEqual([0, 150, 300, 320, 340, 450]);
     await page.getByRole("combobox", { name: "순서" }).selectOption("together");
-    expect(await delays()).toEqual([0, 0, 0, 0, 0, 0]);
+    await expect.poll(delays).toEqual([0, 0, 0, 0, 0, 0]);
     await page.getByRole("combobox", { name: "순서" }).selectOption("reverse");
     await page.getByRole("combobox", { name: "단계 간격" }).selectOption("60");
-    expect(await delays()).toEqual([180, 120, 60, 80, 100, 0]);
+    await expect.poll(delays).toEqual([180, 120, 60, 80, 100, 0]);
   });
 
   test("생산적·표현적 모션: 스타일을 고르면 카본 곡선과 시간이 함께 바뀐다", async ({ page }) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
 // 입력 묶음(T-05 묶음 2)의 조작 UI. 실제 전송 없이 체험만 한다.
@@ -20,7 +21,29 @@ export const stop = (e: KeyboardEvent) => {
   e.stopPropagation();
 };
 
-export function Textarea() {
+const TEXTAREA_TEXT = {
+  ko: {
+    sent: "문의를 보냈어요 (체험용이라 실제로 보내지 않아요)",
+    empty: "내용을 적어 주세요",
+    label: "문의 내용",
+    placeholder: "Enter를 누르면 줄이 바뀌어요",
+    over: (max: number, n: number) => `⚠ ${max}자까지 쓸 수 있어요 (${n}자 넘음)`,
+    count: (n: number, max: number) => `${n} / ${max}자`,
+    send: "보내기",
+  },
+  en: {
+    sent: "Message sent (this is a demo, so nothing was actually sent)",
+    empty: "Please write a message",
+    label: "Message",
+    placeholder: "Enter starts a new line",
+    over: (max: number, n: number) => `⚠ ${max} characters max (${n} over)`,
+    count: (n: number, max: number) => `${n} / ${max}`,
+    send: "Send",
+  },
+};
+
+export function Textarea({ locale = "ko" }: { locale?: Locale }) {
+  const x = TEXTAREA_TEXT[locale];
   const id = useId();
   const MAX = 200;
   const [v, setV] = useState("");
@@ -31,12 +54,12 @@ export function Textarea() {
       noValidate
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
-        setMsg(over ? "" : v.trim() ? "문의를 보냈어요 (체험용이라 실제로 보내지 않아요)" : "내용을 적어 주세요");
+        setMsg(over ? "" : v.trim() ? x.sent : x.empty);
       }}
       className={`${panel} mx-auto max-w-md`}
     >
       <label htmlFor={id} className={labelCls}>
-        문의 내용
+        {x.label}
       </label>
       <textarea
         id={id}
@@ -45,14 +68,14 @@ export function Textarea() {
         aria-invalid={over || undefined}
         aria-describedby={`${id}-count`}
         onChange={(e) => setV(e.target.value)}
-        placeholder="Enter를 누르면 줄이 바뀌어요"
+        placeholder={x.placeholder}
         className="mt-2 w-full resize-y rounded-xl border border-line bg-surface p-3 text-base text-ink focus:border-accent aria-invalid:border-2 aria-invalid:border-ink"
       />
       <p id={`${id}-count`} className={`mt-1 text-right text-sm tabular-nums ${over ? "font-semibold text-ink" : "text-ink-muted"}`}>
-        {over ? `⚠ ${MAX}자까지 쓸 수 있어요 (${v.length - MAX}자 넘음)` : `${v.length} / ${MAX}자`}
+        {over ? x.over(MAX, v.length - MAX) : x.count(v.length, MAX)}
       </p>
       <button type="submit" className={`${primaryBtn} mt-2`}>
-        보내기
+        {x.send}
       </button>
       <Status>{msg}</Status>
     </form>
@@ -145,38 +168,72 @@ export function OtpInput() {
   );
 }
 
-export function TagInput() {
+const TAG_INPUT_TEXT = {
+  ko: {
+    initial: ["디자인", "접근성"],
+    dup: (t: string) => `'${t}'은(는) 이미 있는 태그예요`,
+    full: (max: number) => `태그는 ${max}개까지예요`,
+    added: (t: string) => `'${t}' 태그를 넣었어요`,
+    removed: (t: string) => `'${t}' 태그를 뺐어요`,
+    label: (n: number, max: number) => (
+      <>
+        태그 ({n}/{max})
+      </>
+    ),
+    list: "넣은 태그",
+    remove: (t: string) => `${t} 태그 빼기`,
+    hint: "낱말을 치고 Enter나 쉼표. 빈 칸에서 Backspace는 마지막 태그 지우기.",
+  },
+  en: {
+    initial: ["Design", "Accessibility"],
+    dup: (t: string) => `'${t}' is already a tag`,
+    full: (max: number) => `Up to ${max} tags`,
+    added: (t: string) => `Added the '${t}' tag`,
+    removed: (t: string) => `Removed the '${t}' tag`,
+    label: (n: number, max: number) => (
+      <>
+        Tags ({n}/{max})
+      </>
+    ),
+    list: "Added tags",
+    remove: (t: string) => `Remove tag ${t}`,
+    hint: "Type a word and press Enter or comma. Backspace in an empty field removes the last tag.",
+  },
+};
+
+export function TagInput({ locale = "ko" }: { locale?: Locale }) {
+  const x = TAG_INPUT_TEXT[locale];
   const id = useId();
   const MAX = 5;
-  const [tags, setTags] = useState(["디자인", "접근성"]);
+  const [tags, setTags] = useState(x.initial);
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const add = () => {
     const t = text.trim().replace(/^#/, "");
     if (!t) return;
-    if (tags.includes(t)) return setMsg(`'${t}'은(는) 이미 있는 태그예요`);
-    if (tags.length >= MAX) return setMsg(`태그는 ${MAX}개까지예요`);
+    if (tags.includes(t)) return setMsg(x.dup(t));
+    if (tags.length >= MAX) return setMsg(x.full(MAX));
     setTags([...tags, t]);
     setText("");
-    setMsg(`'${t}' 태그를 넣었어요`);
+    setMsg(x.added(t));
   };
   const remove = (t: string) => {
     setTags(tags.filter((x) => x !== t));
-    setMsg(`'${t}' 태그를 뺐어요`);
+    setMsg(x.removed(t));
     input.current?.focus(); // 사라진 버튼에 초점이 남지 않게
   };
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <label htmlFor={id} className={labelCls}>
-        태그 ({tags.length}/{MAX})
+        {x.label(tags.length, MAX)}
       </label>
       <div onClick={() => input.current?.focus()} className="mt-2 flex min-h-11 flex-wrap items-center gap-1.5 rounded-xl border border-line bg-surface p-1.5 focus-within:border-accent">
-        <ul aria-label="넣은 태그" className="contents">
+        <ul aria-label={x.list} className="contents">
           {tags.map((t) => (
             <li key={t} className="flex h-8 items-center gap-1 rounded-full bg-accent-soft pr-1 pl-3 text-sm font-semibold text-accent">
               {t}
-              <button type="button" aria-label={`${t} 태그 빼기`} onClick={() => remove(t)} className="grid size-6 place-items-center rounded-full hover:bg-surface">
+              <button type="button" aria-label={x.remove(t)} onClick={() => remove(t)} className="grid size-6 place-items-center rounded-full hover:bg-surface">
                 ×
               </button>
             </li>
@@ -199,7 +256,7 @@ export function TagInput() {
         />
       </div>
       <p id={`${id}-hint`} className="mt-1 text-sm text-ink-muted">
-        낱말을 치고 Enter나 쉼표. 빈 칸에서 Backspace는 마지막 태그 지우기.
+        {x.hint}
       </p>
       <Status>{msg}</Status>
     </div>
@@ -270,24 +327,38 @@ export function RangeSlider() {
   );
 }
 
-const SWATCHES = [
-  { name: "빨강", hex: "#e5484d" },
-  { name: "주황", hex: "#f76b15" },
-  { name: "노랑", hex: "#ffc53d" },
-  { name: "초록", hex: "#30a46c" },
-  { name: "하늘색", hex: "#0090ff" },
-  { name: "남색", hex: "#3e63dd" },
-  { name: "보라", hex: "#8e4ec6" },
-  { name: "회색", hex: "#8b8d98" },
-];
+const SWATCH_HEX = ["#e5484d", "#f76b15", "#ffc53d", "#30a46c", "#0090ff", "#3e63dd", "#8e4ec6", "#8b8d98"];
 
-export function ColorPicker() {
+const COLOR_TEXT = {
+  ko: {
+    names: ["빨강", "주황", "노랑", "초록", "하늘색", "남색", "보라", "회색"],
+    custom: "직접 고른 색",
+    label: "라벨 색",
+    pick: "직접 고르기",
+    preview: "미리보기",
+    sample: "업무",
+    chosen: "고른 색: ",
+  },
+  en: {
+    names: ["Red", "Orange", "Yellow", "Green", "Sky blue", "Navy", "Purple", "Gray"],
+    custom: "Custom color",
+    label: "Label color",
+    pick: "Custom",
+    preview: "Preview",
+    sample: "Work",
+    chosen: "Selected color: ",
+  },
+};
+
+export function ColorPicker({ locale = "ko" }: { locale?: Locale }) {
+  const x = COLOR_TEXT[locale];
+  const SWATCHES = SWATCH_HEX.map((hex, i) => ({ name: x.names[i], hex }));
   const id = useId();
   const [hex, setHex] = useState(SWATCHES[4].hex);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const idx = SWATCHES.findIndex((s) => s.hex === hex);
   const focusIdx = idx < 0 ? 0 : idx;
-  const name = idx < 0 ? "직접 고른 색" : SWATCHES[idx].name;
+  const name = idx < 0 ? x.custom : SWATCHES[idx].name;
   const onKey = (e: KeyboardEvent) => {
     const n = SWATCHES.length;
     const to = { ArrowRight: focusIdx + 1, ArrowDown: focusIdx + 1, ArrowLeft: focusIdx - 1, ArrowUp: focusIdx - 1 }[e.key];
@@ -300,7 +371,7 @@ export function ColorPicker() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <p id={`${id}-l`} className={labelCls}>
-        라벨 색
+        {x.label}
       </p>
       <div role="radiogroup" aria-labelledby={`${id}-l`} onKeyDown={onKey} className="mt-2 flex flex-wrap gap-2">
         {SWATCHES.map((s, i) => (
@@ -324,18 +395,21 @@ export function ColorPicker() {
       </div>
       <div className="mt-3 flex items-center gap-3">
         <label htmlFor={id} className="text-sm font-semibold text-ink">
-          직접 고르기
+          {x.pick}
         </label>
         <input id={id} type="color" value={hex} onChange={(e) => setHex(e.target.value)} className="h-9 w-12 cursor-pointer rounded-lg border border-line bg-surface" />
         <code className="text-sm text-ink-muted">{hex}</code>
       </div>
       <p className="mt-3 flex items-center gap-2 text-sm">
-        미리보기
+        {x.preview}
         <span className="rounded-full px-3 py-1 text-sm font-semibold text-white" style={{ background: hex, textShadow: "0 1px 2px rgb(0 0 0 / 0.5)" }}>
-          업무
+          {x.sample}
         </span>
       </p>
-      <Status>고른 색: {name}</Status>
+      <Status>
+        {x.chosen}
+        {name}
+      </Status>
     </div>
   );
 }
@@ -492,9 +566,28 @@ export function DateRangePicker() {
   );
 }
 
-const REGIONS = ["서울", "경기", "인천", "부산", "대구", "광주", "대전", "제주"];
+const MULTI_TEXT = {
+  ko: {
+    regions: ["서울", "경기", "인천", "부산", "대구", "광주", "대전", "제주"],
+    label: "지역",
+    some: (n: number) => `지역 ${n}곳`,
+    all: "지역 전체",
+    chosen: "고른 곳: ",
+    hint: "↓로 열고 ↑/↓ 이동, Space로 넣고 빼기, Esc로 닫기",
+  },
+  en: {
+    regions: ["Seoul", "Gyeonggi", "Incheon", "Busan", "Daegu", "Gwangju", "Daejeon", "Jeju"],
+    label: "Region",
+    some: (n: number) => `${n} ${n === 1 ? "region" : "regions"}`,
+    all: "All regions",
+    chosen: "Selected: ",
+    hint: "↓ to open, ↑/↓ to move, Space to add or remove, Esc to close",
+  },
+};
 
-export function MultiSelect() {
+export function MultiSelect({ locale = "ko" }: { locale?: Locale }) {
+  const x = MULTI_TEXT[locale];
+  const REGIONS = x.regions;
   const id = useId();
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<string[]>([]);
@@ -528,12 +621,12 @@ export function MultiSelect() {
       btn.current?.focus();
     } else if (e.key === "Tab") setOpen(false);
   };
-  const summary = chosen.length ? `지역 ${chosen.length}곳` : "지역 전체";
+  const summary = chosen.length ? x.some(chosen.length) : x.all;
 
   return (
     <div className={`${panel} mx-auto max-w-sm`}>
       <p id={`${id}-l`} className={labelCls}>
-        지역
+        {x.label}
       </p>
       <div ref={box} className="mt-2">
         <button
@@ -588,15 +681,30 @@ export function MultiSelect() {
           </ul>
         )}
       </div>
-      {chosen.length > 0 && <p className="mt-2 text-sm text-ink-muted">고른 곳: {chosen.join(", ")}</p>}
-      <p className="mt-2 text-xs text-ink-muted">↓로 열고 ↑/↓ 이동, Space로 넣고 빼기, Esc로 닫기</p>
+      {chosen.length > 0 && <p className="mt-2 text-sm text-ink-muted">{x.chosen}{chosen.join(", ")}</p>}
+      <p className="mt-2 text-xs text-ink-muted">{x.hint}</p>
     </div>
   );
 }
 
-const LANGS = ["한국어", "English", "日本語", "中文", "Español", "Français", "Deutsch", "Tiếng Việt"];
+const LISTBOX_TEXT = {
+  ko: {
+    langs: ["한국어", "English", "日本語", "中文", "Español", "Français", "Deutsch", "Tiếng Việt"],
+    label: "표시 언어",
+    current: "지금 언어: ",
+    hint: "Tab 한 번에 목록으로, ↑/↓·Home/End, 영문 첫 글자로 건너뛰기",
+  },
+  en: {
+    langs: ["English", "Korean", "Japanese", "Chinese", "Spanish", "French", "German", "Vietnamese"],
+    label: "Display language",
+    current: "Current language: ",
+    hint: "One Tab into the list, ↑/↓ · Home/End, type a first letter to jump",
+  },
+};
 
-export function Listbox() {
+export function Listbox({ locale = "ko" }: { locale?: Locale }) {
+  const x = LISTBOX_TEXT[locale];
+  const LANGS = x.langs;
   const id = useId();
   const [sel, setSel] = useState(0);
   const onKey = (e: KeyboardEvent) => {
@@ -616,7 +724,7 @@ export function Listbox() {
   return (
     <div className={`${panel} mx-auto max-w-sm`}>
       <p id={`${id}-l`} className={labelCls}>
-        표시 언어
+        {x.label}
       </p>
       <ul
         role="listbox"
@@ -640,17 +748,36 @@ export function Listbox() {
           </li>
         ))}
       </ul>
-      <Status>지금 언어: {LANGS[sel]}</Status>
-      <p className="text-xs text-ink-muted">Tab 한 번에 목록으로, ↑/↓·Home/End, 영문 첫 글자로 건너뛰기</p>
+      <Status>
+        {x.current}
+        {LANGS[sel]}
+      </Status>
+      <p className="text-xs text-ink-muted">{x.hint}</p>
     </div>
   );
 }
 
-const TODOS = ["우유 사기", "보고서 마감", "운동 30분", "책 반납"];
+const SORTABLE_TEXT = {
+  ko: {
+    todos: ["우유 사기", "보고서 마감", "운동 30분", "책 반납"],
+    moved: (item: string, n: number) => `'${item}'을(를) ${n}번째로 옮겼어요`,
+    label: "오늘 할 일 (위가 먼저)",
+    move: (t: string, up: boolean) => `${t} ${up ? "위로" : "아래로"}`,
+    hint: "⠿를 끌거나, 끌기 어려우면 ↑/↓ 버튼으로 옮겨요",
+  },
+  en: {
+    todos: ["Buy milk", "Finish the report", "Work out 30 min", "Return the book"],
+    moved: (item: string, n: number) => `Moved '${item}' to position ${n}`,
+    label: "Today's to-dos (top comes first)",
+    move: (t: string, up: boolean) => `Move ${t} ${up ? "up" : "down"}`,
+    hint: "Drag ⠿, or if dragging is hard, use the ↑/↓ buttons",
+  },
+};
 
-export function SortableList() {
+export function SortableList({ locale = "ko" }: { locale?: Locale }) {
+  const x = SORTABLE_TEXT[locale];
   const id = useId();
-  const [items, setItems] = useState(TODOS);
+  const [items, setItems] = useState(x.todos);
   const [msg, setMsg] = useState("");
   const [drag, setDrag] = useState<string | null>(null);
   const refs = useRef(new Map<string, HTMLButtonElement | null>());
@@ -663,18 +790,18 @@ export function SortableList() {
   const move = (item: string, to: number, viaKey?: "up" | "down") => {
     const from = items.indexOf(item);
     if (to < 0 || to >= items.length || to === from) return;
-    const next = items.filter((x) => x !== item);
+    const next = items.filter((it) => it !== item);
     next.splice(to, 0, item);
     setItems(next);
     if (viaKey) refocus.current = `${item}-${viaKey}`; // 초점은 옮긴 항목의 같은 버튼을 따라간다
-    setMsg(`'${item}'을(를) ${to + 1}번째로 옮겼어요`);
+    setMsg(x.moved(item, to + 1));
   };
   const arrow = "grid size-9 place-items-center rounded-lg border border-line hover:bg-plate aria-disabled:opacity-40";
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <p id={`${id}-l`} className={labelCls}>
-        오늘 할 일 (위가 먼저)
+        {x.label}
       </p>
       <ol aria-labelledby={`${id}-l`} className="mt-2 space-y-1.5">
         {items.map((t, i) => (
@@ -702,7 +829,7 @@ export function SortableList() {
                     refs.current.set(`${t}-${dir}`, el);
                   }}
                   type="button"
-                  aria-label={`${t} ${dir === "up" ? "위로" : "아래로"}`}
+                  aria-label={x.move(t, dir === "up")}
                   aria-disabled={edge || undefined}
                   onClick={() => !edge && move(t, dir === "up" ? i - 1 : i + 1, dir)}
                   className={arrow}
@@ -714,18 +841,46 @@ export function SortableList() {
           </li>
         ))}
       </ol>
-      <Status>{msg || "⠿를 끌거나, 끌기 어려우면 ↑/↓ 버튼으로 옮겨요"}</Status>
+      <Status>{msg || x.hint}</Status>
     </div>
   );
 }
 
 const FORMATS = [
-  { cmd: "bold", label: "굵게", text: "B", cls: "font-bold" },
-  { cmd: "italic", label: "기울임", text: "I", cls: "italic" },
-  { cmd: "insertUnorderedList", label: "글머리 목록", text: "•", cls: "text-lg" },
+  { cmd: "bold", text: "B", cls: "font-bold" },
+  { cmd: "italic", text: "I", cls: "italic" },
+  { cmd: "insertUnorderedList", text: "•", cls: "text-lg" },
 ] as const;
 
-export function RichTextEditor() {
+const RICH_TEXT = {
+  ko: {
+    labels: ["굵게", "기울임", "글머리 목록"],
+    title: "공지 본문",
+    toolbar: "글 서식",
+    line1: (
+      <>
+        다음 주 <b>월요일</b>은 쉬어요.
+      </>
+    ),
+    line2: "글을 골라 굵게·기울임을 눌러 보세요.",
+    keys: "⌘B/Ctrl+B 굵게, ⌘I/Ctrl+I 기울임 · 툴바 안은 ←/→",
+  },
+  en: {
+    labels: ["Bold", "Italic", "Bulleted list"],
+    title: "Notice body",
+    toolbar: "Formatting",
+    line1: (
+      <>
+        We&apos;re closed next <b>Monday</b>.
+      </>
+    ),
+    line2: "Select some text and press Bold or Italic.",
+    keys: "⌘B/Ctrl+B bold, ⌘I/Ctrl+I italic · ←/→ inside the toolbar",
+  },
+};
+
+export function RichTextEditor({ locale = "ko" }: { locale?: Locale }) {
+  const x = RICH_TEXT[locale];
   const id = useId();
   const editor = useRef<HTMLDivElement>(null);
   const tools = useRef<(HTMLButtonElement | null)[]>([]);
@@ -762,10 +917,10 @@ export function RichTextEditor() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <p id={`${id}-l`} className={labelCls}>
-        공지 본문
+        {x.title}
       </p>
       <div className="mt-2 rounded-xl border border-line focus-within:border-accent">
-        <div role="toolbar" aria-label="글 서식" aria-controls={`${id}-ed`} onKeyDown={onKey} className="flex gap-1 border-b border-line p-1">
+        <div role="toolbar" aria-label={x.toolbar} aria-controls={`${id}-ed`} onKeyDown={onKey} className="flex gap-1 border-b border-line p-1">
           {FORMATS.map((f, i) => (
             <button
               key={f.cmd}
@@ -773,7 +928,7 @@ export function RichTextEditor() {
                 tools.current[i] = el;
               }}
               type="button"
-              aria-label={f.label}
+              aria-label={x.labels[i]}
               aria-pressed={!!on[f.cmd]}
               tabIndex={i === current ? 0 : -1}
               onFocus={() => setCurrent(i)}
@@ -795,13 +950,11 @@ export function RichTextEditor() {
           suppressContentEditableWarning
           className="min-h-32 p-3 text-base leading-relaxed outline-none [&_ul]:list-disc [&_ul]:pl-5"
         >
-          <p>
-            다음 주 <b>월요일</b>은 쉬어요.
-          </p>
-          <p>글을 골라 굵게·기울임을 눌러 보세요.</p>
+          <p>{x.line1}</p>
+          <p>{x.line2}</p>
         </div>
       </div>
-      <p className="mt-2 text-xs text-ink-muted">⌘B/Ctrl+B 굵게, ⌘I/Ctrl+I 기울임 · 툴바 안은 ←/→</p>
+      <p className="mt-2 text-xs text-ink-muted">{x.keys}</p>
     </div>
   );
 }

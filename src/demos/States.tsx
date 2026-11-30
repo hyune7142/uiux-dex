@@ -254,33 +254,61 @@ export function DisabledState({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 읽기 전용 상태: readonly vs disabled — 초점·복사·폼 제출 ───────── */
 
-export function ReadOnlyState() {
+const READONLY_TEXT = {
+  ko: {
+    sent: (data: string[]) => (data.length ? `보낸 값: ${data.join(", ")}. 비활성 칸은 빠졌어요.` : "보낸 값이 없어요."),
+    ro: "주문 번호 (읽기 전용)",
+    roName: "읽기전용",
+    roField: "읽기 전용 칸",
+    dis: "주문 번호 (비활성)",
+    disName: "비활성",
+    send: "보내기",
+    focus: "지금 초점: ",
+    outside: "체험 밖",
+    note: "두 칸의 글자를 골라 복사하고 지우려 해 보세요. Tab은 읽기 전용 칸에만 멈춰요. MDN: 비활성 컨트롤은 초점을 받지 못하고 폼과 함께 제출되지 않는다. 카본: 읽기 전용 글자 색은 기본 상태와 같게.",
+  },
+  en: {
+    sent: (data: string[]) => (data.length ? `Sent: ${data.join(", ")}. The disabled field was left out.` : "Nothing was sent."),
+    ro: "Order number (read-only)",
+    roName: "readonly",
+    roField: "Read-only field",
+    dis: "Order number (disabled)",
+    disName: "disabled",
+    send: "Send",
+    focus: "Focus now: ",
+    outside: "outside the demo",
+    note: "Try selecting, copying and deleting the text in both fields. Tab stops only at the read-only field. MDN: disabled controls can't receive focus and aren't submitted with the form. Carbon: keep read-only text the same color as the default state.",
+  },
+};
+
+export function ReadOnlyState({ locale = "ko" }: { locale?: Locale }) {
+  const x = READONLY_TEXT[locale];
   const [sent, setSent] = useState("");
   const [focused, setFocused] = useState("");
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = [...new FormData(e.currentTarget).entries()].map(([k, v]) => `${k}=${v}`);
-    setSent(data.length ? `보낸 값: ${data.join(", ")}. 비활성 칸은 빠졌어요.` : "보낸 값이 없어요.");
+    setSent(x.sent(data));
   };
   const field = "mt-1 h-10 w-full rounded-lg border px-3 text-sm";
   return (
     <form onSubmit={submit} className={`${panel} mx-auto max-w-md`}>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm font-bold">
-          주문 번호 (읽기 전용)
-          <input name="읽기전용" readOnly defaultValue="A-1024" onFocus={() => setFocused("읽기 전용 칸")} onBlur={() => setFocused("")} className={`${field} border-line bg-transparent text-ink ${ring}`} />
+          {x.ro}
+          <input name={x.roName} readOnly defaultValue="A-1024" onFocus={() => setFocused(x.roField)} onBlur={() => setFocused("")} className={`${field} border-line bg-transparent text-ink ${ring}`} />
         </label>
         <label className="text-sm font-bold text-ink-muted">
-          주문 번호 (비활성)
-          <input name="비활성" disabled defaultValue="A-1024" className={`${field} border-line bg-plate text-ink-muted opacity-60`} />
+          {x.dis}
+          <input name={x.disName} disabled defaultValue="A-1024" className={`${field} border-line bg-plate text-ink-muted opacity-60`} />
         </label>
       </div>
-      <button type="submit" onFocus={() => setFocused("보내기")} onBlur={() => setFocused("")} className={`${btn} ${BLUE} mt-3`}>
-        보내기
+      <button type="submit" onFocus={() => setFocused(x.send)} onBlur={() => setFocused("")} className={`${btn} ${BLUE} mt-3`}>
+        {x.send}
       </button>
-      <p className="mt-2 min-h-5 text-sm font-semibold">지금 초점: {focused || "체험 밖"}</p>
+      <p className="mt-2 min-h-5 text-sm font-semibold">{x.focus}{focused || x.outside}</p>
       <Live>{sent}</Live>
-      <p className={note}>두 칸의 글자를 골라 복사하고 지우려 해 보세요. Tab은 읽기 전용 칸에만 멈춰요. MDN: 비활성 컨트롤은 초점을 받지 못하고 폼과 함께 제출되지 않는다. 카본: 읽기 전용 글자 색은 기본 상태와 같게.</p>
+      <p className={note}>{x.note}</p>
     </form>
   );
 }

@@ -529,9 +529,52 @@ export function ComparisonPrevention() {
 
 const KINDS = ["분석", "광고", "맞춤 추천"];
 
-function SludgeSide({ honest }: { honest?: boolean }) {
+const SLUDGE_TEXT = {
+  ko: {
+    kinds: KINDS,
+    done: "쿠키 설정 끝 (체험)",
+    intro: "더 나은 경험을 위해 쿠키를 써요.",
+    allowed: (n: number) => `모두 허용했어요 — 누른 횟수 ${n}번`,
+    allowAll: "모두 허용",
+    rejected: (n: number) => `모두 거부했어요 — 누른 횟수 ${n}번 (허용도 1번)`,
+    rejectAll: "모두 거부",
+    settings: "설정",
+    page: "쿠키 설정 ",
+    cookie: " 쿠키",
+    state: (on: boolean) => (on ? "켜짐" : "꺼짐"),
+    saved: (c: number, left: string[]) =>
+      `저장했어요 — 누른 횟수 ${c}번 (허용은 1번)${left.length ? ` · 켜진 채 남은 항목: ${left.join(", ")}` : " · 모두 거부됐어요"}`,
+    save: "저장",
+    next: "다음",
+    task: "두 화면에서 각각 모든 쿠키(분석·광고·맞춤 추천)를 거부해 보세요. 누른 횟수를 셉니다.",
+    foot: "속이는 화면은 허용은 1번인데 거부는 '설정'에 들어가 항목마다 끄고 넘겨야 해요 — NN/g가 슬러지의 예로 드는 쿠키 동의 창을 본뜬 이 사전의 체험이에요. 정직한 화면은 거부도 허용과 같은 1번이에요.",
+  },
+  en: {
+    kinds: ["Analytics", "Advertising", "Personalization"],
+    done: "Cookie settings done (demo)",
+    intro: "We use cookies to give you a better experience.",
+    allowed: (n: number) => `You allowed all — ${n} ${n === 1 ? "press" : "presses"}`,
+    allowAll: "Allow all",
+    rejected: (n: number) => `You rejected all — ${n} ${n === 1 ? "press" : "presses"} (allowing is 1 too)`,
+    rejectAll: "Reject all",
+    settings: "Settings",
+    page: "Cookie settings ",
+    cookie: " cookies",
+    state: (on: boolean) => (on ? "On" : "Off"),
+    saved: (c: number, left: string[]) =>
+      `Saved — ${c} ${c === 1 ? "press" : "presses"} (allowing takes 1)${left.length ? ` · still on: ${left.join(", ")}` : " · all rejected"}`,
+    save: "Save",
+    next: "Next",
+    task: "On each screen, try rejecting all cookies (analytics, advertising, personalization). It counts your presses.",
+    foot: "On the deceptive screen, allowing takes 1 press, but rejecting means going into 'Settings' and turning off each item one by one — this dictionary's demo modeled on the cookie consent window NN/g gives as an example of sludge. On the honest screen, rejecting takes the same 1 press as allowing.",
+  },
+};
+
+function SludgeSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = SLUDGE_TEXT[locale];
+  const kinds = tx.kinds;
   const [step, setStep] = useState(-1); // -1 = 첫 화면, 0~2 = 항목별 화면, 3 = 끝
-  const [on, setOn] = useState(KINDS.map(() => true));
+  const [on, setOn] = useState(kinds.map(() => true));
   const [n, setN] = useState(0);
   const [msg, setMsg] = useState("");
   const ref = useFocusOnChange(step);
@@ -540,20 +583,20 @@ function SludgeSide({ honest }: { honest?: boolean }) {
     setStep(3);
     setMsg(text);
   };
-  const left = KINDS.filter((_, i) => on[i]);
+  const left = kinds.filter((_, i) => on[i]);
   let body: ReactNode;
-  if (step === 3) body = <p className="text-sm font-bold">쿠키 설정 끝 (체험)</p>;
+  if (step === 3) body = <p className="text-sm font-bold">{tx.done}</p>;
   else if (step === -1)
     body = (
       <>
-        <p className="text-sm">더 나은 경험을 위해 쿠키를 써요.</p>
+        <p className="text-sm">{tx.intro}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" className={honest ? secondaryBtn : primaryBtn} onClick={() => finish(`모두 허용했어요 — 누른 횟수 ${n + 1}번`)}>
-            모두 허용
+          <button type="button" className={honest ? secondaryBtn : primaryBtn} onClick={() => finish(tx.allowed(n + 1))}>
+            {tx.allowAll}
           </button>
           {honest ? (
-            <button type="button" className={secondaryBtn} onClick={() => finish(`모두 거부했어요 — 누른 횟수 ${n + 1}번 (허용도 1번)`)}>
-              모두 거부
+            <button type="button" className={secondaryBtn} onClick={() => finish(tx.rejected(n + 1))}>
+              {tx.rejectAll}
             </button>
           ) : (
             <button
@@ -564,18 +607,18 @@ function SludgeSide({ honest }: { honest?: boolean }) {
                 setStep(0);
               }}
             >
-              설정
+              {tx.settings}
             </button>
           )}
         </div>
       </>
     );
   else {
-    const last = step === KINDS.length - 1;
+    const last = step === kinds.length - 1;
     body = (
       <>
         <p className="text-sm font-bold">
-          쿠키 설정 {step + 1} / {KINDS.length}
+          {tx.page}{step + 1} / {kinds.length}
         </p>
         <button
           type="button"
@@ -587,7 +630,7 @@ function SludgeSide({ honest }: { honest?: boolean }) {
             setOn((o) => o.map((v, i) => (i === step ? !v : v)));
           }}
         >
-          {KINDS[step]} 쿠키<span aria-hidden="true">: {on[step] ? "켜짐" : "꺼짐"}</span>
+          {kinds[step]}{tx.cookie}<span aria-hidden="true">: {tx.state(on[step])}</span>
         </button>
         <button
           type="button"
@@ -595,17 +638,17 @@ function SludgeSide({ honest }: { honest?: boolean }) {
           onClick={() => {
             const c = n + 1;
             setN(c);
-            if (last) finish(`저장했어요 — 누른 횟수 ${c}번 (허용은 1번)${left.length ? ` · 켜진 채 남은 항목: ${left.join(", ")}` : " · 모두 거부됐어요"}`);
+            if (last) finish(tx.saved(c, left));
             else setStep(step + 1);
           }}
         >
-          {last ? "저장" : "다음"}
+          {last ? tx.save : tx.next}
         </button>
       </>
     );
   }
   return (
-    <Side honest={honest}>
+    <Side honest={honest} locale={locale}>
       <div ref={ref} tabIndex={-1}>
         {body}
       </div>
@@ -614,11 +657,12 @@ function SludgeSide({ honest }: { honest?: boolean }) {
   );
 }
 
-export function Sludge() {
+export function Sludge({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SLUDGE_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 모든 쿠키(분석·광고·맞춤 추천)를 거부해 보세요. 누른 횟수를 셉니다." foot="속이는 화면은 허용은 1번인데 거부는 '설정'에 들어가 항목마다 끄고 넘겨야 해요 — NN/g가 슬러지의 예로 드는 쿠키 동의 창을 본뜬 이 사전의 체험이에요. 정직한 화면은 거부도 허용과 같은 1번이에요.">
-      <SludgeSide />
-      <SludgeSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <SludgeSide locale={locale} />
+      <SludgeSide honest locale={locale} />
     </Compare>
   );
 }

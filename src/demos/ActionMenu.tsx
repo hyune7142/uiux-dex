@@ -154,9 +154,10 @@ export const KebabMenu = ({ locale = "ko" }: { locale?: Locale }) => (
   />
 );
 
-export const MeatballMenu = () => (
+export const MeatballMenu = ({ locale = "ko" }: { locale?: Locale }) => (
   <ActionMenu
-    label="회의록 더보기"
+    locale={locale}
+    label={TEXT[locale].fileMore}
     trigger={
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16">
         <circle cx="3" cy="8" r="1.5" fill="currentColor" />

@@ -151,6 +151,156 @@ import elevation from "./terms-en/elevation";
 import shadow from "./terms-en/shadow";
 import neumorphism from "./terms-en/neumorphism";
 import border from "./terms-en/border";
+import badge from "./terms-en/badge";
+import pageIndicator from "./terms-en/page-indicator";
+import stepIndicator from "./terms-en/step-indicator";
+import notificationCenter from "./terms-en/notification-center";
+import divider from "./terms-en/divider";
+import slider from "./terms-en/slider";
+import stepper from "./terms-en/stepper";
+import starRating from "./terms-en/star-rating";
+import meter from "./terms-en/meter";
+import textField from "./terms-en/text-field";
+import label from "./terms-en/label";
+import wizard from "./terms-en/wizard";
+import taskListScreen from "./terms-en/task-list-screen";
+import singleColumnForm from "./terms-en/single-column-form";
+import virtualList from "./terms-en/virtual-list";
+import feed from "./terms-en/feed";
+import slideUp from "./terms-en/slide-up";
+import stagger from "./terms-en/stagger";
+import easeOut from "./terms-en/ease-out";
+import sharedElementTransition from "./terms-en/shared-element-transition";
+import uniformConnectedness from "./terms-en/uniform-connectedness";
+import symmetry from "./terms-en/symmetry";
+import vonRestorffEffect from "./terms-en/von-restorff-effect";
+import similarity from "./terms-en/similarity";
+import commonFate from "./terms-en/common-fate";
+import selectiveAttention from "./terms-en/selective-attention";
+import skeuomorphism from "./terms-en/skeuomorphism";
+import flatDesign from "./terms-en/flat-design";
+import minimalism from "./terms-en/minimalism";
+import brutalism from "./terms-en/brutalism";
+import placeholder from "./terms-en/placeholder";
+import combobox from "./terms-en/combobox";
+import listbox from "./terms-en/listbox";
+import multiSelect from "./terms-en/multi-select";
+import list from "./terms-en/list";
+import timeline from "./terms-en/timeline";
+import meatballMenu from "./terms-en/meatball-menu";
+import backToTop from "./terms-en/back-to-top";
+import skipLink from "./terms-en/skip-link";
+import sideNavigation from "./terms-en/side-navigation";
+import tableOfContents from "./terms-en/table-of-contents";
+import stickyHeader from "./terms-en/sticky-header";
+import safeArea from "./terms-en/safe-area";
+import splitScreen from "./terms-en/split-screen";
+import zigzagLayout from "./terms-en/zigzag-layout";
+import zPattern from "./terms-en/z-pattern";
+import easeInOut from "./terms-en/ease-in-out";
+import viewTransition from "./terms-en/view-transition";
+import slideIn from "./terms-en/slide-in";
+import pulse from "./terms-en/pulse";
+import visualInterference from "./terms-en/visual-interference";
+import visualHierarchy from "./terms-en/visual-hierarchy";
+import preattentiveAttributes from "./terms-en/preattentive-attributes";
+import aestheticUsabilityEffect from "./terms-en/aesthetic-usability-effect";
+import usabilityHeuristics from "./terms-en/usability-heuristics";
+import slipsAndMistakes from "./terms-en/slips-and-mistakes";
+import whitespace from "./terms-en/whitespace";
+import spacingScale from "./terms-en/spacing-scale";
+import typeScale from "./terms-en/type-scale";
+import cornerRadius from "./terms-en/corner-radius";
+import treeView from "./terms-en/tree-view";
+import dataTable from "./terms-en/data-table";
+import sortableList from "./terms-en/sortable-list";
+import descriptionList from "./terms-en/description-list";
+import kanbanBoard from "./terms-en/kanban-board";
+import splitter from "./terms-en/splitter";
+import statCard from "./terms-en/stat-card";
+import chart from "./terms-en/chart";
+import searchField from "./terms-en/search-field";
+import commandPalette from "./terms-en/command-palette";
+import avatar from "./terms-en/avatar";
+import undo from "./terms-en/undo";
+import fPattern from "./terms-en/f-pattern";
+import splashScreen from "./terms-en/splash-screen";
+import footer from "./terms-en/footer";
+import landmarks from "./terms-en/landmarks";
+import scrollTriggeredAnimation from "./terms-en/scroll-triggered-animation";
+import scrollSnap from "./terms-en/scroll-snap";
+import smoothScrolling from "./terms-en/smooth-scrolling";
+import layoutAnimation from "./terms-en/layout-animation";
+import peakEndRule from "./terms-en/peak-end-rule";
+import recognitionOverRecall from "./terms-en/recognition-over-recall";
+import cognitiveLoad from "./terms-en/cognitive-load";
+import mentalModel from "./terms-en/mental-model";
+import millersLaw from "./terms-en/millers-law";
+import pillShape from "./terms-en/pill-shape";
+import neutralColor from "./terms-en/neutral-color";
+import surfaceColor from "./terms-en/surface-color";
+import inverseColor from "./terms-en/inverse-color";
+import interactionStateColor from "./terms-en/interaction-state-color";
+import speedDial from "./terms-en/speed-dial";
+import tagInput from "./terms-en/tag-input";
+import tag from "./terms-en/tag";
+import statusDot from "./terms-en/status-dot";
+import readOnlyState from "./terms-en/read-only-state";
+import colorPicker from "./terms-en/color-picker";
+import picker from "./terms-en/picker";
+import richTextEditor from "./terms-en/rich-text-editor";
+import textarea from "./terms-en/textarea";
+import megaMenu from "./terms-en/mega-menu";
+import menubar from "./terms-en/menubar";
+import sidebarLayout from "./terms-en/sidebar-layout";
+import holyGrailLayout from "./terms-en/holy-grail-layout";
+import stickyFooter from "./terms-en/sticky-footer";
+import listDetail from "./terms-en/list-detail";
+import dashboardLayout from "./terms-en/dashboard-layout";
+import shake from "./terms-en/shake";
+import bounce from "./terms-en/bounce";
+import spring from "./terms-en/spring";
+import cardFlip from "./terms-en/card-flip";
+import workingMemory from "./terms-en/working-memory";
+import choiceOverload from "./terms-en/choice-overload";
+import zeigarnikEffect from "./terms-en/zeigarnik-effect";
+import goalGradientEffect from "./terms-en/goal-gradient-effect";
+import inattentionalBlindness from "./terms-en/inattentional-blindness";
+import opacity from "./terms-en/opacity";
+import highContrastMode from "./terms-en/high-contrast-mode";
+import theme from "./terms-en/theme";
+import darkMode from "./terms-en/dark-mode";
+import density from "./terms-en/density";
+import codeBlock from "./terms-en/code-block";
+import transferList from "./terms-en/transfer-list";
+import mentions from "./terms-en/mentions";
+import characterCount from "./terms-en/character-count";
+import inputGroup from "./terms-en/input-group";
+import fieldset from "./terms-en/fieldset";
+import form from "./terms-en/form";
+import inlineEdit from "./terms-en/inline-edit";
+import languageSwitcher from "./terms-en/language-switcher";
+import treeGrid from "./terms-en/tree-grid";
+import settingsScreen from "./terms-en/settings-screen";
+import listScreen from "./terms-en/list-screen";
+import searchResults from "./terms-en/search-results";
+import filterPanel from "./terms-en/filter-panel";
+import detailScreen from "./terms-en/detail-screen";
+import followThrough from "./terms-en/follow-through";
+import cubicBezier from "./terms-en/cubic-bezier";
+import stepEasing from "./terms-en/step-easing";
+import serialPositionEffect from "./terms-en/serial-position-effect";
+import occamsRazor from "./terms-en/occams-razor";
+import teslersLaw from "./terms-en/teslers-law";
+import defaultEffect from "./terms-en/default-effect";
+import preselection from "./terms-en/preselection";
+import sludge from "./terms-en/sludge";
+import textStyle from "./terms-en/text-style";
+import lineHeight from "./terms-en/line-height";
+import lineLength from "./terms-en/line-length";
+import letterSpacing from "./terms-en/letter-spacing";
+import kerning from "./terms-en/kerning";
+import fontWeight from "./terms-en/font-weight";
 
 // 영어판 항목(T-20, docs/adr/0003-i18n.md). 파일이 있는 항목만 영어 상세·목록·사이트맵에 나온다.
 // 번역 묶음 목록·상태는 docs/research/i18n-batches.md.
@@ -305,6 +455,156 @@ const raw: unknown[] = [
   shadow,
   neumorphism,
   border,
+  badge,
+  pageIndicator,
+  stepIndicator,
+  notificationCenter,
+  divider,
+  slider,
+  stepper,
+  starRating,
+  meter,
+  textField,
+  label,
+  wizard,
+  taskListScreen,
+  singleColumnForm,
+  virtualList,
+  feed,
+  slideUp,
+  stagger,
+  easeOut,
+  sharedElementTransition,
+  uniformConnectedness,
+  symmetry,
+  vonRestorffEffect,
+  similarity,
+  commonFate,
+  selectiveAttention,
+  skeuomorphism,
+  flatDesign,
+  minimalism,
+  brutalism,
+  placeholder,
+  combobox,
+  listbox,
+  multiSelect,
+  list,
+  timeline,
+  meatballMenu,
+  backToTop,
+  skipLink,
+  sideNavigation,
+  tableOfContents,
+  stickyHeader,
+  safeArea,
+  splitScreen,
+  zigzagLayout,
+  zPattern,
+  easeInOut,
+  viewTransition,
+  slideIn,
+  pulse,
+  visualInterference,
+  visualHierarchy,
+  preattentiveAttributes,
+  aestheticUsabilityEffect,
+  usabilityHeuristics,
+  slipsAndMistakes,
+  whitespace,
+  spacingScale,
+  typeScale,
+  cornerRadius,
+  treeView,
+  dataTable,
+  sortableList,
+  descriptionList,
+  kanbanBoard,
+  splitter,
+  statCard,
+  chart,
+  searchField,
+  commandPalette,
+  avatar,
+  undo,
+  fPattern,
+  splashScreen,
+  footer,
+  landmarks,
+  scrollTriggeredAnimation,
+  scrollSnap,
+  smoothScrolling,
+  layoutAnimation,
+  peakEndRule,
+  recognitionOverRecall,
+  cognitiveLoad,
+  mentalModel,
+  millersLaw,
+  pillShape,
+  neutralColor,
+  surfaceColor,
+  inverseColor,
+  interactionStateColor,
+  speedDial,
+  tagInput,
+  tag,
+  statusDot,
+  readOnlyState,
+  colorPicker,
+  picker,
+  richTextEditor,
+  textarea,
+  megaMenu,
+  menubar,
+  sidebarLayout,
+  holyGrailLayout,
+  stickyFooter,
+  listDetail,
+  dashboardLayout,
+  shake,
+  bounce,
+  spring,
+  cardFlip,
+  workingMemory,
+  choiceOverload,
+  zeigarnikEffect,
+  goalGradientEffect,
+  inattentionalBlindness,
+  opacity,
+  highContrastMode,
+  theme,
+  darkMode,
+  density,
+  codeBlock,
+  transferList,
+  mentions,
+  characterCount,
+  inputGroup,
+  fieldset,
+  form,
+  inlineEdit,
+  languageSwitcher,
+  treeGrid,
+  settingsScreen,
+  listScreen,
+  searchResults,
+  filterPanel,
+  detailScreen,
+  followThrough,
+  cubicBezier,
+  stepEasing,
+  serialPositionEffect,
+  occamsRazor,
+  teslersLaw,
+  defaultEffect,
+  preselection,
+  sludge,
+  textStyle,
+  lineHeight,
+  lineLength,
+  letterSpacing,
+  kerning,
+  fontWeight,
 ];
 
 const same = (a: unknown[], b: unknown[], what: string, slug: string) => {

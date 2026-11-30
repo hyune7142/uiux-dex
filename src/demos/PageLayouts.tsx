@@ -173,33 +173,66 @@ export function MasonryLayout({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
-const PLAIN = [
-  "이 서비스는 사진을 날짜별로 모아 주고 가족과 같은 앨범을 함께 쓸 수 있게 해 주며 휴대폰과 컴퓨터에서 이어 볼 수 있습니다.",
-  "사진을 올리면 찍은 날짜와 장소를 읽어 자동으로 묶고, 비슷한 사진은 한 장만 대표로 보여 줍니다.",
-  "요금은 무료로 시작하며 저장 공간이 모자라면 월 2,900원 요금제로 바꿀 수 있고 언제든 해지할 수 있습니다.",
-  "가족 앨범에 초대하려면 앨범 설정에서 초대 링크를 만들어 보내면 됩니다.",
-];
-const FORMATTED: [string, string][] = [
-  ["자동 정리", "찍은 날짜·장소로 사진을 묶어요."],
-  ["가족 앨범", "초대 링크로 함께 써요."],
-  ["요금", "무료로 시작, 모자라면 월 2,900원."],
-  ["해지", "언제든 설정에서 바로."],
-];
+const FP_TEXT = {
+  ko: {
+    plainText: [
+      "이 서비스는 사진을 날짜별로 모아 주고 가족과 같은 앨범을 함께 쓸 수 있게 해 주며 휴대폰과 컴퓨터에서 이어 볼 수 있습니다.",
+      "사진을 올리면 찍은 날짜와 장소를 읽어 자동으로 묶고, 비슷한 사진은 한 장만 대표로 보여 줍니다.",
+      "요금은 무료로 시작하며 저장 공간이 모자라면 월 2,900원 요금제로 바꿀 수 있고 언제든 해지할 수 있습니다.",
+      "가족 앨범에 초대하려면 앨범 설정에서 초대 링크를 만들어 보내면 됩니다.",
+    ],
+    formatted: [
+      ["자동 정리", "찍은 날짜·장소로 사진을 묶어요."],
+      ["가족 앨범", "초대 링크로 함께 써요."],
+      ["요금", "무료로 시작, 모자라면 월 2,900원."],
+      ["해지", "언제든 설정에서 바로."],
+    ] as [string, string][],
+    legend: "글 형식",
+    plain: "서식 없는 글",
+    format: "소제목·첫 단어",
+    heat: "시선 자국 보기",
+    notePlain: "위 두 줄만 가로로 읽고 나머지는 왼쪽 끝만 훑어요. 요금·해지 같은 중요한 말은 건너뛰어요.",
+    noteFormatted: "왼쪽 첫 단어만 훑어도 뜻이 잡혀요. 소제목만 골라 읽는 '층 케이크' 읽기가 돼요.",
+  },
+  en: {
+    plainText: [
+      "This service gathers your photos by date, lets you share the same album with your family, and lets you pick up where you left off on your phone and computer.",
+      "When you upload photos, it reads the date and place they were taken and groups them automatically, showing just one photo to represent similar shots.",
+      "Pricing starts free, and if you run out of storage you can switch to the $2.90/month plan, which you can cancel at any time.",
+      "To invite someone to a family album, create an invite link in the album settings and send it.",
+    ],
+    formatted: [
+      ["Auto-organize", "Groups photos by date and place taken."],
+      ["Family albums", "Share them with an invite link."],
+      ["Pricing", "Start free; $2.90/month if you need more."],
+      ["Cancel", "Any time, right in settings."],
+    ] as [string, string][],
+    legend: "Text format",
+    plain: "Plain text",
+    format: "Subheads · first words",
+    heat: "Show gaze trail",
+    notePlain: "People read only the top two lines across and scan just the left edge of the rest. Important words like pricing and cancellation get skipped.",
+    noteFormatted: "Scanning just the first words on the left gets the meaning across. It becomes 'layer-cake' reading — picking out only the subheads.",
+  },
+};
 
 /** F 패턴: 서식 없는 글 위에 시선 자국(위 두 줄 + 왼쪽 세로)을 겹쳐 보고, 소제목·첫 단어로 고친 글과 비교한다. */
-export function FPattern() {
+export function FPattern({ locale = "ko" }: { locale?: Locale }) {
+  const tx = FP_TEXT[locale];
+  const PLAIN = tx.plainText;
+  const FORMATTED = tx.formatted;
   const [mode, setMode] = useState<"plain" | "formatted">("plain");
   const [heat, setHeat] = useState(true);
   const plain = mode === "plain";
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Seg
-        legend="글 형식"
+        legend={tx.legend}
         value={mode}
         onChange={setMode}
         options={[
-          ["plain", "서식 없는 글"],
-          ["formatted", "소제목·첫 단어"],
+          ["plain", tx.plain],
+          ["formatted", tx.format],
         ]}
       />
       <div className="relative mt-3 rounded-xl bg-plate p-3 text-xs leading-5">
@@ -234,41 +267,56 @@ export function FPattern() {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button type="button" aria-pressed={heat} onClick={() => setHeat(!heat)} className={secondaryBtn}>
-          시선 자국 보기
+          {tx.heat}
         </button>
       </div>
       <p className="mt-2 min-h-8 text-xs text-ink-muted" aria-live="polite">
-        {plain
-          ? "위 두 줄만 가로로 읽고 나머지는 왼쪽 끝만 훑어요. 요금·해지 같은 중요한 말은 건너뛰어요."
-          : "왼쪽 첫 단어만 훑어도 뜻이 잡혀요. 소제목만 골라 읽는 '층 케이크' 읽기가 돼요."}
+        {plain ? tx.notePlain : tx.noteFormatted}
       </p>
     </div>
   );
 }
 
-const NAV = [
-  ["홈", "⌂"],
-  ["주문", "▤"],
-  ["상품", "▦"],
-  ["설정", "⚙"],
-] as const;
+const NAV_ICONS = ["⌂", "▤", "▦", "⚙"] as const;
+
+const SIDEBAR_TEXT = {
+  ko: {
+    nav: ["홈", "주문", "상품", "설정"],
+    collapse: "« 사이드바 접기",
+    expand: "사이드바 펼치기",
+    navLabel: "예시 주 메뉴",
+    noteOpen: "메뉴가 본문 옆에 늘 붙어 있어요.",
+    noteRail: "아이콘만 남은 레일 — 본문이 넓어졌어요(카드 3개씩).",
+  },
+  en: {
+    nav: ["Home", "Orders", "Products", "Settings"],
+    collapse: "« Collapse sidebar",
+    expand: "Expand sidebar",
+    navLabel: "Example main menu",
+    noteOpen: "The menu always stays attached beside the content.",
+    noteRail: "An icon-only rail — the content got wider (3 cards per row).",
+  },
+};
 
 /** 사이드바 레이아웃: 접기 버튼(aria-expanded)으로 아이콘만 남은 레일로 줄인다. 메뉴는 본문을 덮지 않는다. */
-export function SidebarLayout() {
+export function SidebarLayout({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SIDEBAR_TEXT[locale];
+  const NAV = tx.nav.map((name, i) => [name, NAV_ICONS[i]] as const);
   const id = useId();
   const [open, setOpen] = useState(true);
-  const [cur, setCur] = useState("홈");
+  const [curIdx, setCurIdx] = useState(0);
+  const cur = tx.nav[curIdx];
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="flex h-56 overflow-hidden rounded-xl border border-line">
         <div className={`flex shrink-0 flex-col gap-1 bg-plate p-2 ${open ? "w-36" : "w-14"}`}>
           <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="mb-1 h-9 rounded-lg border border-line bg-surface text-xs font-semibold">
-            {open ? "« 사이드바 접기" : "»"}
-            {!open && <span className="sr-only">사이드바 펼치기</span>}
+            {open ? tx.collapse : "»"}
+            {!open && <span className="sr-only">{tx.expand}</span>}
           </button>
-          <nav id={id} aria-label="예시 주 메뉴">
+          <nav id={id} aria-label={tx.navLabel}>
             <ul className="space-y-1">
-              {NAV.map(([name, icon]) => (
+              {NAV.map(([name, icon], i) => (
                 <li key={name}>
                   <a
                     href={`#${name}`}
@@ -276,7 +324,7 @@ export function SidebarLayout() {
                     aria-current={cur === name ? "page" : undefined}
                     onClick={(e) => {
                       e.preventDefault();
-                      setCur(name);
+                      setCurIdx(i);
                     }}
                     className={`flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-ink-muted hover:bg-surface aria-[current=page]:bg-surface aria-[current=page]:text-accent ${open ? "" : "justify-center"}`}
                   >
@@ -298,7 +346,7 @@ export function SidebarLayout() {
         </div>
       </div>
       <p className="mt-2 text-xs text-ink-muted" aria-live="polite">
-        {open ? "메뉴가 본문 옆에 늘 붙어 있어요." : "아이콘만 남은 레일 — 본문이 넓어졌어요(카드 3개씩)."}
+        {open ? tx.noteOpen : tx.noteRail}
       </p>
     </div>
   );
@@ -377,8 +425,28 @@ export function GridSystem({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
+const HOLY_TEXT = {
+  ko: {
+    legend: "화면 폭",
+    wide: "넓은 화면",
+    narrow: "좁은 화면",
+    areas: { h: "header 헤더", n: "nav 메뉴", m: "main 본문", a: "aside 보조", f: "footer 푸터" },
+    noteWide: "양옆은 고정 폭, 가운데 본문만 늘어나요. 푸터는 늘 맨 아래.",
+    noteNarrow: "좁으면 문서 순서(헤더 → 메뉴 → 본문 → 보조 → 푸터)대로 한 단으로 쌓여요.",
+  },
+  en: {
+    legend: "Screen width",
+    wide: "Wide screen",
+    narrow: "Narrow screen",
+    areas: { h: "header", n: "nav", m: "main", a: "aside", f: "footer" },
+    noteWide: "The side columns are fixed width; only the main content in the middle stretches. The footer always stays at the bottom.",
+    noteNarrow: "When narrow, everything stacks in one column in source order (header → nav → main → aside → footer).",
+  },
+};
+
 /** 성배 레이아웃: 헤더·메뉴·본문·보조·푸터. 좁은 화면이면 문서 순서대로 한 단으로 쌓인다. */
-export function HolyGrailLayout() {
+export function HolyGrailLayout({ locale = "ko" }: { locale?: Locale }) {
+  const tx = HOLY_TEXT[locale];
   const [wide, setWide] = useState<"wide" | "narrow">("wide");
   const isWide = wide === "wide";
   const area = (name: string, label: string, cls = "") => (
@@ -389,12 +457,12 @@ export function HolyGrailLayout() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Seg
-        legend="화면 폭"
+        legend={tx.legend}
         value={wide}
         onChange={setWide}
         options={[
-          ["wide", "넓은 화면"],
-          ["narrow", "좁은 화면"],
+          ["wide", tx.wide],
+          ["narrow", tx.narrow],
         ]}
       />
       <div
@@ -405,28 +473,56 @@ export function HolyGrailLayout() {
             : { gridTemplateColumns: "1fr", gridTemplateRows: "28px 28px 1fr 28px 28px", gridTemplateAreas: '"h" "n" "m" "a" "f"' }
         }
       >
-        {area("h", "header 헤더", "bg-surface")}
-        {area("n", "nav 메뉴", "bg-accent-soft")}
-        {area("m", "main 본문", "bg-surface")}
-        {area("a", "aside 보조", "bg-accent-soft")}
-        {area("f", "footer 푸터", "bg-surface")}
+        {area("h", tx.areas.h, "bg-surface")}
+        {area("n", tx.areas.n, "bg-accent-soft")}
+        {area("m", tx.areas.m, "bg-surface")}
+        {area("a", tx.areas.a, "bg-accent-soft")}
+        {area("f", tx.areas.f, "bg-surface")}
       </div>
       <p className="mt-2 text-xs text-ink-muted" aria-live="polite">
-        {isWide ? "양옆은 고정 폭, 가운데 본문만 늘어나요. 푸터는 늘 맨 아래." : "좁으면 문서 순서(헤더 → 메뉴 → 본문 → 보조 → 푸터)대로 한 단으로 쌓여요."}
+        {isWide ? tx.noteWide : tx.noteNarrow}
       </p>
     </div>
   );
 }
 
-const MAILS = [
-  { from: "택배", title: "오늘 도착 예정", body: "주문하신 상품이 오늘 오후 2–4시에 도착해요." },
-  { from: "은행", title: "11월 거래 내역", body: "11월 카드 사용 내역을 확인해 보세요." },
-  { from: "민지", title: "주말 약속", body: "토요일 11시에 시장 앞에서 만나요!" },
-  { from: "도서관", title: "반납 안내", body: "빌린 책 2권의 반납일이 이틀 남았어요." },
-];
+const LIST_DETAIL_TEXT = {
+  ko: {
+    mails: [
+      { from: "택배", title: "오늘 도착 예정", body: "주문하신 상품이 오늘 오후 2–4시에 도착해요." },
+      { from: "은행", title: "11월 거래 내역", body: "11월 카드 사용 내역을 확인해 보세요." },
+      { from: "민지", title: "주말 약속", body: "토요일 11시에 시장 앞에서 만나요!" },
+      { from: "도서관", title: "반납 안내", body: "빌린 책 2권의 반납일이 이틀 남았어요." },
+    ],
+    legend: "화면 폭",
+    wide: "넓은 화면",
+    narrow: "좁은 화면",
+    inbox: "받은 메일",
+    back: "← 목록",
+    empty: "왼쪽에서 메일을 고르세요.",
+    from: "보낸 사람: ",
+  },
+  en: {
+    mails: [
+      { from: "Delivery", title: "Arriving today", body: "Your order arrives today between 2 and 4 PM." },
+      { from: "Bank", title: "November transactions", body: "Check your card activity for November." },
+      { from: "Hana Kim", title: "Weekend plans", body: "Let's meet at the market entrance at 11 on Saturday!" },
+      { from: "Library", title: "Return reminder", body: "The 2 books you borrowed are due in two days." },
+    ],
+    legend: "Screen width",
+    wide: "Wide screen",
+    narrow: "Narrow screen",
+    inbox: "Inbox",
+    back: "← List",
+    empty: "Select a message on the left.",
+    from: "From: ",
+  },
+};
 
 /** 마스터-디테일: 넓으면 목록 | 상세를 나란히, 좁으면 하나씩. 좁은 화면에서 고르면 상세 제목으로, 돌아오면 고른 항목으로 초점. */
-export function ListDetail() {
+export function ListDetail({ locale = "ko" }: { locale?: Locale }) {
+  const tx = LIST_DETAIL_TEXT[locale];
+  const MAILS = tx.mails;
   const [wide, setWide] = useState<"wide" | "narrow">("wide");
   const [sel, setSel] = useState<number | null>(null);
   const [detail, setDetail] = useState(false); // 좁은 화면에서 상세를 보고 있는지
@@ -457,17 +553,17 @@ export function ListDetail() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Seg
-        legend="화면 폭"
+        legend={tx.legend}
         value={wide}
         onChange={setWide}
         options={[
-          ["wide", "넓은 화면"],
-          ["narrow", "좁은 화면"],
+          ["wide", tx.wide],
+          ["narrow", tx.narrow],
         ]}
       />
       <div className={`mx-auto mt-3 flex h-56 overflow-hidden rounded-xl border border-line ${isWide ? "" : "max-w-56"}`}>
         {showList && (
-          <ul aria-label="받은 메일" className={`shrink-0 overflow-y-auto bg-plate p-1.5 ${isWide ? "w-40 border-r border-line" : "w-full"}`}>
+          <ul aria-label={tx.inbox} className={`shrink-0 overflow-y-auto bg-plate p-1.5 ${isWide ? "w-40 border-r border-line" : "w-full"}`}>
             {MAILS.map((m, i) => (
               <li key={m.title}>
                 <button
@@ -490,17 +586,20 @@ export function ListDetail() {
           <div className="min-w-0 flex-1 bg-surface p-3">
             {!isWide && (
               <button type="button" onClick={back} className="mb-2 h-8 rounded-lg border border-line px-2 text-xs font-semibold">
-                ← 목록
+                {tx.back}
               </button>
             )}
             {sel === null ? (
-              <p className="text-sm text-ink-muted">왼쪽에서 메일을 고르세요.</p>
+              <p className="text-sm text-ink-muted">{tx.empty}</p>
             ) : (
               <>
                 <h4 ref={heading} tabIndex={-1} className="font-bold outline-none">
                   {MAILS[sel].title}
                 </h4>
-                <p className="text-xs text-ink-muted">보낸 사람: {MAILS[sel].from}</p>
+                <p className="text-xs text-ink-muted">
+                  {tx.from}
+                  {MAILS[sel].from}
+                </p>
                 <p className="mt-2 text-sm">{MAILS[sel].body}</p>
               </>
             )}
@@ -512,14 +611,38 @@ export function ListDetail() {
 }
 
 const FIELDS = [
-  ["이름", "text", "name"],
-  ["이메일", "email", "email"],
-  ["휴대폰 번호", "tel", "tel"],
-  ["비밀번호", "password", "new-password"],
+  ["text", "name"],
+  ["email", "email"],
+  ["tel", "tel"],
+  ["password", "new-password"],
 ] as const;
 
+const SINGLE_FORM_TEXT = {
+  ko: {
+    labels: ["이름", "이메일", "휴대폰 번호", "비밀번호"],
+    legend: "배치",
+    one: "한 단",
+    two: "두 단",
+    submit: "가입하기",
+    sent: "가입하기를 눌렀어요(예시라 저장되지 않아요).",
+    noteOne: "번호 순서 = 위에서 아래 = Tab 순서. 눈이 한 줄로만 내려가요.",
+    noteTwo: "두 단이면 눈이 1 → 2 → 3 → 4로 좌우를 오가고, 오른쪽 칸을 건너뛰기 쉬워요.",
+  },
+  en: {
+    labels: ["Name", "Email", "Phone number", "Password"],
+    legend: "Layout",
+    one: "One column",
+    two: "Two columns",
+    submit: "Sign up",
+    sent: "You pressed Sign up (it's an example, so nothing is saved).",
+    noteOne: "Number order = top to bottom = Tab order. Your eyes move straight down one line.",
+    noteTwo: "With two columns, your eyes zigzag 1 → 2 → 3 → 4 left and right, and it's easy to skip a right-hand field.",
+  },
+};
+
 /** 한 단 폼: 같은 칸을 한 단 ↔ 두 단으로 바꿔 Tab·시선 순서(번호)를 비교한다. */
-export function SingleColumnForm() {
+export function SingleColumnForm({ locale = "ko" }: { locale?: Locale }) {
+  const x = SINGLE_FORM_TEXT[locale];
   const id = useId();
   const [mode, setMode] = useState<"one" | "two">("one");
   const [sent, setSent] = useState(false);
@@ -527,15 +650,15 @@ export function SingleColumnForm() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Seg
-        legend="배치"
+        legend={x.legend}
         value={mode}
         onChange={(v) => {
           setMode(v);
           setSent(false);
         }}
         options={[
-          ["one", "한 단"],
-          ["two", "두 단"],
+          ["one", x.one],
+          ["two", x.two],
         ]}
       />
       <form
@@ -545,51 +668,80 @@ export function SingleColumnForm() {
           setSent(true);
         }}
       >
-        {FIELDS.map(([label, type, ac], i) => (
-          <div key={label} className="min-w-0">
+        {FIELDS.map(([type, ac], i) => (
+          <div key={x.labels[i]} className="min-w-0">
             <label htmlFor={`${id}-${i}`} className="flex items-center gap-1 text-xs font-bold text-ink-muted">
               <span aria-hidden="true" className="grid size-4 place-items-center rounded-full bg-accent text-[10px] text-accent-ink">
                 {i + 1}
               </span>
-              {label}
+              {x.labels[i]}
             </label>
             <input id={`${id}-${i}`} type={type} autoComplete={ac} className="mt-1 h-9 w-full rounded-lg border border-line bg-surface px-2 text-sm" />
           </div>
         ))}
         <button type="submit" className={`h-9 justify-self-start rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink ${one ? "" : "col-span-2"}`}>
-          가입하기
+          {x.submit}
         </button>
       </form>
       <p role="status" className="mt-2 min-h-8 text-xs text-ink-muted">
         {sent
-          ? "가입하기를 눌렀어요(예시라 저장되지 않아요)."
+          ? x.sent
           : one
-            ? "번호 순서 = 위에서 아래 = Tab 순서. 눈이 한 줄로만 내려가요."
-            : "두 단이면 눈이 1 → 2 → 3 → 4로 좌우를 오가고, 오른쪽 칸을 건너뛰기 쉬워요."}
+            ? x.noteOne
+            : x.noteTwo}
       </p>
     </div>
   );
 }
 
-const GROUPS: [string, string[]][] = [
-  ["회사", ["소개", "채용"]],
-  ["도움말", ["고객센터", "자주 묻는 질문"]],
-  ["약관", ["이용약관", "개인정보 처리방침"]],
-];
+const FOOTER_TEXT = {
+  ko: {
+    groups: [
+      ["회사", ["소개", "채용"]],
+      ["도움말", ["고객센터", "자주 묻는 질문"]],
+      ["약관", ["이용약관", "개인정보 처리방침"]],
+    ] as [string, string[]][],
+    simpleLinks: ["이용약관", "개인정보 처리방침", "고객센터"],
+    legend: "푸터 모양",
+    simple: "간단형",
+    map: "사이트 지도형",
+    badge: "푸터",
+    navLabel: (g: string) => `푸터 ${g}`,
+    links: "푸터 링크",
+    bottom: "고객센터 1588-0000 · © 2026 모아",
+  },
+  en: {
+    groups: [
+      ["Company", ["About", "Careers"]],
+      ["Help", ["Customer service", "FAQ"]],
+      ["Legal", ["Terms of Use", "Privacy Policy"]],
+    ] as [string, string[]][],
+    simpleLinks: ["Terms of Use", "Privacy Policy", "Customer service"],
+    legend: "Footer style",
+    simple: "Simple",
+    map: "Sitemap",
+    badge: "Footer",
+    navLabel: (g: string) => `Footer ${g}`,
+    links: "Footer links",
+    bottom: "Support 1-800-555-0100 · © 2026 Moa",
+  },
+};
 
 /** 푸터: 페이지 맨 아래 정보 구역. 간단형 ↔ 사이트 지도형을 바꿔 본다. */
-export function Footer() {
+export function Footer({ locale = "ko" }: { locale?: Locale }) {
+  const tx = FOOTER_TEXT[locale];
+  const GROUPS = tx.groups;
   const [kind, setKind] = useState<"simple" | "map">("map");
   const link = "rounded text-xs text-ink-muted underline-offset-2 hover:underline";
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Seg
-        legend="푸터 모양"
+        legend={tx.legend}
         value={kind}
         onChange={setKind}
         options={[
-          ["simple", "간단형"],
-          ["map", "사이트 지도형"],
+          ["simple", tx.simple],
+          ["map", tx.map],
         ]}
       />
       <div className="mt-3 overflow-hidden rounded-xl border border-line">
@@ -600,11 +752,11 @@ export function Footer() {
         </div>
         {/* 조작 UI는 <section> 안이라 이 footer는 contentinfo 랜드마크가 되지 않는다 — 실제 사이트에선 <body> 바로 아래 */}
         <footer className="relative bg-plate p-3 outline-2 -outline-offset-4 outline-accent outline-dashed">
-          <span className="absolute top-1 right-2 rounded-b-md bg-accent px-2 text-xs font-bold text-accent-ink">푸터</span>
+          <span className="absolute top-1 right-2 rounded-b-md bg-accent px-2 text-xs font-bold text-accent-ink">{tx.badge}</span>
           {kind === "map" ? (
             <div className="grid grid-cols-3 gap-2">
               {GROUPS.map(([g, ls]) => (
-                <nav key={g} aria-label={`푸터 ${g}`}>
+                <nav key={g} aria-label={tx.navLabel(g)}>
                   <p className="text-xs font-bold">{g}</p>
                   <ul className="mt-1 space-y-0.5">
                     {ls.map((l) => (
@@ -619,15 +771,15 @@ export function Footer() {
               ))}
             </div>
           ) : (
-            <nav aria-label="푸터 링크" className="flex flex-wrap gap-3">
-              {["이용약관", "개인정보 처리방침", "고객센터"].map((l) => (
+            <nav aria-label={tx.links} className="flex flex-wrap gap-3">
+              {tx.simpleLinks.map((l) => (
                 <a key={l} href={`#${l}`} onClick={(e) => e.preventDefault()} className={link}>
                   {l}
                 </a>
               ))}
             </nav>
           )}
-          <p className="mt-3 text-xs text-ink-muted">고객센터 1588-0000 · © 2026 모아</p>
+          <p className="mt-3 text-xs text-ink-muted">{tx.bottom}</p>
         </footer>
       </div>
     </div>

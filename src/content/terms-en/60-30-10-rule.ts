@@ -15,7 +15,7 @@ const term: TermEn = {
   },
   usage: [
     "NN/g example: in the Apple News app, white and light gray are the dominant color, blue is the secondary color and pink is the accent color, and the pink is used only for the 'Play' and 'Try 1 Month Free' CTAs and important links such as 'Read Story'.",
-    "Apply the proportions, then refine — NN/g: check whether your color choices draw the eye where you want (visual hierarchy). It is a starting point, not an exact percentage ('roughly', this dictionary's note).",
+    "Apply the proportions, then refine — NN/g: check whether your color choices draw the eye where you want (visual hierarchy). NN/g's own Apple News example is only 'roughly' 60-30-10. Treat it as a starting point, not an exact percentage — this dictionary's note.",
     "NN/g: even when the proportions are followed well, as with UberEats, a green logo on an orange background can vibrate and be hard to read — test legibility separately.",
   ],
   confusables: [

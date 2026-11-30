@@ -12,35 +12,70 @@ const smallBtn = "h-8 rounded-lg px-2 text-xs font-semibold hover:bg-plate";
 /* ───────── 트리 표 ───────── */
 
 type FileRow = { name: string; kind: string; size: string; children?: FileRow[] };
-const PROJECT: FileRow[] = [
-  {
-    name: "기획",
-    kind: "폴더",
-    size: "2개 항목",
-    children: [
-      { name: "요구사항.pdf", kind: "PDF", size: "1.2MB" },
-      { name: "일정.xlsx", kind: "엑셀", size: "48KB" },
+const TREE_GRID_TEXT: Record<Locale, { project: FileRow[]; cols: readonly string[]; label: string; hint: string }> = {
+  ko: {
+    project: [
+      {
+        name: "기획",
+        kind: "폴더",
+        size: "2개 항목",
+        children: [
+          { name: "요구사항.pdf", kind: "PDF", size: "1.2MB" },
+          { name: "일정.xlsx", kind: "엑셀", size: "48KB" },
+        ],
+      },
+      {
+        name: "디자인",
+        kind: "폴더",
+        size: "2개 항목",
+        children: [
+          { name: "아이콘", kind: "폴더", size: "1개 항목", children: [{ name: "홈.svg", kind: "SVG", size: "3KB" }] },
+          { name: "시안.fig", kind: "피그마", size: "8.4MB" },
+        ],
+      },
+      { name: "README.md", kind: "마크다운", size: "2KB" },
     ],
+    cols: ["이름", "종류", "크기"],
+    label: "프로젝트 파일",
+    hint: "표에 Tab 한 번. ↑/↓ 줄, → 펼치기·칸으로, ← 접기·줄로, Home/End.",
   },
-  {
-    name: "디자인",
-    kind: "폴더",
-    size: "2개 항목",
-    children: [
-      { name: "아이콘", kind: "폴더", size: "1개 항목", children: [{ name: "홈.svg", kind: "SVG", size: "3KB" }] },
-      { name: "시안.fig", kind: "피그마", size: "8.4MB" },
+  en: {
+    project: [
+      {
+        name: "Planning",
+        kind: "Folder",
+        size: "2 items",
+        children: [
+          { name: "requirements.pdf", kind: "PDF", size: "1.2MB" },
+          { name: "schedule.xlsx", kind: "Excel", size: "48KB" },
+        ],
+      },
+      {
+        name: "Design",
+        kind: "Folder",
+        size: "2 items",
+        children: [
+          { name: "Icons", kind: "Folder", size: "1 item", children: [{ name: "home.svg", kind: "SVG", size: "3KB" }] },
+          { name: "mockup.fig", kind: "Figma", size: "8.4MB" },
+        ],
+      },
+      { name: "README.md", kind: "Markdown", size: "2KB" },
     ],
+    cols: ["Name", "Kind", "Size"],
+    label: "Project files",
+    hint: "One Tab into the table. ↑/↓ rows, → expands or moves into cells, ← collapses or returns to the row, Home/End.",
   },
-  { name: "README.md", kind: "마크다운", size: "2KB" },
-];
-const COLS = ["이름", "종류", "크기"] as const;
+};
 type VisibleRow = { path: string; node: FileRow; level: number; pos: number; setSize: number };
 
 /** 트리 표: APG treegrid(줄 초점 + 칸 초점). ←/→·↑/↓·Home/End·Ctrl+Home/End. Page Up/Down·고르기 키는 넣지 않았다. */
-export function TreeGrid() {
-  const [open, setOpen] = useState<Set<string>>(() => new Set(["기획"]));
+export function TreeGrid({ locale = "ko" }: { locale?: Locale }) {
+  const x = TREE_GRID_TEXT[locale];
+  const PROJECT = x.project;
+  const COLS = x.cols;
+  const [open, setOpen] = useState<Set<string>>(() => new Set([PROJECT[0].name]));
   // col -1 = 줄에 초점, 0~2 = 그 칸에 초점
-  const [focus, setFocus] = useState({ path: "기획", col: -1 });
+  const [focus, setFocus] = useState({ path: PROJECT[0].name, col: -1 });
   const refs = useRef(new Map<string, HTMLElement | null>());
   const moved = useRef(false);
   useEffect(() => {
@@ -100,7 +135,7 @@ export function TreeGrid() {
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <table role="treegrid" aria-label="프로젝트 파일" onKeyDown={onKey} className="w-full table-fixed border-collapse text-sm">
+      <table role="treegrid" aria-label={x.label} onKeyDown={onKey} className="w-full table-fixed border-collapse text-sm">
         <thead>
           <tr role="row" className="border-b border-line text-left text-ink-muted">
             {COLS.map((c, i) => (
@@ -151,28 +186,42 @@ export function TreeGrid() {
           })}
         </tbody>
       </table>
-      <p className="mt-3 text-sm text-ink-muted">표에 Tab 한 번. ↑/↓ 줄, → 펼치기·칸으로, ← 접기·줄로, Home/End.</p>
+      <p className="mt-3 text-sm text-ink-muted">{x.hint}</p>
     </div>
   );
 }
 
 /* ───────── 차트 ───────── */
 
-const STEPS: [string, number][] = [
-  ["월요일", 6200],
-  ["화요일", 8400],
-  ["수요일", 7100],
-  ["목요일", 12400],
-  ["금요일", 9800],
-  ["토요일", 4300],
-  ["일요일", 5600],
-];
+const STEP_COUNTS = [6200, 8400, 7100, 12400, 9800, 4300, 5600];
+const CHART_TEXT = {
+  ko: {
+    days: ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"],
+    title: "지난주 걸음 수",
+    top: (day: string, n: string) => `${day}이 ${n}걸음으로 가장 많았어요`, // 화면은 아래 JSX를 그대로 쓴다(글 조각 구조 유지)
+    desc: "세로 막대 차트. 가로축은 요일(월요일부터 일요일), 세로축은 걸음 수 0부터 15,000까지.",
+    unit: "걸음",
+    bar: (day: string, n: string) => `${day} ${n}걸음`,
+    hint: "막대에 Tab, ←/→로 다른 요일의 값을 봐요.",
+  },
+  en: {
+    days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    title: "Steps last week",
+    top: (day: string, n: string) => `${day} was the busiest day, with ${n} steps`,
+    desc: "Vertical bar chart. The x-axis shows the days of the week (Monday to Sunday); the y-axis shows steps from 0 to 15,000.",
+    unit: " steps",
+    bar: (day: string, n: string) => `${day}, ${n} steps`,
+    hint: "Tab to a bar, then use ←/→ to see the other days' values.",
+  },
+};
 const MAX = 15000;
 const TICKS = [15000, 10000, 5000, 0];
 const fmt = (n: number) => n.toLocaleString("ko-KR");
 
 /** 차트: 제목·부제로 핵심을 요약하고(애플 HIG), 막대마다 이름을 준다. ←/→·Home/End로 막대를 옮기는 것은 이 사전의 체험. */
-export function Chart() {
+export function Chart({ locale = "ko" }: { locale?: Locale }) {
+  const x = CHART_TEXT[locale];
+  const STEPS = x.days.map((d, i) => [d, STEP_COUNTS[i]] as [string, number]);
   const id = useId();
   const [sel, setSel] = useState(3);
   const bars = useRef<(HTMLDivElement | null)[]>([]);
@@ -191,17 +240,24 @@ export function Chart() {
     <figure className={`${panel} mx-auto max-w-md`}>
       <figcaption>
         <h4 id={`${id}-t`} className="text-base font-bold">
-          지난주 걸음 수
+          {x.title}
         </h4>
         <p className="text-sm text-ink-muted">
-          {top[0]}이 {fmt(top[1])}걸음으로 가장 많았어요
+          {locale === "ko" ? (
+            <>
+              {top[0]}이 {fmt(top[1])}걸음으로 가장 많았어요
+            </>
+          ) : (
+            x.top(top[0], fmt(top[1]))
+          )}
         </p>
       </figcaption>
       <p id={`${id}-d`} className="sr-only">
-        세로 막대 차트. 가로축은 요일(월요일부터 일요일), 세로축은 걸음 수 0부터 15,000까지.
+        {x.desc}
       </p>
       <p className="mt-3 h-5 text-sm font-semibold" aria-hidden="true">
-        {STEPS[sel][0]} {fmt(STEPS[sel][1])}걸음
+        {STEPS[sel][0]} {fmt(STEPS[sel][1])}
+        {x.unit}
       </p>
       <div className="mt-2 flex gap-2">
         <div aria-hidden="true" className="flex h-44 flex-col justify-between text-right text-[11px] text-ink-muted">
@@ -225,7 +281,7 @@ export function Chart() {
                   bars.current[i] = el;
                 }}
                 role="img"
-                aria-label={`${day} ${fmt(n)}걸음`}
+                aria-label={x.bar(day, fmt(n))}
                 tabIndex={sel === i ? 0 : -1}
                 onClick={() => pick(i)}
                 style={{ height: `${(n / MAX) * 100}%` }}
@@ -242,7 +298,7 @@ export function Chart() {
           </div>
         </div>
       </div>
-      <p className="mt-3 text-sm text-ink-muted">막대에 Tab, ←/→로 다른 요일의 값을 봐요.</p>
+      <p className="mt-3 text-sm text-ink-muted">{x.hint}</p>
     </figure>
   );
 }

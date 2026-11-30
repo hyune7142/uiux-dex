@@ -214,43 +214,67 @@ const DOTS = {
 type State = keyof typeof DOTS;
 const ORDER: State[] = ["정상", "점검 중", "장애", "꺼짐"];
 
+const STATUS_DOT_TEXT = {
+  ko: {
+    names: ["결제 서버", "검색 서버", "메일 서버", "백업 서버"],
+    states: { 정상: "정상", "점검 중": "점검 중", 장애: "장애", 꺼짐: "꺼짐" } as Record<State, string>,
+    changed: (s: string) => `결제 서버가 '${s}'(으)로 바뀌었어요`,
+    list: "서버 상태",
+    labelW: "w-14",
+    cycle: "결제 서버 상태 바꾸기",
+    bad: "나쁜 예: 색 점만",
+    badNote: "색만 남기니 '정상'과 '장애'를 구별하기 어려워요",
+  },
+  en: {
+    names: ["Payment server", "Search server", "Mail server", "Backup server"],
+    states: { 정상: "OK", "점검 중": "Maintenance", 장애: "Outage", 꺼짐: "Off" } as Record<State, string>,
+    changed: (s: string) => `Payment server changed to '${s}'`,
+    list: "Server status",
+    labelW: "w-24",
+    cycle: "Change payment server status",
+    bad: "Bad example: color dots only",
+    badNote: "With color alone, 'OK' and 'Outage' are hard to tell apart",
+  },
+};
+
 /** 상태 표시점: 색 + 모양 + 글 이름. '색 점만' 나쁜 예와 비교. 바뀐 상태는 role="status"로 한 번 알린다. */
-export function StatusDot() {
+export function StatusDot({ locale = "ko" }: { locale?: Locale }) {
+  const x = STATUS_DOT_TEXT[locale];
   const id = useId();
   const [servers, setServers] = useState<[string, State][]>([
-    ["결제 서버", "정상"],
-    ["검색 서버", "점검 중"],
-    ["메일 서버", "정상"],
-    ["백업 서버", "꺼짐"],
+    [x.names[0], "정상"],
+    [x.names[1], "점검 중"],
+    [x.names[2], "정상"],
+    [x.names[3], "꺼짐"],
   ]);
   const [colorOnly, setColorOnly] = useState(false);
   const [msg, setMsg] = useState("");
   const cycle = () => {
     const next = ORDER[(ORDER.indexOf(servers[0][1]) + 1) % ORDER.length];
-    setServers([["결제 서버", next], ...servers.slice(1)]);
-    setMsg(`결제 서버가 '${next}'(으)로 바뀌었어요`);
+    setServers([[x.names[0], next], ...servers.slice(1)]);
+    setMsg(x.changed(x.states[next]));
   };
   return (
     <div className={`${panel} mx-auto max-w-sm`}>
-      <ul aria-label="서버 상태" className="divide-y divide-line rounded-xl border border-line bg-surface">
+      <ul aria-label={x.list} className="divide-y divide-line rounded-xl border border-line bg-surface">
         {servers.map(([name, s]) => (
           <li key={name} className="flex h-11 items-center gap-3 px-3 text-sm">
             <span className="flex-1 font-semibold">{name}</span>
             <span aria-hidden="true" className={`size-3 shrink-0 ${colorOnly ? `rounded-full ${DOTS[s].bad}` : DOTS[s].shape}`} />
-            <span className={colorOnly ? "sr-only" : "w-14 text-ink-muted"}>{s}</span>
+            <span className={colorOnly ? "sr-only" : `${x.labelW} text-ink-muted`}>{x.states[s]}</span>
           </li>
         ))}
       </ul>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="button" className={`${secondaryBtn} h-9`} onClick={cycle}>
-          결제 서버 상태 바꾸기
+          {x.cycle}
         </button>
         <label htmlFor={id} className="flex items-center gap-2 text-sm">
           <input id={id} type="checkbox" checked={colorOnly} onChange={(e) => setColorOnly(e.target.checked)} className="size-4 accent-[var(--accent)]" />
-          나쁜 예: 색 점만
+          {x.bad}
         </label>
       </div>
-      <Status>{msg || (colorOnly ? "색만 남기니 '정상'과 '장애'를 구별하기 어려워요" : "")}</Status>
+      <Status>{msg || (colorOnly ? x.badNote : "")}</Status>
     </div>
   );
 }
@@ -320,16 +344,48 @@ export function Callout({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
-type Note = { id: number; text: string; time: string; read: boolean };
+type Note = { id: number; read: boolean };
 const NOTES: Note[] = [
-  { id: 1, text: "박두리님이 회의록에 댓글을 달았어요", time: "3분 전", read: false },
-  { id: 2, text: "휴가 신청이 승인됐어요", time: "1시간 전", read: false },
-  { id: 3, text: "주문한 의자가 출발했어요", time: "어제", read: false },
-  { id: 4, text: "비밀번호를 바꿨어요", time: "3일 전", read: true },
+  { id: 1, read: false },
+  { id: 2, read: false },
+  { id: 3, read: false },
+  { id: 4, read: true },
 ];
 
+const NOTIFICATION_TEXT = {
+  ko: {
+    notes: [
+      { text: "박두리님이 회의록에 댓글을 달았어요", time: "3분 전" },
+      { text: "휴가 신청이 승인됐어요", time: "1시간 전" },
+      { text: "주문한 의자가 출발했어요", time: "어제" },
+      { text: "비밀번호를 바꿨어요", time: "3일 전" },
+    ],
+    bell: (n: number) => (n ? `알림, 안 읽음 ${n}개` : "알림"),
+    title: "알림",
+    allRead: "모두 읽음",
+    allReadDone: "모두 읽음으로 바꿨어요",
+    opened: (t: string) => `'${t}'(으)로 이동했어요 (체험)`,
+    unread: " (안 읽음)",
+  },
+  en: {
+    notes: [
+      { text: "Jun Park commented on the meeting notes", time: "3 min ago" },
+      { text: "Your time-off request was approved", time: "1 hour ago" },
+      { text: "Your chair order has shipped", time: "Yesterday" },
+      { text: "You changed your password", time: "3 days ago" },
+    ],
+    bell: (n: number) => (n ? `Notifications, ${n} unread` : "Notifications"),
+    title: "Notifications",
+    allRead: "Mark all as read",
+    allReadDone: "Marked all as read",
+    opened: (t: string) => `Opened '${t}' (demo)`,
+    unread: " (unread)",
+  },
+};
+
 /** 알림 센터: 종 버튼(이름에 안 읽은 수) → 겹침 판의 알림 목록. 누르면 읽음, '모두 읽음', Esc는 닫고 종으로 초점. */
-export function NotificationCenter() {
+export function NotificationCenter({ locale = "ko" }: { locale?: Locale }) {
+  const t = NOTIFICATION_TEXT[locale];
   const id = useId();
   const [notes, setNotes] = useState(NOTES);
   const [open, setOpen] = useState(false);
@@ -352,7 +408,7 @@ export function NotificationCenter() {
           <button
             ref={bell}
             type="button"
-            aria-label={unread ? `알림, 안 읽음 ${unread}개` : "알림"}
+            aria-label={t.bell(unread)}
             aria-expanded={open}
             aria-controls={id}
             onClick={() => setOpen(!open)}
@@ -381,7 +437,7 @@ export function NotificationCenter() {
           >
             <div className="flex items-center justify-between px-2 py-1">
               <h4 id={`${id}-t`} className="font-bold">
-                알림
+                {t.title}
               </h4>
               <button
                 ref={first}
@@ -389,11 +445,11 @@ export function NotificationCenter() {
                 disabled={!unread}
                 onClick={() => {
                   setNotes(notes.map((n) => ({ ...n, read: true })));
-                  setMsg("모두 읽음으로 바꿨어요");
+                  setMsg(t.allReadDone);
                 }}
                 className="rounded text-sm font-semibold text-accent disabled:text-ink-muted"
               >
-                모두 읽음
+                {t.allRead}
               </button>
             </div>
             <ul className="mt-1">
@@ -403,15 +459,15 @@ export function NotificationCenter() {
                     type="button"
                     onClick={() => {
                       setNotes(notes.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
-                      setMsg(`'${n.text}'(으)로 이동했어요 (체험)`);
+                      setMsg(t.opened(t.notes[n.id - 1].text));
                     }}
                     className="flex w-full items-start gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-plate"
                   >
                     <span aria-hidden="true" className={`mt-1.5 size-2 shrink-0 rounded-full ${n.read ? "" : "bg-accent"}`} />
                     <span className="flex-1">
-                      <span className={n.read ? "text-ink-muted" : "font-bold"}>{n.text}</span>
-                      {!n.read && <span className="sr-only"> (안 읽음)</span>}
-                      <span className="block text-xs text-ink-muted">{n.time}</span>
+                      <span className={n.read ? "text-ink-muted" : "font-bold"}>{t.notes[n.id - 1].text}</span>
+                      {!n.read && <span className="sr-only">{t.unread}</span>}
+                      <span className="block text-xs text-ink-muted">{t.notes[n.id - 1].time}</span>
                     </span>
                   </button>
                 </li>
