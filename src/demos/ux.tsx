@@ -32,7 +32,7 @@ export function Pick<T extends string | number>({
           const o = options.find((x) => String(x.value) === e.target.value);
           if (o) onChange(o.value);
         }}
-        className="mt-1 h-10 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-ink"
+        className="mt-1 h-10 max-w-full rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-ink"
       >
         {options.map((o) => (
           <option key={String(o.value)} value={String(o.value)}>
@@ -60,7 +60,7 @@ export function Pills<T extends string | number>({
   return (
     <fieldset>
       <legend className="text-sm font-bold">{legend}</legend>
-      <div className="mt-2 flex gap-1 rounded-xl bg-plate p-1">
+      <div className="mt-2 flex flex-wrap gap-1 rounded-xl bg-plate p-1">
         {options.map((o) => (
           <label
             key={String(o.value)}

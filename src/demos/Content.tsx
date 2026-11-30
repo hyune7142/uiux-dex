@@ -756,7 +756,7 @@ const CALENDAR_TEXT = {
     md: (d: Date) => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }),
     prev: "Previous month",
     next: "Next month",
-    title: (y: number, m: number) => `${new Date(y, m, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" })} events`,
+    title: (y: number, m: number) => `${new Date(y, m, 1).toLocaleDateString("en-US", { month: "short", year: "numeric" })} events`,
     today: ", today",
     count: (n: number) => (n ? `${n} ${n === 1 ? "event" : "events"}` : "no events"),
     dayTitle: (d: Date) => `Events on ${d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}`,

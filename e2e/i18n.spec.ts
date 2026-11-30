@@ -181,14 +181,30 @@ test("한국어 페이지 머리 회귀 없음: 정규 주소 그대로, 영어 
   await expectLangHead(page, "/", "/en", "ko");
 });
 
+// 가로로 밀리는 px. html의 scrollbar-gutter: stable 때문에 문서 폭(offsetWidth)이 화면 폭보다 좁아서,
+// scrollWidth를 화면 폭(390)이나 clientWidth와 견주면 그 차이만큼의 넘침을 놓친다.
+const overflowX = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.offsetWidth);
+
 for (const path of ["/en", "/en/components/toggle", "/en/compare"]) {
   test(`390 폭 ${path}: 가로 넘침 없음, 머리줄에 언어 전환`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    expect(await overflowX(page)).toBeLessThanOrEqual(0);
     await expect(page.getByRole("banner").getByRole("link", { name: "한국어" })).toBeVisible();
   });
 }
+
+test("390 폭 영어 상세 전체: 가로 넘침 없음(영어 라벨이 길어 데모가 페이지를 밀지 않는다)", async ({ page }) => {
+  test.setTimeout(600_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const over: string[] = [];
+  for (const t of translated) {
+    await page.goto(`/en/${t.category}/${t.slug}`);
+    const px = await overflowX(page);
+    if (px > 0) over.push(`${t.slug} ${px}px`);
+  }
+  expect(over).toEqual([]);
+});
 
 // 미리보기 영상은 한국어 데모를 찍은 것 — 글자 없는 장면(content/previews.ts)만 영어 페이지에 보인다
 const TEXT_FREE = [...readFileSync("src/content/previews.ts", "utf8").match(/TEXT_FREE_PREVIEWS = new Set\((\[[^\]]*\])\)/)![1].matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);

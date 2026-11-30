@@ -8,16 +8,17 @@ import { panel, secondaryBtn } from "./ui";
 export function Seg<T extends string>({ legend, options, value, onChange }: { legend: string; options: [T, string][]; value: T; onChange: (v: T) => void }) {
   const id = useId();
   return (
-    <fieldset className="flex items-center gap-3">
+    <fieldset className="flex min-w-0 items-center gap-3 [&:lang(en)]:flex-wrap [&:lang(en)]:gap-y-1">
       <legend className="sr-only">{legend}</legend>
       <span className="shrink-0 text-sm font-bold text-ink-muted" aria-hidden="true">
         {legend}
       </span>
-      <div className="flex flex-1 rounded-xl bg-plate p-1">
+      {/* 영어 라벨은 길어서 판 밖으로 밀린다 — 영어 화면에서만 묶음을 이름 아래로, 그래도 넘치면 라벨을 다음 줄로 넘긴다(한국어 배치는 그대로) */}
+      <div className="flex min-w-0 flex-1 flex-wrap rounded-xl bg-plate p-1 [&:lang(en)]:flex-auto">
         {options.map(([val, label]) => (
           <label
             key={val}
-            className="flex h-9 flex-1 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold text-ink-muted has-checked:bg-surface has-checked:text-ink has-checked:shadow has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            className="flex h-9 flex-1 cursor-pointer [&:lang(en)]:px-2 [&:lang(en)]:whitespace-nowrap items-center justify-center rounded-lg text-sm font-semibold text-ink-muted has-checked:bg-surface has-checked:text-ink has-checked:shadow has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
           >
             <input type="radio" name={id} className="sr-only" checked={value === val} onChange={() => onChange(val)} />
             {label}

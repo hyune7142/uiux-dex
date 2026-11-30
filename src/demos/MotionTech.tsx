@@ -257,7 +257,7 @@ export function SmoothScrolling({ locale = "ko" }: { locale?: Locale }) {
           ]}
           onChange={setBehavior}
         />
-        <div role="group" aria-label={t.group} className="flex gap-2">
+        <div role="group" aria-label={t.group} className="flex gap-2 [&:lang(en)]:flex-wrap">
           {[1, 2, 3, 4].map((i) => (
             <button key={i} type="button" className={secondaryBtn} onClick={() => go(i)}>
               {locale === "en" ? `Section ${i}` : <>{i}절로</>}

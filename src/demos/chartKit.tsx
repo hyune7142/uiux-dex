@@ -443,7 +443,8 @@ export function XY({
               <text key={m} x={M.l - 6} y={cx(ci) + 3} textAnchor="end">
                 {m}
               </text>
-            ) : (
+            ) : locale === "en" && n > 8 && ci % 2 ? null : (
+              // 영어 달 이름(Jan…)은 9칸부터 서로 붙어서 한 칸 건너 적는다
               <text key={m} x={cx(ci)} y={M.t + PH + 14} textAnchor="middle">
                 {m}
               </text>

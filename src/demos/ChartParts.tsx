@@ -1131,6 +1131,7 @@ const FALL_TEXT = {
     pnl: PNL,
     revenue: "매출",
     profit: "영업이익",
+    profitAxis: "영업이익",
     title: "이번 달 매출에서 영업이익까지",
     sub: "단위 백만 원",
     head: ["항목", "증감", "누계"],
@@ -1149,6 +1150,8 @@ const FALL_TEXT = {
     pnl: PNL_EN,
     revenue: "Revenue",
     profit: "Operating profit",
+    // 가로축에만 쓰는 줄임 — 풀어 쓰면 옆 이름과 겹치고 판 밖으로 나간다
+    profitAxis: "Op. profit",
     title: "This month: from revenue to operating profit",
     sub: "In $ thousands",
     head: ["Item", "Change", "Running total"],
@@ -1205,7 +1208,7 @@ export function WaterfallChart({ locale = "ko" }: { locale?: Locale }) {
           {all.map((b, i) => (
             // 이름이 길어 좁은 화면에서 겹치지 않게 두 줄로 엇갈려 놓는다
             <text key={b.name} x={M.l + band * (i + 0.5)} y={M.t + PH + (i % 2 ? 26 : 13)} textAnchor="middle">
-              {b.name}
+              {i === all.length - 1 ? tx.profitAxis : b.name}
             </text>
           ))}
         </g>

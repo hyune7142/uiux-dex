@@ -894,7 +894,7 @@ const TREE_TEXT = {
     levels: ["큰 분류", "세부 항목"],
     label: (top: boolean) => `올해 지출 트리맵, ${top ? "큰 분류" : "세부 항목"}`,
     cell: (path: string, v: number, p: number) => `${path} ${v}억 원, 전체의 ${p}%`,
-    tag: (n: string, v: number) => `${n} ${v}`,
+    tag: (n: string, v: number) => [`${n} ${v}`],
     sel: (n: string, v: number, p: number) => `${n} ${v}억 원 · ${p}%`,
     top: "큰 분류: 인건비가 넓이의 절반이 넘어요.",
     detail: "세부 항목: 같은 색 안에서 다시 나눠 계층을 보여요. 작은 칸은 이름이 안 들어가 읽기 어려워요.",
@@ -910,7 +910,8 @@ const TREE_TEXT = {
     levels: ["Categories", "Line items"],
     label: (top: boolean) => `Treemap of this year's spending, ${top ? "categories" : "line items"}`,
     cell: (path: string, v: number, p: number) => `${path} $${fmt(v / 10)}M, ${p}% of total`,
-    tag: (n: string, v: number) => `${n} $${fmt(v / 10)}M`,
+    // 이름이 길어 한 줄에 금액까지 넣으면 칸 밖으로 잘린다 — 금액은 둘째 줄(칸이 낮으면 생략)
+    tag: (n: string, v: number) => [n, `$${fmt(v / 10)}M`],
     sel: (n: string, v: number, p: number) => `${n} $${fmt(v / 10)}M · ${p}%`,
     top: "Categories: payroll takes up more than half the area.",
     detail: "Line items: each color is split again to show the hierarchy. Small cells can't fit a name, so they're hard to read.",
@@ -944,7 +945,13 @@ export function Treemap({ locale = "ko" }: { locale?: Locale }) {
             <rect x={c.x + 1} y={c.y + 1} width={Math.max(0, c.w - 2)} height={Math.max(0, c.h - 2)} rx={4} fill={seriesColor(c.group)} fillOpacity={level === "top" ? 0.9 : 0.55 + 0.4 * (c.value / 42)} stroke={r.sel === i ? "var(--ink)" : "none"} strokeWidth={2} aria-label={x.cell(`${level === "detail" ? `${spend[c.group].name} › ` : ""}${c.name}`, c.value, Math.round((c.value / total) * 100))} {...r.item(i)} className="cursor-pointer outline-none" />
             {c.w > 44 && c.h > 22 && (
               <text x={c.x + 6} y={c.y + 16} fontSize={11} fontWeight={700} fill="white" aria-hidden="true" pointerEvents="none">
-                {x.tag(c.name, c.value)}
+                {x.tag(c.name, c.value).map((line, k) =>
+                  k === 0 ? line : c.h > 40 && (
+                    <tspan key={k} x={c.x + 6} dy="1.25em">
+                      {line}
+                    </tspan>
+                  ),
+                )}
               </text>
             )}
           </g>
