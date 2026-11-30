@@ -18,8 +18,8 @@ const term: TermEn = {
     { slug: "hidden-costs", diff: "Hidden costs is a dark pattern that adds mandatory fees only at the last step of the checkout flow (FTC example: a convenience fee that appears only on the checkout screen)." },
   ],
   wrong: [
-    { text: "Make a confirmation screen before ordering", slug: "review-screen", why: "You only get a single review screen. For all the steps from shipping to payment to review, say 'checkout flow'." },
-    { text: "Put a 1 2 3 indicator on the payment steps", slug: "step-indicator", why: "You only get the progress bar. If you want the step screens and buttons too, say 'checkout flow'." },
+    { text: "Make a screen for checking everything before ordering", slug: "review-screen", why: "You only get a single review screen. For all the steps from shipping to payment to review, say 'checkout flow'." },
+    { text: "Put a 1 2 3 indicator on the payment steps", slug: "step-indicator", why: "You only get the step indicator. If you want the step screens and buttons too, say 'checkout flow'." },
   ],
   anatomy: {
     markup: [

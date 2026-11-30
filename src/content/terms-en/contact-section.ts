@@ -4,7 +4,7 @@ const term: TermEn = {
   slug: "contact-section",
   tagline: "Where the ways to get in touch are gathered, like phone, email, address and hours",
   summary:
-    "A section or page that gathers and shows the ways to get in touch, like phone, email, address, opening hours and chat. GOV.UK: a pattern for giving contact information within a service — use it when you need to help users contact a team or department; the example groups phone (opening hours, call charges), text relay, email and more. NN/g: people still expect company addresses, phone numbers and email addresses on ‘Contact Us’ pages — don't hide or replace them with automated tools like contact forms or chat.",
+    "A section or page that gathers and shows the ways to get in touch, like phone, email, address, opening hours and chat. GOV.UK: a pattern for giving contact information within a service — use it when you need to help users contact a team or department; the example groups phone (opening hours, call charges), textphone, email and more. NN/g: people still expect company addresses, phone numbers and email addresses on ‘Contact Us’ pages — don't hide or replace them with automated tools like contact forms or chat.",
   usage: [
     "Screens where people need help while using a service, and the ‘Contact Us’ page of a company site.",
     "Say when people can get in touch and roughly when they'll get an answer (NN/g).",

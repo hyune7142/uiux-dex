@@ -2,7 +2,7 @@ import type { TermEn } from "../schema";
 
 const term: TermEn = {
   slug: "confirmation-screen",
-  tagline: "A screen after the task is done, giving the reference number and what happens next",
+  tagline: "A screen after a task that says it's done and gives the reference number and next steps",
   summary:
     "The screen shown once an application or order has been sent and the task is done. The GOV.UK Design System (Confirmation pages) puts a confirmation page at the end of a process and says it must include the reference number (if there is one), what happens next and when, the service's contact details, links to information or services people may need next, a link to give feedback, and a way to save a record (e.g. a PDF). Baymard Institute says that an order is followed by an order confirmation step and an email, that this step is often neglected and users are seen having trouble confirming their purchase, and that it is often the best place for secondary actions unrelated to the order (e.g. creating an account afterwards). The U.S. Web Design System (USWDS) says to let people download or print a record of what they submitted so they can confirm the submission is done. ui-patterns.com's Success state says that when someone has completed a meaningful first action, you should tell them what they achieved and show what to do next.",
   usage: [

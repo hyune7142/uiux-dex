@@ -9,7 +9,7 @@ const term: TermEn = {
     head: ["Success criterion", "What", "Minimum ratio", "Exceptions (as in the original)"],
     rows: [
       ["1.4.3 Contrast (Minimum), AA", "Text and images of text", "4.5:1", "Large text (18pt, or 14pt bold — about 24px in CSS, or about 18.5px bold, and up) is 3:1. No requirement for text in inactive UI, pure decoration, text not visible to anyone, text in pictures with significant other visual content, and logos or brand names"],
-      ["1.4.11 Non-text Contrast, AA", "Visual information needed to identify UI components (borders, state indicators, etc.) and parts of graphics needed to understand them", "3:1 against adjacent colors", "Inactive components, appearance determined by the browser and not modified by the author, graphics where that presentation is essential"],
+      ["1.4.11 Non-text Contrast, AA", "Visual information needed to identify UI components (borders, state indicators, etc.) and parts of graphics required to understand the content", "3:1 against adjacent colors", "Inactive components, appearance determined by the browser and not modified by the author, graphics where that presentation is essential"],
       ["1.4.6 Contrast (Enhanced), AAA (MDN)", "Text", "7:1 (large text 4.5:1)", "—"],
     ],
   },

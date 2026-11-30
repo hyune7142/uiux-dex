@@ -20,7 +20,7 @@ const term: TermEn = {
     { text: "Pick the price range like a calendar", slug: "date-range-picker", why: "If it isn't dates, a calendar shape doesn't fit." },
   ],
   anatomy: {
-    markup: ["Track + filled span + two handles. Natively, it's sometimes built by overlapping two <input type=\"range\">.", "The current span in text beside it ('100,000 – 300,000 won')."],
+    markup: ["Track + filled span + two handles. Natively, it's sometimes built by overlapping two <input type=\"range\">.", "The current span in text beside it ('$100 – $300')."],
     aria: ["Each handle gets role=\"slider\", aria-label, aria-valuenow/min/max and aria-valuetext.", "The lower handle's aria-valuemax = the upper handle's value; the upper handle's aria-valuemin = the lower handle's value."],
     keyboard: ["Tab: minimum → maximum handle. ←/→: one step, PageUp/PageDown: a large step, Home/End: as far as it can move."],
   },

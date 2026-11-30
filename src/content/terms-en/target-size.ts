@@ -19,7 +19,7 @@ const term: TermEn = {
     "The 24px of WCAG 2.5.8 was set smaller than touch recommendations because it covers all pointer input — not just touch but also mouse, trackpad and stylus — and was chosen by looking at the average target sizes of widely used sites (W3C). If you can't meet the minimum size you can pass with spacing, but it recommends aiming for the stricter 2.5.5 for important links and controls.",
     "24×24 CSS px means you can draw an axis-aligned 24×24 square inside the target (W3C).",
     "Small targets take longer to hit — Fitts's law (the time to reach a target depends on distance and size). When they're packed too close, mistakes hitting the neighbor go up (NN/g).",
-    "Look-tap asymmetry (NN/g): big enough to see but too small to tap — iPhone-style carousel dots are a common example.",
+    "View–tap asymmetry (NN/g): big enough to see but too small to tap — iPhone-style carousel dots are a common example.",
     "These standards are for pointer input. With a keyboard you can Tab to anything and activate it regardless of size — this dictionary's note.",
   ],
   confusables: [

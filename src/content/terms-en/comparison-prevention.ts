@@ -23,7 +23,7 @@ const term: TermEn = {
   ],
   anatomy: {
     markup: ["For plan comparisons, use a <table> with plans as columns and prices and features as rows (<th scope=\"row\">) so like rows can be compared — this dictionary's note."],
-    aria: ["Write price cells with the unit in text ('$142.80 per year, tax included'). Don't leave the unit only in small print or a footnote — this dictionary's note."],
+    aria: ["Write price cells with the unit in text ('$157.08 per year, tax included'). Don't leave the unit only in small print or a footnote — this dictionary's note."],
     keyboard: ["Instead of each 'Details' link in the table opening a different window, show the information right in the table. If you do open a window, it closes with Esc and returns to where you were — this dictionary's note."],
   },
 };

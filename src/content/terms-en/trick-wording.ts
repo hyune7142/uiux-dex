@@ -9,7 +9,7 @@ const term: TermEn = {
     "FTC Appendix A's examples: \"Uncheck the box if you prefer not to receive email updates\"; a checkbox next to the phrase \"Decline the option of renewing your loan\", which if left unchecked is taken as agreeing to auto-renewal; and, when trying to cancel a subscription, a button labeled \"No, cancel\" that doesn't cancel but instead takes you out of the cancellation path.",
     "deceptive.design's example: from 2010 to 2013, Ryanair wrote \"Please select a country of residence\" prominently on a dropdown during flight booking. Choosing a country there also bought travel insurance, and \"No travel insurance required\", the option to leave insurance out, sat inside the country list (between Latvia and Lithuania) — an example of trick wording combined with visual interference.",
     "NN/g gives, as an example of 'visual or wording tricks', wording questions and answer options in misleading ways (double negatives and so on). A close type in EDPB Guidelines 03/2022, 'Ambiguous wording or information', informs users about how personal data is processed in vague, imprecise language so that they are left unsure (example: \"Your data might be used to improve our services\").",
-    "deceptive.design's related names: Trick questions (Brignull, 2010; Mathur et al., 2019).",
+    "Reference names on deceptive.design: Trick questions (Brignull, 2010; Mathur et al., 2019).",
     "Honest alternative: one action per box; phrase every box the same (positive) way, as in 'check to receive', and don't stack negatives. Name buttons for exactly what happens when pressed ('Cancel subscription', 'Keep subscription') — this dictionary's note.",
   ],
   confusables: [

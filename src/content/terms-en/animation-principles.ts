@@ -4,7 +4,7 @@ const term: TermEn = {
   slug: "animation-principles",
   tagline: "Twelve principles of motion set down by Disney animators",
   summary:
-    "Twelve principles of motion set down by Disney animators Ollie Johnston and Frank Thomas in their 1981 book The Illusion of Life: Disney Animation (IxDF). They were originally for animated film and television, but Smashing Magazine (Rachel Hinman) says \"these principles are entirely applicable to screened-based experiences, too\", gives a mobile UX example for each principle, and writes that they provide a vocabulary for talking about motion. The Morningstar Design System states that it has amended these principles for character animation for motion graphics. The last column of the table below is the name of this dictionary's entry that covers that principle — search by name to find it.",
+    "Twelve principles of motion set down by Disney animators Ollie Johnston and Frank Thomas in their 1981 book The Illusion of Life: Disney Animation (IxDF). They were originally for animated film and television, but Smashing Magazine (Rachel Hinman) says \"these principles are entirely applicable to screened-based experiences, too\", gives a mobile UX example for each principle, and writes that they provide a vocabulary for talking about motion. The Morningstar Design System states that it has adapted these character-animation principles for motion graphics. The last column of the table below is the name of this dictionary's entry that covers that principle — search by name to find it.",
   table: {
     head: ["Principle", "Meaning in UI (summary of source)", "Entry in this dictionary"],
     rows: [

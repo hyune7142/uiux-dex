@@ -20,7 +20,7 @@ const term: TermEn = {
     { text: "Add a progress bar so they make it to the end", slug: "goal-gradient-effect", why: "That's the goal-gradient effect, putting in more effort as the end gets closer. Commitment and consistency starts from a small first commitment." },
   ],
   anatomy: {
-    markup: ["It's a persuasion principle, not a UI component. On screen it shows up as a light first choice (picking a goal), progress indicators that show that commitment again, and continue buttons like 'Continue'."],
+    markup: ["It's a persuasion principle, not a UI component. On screen it shows up as a light first choice (picking a goal), progress indicators that show that commitment again, and buttons that carry on, such as 'Continue'."],
     aria: ["Announce progress in text as well, with role=\"progressbar\" and aria-valuenow and aria-valuetext ('2 of 3')."],
     keyboard: ["There is no keyboard interaction. Make goal picking a radio group so it can be chosen with the arrow keys."],
   },

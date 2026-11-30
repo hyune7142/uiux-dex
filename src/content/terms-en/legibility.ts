@@ -4,7 +4,7 @@ const term: TermEn = {
   slug: "legibility",
   tagline: "Are the letters easy to make out, and is the text easy to read?",
   summary:
-    "Two layers involved in getting people to read text. NN/g separates them: legibility is \"whether people are able to see, distinguish, and recognize the characters and words\" in text, and is set mainly by visual design, especially typography. Readability measures \"the complexity of the words and sentence structure\", usually expressed as the education level needed to read it (comprehension sits above both). Apple HIG's 'Ensuring legibility' says to use font sizes most people can read easily, follow each platform's default and minimum sizes (iOS 17pt and 11pt, etc.), and use light weights at larger sizes. In Korean, both are often called by a single word, the one for readability (this dictionary's note).",
+    "Two layers involved in getting people to read text. NN/g separates them: legibility is \"whether people are able to see, distinguish, and recognize the characters and words\" in text, and is set mainly by visual design, especially typography. Readability measures \"the complexity of the words and sentence structure\", usually expressed as the education level needed to read it (comprehension sits above both). Apple HIG's 'Ensuring legibility' says to use font sizes most people can read easily, follow each platform's default and minimum sizes (iOS 17pt and 11pt, etc.), and use light weights at larger sizes. In Korean, both are often called by a single word, gadokseong ('readability') (this dictionary's note).",
   table: {
     head: ["Layer (NN/g)", "What it asks", "Mainly set by"],
     rows: [

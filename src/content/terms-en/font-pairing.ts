@@ -4,7 +4,7 @@ const term: TermEn = {
   slug: "font-pairing",
   tagline: "Pairing up to two fonts, one for headings and one for body text",
   summary:
-    "How to use different fonts together on one screen (document). Butterick's Practical Typography says \"Mixing fonts is never a requirement—it’s an option\" and that the size, weight and italics of one font are enough on their own, and writes \"Most documents can tolerate a second font. Few can tolerate a third. Almost none can tolerate four or more.\" IxDF also recommends to \"stick to two typefaces, preferably different-enough-looking ones\", using one for headings and one for body text in an interface. Sources differ on how to pair — see the table below.",
+    "How to use different fonts together on one screen (document). Butterick's Practical Typography says \"Mixing fonts is never a requirement—it’s an option\" and that the size, weight and italics of one font are enough on their own, and writes \"Most documents can tolerate a second font. Few can tolerate a third. Almost none can tolerate four or more.\" IxDF also says to \"stick to two typefaces, preferably different-enough-looking ones\", using one for headings and one for body text in an interface. Sources differ on how to pair — see the table below.",
   table: {
     head: ["Aspect", "Butterick", "IxDF"],
     rows: [

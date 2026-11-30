@@ -8,7 +8,7 @@ const term: TermEn = {
   usage: [
     "deceptive.design: in cookie consent screens it sometimes appears as \"bundled consent\" — several agreements are combined into a single action, making it hard or impossible to consent selectively.",
     "deceptive.design's example: in 2015, LinkedIn put a harmless-looking page titled \"Get stated by adding your email address\" in its sign-up steps, with a prominent \"Continue\" button. Its real function was to go into the user's inbox and take every email address it could find; the description text was grey on a blue background with low contrast, and the \"skip this step\" link was small, at the bottom right.",
-    "deceptive.design's related names: Forced disclosure, privacy zuckering, friend spam (Brignull, 2010), forced registration (Bösch et al., 2016), forced action (Gray et al., 2018), forced enrollment (Mathur et al., 2019).",
+    "Reference names on deceptive.design: Forced disclosure, privacy zuckering, friend spam (Brignull, 2010), forced registration (Bösch et al., 2016), forced action (Gray et al., 2018), forced enrollment (Mathur et al., 2019).",
     "Honest alternative: let users skip sign-up or information that isn't essential to the task, and give skipping the same weight as 'Continue'. For an order, offer guest checkout and suggest signing up after it's done — this dictionary's note.",
   ],
   confusables: [

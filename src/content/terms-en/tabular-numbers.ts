@@ -27,7 +27,7 @@ const term: TermEn = {
   anatomy: {
     markup: ["font-variant-numeric: tabular-nums; (or font-feature-settings: \"tnum\") — it only shows if the font has tabular figures (this dictionary's note). GOV.UK has the class govuk-!-font-tabular-numbers."],
     aria: ["Only the digit shapes change, so the value read out is the same. Don't make screen readers announce constantly changing numbers (timers) every time (this dictionary's note)."],
-    keyboard: ["It's letter shape, so keyboard behavior doesn't change."],
+    keyboard: ["It's a glyph style, so keyboard behavior doesn't change."],
   },
 };
 

@@ -4,7 +4,7 @@ const term: TermEn = {
   slug: "sparkline",
   tagline: "A small trend line placed next to a number, without axes",
   summary:
-    "A chart placed small and without axes next to a number or table cell to show only the trend. PatternFly: a small chart that helps people analyze data and understand trends and patterns, commonly used in tables, reports and dashboards, and recommended to be shown without x or y axes. CDC (COVE): usually a single-series line chart without many of the details of a regular line chart; it gives information at a glance and is especially helpful when several are grouped to compare trends over time.",
+    "A chart placed small and without axes next to a number or table cell to show only the trend. PatternFly: a small chart that helps people analyze data and understand trends and patterns, commonly used in tables, reports and dashboards, and recommended to be shown without x or y axes. CDC (COVE): a single-series line chart without many of the details of a regular line chart; it gives information at a glance and is especially helpful when several are grouped to compare trends over time.",
   usage: [
     "Next to a stat card or data table cell, to show 'whether it's going up or down' along with the number.",
     "Only the trend (shape), without axes — exact values come from the number or table beside it. Also used to highlight the highest and lowest values (PatternFly). This dictionary's demo marks them with dots.",
