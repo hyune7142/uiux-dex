@@ -36,6 +36,13 @@ describe("분류 페이지", () => {
     expect(getCategoryPage("components", "toggle")).toBeUndefined();
   });
 
+  it("영어: 번역된 항목이 없는 분류는 페이지를 만들지 않는다(가짜 목록 — 지금은 미번역 항목이 없다)", () => {
+    const partial = buildCategoryPages(categories, terms.filter((t) => t.subcategory !== "chart-parts"), "en");
+    expect(partial.some((p) => p.sub?.slug === "chart-parts")).toBe(false);
+    expect(partial.some((p) => p.cat.slug === "components" && !p.sub)).toBe(true);
+    expect(buildCategoryPages(categories, [], "en")).toEqual([]);
+  });
+
   it("문구가 빠진 분류가 생기면 멈춘다", () => {
     const extra = [{ ...categories[0], subcategories: [...categories[0].subcategories, { slug: "new-sub", nameKo: "새", nameEn: "New" }] }];
     const t = { ...terms[0], subcategory: "new-sub" };

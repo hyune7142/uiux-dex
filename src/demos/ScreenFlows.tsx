@@ -32,11 +32,51 @@ function Check({ label: text, checked, onChange }: { label: string; checked: boo
 /* ───────── 채팅 화면 ───────── */
 
 type Msg = { from: "me" | "other"; text: string };
-const QUICK = ["배송 조회", "주문 취소", "상담원 연결"];
+const CHAT_TEXT = {
+  ko: {
+    quick: ["배송 조회", "주문 취소", "상담원 연결"],
+    botHello: "안녕하세요, 저는 상담 봇이에요. 배송·주문 취소를 도와드릴 수 있어요.",
+    personHello: "내일 몇 시에 만나요?",
+    botReply: (t: string) => `'${t}'을(를) 도와드릴게요. (흉내 답장)`,
+    personReply: "좋아요! (흉내 답장)",
+    bot: "상담 봇",
+    person: "민지",
+    legend: "대화 상대",
+    optBot: "챗봇",
+    optPerson: "사람",
+    mock: "채팅 화면 모형",
+    log: (name: string) => `${name}와의 대화`,
+    me: "나: ",
+    message: "메시지",
+    placeholder: "메시지 입력",
+    send: "보내기",
+    note: '대화 기록은 role="log"라 새 메시지를 화면 낭독기가 읽어 줘요. 답장은 흉내예요.',
+  },
+  en: {
+    quick: ["Track delivery", "Cancel order", "Talk to an agent"],
+    botHello: "Hi, I'm the support bot. I can help with delivery and order cancellations.",
+    personHello: "What time shall we meet tomorrow?",
+    botReply: (t: string) => `I'll help you with '${t}'. (simulated reply)`,
+    personReply: "Sounds good! (simulated reply)",
+    bot: "Support bot",
+    person: "Hana",
+    legend: "Chatting with",
+    optBot: "Chatbot",
+    optPerson: "Person",
+    mock: "Chat screen mock-up",
+    log: (name: string) => `Conversation with ${name}`,
+    me: "Me: ",
+    message: "Message",
+    placeholder: "Type a message",
+    send: "Send",
+    note: 'The conversation has role="log", so screen readers announce new messages. Replies are simulated.',
+  },
+};
 
-export function ChatScreen() {
+export function ChatScreen({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CHAT_TEXT[locale];
   const [kind, setKind] = useState<"bot" | "person">("bot");
-  const [msgs, setMsgs] = useState<Msg[]>([{ from: "other", text: "안녕하세요, 저는 상담 봇이에요. 배송·주문 취소를 도와드릴 수 있어요." }]);
+  const [msgs, setMsgs] = useState<Msg[]>([{ from: "other", text: tx.botHello }]);
   const [text, setText] = useState("");
   const log = useRef<HTMLDivElement>(null);
   const timer = useRef(0);
@@ -49,41 +89,41 @@ export function ChatScreen() {
     setMsgs((m) => [...m, { from: "me", text: t.trim() }]);
     setText("");
     // 흉내 답장
-    timer.current = window.setTimeout(() => setMsgs((m) => [...m, { from: "other", text: kind === "bot" ? `'${t.trim()}'을(를) 도와드릴게요. (흉내 답장)` : "좋아요! (흉내 답장)" }]), 500);
+    timer.current = window.setTimeout(() => setMsgs((m) => [...m, { from: "other", text: kind === "bot" ? tx.botReply(t.trim()) : tx.personReply }]), 500);
   };
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     send(text);
   };
-  const name = kind === "bot" ? "상담 봇" : "민지";
+  const name = kind === "bot" ? tx.bot : tx.person;
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
       <Seg
-        legend="대화 상대"
+        legend={tx.legend}
         value={kind}
         onChange={(k) => {
           setKind(k);
           clearTimeout(timer.current);
-          setMsgs(k === "bot" ? [{ from: "other", text: "안녕하세요, 저는 상담 봇이에요. 배송·주문 취소를 도와드릴 수 있어요." }] : [{ from: "other", text: "내일 몇 시에 만나요?" }]);
+          setMsgs([{ from: "other", text: k === "bot" ? tx.botHello : tx.personHello }]);
         }}
-        options={[["bot", "챗봇"], ["person", "사람"]]}
+        options={[["bot", tx.optBot], ["person", tx.optPerson]]}
       />
-      <div role="group" aria-label="채팅 화면 모형" className="overflow-hidden rounded-xl border border-line bg-surface">
+      <div role="group" aria-label={tx.mock} className="overflow-hidden rounded-xl border border-line bg-surface">
         <div className="flex items-center gap-2 border-b border-line px-3 py-2 text-sm font-bold">
           {name}
           {kind === "bot" && <span className="rounded bg-accent-soft px-1.5 text-xs font-bold text-accent">AI</span>}
         </div>
-        <div ref={log} role="log" aria-label={`${name}와의 대화`} className="h-48 space-y-2 overflow-y-auto bg-plate p-3 text-sm">
+        <div ref={log} role="log" aria-label={tx.log(name)} className="h-48 space-y-2 overflow-y-auto bg-plate p-3 text-sm">
           {msgs.map((m, i) => (
             <p key={i} className={`max-w-[80%] rounded-2xl px-3 py-2 [overflow-wrap:anywhere] ${m.from === "me" ? "ms-auto bg-accent text-accent-ink" : "bg-surface"}`}>
-              <span className="sr-only">{m.from === "me" ? "나: " : `${name}: `}</span>
+              <span className="sr-only">{m.from === "me" ? tx.me : `${name}: `}</span>
               {m.text}
             </p>
           ))}
         </div>
         {kind === "bot" && (
           <div className="flex flex-wrap gap-2 border-t border-line px-3 py-2">
-            {QUICK.map((q) => (
+            {tx.quick.map((q) => (
               <button key={q} type="button" className="rounded-full border border-line px-3 py-1 text-xs font-semibold" onClick={() => send(q)}>
                 {q}
               </button>
@@ -91,20 +131,62 @@ export function ChatScreen() {
           </div>
         )}
         <form onSubmit={onSubmit} className="flex gap-2 border-t border-line p-2">
-          <input aria-label="메시지" value={text} onChange={(e) => setText(e.target.value)} placeholder="메시지 입력" className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-sm" />
+          <input aria-label={tx.message} value={text} onChange={(e) => setText(e.target.value)} placeholder={tx.placeholder} className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-sm" />
           <button type="submit" className={primaryBtn}>
-            보내기
+            {tx.send}
           </button>
         </form>
       </div>
-      <p className="text-xs text-ink-muted">대화 기록은 role=&quot;log&quot;라 새 메시지를 화면 낭독기가 읽어 줘요. 답장은 흉내예요.</p>
+      <p className="text-xs text-ink-muted">{tx.note}</p>
     </div>
   );
 }
 
 /* ───────── 2단계 인증 화면 ───────── */
 
-export function TwoFactorAuth() {
+const TFA_TEXT = {
+  ko: {
+    ok: "확인됐어요. 로그인했어요.",
+    errSms: "보안 코드가 맞지 않아요. 문자로 받은 6자리를 넣어 주세요.",
+    errBackup: "백업 코드가 맞지 않아요.",
+    mock: "흉내: 비밀번호는 이미 확인됐어요. 문자로 온 코드는 123456, 백업 코드는 ABCD-1234예요.",
+    done: "로그인 완료",
+    restart: "처음부터",
+    titleSms: "보안 코드 입력",
+    titleBackup: "백업 코드 입력",
+    descSms: "010-****-1234로 보안 코드를 문자로 보냈어요.",
+    descBackup: "계정을 만들 때 받아 둔 백업 코드를 넣어 주세요.",
+    labelSms: "보안 코드",
+    labelBackup: "백업 코드",
+    submit: "확인",
+    resent: "보안 코드를 다시 보냈어요. (흉내)",
+    noText: "문자를 못 받았나요?",
+    other: "다른 방법으로 확인",
+    bySms: "문자로 확인",
+  },
+  en: {
+    ok: "Verified. You're signed in.",
+    errSms: "That security code isn't right. Enter the 6 digits from the text message.",
+    errBackup: "That backup code isn't right.",
+    mock: "Simulated: your password is already verified. The texted code is 123456 and the backup code is ABCD-1234.",
+    done: "Signed in",
+    restart: "Start over",
+    titleSms: "Enter security code",
+    titleBackup: "Enter backup code",
+    descSms: "We texted a security code to (555) ***-4567.",
+    descBackup: "Enter a backup code you saved when you created your account.",
+    labelSms: "Security code",
+    labelBackup: "Backup code",
+    submit: "Verify",
+    resent: "Sent the security code again. (simulated)",
+    noText: "Didn't get the text?",
+    other: "Verify another way",
+    bySms: "Verify by text",
+  },
+};
+
+export function TwoFactorAuth({ locale = "ko" }: { locale?: Locale }) {
+  const tx = TFA_TEXT[locale];
   const [method, setMethod] = useState<"sms" | "backup">("sms");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
@@ -117,18 +199,18 @@ export function TwoFactorAuth() {
     if (code.trim().toUpperCase() === right) {
       setError("");
       setDone(true);
-      setMsg("확인됐어요. 로그인했어요.");
+      setMsg(tx.ok);
     } else {
-      setError(method === "sms" ? "보안 코드가 맞지 않아요. 문자로 받은 6자리를 넣어 주세요." : "백업 코드가 맞지 않아요.");
+      setError(method === "sms" ? tx.errSms : tx.errBackup);
       setMsg("");
     }
   };
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
-      <p className="text-xs text-ink-muted">흉내: 비밀번호는 이미 확인됐어요. 문자로 온 코드는 123456, 백업 코드는 ABCD-1234예요.</p>
+      <p className="text-xs text-ink-muted">{tx.mock}</p>
       {done ? (
         <div className="space-y-2">
-          <p className="font-bold">로그인 완료</p>
+          <p className="font-bold">{tx.done}</p>
           <button
             type="button"
             className={secondaryBtn}
@@ -138,15 +220,15 @@ export function TwoFactorAuth() {
               setMsg("");
             }}
           >
-            처음부터
+            {tx.restart}
           </button>
         </div>
       ) : (
         <form onSubmit={onSubmit} noValidate className="space-y-3 rounded-xl border border-line bg-surface p-3">
-          <h3 className="font-bold">{method === "sms" ? "보안 코드 입력" : "백업 코드 입력"}</h3>
-          <p className="text-sm text-ink-muted">{method === "sms" ? "010-****-1234로 보안 코드를 문자로 보냈어요." : "계정을 만들 때 받아 둔 백업 코드를 넣어 주세요."}</p>
+          <h3 className="font-bold">{method === "sms" ? tx.titleSms : tx.titleBackup}</h3>
+          <p className="text-sm text-ink-muted">{method === "sms" ? tx.descSms : tx.descBackup}</p>
           <label className={label}>
-            {method === "sms" ? "보안 코드" : "백업 코드"}
+            {method === "sms" ? tx.labelSms : tx.labelBackup}
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}
@@ -163,12 +245,12 @@ export function TwoFactorAuth() {
             </p>
           )}
           <button type="submit" className={primaryBtn}>
-            확인
+            {tx.submit}
           </button>
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             {method === "sms" && (
-              <button type="button" className={linkBtn} onClick={() => setMsg("보안 코드를 다시 보냈어요. (흉내)")}>
-                문자를 못 받았나요?
+              <button type="button" className={linkBtn} onClick={() => setMsg(tx.resent)}>
+                {tx.noText}
               </button>
             )}
             <button
@@ -181,7 +263,7 @@ export function TwoFactorAuth() {
                 setMsg("");
               }}
             >
-              {method === "sms" ? "다른 방법으로 확인" : "문자로 확인"}
+              {method === "sms" ? tx.other : tx.bySms}
             </button>
           </div>
         </form>
@@ -195,7 +277,45 @@ export function TwoFactorAuth() {
 
 const ACCOUNTS = ["me@example.com"];
 
-export function PasswordReset() {
+const RESET_TEXT = {
+  ko: {
+    leaked: "그 메일로 가입한 계정이 없어요. ← 나쁜 예: 이 말로 어떤 메일이 가입했는지 알아낼 수 있어요(OWASP).",
+    titles: { 1: "비밀번호 찾기", 2: "메일을 보냈어요", 3: "새 비밀번호 정하기", 4: "메일을 보냈어요" },
+    leak: "나쁜 예: 없는 계정이면 '없어요'라고 알려 주기",
+    mock: "흉내: 가입한 계정은 me@example.com 하나예요. 실제 메일은 가지 않아요.",
+    step: (n: number) => `${n} / 3단계`,
+    email: "가입한 이메일",
+    request: "재설정 링크 받기",
+    sent: "입력한 주소로 가입한 계정이 있으면 30분 동안 쓸 수 있는 재설정 링크를 보냈어요.",
+    same: "계정이 있든 없든 같은 말을 해요 — 계정이 있는지 알려 주지 않아요(OWASP).",
+    open: "(메일함 흉내) 받은 링크 열기",
+    none: "(이 주소는 가입한 계정이 아니라 실제로는 메일이 가지 않아요 — 화면은 똑같아요.)",
+    restart: "처음부터",
+    changed: "비밀번호가 바뀌었어요. '비밀번호가 바뀌었어요' 알림 메일도 보냈어요(흉내) — 다른 사람이 시작했을 수도 있으니까요(GOV.UK).",
+    newPw: "새 비밀번호 (8자 이상)",
+    change: "비밀번호 바꾸기",
+  },
+  en: {
+    leaked: "There's no account with that email. ← Bad example: this message lets someone find out which emails are registered (OWASP).",
+    titles: { 1: "Forgot password", 2: "Email sent", 3: "Set a new password", 4: "Email sent" },
+    leak: "Bad example: say 'no account' when the account doesn't exist",
+    mock: "Simulated: the only registered account is me@example.com. No real email is sent.",
+    step: (n: number) => `Step ${n} of 3`,
+    email: "Email you signed up with",
+    request: "Get reset link",
+    sent: "If an account exists for the address you entered, we sent a reset link that works for 30 minutes.",
+    same: "It says the same thing whether or not the account exists — it doesn't reveal if there's an account (OWASP).",
+    open: "(Simulated inbox) Open the link you received",
+    none: "(This address isn't a registered account, so no email is really sent — the screen looks the same.)",
+    restart: "Start over",
+    changed: "Your password was changed. We also sent a 'your password was changed' notice by email (simulated) — someone else might have started this (GOV.UK).",
+    newPw: "New password (8 characters or more)",
+    change: "Change password",
+  },
+};
+
+export function PasswordReset({ locale = "ko" }: { locale?: Locale }) {
+  const tx = RESET_TEXT[locale];
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [leak, setLeak] = useState(false);
   const [email, setEmail] = useState("");
@@ -209,47 +329,46 @@ export function PasswordReset() {
     e.preventDefault();
     const exists = ACCOUNTS.includes(email.trim().toLowerCase());
     if (leak && !exists) {
-      setSent("그 메일로 가입한 계정이 없어요. ← 나쁜 예: 이 말로 어떤 메일이 가입했는지 알아낼 수 있어요(OWASP).");
+      setSent(tx.leaked);
       return;
     }
     setSent("");
     setStep(exists ? 2 : 4);
   };
-  const titles = { 1: "비밀번호 찾기", 2: "메일을 보냈어요", 3: "새 비밀번호 정하기", 4: "메일을 보냈어요" };
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
-      <Check label="나쁜 예: 없는 계정이면 '없어요'라고 알려 주기" checked={leak} onChange={setLeak} />
-      <p className="text-xs text-ink-muted">흉내: 가입한 계정은 me@example.com 하나예요. 실제 메일은 가지 않아요.</p>
+      <Check label={tx.leak} checked={leak} onChange={setLeak} />
+      <p className="text-xs text-ink-muted">{tx.mock}</p>
       <div className="space-y-3 rounded-xl border border-line bg-surface p-3">
-        <p className="text-xs font-semibold text-ink-muted">{step === 4 ? 2 : Math.min(step, 3)} / 3단계</p>
+        <p className="text-xs font-semibold text-ink-muted">{tx.step(step === 4 ? 2 : Math.min(step, 3))}</p>
         <h3 ref={heading} tabIndex={-1} className="font-bold outline-none">
-          {titles[step]}
+          {tx.titles[step]}
         </h3>
         {step === 1 && (
           <form onSubmit={request} className="space-y-3">
             <label className={label}>
-              가입한 이메일
+              {tx.email}
               <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
             </label>
             <button type="submit" className={primaryBtn}>
-              재설정 링크 받기
+              {tx.request}
             </button>
             {sent && <p className={err}>{sent}</p>}
           </form>
         )}
         {(step === 2 || step === 4) && (
           <>
-            <p className="text-sm">입력한 주소로 가입한 계정이 있으면 30분 동안 쓸 수 있는 재설정 링크를 보냈어요.</p>
-            <p className="text-xs text-ink-muted">계정이 있든 없든 같은 말을 해요 — 계정이 있는지 알려 주지 않아요(OWASP).</p>
+            <p className="text-sm">{tx.sent}</p>
+            <p className="text-xs text-ink-muted">{tx.same}</p>
             {step === 2 ? (
               <button type="button" className={linkBtn} onClick={() => setStep(3)}>
-                (메일함 흉내) 받은 링크 열기
+                {tx.open}
               </button>
             ) : (
-              <p className="text-xs text-ink-muted">(이 주소는 가입한 계정이 아니라 실제로는 메일이 가지 않아요 — 화면은 똑같아요.)</p>
+              <p className="text-xs text-ink-muted">{tx.none}</p>
             )}
             <button type="button" className={secondaryBtn} onClick={() => setStep(1)}>
-              처음부터
+              {tx.restart}
             </button>
           </>
         )}
@@ -258,7 +377,7 @@ export function PasswordReset() {
             onSubmit={(e) => {
               e.preventDefault();
               if (pw.length >= 8) {
-                setSent("비밀번호가 바뀌었어요. '비밀번호가 바뀌었어요' 알림 메일도 보냈어요(흉내) — 다른 사람이 시작했을 수도 있으니까요(GOV.UK).");
+                setSent(tx.changed);
                 setStep(1);
                 setPw("");
               }
@@ -266,11 +385,11 @@ export function PasswordReset() {
             className="space-y-3"
           >
             <label className={label}>
-              새 비밀번호 (8자 이상)
+              {tx.newPw}
               <input type="password" autoComplete="new-password" minLength={8} required value={pw} onChange={(e) => setPw(e.target.value)} className={input} />
             </label>
             <button type="submit" className={primaryBtn}>
-              비밀번호 바꾸기
+              {tx.change}
             </button>
           </form>
         )}
@@ -282,49 +401,83 @@ export function PasswordReset() {
 
 /* ───────── 연락처 구역 ───────── */
 
-export function ContactSection() {
+const CONTACT_TEXT = {
+  ko: {
+    only: "나쁜 예: 문의 양식만 두고 전화·메일 숨기기",
+    title: "도움이 필요하신가요",
+    inquiry: "문의 내용",
+    send: "보내기",
+    phone: "전화",
+    tel: "1588-0000",
+    hours: "평일 9시~18시 (주말·공휴일 쉼)",
+    email: "이메일",
+    reply: "영업일 1일 안에 답해요",
+    address: "주소",
+    where: "서울시 중구 예시로 1",
+    saidOnly: "양식만 있으면 언제 답이 오는지, 급할 때 어디로 걸지 몰라요 — NN/g는 전화·주소·메일을 숨기지 말라고 해요.",
+    saidAll: "전화·메일·주소와 운영 시간·답변 시간을 함께 보여 줘요(GOV.UK·NN/g).",
+  },
+  en: {
+    only: "Bad example: show only a contact form and hide the phone and email",
+    title: "Need help?",
+    inquiry: "Your message",
+    send: "Send",
+    phone: "Phone",
+    tel: "1-800-555-0100",
+    hours: "Weekdays 9 a.m.–6 p.m. (closed weekends and holidays)",
+    email: "Email",
+    reply: "We reply within 1 business day",
+    address: "Address",
+    where: "1 Example-ro, Jung-gu, Seoul",
+    saidOnly: "With only a form, people can't tell when a reply will come or where to call in a hurry — NN/g says not to hide the phone, address, and email.",
+    saidAll: "It shows the phone, email, and address together with opening hours and reply time (GOV.UK, NN/g).",
+  },
+};
+
+export function ContactSection({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CONTACT_TEXT[locale];
   const [only, setOnly] = useState(false);
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
-      <Check label="나쁜 예: 문의 양식만 두고 전화·메일 숨기기" checked={only} onChange={setOnly} />
+      <Check label={tx.only} checked={only} onChange={setOnly} />
       <section aria-labelledby="contact-h" className="space-y-3 rounded-xl border border-line bg-surface p-3 text-sm">
         <h3 id="contact-h" className="text-base font-bold">
-          도움이 필요하신가요
+          {tx.title}
         </h3>
         {only ? (
           <form onSubmit={(e) => e.preventDefault()} className="space-y-2">
             <label className={label}>
-              문의 내용
+              {tx.inquiry}
               <textarea className={`${input} h-20 py-2`} />
             </label>
             <button type="submit" className={primaryBtn}>
-              보내기
+              {tx.send}
             </button>
           </form>
         ) : (
           <>
             <div>
-              <h4 className="font-semibold">전화</h4>
-              <a href="tel:1588-0000" className={linkBtn}>
-                1588-0000
+              <h4 className="font-semibold">{tx.phone}</h4>
+              <a href={`tel:${tx.tel}`} className={linkBtn}>
+                {tx.tel}
               </a>
-              <p className="text-ink-muted">평일 9시~18시 (주말·공휴일 쉼)</p>
+              <p className="text-ink-muted">{tx.hours}</p>
             </div>
             <div>
-              <h4 className="font-semibold">이메일</h4>
+              <h4 className="font-semibold">{tx.email}</h4>
               <a href="mailto:help@example.com" className={linkBtn}>
                 help@example.com
               </a>
-              <p className="text-ink-muted">영업일 1일 안에 답해요</p>
+              <p className="text-ink-muted">{tx.reply}</p>
             </div>
             <div>
-              <h4 className="font-semibold">주소</h4>
-              <address className="not-italic text-ink-muted">서울시 중구 예시로 1</address>
+              <h4 className="font-semibold">{tx.address}</h4>
+              <address className="not-italic text-ink-muted">{tx.where}</address>
             </div>
           </>
         )}
       </section>
-      <Status msg={only ? "양식만 있으면 언제 답이 오는지, 급할 때 어디로 걸지 몰라요 — NN/g는 전화·주소·메일을 숨기지 말라고 해요." : "전화·메일·주소와 운영 시간·답변 시간을 함께 보여 줘요(GOV.UK·NN/g)."} />
+      <Status msg={only ? tx.saidOnly : tx.saidAll} />
     </div>
   );
 }
@@ -461,29 +614,57 @@ export function LogoWall({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 프로즈 ───────── */
 
-export function Prose() {
+const PROSE_TEXT = {
+  ko: {
+    on: "프로즈 서식 켜기",
+    measure: "68ex (USWDS 75자)",
+    h3: "배송 기간 안내",
+    p: "주문한 상품은 보통 결제한 다음 날 출발해요. 지역과 상품에 따라 하루 이틀 더 걸릴 수 있어요. 출발하면 문자로 송장 번호를 보내 드려요.",
+    h4: "더 걸리는 경우",
+    li: ["제주·산간 지역", "주문 제작 상품"],
+    quote: "공휴일에는 택배사가 쉬어요.",
+    code: "송장 번호: 1234-5678",
+    saidOn: (max: string) => `제목·문단·목록·인용·코드에 서식이 한꺼번에 입혀졌어요 · 줄 폭 ${max}.`,
+    saidOff: "서식을 끄면 클래스 없는 기본 요소들이 구분 없이 붙어 보여요.",
+  },
+  en: {
+    on: "Turn on prose styling",
+    measure: "68ex (USWDS 75 characters)",
+    h3: "Delivery times",
+    p: "Orders usually ship the day after payment. Depending on the region and the item, it can take a day or two longer. Once it ships, we'll text you the tracking number.",
+    h4: "When it takes longer",
+    li: ["Islands and remote areas", "Made-to-order items"],
+    quote: "Couriers don't run on public holidays.",
+    code: "Tracking number: 1234-5678",
+    saidOn: (max: string) => `Headings, paragraphs, lists, quotes, and code were all styled at once · line width ${max}.`,
+    saidOff: "With styling off, the classless default elements run together with nothing to tell them apart.",
+  },
+};
+
+export function Prose({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PROSE_TEXT[locale];
   const [on, setOn] = useState(true);
   const [max, setMax] = useState("68ex");
   return (
     <div className={`${panel} mx-auto max-w-xl space-y-3`}>
       <Controls>
-        <Check label="프로즈 서식 켜기" checked={on} onChange={setOn} />
-        <Select label="max-width" value={max} options={[{ value: "68ex", label: "68ex (USWDS 75자)" }, { value: "none", label: "none" }]} onChange={setMax} />
+        <Check label={tx.on} checked={on} onChange={setOn} />
+        <Select label="max-width" value={max} options={[{ value: "68ex", label: tx.measure }, { value: "none", label: "none" }]} onChange={setMax} />
       </Controls>
       <article data-prose={on || undefined} style={{ maxWidth: max }} className="rounded-xl border border-line bg-surface p-3 text-sm [&:not([data-prose])_*]:m-0 [&:not([data-prose])_*]:p-0 [&:not([data-prose])_*]:text-sm [&:not([data-prose])_*]:font-normal [&:not([data-prose])_*]:leading-snug [&:not([data-prose])_ul]:list-none [&[data-prose]_blockquote]:border-s-4 [&[data-prose]_blockquote]:border-line [&[data-prose]_blockquote]:ps-3 [&[data-prose]_blockquote]:text-ink-muted [&[data-prose]_h3]:mt-5 [&[data-prose]_h3]:mb-1 [&[data-prose]_h3]:text-base [&[data-prose]_h3]:font-bold [&[data-prose]_h4]:mt-4 [&[data-prose]_h4]:font-bold [&[data-prose]_li]:my-1 [&[data-prose]_p]:my-2 [&[data-prose]_p]:leading-relaxed [&[data-prose]_pre]:my-2 [&[data-prose]_pre]:rounded [&[data-prose]_pre]:bg-plate [&[data-prose]_pre]:p-2 [&[data-prose]_ul]:list-disc [&[data-prose]_ul]:ps-5">
-        <h3>배송 기간 안내</h3>
-        <p>주문한 상품은 보통 결제한 다음 날 출발해요. 지역과 상품에 따라 하루 이틀 더 걸릴 수 있어요. 출발하면 문자로 송장 번호를 보내 드려요.</p>
-        <h4>더 걸리는 경우</h4>
+        <h3>{tx.h3}</h3>
+        <p>{tx.p}</p>
+        <h4>{tx.h4}</h4>
         <ul>
-          <li>제주·산간 지역</li>
-          <li>주문 제작 상품</li>
+          <li>{tx.li[0]}</li>
+          <li>{tx.li[1]}</li>
         </ul>
-        <blockquote>공휴일에는 택배사가 쉬어요.</blockquote>
+        <blockquote>{tx.quote}</blockquote>
         <pre>
-          <code>송장 번호: 1234-5678</code>
+          <code>{tx.code}</code>
         </pre>
       </article>
-      <Status msg={on ? `제목·문단·목록·인용·코드에 서식이 한꺼번에 입혀졌어요 · 줄 폭 ${max}.` : "서식을 끄면 클래스 없는 기본 요소들이 구분 없이 붙어 보여요."} />
+      <Status msg={on ? tx.saidOn(max) : tx.saidOff} />
     </div>
   );
 }
@@ -631,7 +812,27 @@ function Bell({ size }: { size: number }) {
   );
 }
 
-export function Icon() {
+const ICON_TEXT = {
+  ko: {
+    size: "크기",
+    match: "옆 글자와 같은 색",
+    only: "글 없이 아이콘만",
+    bell: "알림",
+    said: (name: string, only: boolean, match: boolean) =>
+      `버튼 이름: '${name}' — ${only ? "글이 없어 aria-label로 이름을 줬어요." : "글이 이름이 되고 아이콘은 aria-hidden이에요."} 터치 영역 44px 이상(카본) · ${match ? "아이콘 색 = 글자 색(카본)" : "글자와 색이 달라 따로 놀아 보여요"}.`,
+  },
+  en: {
+    size: "Size",
+    match: "Same color as the text beside it",
+    only: "Icon only, no text",
+    bell: "Notifications",
+    said: (name: string, only: boolean, match: boolean) =>
+      `Button name: '${name}' — ${only ? "there's no text, so aria-label gives it a name." : "the text is the name and the icon is aria-hidden."} Touch target 44px or more (Carbon) · ${match ? "icon color = text color (Carbon)" : "the color differs from the text, so the icon looks detached"}.`,
+  },
+};
+
+export function Icon({ locale = "ko" }: { locale?: Locale }) {
+  const tx = ICON_TEXT[locale];
   const [size, setSize] = useState(20);
   const [match, setMatch] = useState(true);
   const [only, setOnly] = useState(false);
@@ -645,19 +846,19 @@ export function Icon() {
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
       <Controls>
-        <Select label="크기" value={size} options={[16, 20, 24, 32].map((v) => ({ value: v, label: `${v}px` }))} onChange={setSize} />
+        <Select label={tx.size} value={size} options={[16, 20, 24, 32].map((v) => ({ value: v, label: `${v}px` }))} onChange={setSize} />
       </Controls>
-      <Check label="옆 글자와 같은 색" checked={match} onChange={setMatch} />
-      <Check label="글 없이 아이콘만" checked={only} onChange={setOnly} />
+      <Check label={tx.match} checked={match} onChange={setMatch} />
+      <Check label={tx.only} checked={only} onChange={setOnly} />
       <div className="grid place-items-center rounded-xl border border-line bg-surface p-6">
-        <button ref={btn} type="button" aria-label={only ? "알림" : undefined} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-line px-3 text-base font-semibold">
+        <button ref={btn} type="button" aria-label={only ? tx.bell : undefined} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-line px-3 text-base font-semibold">
           <span data-icon className={match ? "" : "text-accent"}>
             <Bell size={size} />
           </span>
-          {!only && "알림"}
+          {!only && tx.bell}
         </button>
       </div>
-      <Status msg={`버튼 이름: '${name}' — ${only ? "글이 없어 aria-label로 이름을 줬어요." : "글이 이름이 되고 아이콘은 aria-hidden이에요."} 터치 영역 44px 이상(카본) · ${match ? "아이콘 색 = 글자 색(카본)" : "글자와 색이 달라 따로 놀아 보여요"}.`} />
+      <Status msg={tx.said(name, only, match)} />
     </div>
   );
 }

@@ -9,7 +9,7 @@ const term: TermEn = {
     "An order the user decides, such as priorities, playlists or menu order.",
     "Things that can be sorted by a rule, like by name or by date, call for a table's sort buttons.",
     "After a move, announce the result, like 'Moved task 3 to position 2', and it's even better if it can be undone.",
-    "Dragged state (Material 3 Dragged): \"A dragged state occurs when a user presses and moves an element or component.\" Keep its emphasis low so it doesn't distract from the user's task; list items, chips and cards can also show it with elevation; and there is only one at a time on a screen.",
+    "Dragged state (Material 3 Dragged): \"A dragged state occurs when a user presses and moves an element or component. Dragged states should be low emphasis\", and \"Some components, such as list items, chips, or cards, can inherit elevation to signify a dragged state.\"",
   ],
   confusables: [
     { slug: "data-table", diff: "Sorting in a data table rearranges all the rows at once by a rule, like by name or by date. In a sortable list, a person drags items one at a time to decide the order." },

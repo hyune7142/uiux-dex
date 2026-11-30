@@ -12,7 +12,7 @@ const term: TermEn = {
   confusables: [
     { slug: "card-grid", diff: "A card grid is a layout of many same-sized cards in a grid. A card is one of them, holding the content of one subject." },
     { slug: "hover-card", diff: "A hover card is a preview panel that floats up briefly when you hover over a link. A card is always placed in the page." },
-    { slug: "stat-card", diff: "A stat card is a kind of card that shows one number and its change in large type, like 'Revenue ₩12.4M ▲12%'. A general card holds a photo, title and summary." },
+    { slug: "stat-card", diff: "A stat card is a kind of card that shows one number and its change in large type, like 'Revenue $12,400 ▲12%'. A general card holds a photo, title and summary." },
     { slug: "list", diff: "A list lays out one item per row, tightly stacked, so text can be scanned quickly. Cards have photos and white space, so each one catches the eye on its own." },
     { slug: "kanban-board", diff: "A kanban board is a board that tracks status by moving cards with tasks between columns such as 'To do, In progress, Done'. A card is one item placed on it." },
     { slug: "media-object", diff: "A media object is a layout of an image column + a text column (MDN). It's used inside cards, and also in list rows without a card — this dictionary's note." },

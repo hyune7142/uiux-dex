@@ -1189,13 +1189,47 @@ export function SerialPositionEffect({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 점화 효과: 먼저 읽은 문장이 떠오르는 낱말을 기울인다 ───────── */
 
-const PRIMES = {
-  bread: { text: "갓 구운 빵 냄새가 가게 밖까지 퍼졌다.", likely: "버터" },
-  bus: { text: "아침 정류장에는 출근하는 사람들이 길게 줄을 서 있었다.", likely: "버스" },
-} as const;
-type Prime = keyof typeof PRIMES;
+type Prime = "bread" | "bus";
+// 영어 화면은 '버'로 시작하는 두 글자 낱말 대신 'bu'로 시작하는 낱말을 쓴다(NN/g의 bread → butter 예와 같은 짜임)
+const PRIMING_TEXT = {
+  ko: {
+    primes: {
+      bread: { text: "갓 구운 빵 냄새가 가게 밖까지 퍼졌다.", likely: "버터", name: "빵" },
+      bus: { text: "아침 정류장에는 출근하는 사람들이 길게 줄을 서 있었다.", likely: "버스", name: "정류장" },
+    },
+    words: ["버터", "버스", "버섯", "버튼"],
+    start: "시작",
+    again: "다른 문장으로 다시",
+    idle: "짧은 문장을 하나 읽고, 이어서 낱말 하나를 고르는 체험이에요.",
+    read: "읽었어요",
+    ask: "‘버’로 시작하는 두 글자 낱말 중 가장 먼저 떠오른 것은?",
+    logItem: (name: string, c: string) => `${name} 문장 → ${c}`,
+    live: (name: string, likely: string, picked: string) =>
+      `방금 읽은 건 '${name}' 문장이었어요. 그 문장이 '${likely}'와 이어진 생각을 미리 깨워 두어 '${likely}'가 떠오르기 쉬워요. ${picked === likely ? `'${picked}'를 고르셨네요.` : `'${picked}'를 고르셨네요 — 점화는 경향이라 매번 그렇진 않아요.`}`,
+    log: "기록: ",
+    note: "NN/g의 빵 → butter 예를 우리말로 옮긴 이 사전의 체험이에요. 다른 문장으로 다시 해 보면 고른 낱말이 달라지는지 비교해 보세요.",
+  },
+  en: {
+    primes: {
+      bread: { text: "The smell of freshly baked bread drifted out of the shop.", likely: "butter", name: "bread" },
+      bus: { text: "At the stop that morning, commuters stood waiting in a long line.", likely: "bus", name: "stop" },
+    },
+    words: ["butter", "bus", "bucket", "button"],
+    start: "Start",
+    again: "Again with the other sentence",
+    idle: "In this demo you read one short sentence, then pick a word.",
+    read: "I've read it",
+    ask: "Of these words starting with ‘bu’, which came to mind first?",
+    logItem: (name: string, c: string) => `${name} sentence → ${c}`,
+    live: (name: string, likely: string, picked: string) =>
+      `You just read the '${name}' sentence. It woke up thoughts linked to '${likely}' ahead of time, so '${likely}' comes to mind more easily. ${picked === likely ? `You picked '${picked}'.` : `You picked '${picked}' — priming is a tendency, so it doesn't happen every time.`}`,
+    log: "Log: ",
+    note: "This dictionary's demo is built on NN/g's bread → butter example. Try again with the other sentence and compare whether the word you pick changes.",
+  },
+};
 
-export function Priming() {
+export function Priming({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PRIMING_TEXT[locale];
   const [prime, setPrime] = useState<Prime>("bread");
   const [step, setStep] = useState<"idle" | "read" | "pick" | "done">("idle");
   const [choices, setChoices] = useState<string[]>([]);
@@ -1204,28 +1238,28 @@ export function Priming() {
   const box = useFocusOnChange(step);
   const start = () => {
     setPrime(log.length === 0 ? (Math.random() < 0.5 ? "bread" : "bus") : prime === "bread" ? "bus" : "bread");
-    setChoices(shuffle(["버터", "버스", "버섯", "버튼"]));
+    setChoices(shuffle(tx.words));
     setStep("read");
   };
-  const p = PRIMES[prime];
+  const p = tx.primes[prime];
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <button type="button" className={primaryBtn} onClick={start}>
-        {step === "idle" ? "시작" : "다른 문장으로 다시"}
+        {step === "idle" ? tx.start : tx.again}
       </button>
       <div ref={box} tabIndex={-1} className="mt-3 outline-none">
-        {step === "idle" && <p className="text-sm text-ink-muted">짧은 문장을 하나 읽고, 이어서 낱말 하나를 고르는 체험이에요.</p>}
+        {step === "idle" && <p className="text-sm text-ink-muted">{tx.idle}</p>}
         {step === "read" && (
           <>
             <p className="rounded-xl bg-plate p-4 text-base font-semibold">{p.text}</p>
             <button type="button" className={`${secondaryBtn} mt-3`} onClick={() => setStep("pick")}>
-              읽었어요
+              {tx.read}
             </button>
           </>
         )}
         {step === "pick" && (
           <fieldset>
-            <legend className="text-base font-bold">&lsquo;버&rsquo;로 시작하는 두 글자 낱말 중 가장 먼저 떠오른 것은?</legend>
+            <legend className="text-base font-bold">{tx.ask}</legend>
             <div className="mt-2 grid grid-cols-4 gap-1.5">
               {choices.map((c) => (
                 <button
@@ -1234,7 +1268,7 @@ export function Priming() {
                   className={`${cell} h-10`}
                   onClick={() => {
                     setPicked(c);
-                    setLog((l) => [...l, `${prime === "bread" ? "빵" : "정류장"} 문장 → ${c}`]);
+                    setLog((l) => [...l, tx.logItem(p.name, c)]);
                     setStep("done");
                   }}
                 >
@@ -1246,11 +1280,10 @@ export function Priming() {
         )}
       </div>
       <Live className="mt-2 font-semibold">
-        {step === "done" &&
-          `방금 읽은 건 '${prime === "bread" ? "빵" : "정류장"}' 문장이었어요. 그 문장이 '${p.likely}'와 이어진 생각을 미리 깨워 두어 '${p.likely}'가 떠오르기 쉬워요. ${picked === p.likely ? `'${picked}'를 고르셨네요.` : `'${picked}'를 고르셨네요 — 점화는 경향이라 매번 그렇진 않아요.`}`}
+        {step === "done" && tx.live(p.name, p.likely, picked)}
       </Live>
-      {log.length > 0 && <p className="mt-1 text-xs text-ink-muted">기록: {log.join(" · ")}</p>}
-      <p className="mt-2 text-xs text-ink-muted">NN/g의 빵 → butter 예를 우리말로 옮긴 이 사전의 체험이에요. 다른 문장으로 다시 해 보면 고른 낱말이 달라지는지 비교해 보세요.</p>
+      {log.length > 0 && <p className="mt-1 text-xs text-ink-muted">{tx.log}{log.join(" · ")}</p>}
+      <p className="mt-2 text-xs text-ink-muted">{tx.note}</p>
     </div>
   );
 }

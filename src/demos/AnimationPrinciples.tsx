@@ -36,6 +36,28 @@ const BALL_OPTS = [
 ] as const;
 type BallKey = (typeof BALL_OPTS)[number]["key"];
 
+const BALL_TEXT = {
+  ko: {
+    labels: Object.fromEntries(BALL_OPTS.map((o) => [o.key, o.label])) as Record<BallKey, string>,
+    legend: "켤 원칙",
+    replay: "다시 재생",
+    count: (n: number) => `켠 원칙 ${n}개 · 1400ms`,
+    note: "원칙을 모두 끄면 공이 직선·같은 빠르기로 미끄러져 기계처럼 보여요. 이 사전의 체험 — 12원칙 중 움직임 한 번으로 보일 수 있는 네 가지만 골랐어요.",
+  },
+  en: {
+    labels: {
+      anticipation: "Anticipation (back up before leaving)",
+      slow: "Slow in and slow out",
+      arc: "Arcs (a curved path)",
+      squash: "Squash and stretch",
+    } as Record<BallKey, string>,
+    legend: "Principles to turn on",
+    replay: "Replay",
+    count: (n: number) => `${n} principle${n === 1 ? "" : "s"} on · 1400ms`,
+    note: "Turn every principle off and the ball slides in a straight line at one speed, looking mechanical. This dictionary's demo picks only the four of the 12 principles that a single movement can show.",
+  },
+};
+
 /** 켠 원칙으로 공의 키프레임을 만든다 */
 export function ballFrames(on: Record<BallKey, boolean>): Keyframe[] {
   const t = (x: number, y: number, sx = 1, sy = 1) => `translate(${x}px, ${y}px) scale(${sx}, ${sy})`;
@@ -47,7 +69,8 @@ export function ballFrames(on: Record<BallKey, boolean>): Keyframe[] {
   return frames;
 }
 
-export function AnimationPrinciples() {
+export function AnimationPrinciples({ locale = "ko" }: { locale?: Locale }) {
+  const tx = BALL_TEXT[locale];
   const [on, setOn] = useState<Record<BallKey, boolean>>({ anticipation: true, slow: true, arc: true, squash: true });
   const ball = useRef<HTMLSpanElement>(null);
   const play = (o = on) => {
@@ -61,7 +84,7 @@ export function AnimationPrinciples() {
   return (
     <div>
       <fieldset>
-        <legend className="text-sm font-bold text-ink-muted">켤 원칙</legend>
+        <legend className="text-sm font-bold text-ink-muted">{tx.legend}</legend>
         <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2">
           {BALL_OPTS.map((o) => (
             <label key={o.key} className="flex items-center gap-2 text-sm">
@@ -75,20 +98,20 @@ export function AnimationPrinciples() {
                 }}
                 className="size-4 accent-[var(--accent)]"
               />
-              {o.label}
+              {tx.labels[o.key]}
             </label>
           ))}
         </div>
       </fieldset>
       <div className="mt-3">
         <button type="button" className={secondaryBtn} onClick={() => play()}>
-          다시 재생
+          {tx.replay}
         </button>
       </div>
-      <ReducedNote />
+      <ReducedNote locale={locale} />
       <figure data-stage className="mt-4 min-w-0">
         <figcaption className={caption} data-count={count}>
-          켠 원칙 {count}개 · 1400ms
+          {tx.count(count)}
         </figcaption>
         <div className={stage}>
           <div className="relative mx-auto h-[110px] w-[240px]">
@@ -97,7 +120,7 @@ export function AnimationPrinciples() {
           </div>
         </div>
       </figure>
-      <p className={note}>원칙을 모두 끄면 공이 직선·같은 빠르기로 미끄러져 기계처럼 보여요. 이 사전의 체험 — 12원칙 중 움직임 한 번으로 보일 수 있는 네 가지만 골랐어요.</p>
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }
@@ -111,7 +134,34 @@ const SQUASH = [
   { value: "shrink", label: "부피 안 지킴 (둘 다 0.9)", sx: 0.9, sy: 0.9 },
 ];
 
-export function SquashAndStretch() {
+const SQUASH_TEXT = {
+  ko: {
+    labels: Object.fromEntries(SQUASH.map((s) => [s.value, s.label])) as Record<string, string>,
+    shape: "누를 때 모양",
+    caption: "버튼을 꾹 눌러 보세요 (Space를 누르고 있어도 돼요)",
+    pay: "결제하기",
+    pressed: (n: number) => `눌렀어요 ${n}번`,
+    reduced: "움직임 줄이기 설정이라 모양은 바꾸지 않아요.",
+    note: "IxDF: 늘이면 가늘어지고 눌리면 넓어지게 — 부피를 지키는 것이 핵심. '부피 안 지킴'은 눌린다기보다 멀어지는 것처럼 보여요(이 사전의 설명).",
+  },
+  en: {
+    labels: {
+      none: "None",
+      subtle: "Subtle (width 1.04 · height 0.94)",
+      heavy: "Too much (width 1.25 · height 0.7)",
+      shrink: "Doesn't keep volume (both 0.9)",
+    } as Record<string, string>,
+    shape: "Shape when pressed",
+    caption: "Press and hold the button (holding Space works too)",
+    pay: "Pay now",
+    pressed: (n: number) => `Pressed ${n} time${n === 1 ? "" : "s"}`,
+    reduced: "Reduce motion is on, so the shape doesn't change.",
+    note: "IxDF: stretch it and it gets thinner, squash it and it gets wider — keeping the volume is the key. 'Doesn't keep volume' looks less like being pressed and more like moving away (this dictionary's explanation).",
+  },
+};
+
+export function SquashAndStretch({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SQUASH_TEXT[locale];
   const reduced = useReducedMotion();
   const [kind, setKind] = useState("subtle");
   const [n, setN] = useState(0);
@@ -120,10 +170,10 @@ export function SquashAndStretch() {
   return (
     <div>
       <Controls>
-        <Select label="누를 때 모양" value={kind} options={SQUASH.map(({ value, label }) => ({ value, label }))} onChange={setKind} />
+        <Select label={tx.shape} value={kind} options={SQUASH.map(({ value }) => ({ value, label: tx.labels[value] }))} onChange={setKind} />
       </Controls>
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className={caption}>버튼을 꾹 눌러 보세요 (Space를 누르고 있어도 돼요)</figcaption>
+        <figcaption className={caption}>{tx.caption}</figcaption>
         <div className={`${stage} grid place-items-center py-8`}>
           <button
             type="button"
@@ -132,20 +182,50 @@ export function SquashAndStretch() {
             style={{ "--sx": sx, "--sy": sy } as CSSProperties}
             className="h-12 origin-bottom rounded-xl bg-accent px-6 text-base font-bold text-accent-ink transition-transform duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-x-[var(--sx)] active:scale-y-[var(--sy)] active:duration-75"
           >
-            결제하기
+            {tx.pay}
           </button>
         </div>
-        <Live className="mt-2">{n > 0 ? `눌렀어요 ${n}번` : ""}</Live>
+        <Live className="mt-2">{n > 0 ? tx.pressed(n) : ""}</Live>
       </figure>
-      {reduced && <p className="mt-2 text-sm text-ink-muted">움직임 줄이기 설정이라 모양은 바꾸지 않아요.</p>}
-      <p className={note}>IxDF: 늘이면 가늘어지고 눌리면 넓어지게 — 부피를 지키는 것이 핵심. &apos;부피 안 지킴&apos;은 눌린다기보다 멀어지는 것처럼 보여요(이 사전의 설명).</p>
+      {reduced && <p className="mt-2 text-sm text-ink-muted">{tx.reduced}</p>}
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }
 
 /* ───────── 예비 동작: 지우면 살짝 물러났다 나가는 알림 ───────── */
 
-export function Anticipation() {
+const ANTICIPATION_TEXT = {
+  ko: {
+    label: "예비 동작",
+    on: "있음 (왼쪽으로 10px 물러났다가)",
+    off: "없음 (바로 나감)",
+    caption: "'지우기'를 눌러 보세요",
+    title: "배송 출발",
+    body: " — 주문하신 상품이 출발했어요",
+    dismiss: "지우기",
+    undo: "알림 되돌리기",
+    gone: "알림을 지웠어요",
+    reduced: "움직임 줄이기 설정이라 물러나지 않고 흐려지기만 해요.",
+    note: "물러나는 시간은 전체의 약 4분의 1(90ms). 반대 방향으로 한 번 움직여 '곧 오른쪽으로 나간다'를 미리 알려요 — 이 사전의 설명.",
+  },
+  en: {
+    label: "Anticipation",
+    on: "On (backs up 10px to the left first)",
+    off: "Off (leaves right away)",
+    caption: "Press 'Dismiss'",
+    title: "Shipped",
+    body: " — your order is on its way",
+    dismiss: "Dismiss",
+    undo: "Bring the notification back",
+    gone: "Notification dismissed",
+    reduced: "Reduce motion is on, so it only fades without backing up.",
+    note: "Backing up takes about a quarter of the whole time (90ms). One move in the opposite direction signals 'about to leave to the right' ahead of time — this dictionary's explanation.",
+  },
+};
+
+export function Anticipation({ locale = "ko" }: { locale?: Locale }) {
+  const tx = ANTICIPATION_TEXT[locale];
   const reduced = useReducedMotion();
   const [mode, setMode] = useState("on");
   const [gone, setGone] = useState(false);
@@ -180,42 +260,66 @@ export function Anticipation() {
   return (
     <div>
       <Controls>
-        <Select label="예비 동작" value={mode} options={[{ value: "on", label: "있음 (왼쪽으로 10px 물러났다가)" }, { value: "off", label: "없음 (바로 나감)" }]} onChange={(v) => {
+        <Select label={tx.label} value={mode} options={[{ value: "on", label: tx.on }, { value: "off", label: tx.off }]} onChange={(v) => {
             setMode(v);
             restore();
           }}
         />
       </Controls>
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className={caption}>&apos;지우기&apos;를 눌러 보세요</figcaption>
+        <figcaption className={caption}>{tx.caption}</figcaption>
         <div className={`${stage} overflow-hidden`}>
           <div ref={card} data-card hidden={gone} className="flex items-center justify-between gap-3 rounded-lg border border-line bg-plate p-3">
             <p className="text-sm">
-              <b>배송 출발</b> — 주문하신 상품이 출발했어요
+              <b>{tx.title}</b>{tx.body}
             </p>
             <button ref={del} type="button" className={secondaryBtn} onClick={dismiss}>
-              지우기
+              {tx.dismiss}
             </button>
           </div>
           {gone && (
             <button ref={undo} type="button" className={secondaryBtn} onClick={() => restore(true)}>
-              알림 되돌리기
+              {tx.undo}
             </button>
           )}
         </div>
-        <Live className="mt-2">{gone ? "알림을 지웠어요" : ""}</Live>
+        <Live className="mt-2">{gone ? tx.gone : ""}</Live>
       </figure>
-      {reduced && <p className="mt-2 text-sm text-ink-muted">움직임 줄이기 설정이라 물러나지 않고 흐려지기만 해요.</p>}
-      <p className={note}>물러나는 시간은 전체의 약 4분의 1(90ms). 반대 방향으로 한 번 움직여 &apos;곧 오른쪽으로 나간다&apos;를 미리 알려요 — 이 사전의 설명.</p>
+      {reduced && <p className="mt-2 text-sm text-ink-muted">{tx.reduced}</p>}
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }
 
 /* ───────── 스테이징: 새 알림 하나만 움직이기 ───────── */
 
-const TILES = ["방문자 1,204", "주문 86", "매출 312만 원"];
+const STAGING_TEXT = {
+  ko: {
+    tiles: ["방문자 1,204", "주문 86", "매출 312만 원"],
+    label: "스테이징",
+    on: "있음 — 알림만 움직임",
+    off: "없음 — 모두 함께 움직임",
+    get: "새 알림 받기",
+    moved: (n: number) => `움직인 요소 ${n}개`,
+    hint: "‘새 알림 받기’를 눌러 보세요",
+    alert: "새 알림: 재고가 5개 남았어요",
+    note: "IxDF: 모든 요소가 주의를 다투면 헷갈릴 수 있다 — 볼 곳 하나만 움직이고 나머지는 최소로. 화면 낭독기에는 움직임 대신 글로 알려요(이 사전의 설명).",
+  },
+  en: {
+    tiles: ["Visitors 1,204", "Orders 86", "Sales $3,120"],
+    label: "Staging",
+    on: "On — only the alert moves",
+    off: "Off — everything moves together",
+    get: "Get a new alert",
+    moved: (n: number) => `${n} element${n === 1 ? "" : "s"} moved`,
+    hint: "Press ‘Get a new alert’",
+    alert: "New alert: 5 left in stock",
+    note: "IxDF: when every element competes for attention it can get confusing — move only the one place to look and keep the rest minimal. Screen readers are told in words instead of motion (this dictionary's explanation).",
+  },
+};
 
-export function Staging() {
+export function Staging({ locale = "ko" }: { locale?: Locale }) {
+  const tx = STAGING_TEXT[locale];
   const [mode, setMode] = useState("on");
   const [moved, setMoved] = useState(0);
   const [alert, setAlert] = useState(false);
@@ -238,38 +342,38 @@ export function Staging() {
     <div>
       <Controls>
         <Select
-          label="스테이징"
+          label={tx.label}
           value={mode}
-          options={[{ value: "on", label: "있음 — 알림만 움직임" }, { value: "off", label: "없음 — 모두 함께 움직임" }]}
+          options={[{ value: "on", label: tx.on }, { value: "off", label: tx.off }]}
           onChange={(v) => {
             setMode(v);
             play(v);
           }}
         />
         <button type="button" className={secondaryBtn} onClick={() => play()}>
-          새 알림 받기
+          {tx.get}
         </button>
       </Controls>
       <figure data-stage className="mt-4 min-w-0">
         <figcaption className={caption} data-moved={moved}>
-          {moved ? `움직인 요소 ${moved}개` : "‘새 알림 받기’를 눌러 보세요"}
+          {moved ? tx.moved(moved) : tx.hint}
         </figcaption>
         <div ref={box} className={`${stage} grid gap-2`}>
           {/* 알림 자리는 늘 두어(숨김만 바꿈) 나머지 카드가 밀리지 않게 */}
           <p data-alert className={`rounded-lg bg-accent-soft p-2 text-sm font-semibold ${alert ? "" : "invisible"}`}>
-            새 알림: 재고가 5개 남았어요
+            {tx.alert}
           </p>
           <div className="grid grid-cols-3 gap-2">
-            {TILES.map((t) => (
+            {tx.tiles.map((t) => (
               <p key={t} data-tile className="rounded-lg bg-plate p-2 text-center text-xs font-semibold">
                 {t}
               </p>
             ))}
           </div>
         </div>
-        <Live className="sr-only">{alert ? "새 알림: 재고가 5개 남았어요" : ""}</Live>
+        <Live className="sr-only">{alert ? tx.alert : ""}</Live>
       </figure>
-      <p className={note}>IxDF: 모든 요소가 주의를 다투면 헷갈릴 수 있다 — 볼 곳 하나만 움직이고 나머지는 최소로. 화면 낭독기에는 움직임 대신 글로 알려요(이 사전의 설명).</p>
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }
@@ -365,7 +469,33 @@ const SECONDARY = [
   { value: "heavy", label: "과함 — 큰 점 16개가 넓게" },
 ];
 
-export function SecondaryAction() {
+const SECONDARY_TEXT = {
+  ko: {
+    modes: Object.fromEntries(SECONDARY.map((s) => [s.value, s.label])) as Record<string, string>,
+    label: "보조 동작",
+    reset: "처음으로",
+    caption: "폼을 다 썼다고 치고 '가입하기'를 눌러 보세요",
+    done: "✓ 가입했어요",
+    signUp: "가입하기",
+    live: "가입했어요",
+    reduced: "움직임 줄이기 설정이라 보조 동작(점)은 빼고 체크만 보여요.",
+    note: "스매싱 매거진: 보조 동작은 주 동작을 강조해야지 주의를 빼앗으면 안 돼요. '과함'은 체크보다 점이 더 눈에 띄어요.",
+  },
+  en: {
+    modes: { off: "Off — check only", on: "On — 6 small dots", heavy: "Too much — 16 big dots, spread wide" } as Record<string, string>,
+    label: "Secondary action",
+    reset: "Reset",
+    caption: "Pretend the form is filled in and press 'Sign up'",
+    done: "✓ Signed up",
+    signUp: "Sign up",
+    live: "Signed up",
+    reduced: "Reduce motion is on, so the secondary action (dots) is left out and only the check shows.",
+    note: "Smashing Magazine: a secondary action should emphasize the main action, not steal attention from it. With 'Too much', the dots stand out more than the check.",
+  },
+};
+
+export function SecondaryAction({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SECONDARY_TEXT[locale];
   const reduced = useReducedMotion();
   const [mode, setMode] = useState("on");
   const [done, setDone] = useState(false);
@@ -388,17 +518,17 @@ export function SecondaryAction() {
   return (
     <div>
       <Controls>
-        <Select label="보조 동작" value={mode} options={SECONDARY} onChange={(v) => {
+        <Select label={tx.label} value={mode} options={SECONDARY.map(({ value }) => ({ value, label: tx.modes[value] }))} onChange={(v) => {
             setMode(v);
             setDone(false);
           }}
         />
         <button type="button" className={secondaryBtn} onClick={() => setDone(false)}>
-          처음으로
+          {tx.reset}
         </button>
       </Controls>
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className={caption}>폼을 다 썼다고 치고 &apos;가입하기&apos;를 눌러 보세요</figcaption>
+        <figcaption className={caption}>{tx.caption}</figcaption>
         <div className={`${stage} grid place-items-center overflow-hidden py-10`}>
           <span className="relative">
             <span ref={dots} data-dots={count} aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center">
@@ -407,14 +537,14 @@ export function SecondaryAction() {
               ))}
             </span>
             <button type="button" onClick={submit} aria-disabled={done} className="relative h-12 min-w-36 rounded-xl bg-accent px-6 text-base font-bold text-accent-ink">
-              {done ? "✓ 가입했어요" : "가입하기"}
+              {done ? tx.done : tx.signUp}
             </button>
           </span>
         </div>
-        <Live className="mt-2">{done ? "가입했어요" : ""}</Live>
+        <Live className="mt-2">{done ? tx.live : ""}</Live>
       </figure>
-      {reduced && <p className="mt-2 text-sm text-ink-muted">움직임 줄이기 설정이라 보조 동작(점)은 빼고 체크만 보여요.</p>}
-      <p className={note}>스매싱 매거진: 보조 동작은 주 동작을 강조해야지 주의를 빼앗으면 안 돼요. &apos;과함&apos;은 체크보다 점이 더 눈에 띄어요.</p>
+      {reduced && <p className="mt-2 text-sm text-ink-muted">{tx.reduced}</p>}
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }
@@ -427,7 +557,27 @@ const EXAG = [
   { value: 1.6, label: "과함 (1.6배 + 출렁임)" },
 ];
 
-export function Exaggeration() {
+const EXAG_TEXT = {
+  ko: {
+    labels: EXAG.map((e) => e.label),
+    label: "과장 정도",
+    caption: "하트를 눌러 보세요",
+    like: "좋아요",
+    reduced: "움직임 줄이기 설정이라 크기는 바꾸지 않고 색과 숫자만 바뀌어요.",
+    note: "모닝스타(타이밍 절): 과장은 의도를 살리는 만큼만 아껴서. 자주 누르는 버튼일수록 작게 — 이 사전의 설명.",
+  },
+  en: {
+    labels: ["None (1×)", "Moderate (1.15×)", "Too much (1.6× + wobble)"],
+    label: "Amount of exaggeration",
+    caption: "Press the heart",
+    like: "Like",
+    reduced: "Reduce motion is on, so the size doesn't change — only the color and the number do.",
+    note: "Morningstar (timing section): use exaggeration sparingly, only as much as serves the intent. The more often a button is pressed, the smaller it should be — this dictionary's explanation.",
+  },
+};
+
+export function Exaggeration({ locale = "ko" }: { locale?: Locale }) {
+  const tx = EXAG_TEXT[locale];
   const reduced = useReducedMotion();
   const [scale, setScale] = useState(1.15);
   const [liked, setLiked] = useState(false);
@@ -445,25 +595,25 @@ export function Exaggeration() {
   return (
     <div>
       <Controls>
-        <Select label="과장 정도" value={scale} options={EXAG} onChange={(v) => {
+        <Select label={tx.label} value={scale} options={EXAG.map(({ value }, i) => ({ value, label: tx.labels[i] }))} onChange={(v) => {
             setScale(v);
             setLiked(false);
           }}
         />
       </Controls>
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className={caption}>하트를 눌러 보세요</figcaption>
+        <figcaption className={caption}>{tx.caption}</figcaption>
         <div className={`${stage} grid place-items-center py-8`}>
           <button type="button" aria-pressed={liked} onClick={toggle} data-scale={scale} className="flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-semibold">
             <span ref={heart} aria-hidden="true" className={`text-2xl ${liked ? "text-[#d73a49] dark:text-[#ff8a96]" : "text-ink-muted"}`}>
               {liked ? "♥" : "♡"}
             </span>
-            좋아요 {liked ? 13 : 12}
+            {tx.like} {liked ? 13 : 12}
           </button>
         </div>
       </figure>
-      {reduced && <p className="mt-2 text-sm text-ink-muted">움직임 줄이기 설정이라 크기는 바꾸지 않고 색과 숫자만 바뀌어요.</p>}
-      <p className={note}>모닝스타(타이밍 절): 과장은 의도를 살리는 만큼만 아껴서. 자주 누르는 버튼일수록 작게 — 이 사전의 설명.</p>
+      {reduced && <p className="mt-2 text-sm text-ink-muted">{tx.reduced}</p>}
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }

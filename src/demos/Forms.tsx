@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";
-import { Status, WEEK, addDays, field, labelCls, md, stop, ymd } from "./Inputs";
+import { CAL_TEXT, Status, WEEK, addDays, field, labelCls, md, stop, ymd } from "./Inputs";
 import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn, secondaryBtn } from "./ui";
 
@@ -31,8 +31,29 @@ const today = () => {
 /** 같은 날짜로 다른 달에 가되, 그 달에 없는 날이면 마지막 날로 */
 const sameDay = (d: Date, y: number, m: number) => new Date(y, m, Math.min(d.getDate(), new Date(y, m + 1, 0).getDate()));
 
+const DATE_PICKER_TEXT = {
+  ko: {
+    picked: (d: Date) => `출발일을 ${d.getFullYear()}년 ${md(d)} ${WEEK[d.getDay()]}요일로 골랐어요`,
+    label: "출발일",
+    hint: "예: 2026-12-24",
+    open: "날짜 고르기",
+    dialog: "출발일 고르기",
+    keys: "←/→ 하루, ↑/↓ 한 주, PageUp/PageDown 한 달(Shift면 한 해), Enter 고르기, Esc 닫기. 처음엔 오늘(고른 날이 있으면 그날)에 초점",
+  },
+  en: {
+    picked: (d: Date) => `Departure date set to ${d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" })}`,
+    label: "Departure date",
+    hint: "For example, 2026-12-24",
+    open: "Choose date",
+    dialog: "Choose departure date",
+    keys: "←/→ one day, ↑/↓ one week, PageUp/PageDown one month (one year with Shift), Enter to choose, Esc to close. Focus starts on today (or the chosen day, if there is one)",
+  },
+};
+
 /** 데이트 피커: APG 날짜 선택 대화 상자 예제의 키 규칙. 칸에 직접 치거나 달력에서 고른다. */
-export function DatePicker() {
+export function DatePicker({ locale = "ko" }: { locale?: Locale }) {
+  const x = DATE_PICKER_TEXT[locale];
+  const c = CAL_TEXT[locale];
   const id = useId();
   const [value, setValue] = useState("");
   const [open, setOpen] = useState(false);
@@ -73,7 +94,7 @@ export function DatePicker() {
   };
   const pick = (d: Date) => {
     setValue(iso(d));
-    setMsg(`출발일을 ${d.getFullYear()}년 ${md(d)} ${WEEK[d.getDay()]}요일로 골랐어요`);
+    setMsg(x.picked(d));
     close();
   };
 
@@ -107,17 +128,17 @@ export function DatePicker() {
   return (
     <div className={`${panel} mx-auto max-w-sm`}>
       <label htmlFor={`${id}-in`} className={labelCls}>
-        출발일
+        {x.label}
       </label>
       <p id={`${id}-h`} className="mt-1 text-xs text-ink-muted">
-        예: 2026-12-24
+        {x.hint}
       </p>
       <div className="mt-2 flex gap-2">
         <input id={`${id}-in`} value={value} onChange={(e) => setValue(e.target.value)} aria-describedby={`${id}-h`} inputMode="numeric" className={field} />
         <button
           ref={btn}
           type="button"
-          aria-label="날짜 고르기"
+          aria-label={x.open}
           aria-expanded={open}
           aria-controls={open ? `${id}-dlg` : undefined}
           onClick={() => (open ? close() : show())}
@@ -132,7 +153,7 @@ export function DatePicker() {
           id={`${id}-dlg`}
           role="dialog"
           aria-modal="true"
-          aria-label="출발일 고르기"
+          aria-label={x.dialog}
           onKeyDown={(e) => {
             if (e.key === "Escape") {
               stop(e);
@@ -149,20 +170,20 @@ export function DatePicker() {
           className="mt-2 rounded-xl border border-line bg-surface p-2"
         >
           <div className="flex items-center justify-between">
-            <button type="button" aria-label="이전 달" onClick={() => setActive(sameDay(active, y, m - 1))} className={navBtn}>
+            <button type="button" aria-label={c.prev} onClick={() => setActive(sameDay(active, y, m - 1))} className={navBtn}>
               ‹
             </button>
             <h3 id={`${id}-m`} aria-live="polite" className="font-semibold">
-              {y}년 {m + 1}월
+              {c.month(y, m)}
             </h3>
-            <button type="button" aria-label="다음 달" onClick={() => setActive(sameDay(active, y, m + 1))} className={navBtn}>
+            <button type="button" aria-label={c.next} onClick={() => setActive(sameDay(active, y, m + 1))} className={navBtn}>
               ›
             </button>
           </div>
           <table ref={grid} role="grid" aria-labelledby={`${id}-m`} onKeyDown={onGridKey} className="mt-1 w-full table-fixed text-center text-sm">
             <thead>
               <tr>
-                {WEEK.map((w) => (
+                {c.week.map((w) => (
                   <th key={w} scope="col" className="h-8 font-semibold text-ink-muted">
                     {w}
                   </th>
@@ -180,7 +201,7 @@ export function DatePicker() {
                         role="gridcell"
                         tabIndex={ymd(d) === ymd(active) ? 0 : -1}
                         aria-selected={sel || undefined}
-                        aria-label={`${md(d)} ${WEEK[d.getDay()]}요일`}
+                        aria-label={c.dayLabel(d)}
                         onClick={() => pick(d)}
                         className={`h-9 cursor-pointer focus:outline-none [&:focus>span]:outline-2 [&:focus>span]:outline-offset-2 [&:focus>span]:outline-accent ${d.getMonth() !== m ? "text-ink-muted" : ""}`}
                       >
@@ -192,7 +213,7 @@ export function DatePicker() {
               ))}
             </tbody>
           </table>
-          <p className="mt-1 text-xs text-ink-muted">←/→ 하루, ↑/↓ 한 주, PageUp/PageDown 한 달(Shift면 한 해), Enter 고르기, Esc 닫기. 처음엔 오늘(고른 날이 있으면 그날)에 초점</p>
+          <p className="mt-1 text-xs text-ink-muted">{x.keys}</p>
         </div>
       )}
       <Status>{msg}</Status>
@@ -210,14 +231,36 @@ const AREAS: Node[] = [
 ];
 const LEVELS = ["시/도", "시군구", "동"];
 /** path(층마다 고른 순번)를 따라가며 층마다 보기 목록을 돌려준다 */
-const columnsOf = (path: number[]) => {
-  const cols = [AREAS];
+const columnsOf = (path: number[], areas = AREAS) => {
+  const cols = [areas];
   for (const i of path.slice(0, -1)) cols.push(cols[cols.length - 1][i].children!);
   return cols;
 };
 
+const CASCADER_TEXT = {
+  ko: {
+    areas: AREAS,
+    levels: LEVELS,
+    label: "지역",
+    placeholder: "지역을 골라 주세요",
+    keys: "↑/↓ 이동, →·Enter 다음 단계, ← 앞 단계, 마지막 칸 Enter 확정, Esc 닫기",
+  },
+  en: {
+    areas: [
+      { name: "Seoul", children: [{ name: "Gangnam-gu", children: [{ name: "Yeoksam-dong" }, { name: "Samseong-dong" }, { name: "Daechi-dong" }] }, { name: "Mapo-gu", children: [{ name: "Hapjeong-dong" }, { name: "Seogyo-dong" }] }] },
+      { name: "Busan", children: [{ name: "Haeundae-gu", children: [{ name: "U-dong" }, { name: "Jung-dong" }] }, { name: "Suyeong-gu", children: [{ name: "Gwangan-dong" }, { name: "Namcheon-dong" }] }] },
+      { name: "Jeju", children: [{ name: "Jeju-si", children: [{ name: "Nohyeong-dong" }, { name: "Yeon-dong" }] }, { name: "Seogwipo-si", children: [{ name: "Jungmun-dong" }, { name: "Daejeong-eup" }] }] },
+    ] as Node[],
+    levels: ["Province / city", "District", "Neighborhood"],
+    label: "Area",
+    placeholder: "Choose an area",
+    keys: "↑/↓ move, → or Enter next level, ← previous level, Enter in the last column to confirm, Esc to close",
+  },
+};
+
 /** 단계식 선택: 층마다 목록 상자 칸 하나. 지금 칸은 늘 마지막 칸이다. */
-export function Cascader() {
+export function Cascader({ locale = "ko" }: { locale?: Locale }) {
+  const x = CASCADER_TEXT[locale];
   const id = useId();
   const [open, setOpen] = useState(false);
   const [path, setPath] = useState<number[]>([0]);
@@ -228,15 +271,15 @@ export function Cascader() {
     if (open) lists.current[path.length - 1]?.focus();
   }, [open, path.length]);
 
-  const cols = columnsOf(path);
-  const label = (p: number[]) => columnsOf(p).map((c, k) => c[p[k]].name).join(" / ");
+  const cols = columnsOf(path, x.areas);
+  const label = (p: number[]) => columnsOf(p, x.areas).map((c, k) => c[p[k]].name).join(" / ");
   const close = () => {
     setOpen(false);
     btn.current?.focus();
   };
   // 부모면 다음 칸을 열고, 끝 값이면 확정
   const enter = (p: number[]) => {
-    const node = columnsOf(p)[p.length - 1][p[p.length - 1]];
+    const node = columnsOf(p, x.areas)[p.length - 1][p[p.length - 1]];
     if (node.children) setPath([...p, 0]);
     else {
       setValue(p);
@@ -268,7 +311,7 @@ export function Cascader() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <p id={`${id}-l`} className={labelCls}>
-        지역
+        {x.label}
       </p>
       <button
         ref={btn}
@@ -284,7 +327,7 @@ export function Cascader() {
         }}
         className={`${field} mt-2 flex items-center justify-between text-left`}
       >
-        <span className={value ? "" : "text-ink-muted"}>{value ? label(value) : "지역을 골라 주세요"}</span>
+        <span className={value ? "" : "text-ink-muted"}>{value ? label(value) : x.placeholder}</span>
         <span aria-hidden="true" className="text-ink-muted">
           ▾
         </span>
@@ -298,7 +341,7 @@ export function Cascader() {
                 lists.current[k] = el;
               }}
               role="listbox"
-              aria-label={LEVELS[k]}
+              aria-label={x.levels[k]}
               tabIndex={k === path.length - 1 ? 0 : -1}
               aria-activedescendant={`${id}-${k}-${path[k]}`}
               className={`${listCls} min-w-0 flex-1`}
@@ -320,7 +363,7 @@ export function Cascader() {
           ))}
         </div>
       )}
-      <p className="mt-2 text-xs text-ink-muted">↑/↓ 이동, →·Enter 다음 단계, ← 앞 단계, 마지막 칸 Enter 확정, Esc 닫기</p>
+      <p className="mt-2 text-xs text-ink-muted">{x.keys}</p>
     </div>
   );
 }
@@ -498,13 +541,28 @@ const FOLDERS: Node[] = [
 type Row = { path: string; node: Node; parent: string | null };
 const ancestors = (path: string) => path.split("/").slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join("/"));
 
+const TREE_SELECT_TEXT = {
+  ko: { folders: FOLDERS, label: "저장할 폴더", keys: "↑/↓ 이동, → 펼치기·첫 하위, ← 접기·상위, Enter 고르기, Esc 닫기" },
+  en: {
+    folders: [
+      { name: "Documents", children: [{ name: "Work", children: [{ name: "Reports" }, { name: "Meeting notes" }] }, { name: "Personal" }] },
+      { name: "Photos", children: [{ name: "2026" }] },
+      { name: "Downloads" },
+    ] as Node[],
+    label: "Folder to save in",
+    keys: "↑/↓ move, → expand or first child, ← collapse or parent, Enter to choose, Esc to close",
+  },
+};
+
 /** 트리 선택: 버튼(aria-haspopup="tree") 아래 APG 트리 뷰. 아무 층의 폴더나 고를 수 있다. */
-export function TreeSelect() {
+export function TreeSelect({ locale = "ko" }: { locale?: Locale }) {
+  const x = TREE_SELECT_TEXT[locale];
+  const FOLDERS = x.folders;
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState("문서");
+  const [value, setValue] = useState(FOLDERS[0].name);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const [focused, setFocused] = useState("문서");
+  const [focused, setFocused] = useState(FOLDERS[0].name);
   const btn = useRef<HTMLButtonElement>(null);
   const refs = useRef(new Map<string, HTMLLIElement | null>());
   useEffect(() => {
@@ -599,7 +657,7 @@ export function TreeSelect() {
   return (
     <div className={`${panel} mx-auto max-w-sm`}>
       <p id={`${id}-l`} className={labelCls}>
-        저장할 폴더
+        {x.label}
       </p>
       <button
         ref={btn}
@@ -623,11 +681,11 @@ export function TreeSelect() {
         </span>
       </button>
       {open && (
-        <ul id={`${id}-t`} role="tree" aria-label="저장할 폴더" onKeyDown={onKey} className="mt-2 rounded-xl border border-line bg-surface p-1">
+        <ul id={`${id}-t`} role="tree" aria-label={x.label} onKeyDown={onKey} className="mt-2 rounded-xl border border-line bg-surface p-1">
           {render(FOLDERS, null, 0)}
         </ul>
       )}
-      <p className="mt-2 text-xs text-ink-muted">↑/↓ 이동, → 펼치기·첫 하위, ← 접기·상위, Enter 고르기, Esc 닫기</p>
+      <p className="mt-2 text-xs text-ink-muted">{x.keys}</p>
     </div>
   );
 }

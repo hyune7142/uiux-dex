@@ -284,8 +284,26 @@ const PATHS = {
   s: { d: "M 14 106 C 110 106 130 14 226 14", label: "S자 곡선" },
 } as const;
 
+const PATH_TEXT = {
+  ko: {
+    labels: { arc: PATHS.arc.label, line: PATHS.line.label, s: PATHS.s.label },
+    path: "경로",
+    easing: "이징",
+    replay: "다시 재생",
+    note: "점선 = 길(offset-path) · 빠르기는 이징이 정한다",
+  },
+  en: {
+    labels: { arc: "Arc (curving upward)", line: "Straight line (diagonal)", s: "S-curve" },
+    path: "Path",
+    easing: "Easing",
+    replay: "Replay",
+    note: "Dashed line = path (offset-path) · easing sets the speed",
+  },
+};
+
 /** 모션 경로: offset-path로 길을 정하고 offset-distance를 0%→100%로 움직인다. 이징은 길과 따로. */
-export function MotionPath() {
+export function MotionPath({ locale = "ko" }: { locale?: Locale }) {
+  const t = PATH_TEXT[locale];
   const [path, setPath] = useState<keyof typeof PATHS>("arc");
   const [easing, setEasing] = useState("ease-in-out");
   const ball = useRef<HTMLSpanElement>(null);
@@ -305,16 +323,16 @@ export function MotionPath() {
     <div>
       <Controls>
         <Select
-          label="경로"
+          label={t.path}
           value={path}
-          options={Object.entries(PATHS).map(([k, p]) => ({ value: k as keyof typeof PATHS, label: p.label }))}
+          options={Object.keys(PATHS).map((k) => ({ value: k as keyof typeof PATHS, label: t.labels[k as keyof typeof PATHS] }))}
           onChange={(k) => {
             setPath(k);
             play(PATHS[k].d);
           }}
         />
         <Select
-          label="이징"
+          label={t.easing}
           value={easing}
           options={[
             { value: "ease-in-out", label: "ease-in-out" },
@@ -327,13 +345,13 @@ export function MotionPath() {
           }}
         />
         <button type="button" onClick={() => play()} className={secondaryBtn}>
-          다시 재생
+          {t.replay}
         </button>
       </Controls>
-      <ReducedNote />
+      <ReducedNote locale={locale} />
       <figure data-stage className="mt-4 min-w-0">
         <figcaption className="text-sm font-medium text-ink-muted">
-          {PATHS[path].label} · {easing} · 1600ms
+          {t.labels[path]} · {easing} · 1600ms
         </figcaption>
         <div className="mt-2 rounded-xl bg-surface p-3">
           <div className="relative mx-auto h-[120px] w-[240px]">
@@ -348,7 +366,7 @@ export function MotionPath() {
               className="absolute top-0 left-0 size-5 rounded-full bg-accent"
             />
           </div>
-          <p className="mt-2 text-center text-xs text-ink-muted">점선 = 길(offset-path) · 빠르기는 이징이 정한다</p>
+          <p className="mt-2 text-center text-xs text-ink-muted">{t.note}</p>
         </div>
       </figure>
     </div>
@@ -496,7 +514,29 @@ export function Pulse({ locale = "ko" }: { locale?: Locale }) {
 }
 
 /** 스핀: 같은 빠르기(linear)로 계속 돈다. 비교로 ease-in-out을 고르면 바퀴마다 멈칫한다. */
-export function Spin() {
+const SPIN_TEXT = {
+  ko: {
+    once: "한 바퀴 시간",
+    secs: [{ value: 600, label: "0.6초" }, { value: 1000, label: "1초" }, { value: 2000, label: "2초" }],
+    curve: "곡선",
+    linear: "linear (같은 빠르기)",
+    easeInOut: "ease-in-out (비교: 바퀴마다 멈칫)",
+    cap: (s: number) => `한 바퀴 ${s}초`,
+    saving: "저장 중…",
+  },
+  en: {
+    once: "Time per turn",
+    secs: [{ value: 600, label: "0.6s" }, { value: 1000, label: "1s" }, { value: 2000, label: "2s" }],
+    curve: "Curve",
+    linear: "linear (constant speed)",
+    easeInOut: "ease-in-out (comparison: hitches every turn)",
+    cap: (s: number) => `One turn ${s}s`,
+    saving: "Saving…",
+  },
+};
+
+export function Spin({ locale = "ko" }: { locale?: Locale }) {
+  const t = SPIN_TEXT[locale];
   const [ms, setMs] = useState(1000);
   const [easing, setEasing] = useState("linear");
   const icon = useRef<SVGSVGElement>(null);
@@ -504,20 +544,20 @@ export function Spin() {
     const el = icon.current;
     if (!el) return;
     return [el.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: ms, easing, iterations: Infinity })];
-  }, [ms, easing]);
+  }, [ms, easing], locale);
   return (
     <div>
       <Controls>
-        <Select label="한 바퀴 시간" value={ms} options={[{ value: 600, label: "0.6초" }, { value: 1000, label: "1초" }, { value: 2000, label: "2초" }]} onChange={(v) => {
+        <Select label={t.once} value={ms} options={t.secs} onChange={(v) => {
             touch();
             setMs(v);
           }} />
         <Select
-          label="곡선"
+          label={t.curve}
           value={easing}
           options={[
-            { value: "linear", label: "linear (같은 빠르기)" },
-            { value: "ease-in-out", label: "ease-in-out (비교: 바퀴마다 멈칫)" },
+            { value: "linear", label: t.linear },
+            { value: "ease-in-out", label: t.easeInOut },
           ]}
           onChange={(v) => {
             touch();
@@ -526,10 +566,10 @@ export function Spin() {
         />
         {button}
       </Controls>
-      <ReducedNote loop />
+      <ReducedNote loop locale={locale} />
       <figure data-stage className="mt-4 min-w-0">
         <figcaption className="text-sm font-medium text-ink-muted">
-          한 바퀴 {ms / 1000}초 · {easing}
+          {t.cap(ms / 1000)} · {easing}
         </figcaption>
         <div className="mt-2 rounded-xl bg-surface p-4">
           <span className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink">
@@ -537,7 +577,7 @@ export function Spin() {
               <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="3" />
               <path d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
             </svg>
-            저장 중…
+            {t.saving}
           </span>
         </div>
       </figure>

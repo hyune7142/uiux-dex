@@ -19,7 +19,7 @@ const term: TermEn = {
     "Kerning only works if the font has pair information (MDN: the kerning information stored in a font).",
   ],
   confusables: [
-    { slug: "letter-spacing", diff: "Letter spacing adds the same amount between all letters, while kerning adjusts only the specific pairs the font defines (Butterick). IxDF writes that letter spacing is also called kerning, so the terms get mixed up — tell AI what you actually want." },
+    { slug: "letter-spacing", diff: "Letter spacing adds the same amount between all letters, while kerning adjusts only the specific pairs the font defines (Butterick). IxDF writes of \"Letter and Line Spacing\" that \"These also go by the names of kerning and leading, respectively.\", so the terms get mixed up — tell AI what you actually want." },
   ],
   wrong: [
     { text: "Kern the heading with letter-spacing -0.05em", slug: "letter-spacing", why: "letter-spacing tightens the space between all letters, so pairs that are already tight end up touching. To adjust only the pairs, use kerning." },

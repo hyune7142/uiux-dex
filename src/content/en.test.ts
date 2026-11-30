@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { getTerm } from ".";
-import { getTermEn, mergeEn, termsEn } from "./en";
+import { getTermEn, hasEn, mergeEn, termsEn } from "./en";
 import coachmark from "./terms-en/coachmark";
 import nagging from "./terms-en/nagging";
 
 describe("영어판 항목(T-20)", () => {
   it("영어 파일이 모두 한국어 항목과 짝이 맞는다", () => {
-    expect(termsEn).toHaveLength(300); // 1단계 + 2~10묶음(docs/research/i18n-batches.md)
+    expect(termsEn).toHaveLength(442); // 1단계 + 2~15묶음 = 전부(docs/research/i18n-batches.md)
     for (const t of termsEn) {
       const ko = getTerm(t.slug)!;
       // 구조 필드는 한국어 그대로, 글 필드는 영어
@@ -32,6 +32,7 @@ describe("영어판 항목(T-20)", () => {
 
   it("영어판이 없는 항목은 없다고 답한다", () => {
     expect(getTermEn("coachmark")?.tagline).toBe(coachmark.tagline);
-    expect(getTermEn("cascader")).toBeUndefined();
+    expect(getTermEn("nope")).toBeUndefined();
+    expect(hasEn("nope")).toBe(false);
   });
 });

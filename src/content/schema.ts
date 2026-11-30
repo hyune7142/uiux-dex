@@ -59,6 +59,8 @@ export const libraryRefSchema = z
     slug,
     lib: z.enum(["shadcn", "radix", "mui", "antd", "swiftui", "compose"]),
     name: text,
+    // 이름에 한글이 든 줄(설정 항목 등)의 영어 표기 — 영어 상세에만 쓴다. 메모 열쇠·검색·md는 name 그대로
+    nameEn: text.optional(),
     url: z.url({ protocol: /^https$/ }),
     // same 같음 · variant 다른 컴포넌트의 속성·조합으로 · partial 일부 기능만 · homonym 이름 같고 뜻 다름
     verdict: z.enum(["same", "variant", "partial", "homonym"]),

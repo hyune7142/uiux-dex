@@ -462,6 +462,64 @@ const SCALE_FROM: Control = {
 };
 // 영어 조절 상자(위 표보다 뒤에 선언된 조절 상자)
 CONTROL_EN.set(DURATION_MS, { ...DURATION_MS, label: "Duration" });
+CONTROL_EN.set(STANDARD, {
+  ...STANDARD,
+  label: "Standard easing",
+  options: [
+    { value: "cubic-bezier(0.4, 0, 0.2, 1)", label: "Material 2 standard" },
+    { value: "cubic-bezier(0.2, 0, 0, 1)", label: "Material 3 standard" },
+    { value: "cubic-bezier(0.2, 0, 0.38, 0.9)", label: "Carbon standard (productive)" },
+    { value: "cubic-bezier(0.4, 0.14, 0.3, 1)", label: "Carbon standard (expressive)" },
+    { value: "ease-out", label: "CSS ease-out (comparison)" },
+  ],
+});
+CONTROL_EN.set(FRAMES, {
+  ...FRAMES,
+  label: "Keyframes",
+  options: [
+    { value: "2", label: "2 (from · to)" },
+    { value: "3", label: "3 (0% · 50% · 100%)" },
+    { value: "5", label: "5 (every 25%)" },
+  ],
+  fmt: (v) => `${v.mode} keyframes`,
+});
+CONTROL_EN.set(INTERP, {
+  ...INTERP,
+  label: "Property that changes",
+  options: [
+    { value: "transform", label: "Position (transform)" },
+    { value: "opacity", label: "Opacity (opacity)" },
+    { value: "font", label: "Font (font-family)" },
+  ],
+  fmt: (v) => ({ transform: "Position", opacity: "Opacity", font: "Font" })[v.mode] ?? v.mode,
+});
+CONTROL_EN.set(ENTER_MS, { ...ENTER_MS, label: "Entering", fmt: (v) => `Entering ${v.duration}ms` });
+CONTROL_EN.set(EXIT_MS, { ...EXIT_MS, label: "Exiting", fmt: (v) => `Exiting ${v.gap}ms` });
+CONTROL_EN.set(ORDER, {
+  ...ORDER,
+  label: "Order",
+  options: [
+    { value: "carbon", label: "Carbon's recommended order" },
+    { value: "together", label: "All at once" },
+    { value: "reverse", label: "Reversed (primary button first)" },
+  ],
+  fmt: (v) =>
+    ({ carbon: "Carbon's recommended order", together: "All at once", reverse: "Reversed" })[v.mode] ?? v.mode,
+});
+CONTROL_EN.set(STEP_GAP, { ...STEP_GAP, label: "Gap between steps", fmt: (v) => `Step gap ${v.gap}ms` });
+const STYLE_LABEL_EN = { productive: "Productive", expressive: "Expressive" } as const;
+CONTROL_EN.set(STYLE_CTL, {
+  ...STYLE_CTL,
+  label: "Motion style",
+  options: (["productive", "expressive"] as const).map((k) => ({
+    value: k,
+    label: `${STYLE_LABEL_EN[k]} (${STYLE[k].duration}ms)`,
+  })),
+  fmt: (v) => {
+    const k = v.mode as keyof typeof STYLE;
+    return `${STYLE_LABEL_EN[k]} · ${STYLE[k].duration}ms · ${STYLE[k].easing}`;
+  },
+});
 CONTROL_EN.set(SCALE_FROM, {
   ...SCALE_FROM,
   label: "Starting size",
@@ -934,7 +992,7 @@ const CONFIG: Record<
           ? [{ opacity: 0.15 }, { opacity: 1 }]
           : [{ fontFamily: "serif" }, { fontFamily: "monospace" }],
     gap: () => 0,
-    render: (p) => `진행 ${Math.round(p * 100)}%`,
+    render: (p, locale) => `${locale === "en" ? "Progress" : "진행"} ${Math.round(p * 100)}%`,
     // 끝난 뒤에도 끝 값(옮긴 자리·바뀐 글꼴)을 남겨 처음 값과 비교하게
     fill: "forwards",
   },
@@ -1215,12 +1273,12 @@ function Stage({
         <div className="mt-2 overflow-hidden rounded-xl bg-surface p-4">
           <ul ref={listRef}>
             <li className="w-fit rounded-lg bg-plate px-3 py-2">
-              <span className="block text-2xl font-bold">Aa 가나</span>
+              <span className="block text-2xl font-bold">{locale === "en" ? "Aa Gg" : "Aa 가나"}</span>
               {/* 바뀌는 진행률은 숨기고, 화면 낭독기에는 설명만 */}
               <span aria-hidden="true" data-text className="text-sm text-ink-muted tabular-nums">
-                진행 100%
+                {locale === "en" ? "Progress 100%" : "진행 100%"}
               </span>
-              <span className="sr-only">처음 값에서 끝 값으로 바뀌는 글 상자</span>
+              <span className="sr-only">{locale === "en" ? "A text box that changes from the start value to the end value" : "처음 값에서 끝 값으로 바뀌는 글 상자"}</span>
             </li>
           </ul>
         </div>
@@ -1243,15 +1301,15 @@ function Stage({
               >
                 {t === "제목·본문" ? (
                   <>
-                    <p className="font-bold">이번 달 주문</p>
-                    <p className="text-sm text-ink-muted">지난달보다 12건 늘었어요.</p>
+                    <p className="font-bold">{locale === "en" ? "This month's orders" : "이번 달 주문"}</p>
+                    <p className="text-sm text-ink-muted">{locale === "en" ? "12 more than last month." : "지난달보다 12건 늘었어요."}</p>
                   </>
                 ) : t === "표 줄" ? (
-                  `주문 ${i - 1}번 · 배송 중`
+                  locale === "en" ? `Order ${i - 1} · Shipping` : `주문 ${i - 1}번 · 배송 중`
                 ) : t === "머리줄" ? (
-                  "가게 관리"
+                  locale === "en" ? "Store admin" : "가게 관리"
                 ) : (
-                  "주문 내보내기"
+                  locale === "en" ? "Export orders" : "주문 내보내기"
                 )}
               </li>
             ))}
@@ -1303,7 +1361,7 @@ function Stage({
                 ))}
               </div>
               <p className="mt-1 text-center text-xs text-ink-muted">
-                ◆ = 키프레임 {marks.map((m) => `${m * 100}%`).join(" · ")}
+                ◆ = {locale === "en" ? "keyframes" : "키프레임"} {marks.map((m) => `${m * 100}%`).join(" · ")}
               </p>
             </>
           ) : (
@@ -1680,14 +1738,14 @@ export const EaseInOut = ({ locale }: { locale?: Locale }) => <Enter kind="ease-
 export const Linear = ({ locale }: { locale?: Locale }) => <Enter kind="linear" locale={locale} />;
 export const CubicBezier = ({ locale }: { locale?: Locale }) => <Enter kind="cubic-bezier" locale={locale} />;
 export const StepEasing = ({ locale }: { locale?: Locale }) => <Enter kind="step-easing" locale={locale} />;
-export const StandardEasing = () => <Enter kind="standard-easing" />;
+export const StandardEasing = ({ locale }: { locale?: Locale }) => <Enter kind="standard-easing" locale={locale} />;
 export const Duration = ({ locale }: { locale?: Locale }) => <Enter kind="duration" locale={locale} />;
-export const Keyframes = () => <Enter kind="keyframes" />;
-export const Interpolation = () => <Enter kind="interpolation" />;
-export const AsymmetricTiming = () => <Enter kind="asymmetric-timing" />;
-export const Choreography = () => <Enter kind="choreography" />;
-export const ProductiveExpressiveMotion = () => (
-  <Enter kind="productive-expressive-motion" />
+export const Keyframes = ({ locale }: { locale?: Locale }) => <Enter kind="keyframes" locale={locale} />;
+export const Interpolation = ({ locale }: { locale?: Locale }) => <Enter kind="interpolation" locale={locale} />;
+export const AsymmetricTiming = ({ locale }: { locale?: Locale }) => <Enter kind="asymmetric-timing" locale={locale} />;
+export const Choreography = ({ locale }: { locale?: Locale }) => <Enter kind="choreography" locale={locale} />;
+export const ProductiveExpressiveMotion = ({ locale }: { locale?: Locale }) => (
+  <Enter kind="productive-expressive-motion" locale={locale} />
 );
 export const FadeThrough = ({ locale }: { locale?: Locale }) => <Enter kind="fade-through" locale={locale} />;
 export const ScaleIn = ({ locale }: { locale?: Locale }) => <Enter kind="scale-in" locale={locale} />;

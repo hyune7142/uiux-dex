@@ -10,6 +10,8 @@ const screen = "rounded-xl border border-line bg-plate p-3";
 const heading = "font-bold outline-none";
 const radioRow = "flex items-center gap-2 text-sm";
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
+/** 영어 화면의 가격: 원화의 1/1000을 달러로(18,000원 → $18.00) */
+const dollars = (n: number) => `$${(n / 1000).toFixed(2)}`;
 
 function Status({ msg }: { msg: string }) {
   return (
@@ -196,16 +198,64 @@ export function Wizard({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
-const SHIP = { normal: { name: "일반 배송", fee: 3000 }, fast: { name: "빠른 배송", fee: 5000 } };
-const PAY = { card: "카드", bank: "계좌이체" };
+const SHIP = { normal: { fee: 3000 }, fast: { fee: 5000 } };
 const ITEMS_TOTAL = 24000;
+const CHECKOUT_TEXT = {
+  ko: {
+    price: won,
+    ship: { normal: "일반 배송", fast: "빠른 배송" },
+    pay: { card: "카드", bank: "계좌이체" },
+    backToReview: "검토로 돌아가기",
+    toPay: "결제로 계속",
+    toReview: "검토로 계속",
+    brand: "모아",
+    logoOnly: "· 체크아웃 중에는 사이트 메뉴 없이 로고만",
+    steps: ["배송", "결제", "검토"],
+    stepsLabel: "주문 단계",
+    summary: "주문 요약",
+    items: "상품 2개",
+    fee: "배송비",
+    total: "결제 금액",
+    ordered: (total: string) => `주문했어요(${total}) — 체험이라 결제하지 않았어요.`,
+    titles: ["배송 방법", "결제 방법", "주문 검토"],
+    normal: (fee: string) => `일반 배송 · ${fee} · 2~3일`,
+    fast: (fee: string) => `빠른 배송 · ${fee} · 내일`,
+    noCard: "체험이라 카드 번호를 받지 않아요.",
+    edit: "고치기",
+    place: (total: string) => `주문하기 · ${total}`,
+  },
+  en: {
+    price: dollars,
+    ship: { normal: "Standard shipping", fast: "Express shipping" },
+    pay: { card: "Card", bank: "Bank transfer" },
+    backToReview: "Back to review",
+    toPay: "Continue to payment",
+    toReview: "Continue to review",
+    brand: "Moa",
+    logoOnly: "· during checkout, just the logo with no site menu",
+    steps: ["Shipping", "Payment", "Review"],
+    stepsLabel: "Order steps",
+    summary: "Order summary",
+    items: "2 items",
+    fee: "Shipping",
+    total: "Total",
+    ordered: (total: string) => `Order placed (${total}) — it's a demo, so nothing was charged.`,
+    titles: ["Shipping method", "Payment method", "Review your order"],
+    normal: (fee: string) => `Standard shipping · ${fee} · 2–3 days`,
+    fast: (fee: string) => `Express shipping · ${fee} · tomorrow`,
+    noCard: "It's a demo, so no card number is collected.",
+    edit: "Edit",
+    place: (total: string) => `Place order · ${total}`,
+  },
+};
 
 /** 체크아웃 흐름: 배송 → 결제 → 검토. 지난 단계는 눌러 돌아가고, 검토에서 고치면 '검토로 돌아가기'. 주문 요약은 늘 위에. */
-export function CheckoutFlow() {
+export function CheckoutFlow({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CHECKOUT_TEXT[locale];
   const id = useId();
   const [step, setStep] = useState(0);
   const [ship, setShip] = useState<keyof typeof SHIP>("normal");
-  const [pay, setPay] = useState<keyof typeof PAY>("card");
+  const [pay, setPay] = useState<"card" | "bank">("card");
   const [back, setBack] = useState(false);
   const [msg, setMsg] = useState("");
   const h = useRef<HTMLHeadingElement>(null);
@@ -217,29 +267,29 @@ export function CheckoutFlow() {
     setMsg("");
     focusRef.current = () => h.current;
   };
-  const next = back ? "검토로 돌아가기" : step === 0 ? "결제로 계속" : "검토로 계속";
+  const next = back ? tx.backToReview : step === 0 ? tx.toPay : tx.toReview;
 
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
       <div className={screen}>
         <p className="text-sm font-bold">
-          모아 <span className="text-xs font-normal text-ink-muted">· 체크아웃 중에는 사이트 메뉴 없이 로고만</span>
+          {tx.brand} <span className="text-xs font-normal text-ink-muted">{tx.logoOnly}</span>
         </p>
         <div className="mt-2">
-          <Steps names={["배송", "결제", "검토"]} step={step} onGo={go} label="주문 단계" />
+          <Steps names={tx.steps} step={step} onGo={go} label={tx.stepsLabel} locale={locale} />
         </div>
-        <dl aria-label="주문 요약" className="mt-2 space-y-0.5 rounded-lg bg-surface p-2 text-xs">
+        <dl aria-label={tx.summary} className="mt-2 space-y-0.5 rounded-lg bg-surface p-2 text-xs">
           <div className="flex justify-between">
-            <dt>상품 2개</dt>
-            <dd>{won(ITEMS_TOTAL)}</dd>
+            <dt>{tx.items}</dt>
+            <dd>{tx.price(ITEMS_TOTAL)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt>배송비</dt>
-            <dd>{won(SHIP[ship].fee)}</dd>
+            <dt>{tx.fee}</dt>
+            <dd>{tx.price(SHIP[ship].fee)}</dd>
           </div>
           <div className="flex justify-between text-sm font-bold">
-            <dt>결제 금액</dt>
-            <dd>{won(total)}</dd>
+            <dt>{tx.total}</dt>
+            <dd>{tx.price(total)}</dd>
           </div>
         </dl>
         <form
@@ -247,12 +297,12 @@ export function CheckoutFlow() {
           onSubmit={(e) => {
             e.preventDefault();
             if (step < 2) go(back ? 2 : step + 1);
-            else setMsg(`주문했어요(${won(total)}) — 체험이라 결제하지 않았어요.`);
+            else setMsg(tx.ordered(tx.price(total)));
           }}
         >
           <fieldset aria-labelledby={`${id}-h`}>
             <h4 id={`${id}-h`} ref={h} tabIndex={-1} className={heading}>
-              {["배송 방법", "결제 방법", "주문 검토"][step]}
+              {tx.titles[step]}
             </h4>
             {step === 0 && (
               <Radios
@@ -260,23 +310,23 @@ export function CheckoutFlow() {
                 value={ship}
                 onChange={setShip}
                 options={[
-                  ["normal", `일반 배송 · ${won(3000)} · 2~3일`],
-                  ["fast", `빠른 배송 · ${won(5000)} · 내일`],
+                  ["normal", tx.normal(tx.price(SHIP.normal.fee))],
+                  ["fast", tx.fast(tx.price(SHIP.fast.fee))],
                 ]}
               />
             )}
             {step === 1 && (
               <>
-                <Radios name={`${id}-pay`} value={pay} onChange={setPay} options={[["card", "카드"], ["bank", "계좌이체"]]} />
-                <p className="mt-1 text-xs text-ink-muted">체험이라 카드 번호를 받지 않아요.</p>
+                <Radios name={`${id}-pay`} value={pay} onChange={setPay} options={[["card", tx.pay.card], ["bank", tx.pay.bank]]} />
+                <p className="mt-1 text-xs text-ink-muted">{tx.noCard}</p>
               </>
             )}
             {step === 2 && (
               <dl className="mt-2 space-y-1 text-sm">
                 {(
                   [
-                    ["배송", SHIP[ship].name, 0],
-                    ["결제", PAY[pay], 1],
+                    [tx.steps[0], tx.ship[ship], 0],
+                    [tx.steps[1], tx.pay[pay], 1],
                   ] as const
                 ).map(([k, v, s]) => (
                   <div key={k} className="flex flex-wrap items-baseline gap-x-2">
@@ -284,7 +334,7 @@ export function CheckoutFlow() {
                     <dd className="font-semibold">{v}</dd>
                     <dd>
                       <button type="button" className="text-xs font-semibold text-accent underline underline-offset-2" onClick={() => go(s)}>
-                        고치기<span className="sr-only"> {k}</span>
+                        {tx.edit}<span className="sr-only"> {k}</span>
                       </button>
                     </dd>
                   </div>
@@ -293,7 +343,7 @@ export function CheckoutFlow() {
             )}
           </fieldset>
           <button type="submit" className={`${primaryBtn} mt-3 w-full`}>
-            {step === 2 ? `주문하기 · ${won(total)}` : next}
+            {step === 2 ? tx.place(tx.price(total)) : next}
           </button>
         </form>
       </div>
@@ -303,7 +353,55 @@ export function CheckoutFlow() {
 }
 
 /** 게스트 체크아웃: 비회원 주문이 맨 위 주 버튼, 계정 만들기는 주문이 끝난 뒤 선택으로. */
-export function GuestCheckout() {
+const GUEST_TEXT = {
+  ko: {
+    how: "어떻게 주문할까요?",
+    guest: "비회원으로 주문하기",
+    noSignup: "가입하지 않아도 돼요. 계정은 주문 뒤에 원하면 만들 수 있어요.",
+    or: "또는",
+    signInMsg: "로그인 화면으로 가요 — 체험이라 이동하지 않아요.",
+    signIn: "로그인하고 주문하기",
+    title: "비회원 주문",
+    to: "받는 곳",
+    address: "예시 주소(체험)",
+    total: "결제 금액",
+    price: won(27000),
+    noData: "체험이라 이름·주소·카드 번호를 받지 않아요.",
+    place: "주문하기",
+    done: "주문했어요",
+    orderNo: "주문 번호",
+    example: "(예시)",
+    suggest: "다음엔 더 빨리 주문하도록 계정을 만들어 볼까요? 방금 주문도 계정에 담겨요.",
+    createMsg: "계정 만들기 화면으로 가요 — 방금 주문을 계정에 옮겨요. 체험이라 계정을 만들지 않았어요.",
+    create: "계정 만들기(선택)",
+    restart: "체험 처음으로",
+  },
+  en: {
+    how: "How would you like to check out?",
+    guest: "Check out as guest",
+    noSignup: "You don't have to sign up. You can create an account after ordering if you like.",
+    or: "or",
+    signInMsg: "Going to the sign-in screen — it's a demo, so nothing opens.",
+    signIn: "Sign in and check out",
+    title: "Guest checkout",
+    to: "Ship to",
+    address: "Sample address (demo)",
+    total: "Total",
+    price: dollars(27000),
+    noData: "It's a demo, so no name, address, or card number is collected.",
+    place: "Place order",
+    done: "Order placed",
+    orderNo: "Order number",
+    example: " (example)",
+    suggest: "Want to create an account so ordering is faster next time? This order will be saved to it too.",
+    createMsg: "Going to the create-account screen — this order moves into the account. It's a demo, so no account was created.",
+    create: "Create account (optional)",
+    restart: "Restart the demo",
+  },
+};
+
+export function GuestCheckout({ locale = "ko" }: { locale?: Locale }) {
+  const tx = GUEST_TEXT[locale];
   const [view, setView] = useState<"choose" | "order" | "done">("choose");
   const [msg, setMsg] = useState("");
   const h = useRef<HTMLHeadingElement>(null);
@@ -320,61 +418,62 @@ export function GuestCheckout() {
         {view === "choose" && (
           <>
             <h4 ref={h} tabIndex={-1} className={heading}>
-              어떻게 주문할까요?
+              {tx.how}
             </h4>
             <button type="button" className={`${primaryBtn} mt-2 w-full`} onClick={() => go("order")}>
-              비회원으로 주문하기
+              {tx.guest}
             </button>
-            <p className="mt-1 text-xs text-ink-muted">가입하지 않아도 돼요. 계정은 주문 뒤에 원하면 만들 수 있어요.</p>
+            <p className="mt-1 text-xs text-ink-muted">{tx.noSignup}</p>
             <p aria-hidden="true" className="my-2 text-center text-xs text-ink-muted">
-              또는
+              {tx.or}
             </p>
-            <button type="button" className={`${secondaryBtn} w-full`} onClick={() => setMsg("로그인 화면으로 가요 — 체험이라 이동하지 않아요.")}>
-              로그인하고 주문하기
+            <button type="button" className={`${secondaryBtn} w-full`} onClick={() => setMsg(tx.signInMsg)}>
+              {tx.signIn}
             </button>
           </>
         )}
         {view === "order" && (
           <>
             <h4 ref={h} tabIndex={-1} className={heading}>
-              비회원 주문
+              {tx.title}
             </h4>
             <dl className="mt-2 space-y-0.5 text-sm">
               <div className="flex justify-between gap-2">
-                <dt className="text-ink-muted">받는 곳</dt>
-                <dd>예시 주소(체험)</dd>
+                <dt className="text-ink-muted">{tx.to}</dt>
+                <dd>{tx.address}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-ink-muted">결제 금액</dt>
-                <dd className="font-bold">{won(27000)}</dd>
+                <dt className="text-ink-muted">{tx.total}</dt>
+                <dd className="font-bold">{tx.price}</dd>
               </div>
             </dl>
-            <p className="mt-1 text-xs text-ink-muted">체험이라 이름·주소·카드 번호를 받지 않아요.</p>
+            <p className="mt-1 text-xs text-ink-muted">{tx.noData}</p>
             <button type="button" className={`${primaryBtn} mt-2 w-full`} onClick={() => go("done")}>
-              주문하기
+              {tx.place}
             </button>
           </>
         )}
         {view === "done" && (
           <>
             <h4 ref={h} tabIndex={-1} className={heading}>
-              주문했어요
+              {tx.done}
             </h4>
             <p className="mt-1 text-sm">
-              주문 번호 <strong>MOA-1024</strong>(예시)
+              {tx.orderNo} <strong>MOA-1024</strong>
+              {tx.example}
             </p>
             <div className="mt-2 rounded-lg bg-surface p-2">
-              <p className="text-sm">다음엔 더 빨리 주문하도록 계정을 만들어 볼까요? 방금 주문도 계정에 담겨요.</p>
+              <p className="text-sm">{tx.suggest}</p>
               <button
                 type="button"
                 className={`${secondaryBtn} mt-2`}
-                onClick={() => setMsg("계정 만들기 화면으로 가요 — 방금 주문을 계정에 옮겨요. 체험이라 계정을 만들지 않았어요.")}
+                onClick={() => setMsg(tx.createMsg)}
               >
-                계정 만들기(선택)
+                {tx.create}
               </button>
             </div>
             <button type="button" className="mt-2 text-sm font-semibold text-accent underline underline-offset-2" onClick={() => go("choose")}>
-              체험 처음으로
+              {tx.restart}
             </button>
           </>
         )}
@@ -909,11 +1008,55 @@ function CartIcon() {
 }
 
 /** 장바구니 담기 확인: 배지 수·소계가 바뀌고, 저절로 사라지지 않는 확인 영역에 담은 상품과 다음 길. 담기 버튼은 '하나 더 담기'로. */
-export function AddedToCart() {
+const ADDED_TEXT = {
+  ko: {
+    price: won,
+    colors: { black: "검정", white: "흰색" },
+    brand: "모아",
+    cartLabel: (n: number, sum: string) => `장바구니 ${n}개, ${sum}`,
+    cartMsg: "장바구니 화면으로 가요 — 체험이라 이동하지 않아요.",
+    product: "모아 텀블러 350ml",
+    color: "색",
+    addedMsg: (color: string, n: number) => `‘모아 텀블러 350ml · ${color}’을(를) 장바구니에 담았어요. 장바구니 ${n}개.`,
+    another: "하나 더 담기",
+    add: "장바구니 담기",
+    inCart: (n: number) => `장바구니에 ${n}개 있어요`,
+    added: "✓ 장바구니에 담았어요",
+    close: "담기 확인 닫기",
+    line: (color: string, price: string) => `색: ${color} · 수량 1 · ${price}`,
+    view: "장바구니 보기",
+    checkoutMsg: "주문 화면으로 가요 — 체험이라 이동하지 않아요.",
+    checkout: "주문하기",
+    keep: "쇼핑 계속",
+  },
+  en: {
+    price: dollars,
+    colors: { black: "Black", white: "White" },
+    brand: "Moa",
+    cartLabel: (n: number, sum: string) => `Cart: ${n} ${n === 1 ? "item" : "items"}, ${sum}`,
+    cartMsg: "Going to the cart screen — it's a demo, so nothing opens.",
+    product: "Moa Tumbler 350ml",
+    color: "Color",
+    addedMsg: (color: string, n: number) => `Added ‘Moa Tumbler 350ml · ${color}’ to your cart. ${n} in your cart.`,
+    another: "Add another",
+    add: "Add to cart",
+    inCart: (n: number) => `You have ${n} in your cart`,
+    added: "✓ Added to your cart",
+    close: "Close the added-to-cart confirmation",
+    line: (color: string, price: string) => `Color: ${color} · Qty 1 · ${price}`,
+    view: "View cart",
+    checkoutMsg: "Going to the checkout screen — it's a demo, so nothing opens.",
+    checkout: "Check out",
+    keep: "Continue shopping",
+  },
+};
+
+export function AddedToCart({ locale = "ko" }: { locale?: Locale }) {
+  const tx = ADDED_TEXT[locale];
   const id = useId();
-  const [color, setColor] = useState<"검정" | "흰색">("검정");
+  const [color, setColor] = useState<"black" | "white">("black");
   const [count, setCount] = useState(0);
-  const [added, setAdded] = useState<"검정" | "흰색" | null>(null);
+  const [added, setAdded] = useState<"black" | "white" | null>(null);
   const [msg, setMsg] = useState("");
   const addBtn = useRef<HTMLButtonElement>(null);
   const h = useRef<HTMLHeadingElement>(null);
@@ -927,14 +1070,14 @@ export function AddedToCart() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div className={screen}>
         <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
-          <span className="text-sm font-bold">모아</span>
+          <span className="text-sm font-bold">{tx.brand}</span>
           <a
             href="#"
-            aria-label={`장바구니 ${count}개, ${won(count * MUG_PRICE)}`}
+            aria-label={tx.cartLabel(count, tx.price(count * MUG_PRICE))}
             className="flex items-center gap-1.5 text-sm font-semibold"
             onClick={(e) => {
               e.preventDefault();
-              setMsg("장바구니 화면으로 가요 — 체험이라 이동하지 않아요.");
+              setMsg(tx.cartMsg);
             }}
           >
             <span className="relative">
@@ -943,21 +1086,21 @@ export function AddedToCart() {
                 <span className="absolute -top-2 -right-2 grid size-4 place-items-center rounded-full bg-accent text-[10px] font-bold text-accent-ink">{count}</span>
               )}
             </span>
-            {won(count * MUG_PRICE)}
+            {tx.price(count * MUG_PRICE)}
           </a>
         </div>
         <div className="mt-2 flex gap-3">
-          <div aria-hidden="true" className={`size-16 shrink-0 rounded-lg border border-line ${color === "검정" ? "bg-[#26262a]" : "bg-white"}`} />
+          <div aria-hidden="true" className={`size-16 shrink-0 rounded-lg border border-line ${color === "black" ? "bg-[#26262a]" : "bg-white"}`} />
           <div className="min-w-0">
-            <h4 className="font-bold">모아 텀블러 350ml</h4>
-            <p className="text-sm">{won(MUG_PRICE)}</p>
+            <h4 className="font-bold">{tx.product}</h4>
+            <p className="text-sm">{tx.price(MUG_PRICE)}</p>
             <fieldset className="mt-1">
-              <legend className="sr-only">색</legend>
+              <legend className="sr-only">{tx.color}</legend>
               <div className="flex gap-3">
-                {(["검정", "흰색"] as const).map((c) => (
+                {(["black", "white"] as const).map((c) => (
                   <label key={c} className={radioRow}>
                     <input type="radio" name={`${id}-c`} checked={color === c} onChange={() => setColor(c)} className="size-4 accent-accent" />
-                    {c}
+                    {tx.colors[c]}
                   </label>
                 ))}
               </div>
@@ -972,13 +1115,13 @@ export function AddedToCart() {
             onClick={() => {
               setCount(count + 1);
               setAdded(color);
-              setMsg(`‘모아 텀블러 350ml · ${color}’을(를) 장바구니에 담았어요. 장바구니 ${count + 1}개.`);
+              setMsg(tx.addedMsg(tx.colors[color], count + 1));
               focusRef.current = () => h.current;
             }}
           >
-            {count ? "하나 더 담기" : "장바구니 담기"}
+            {count ? tx.another : tx.add}
           </button>
-          {count > 0 && <p className="text-xs font-semibold">장바구니에 {count}개 있어요</p>}
+          {count > 0 && <p className="text-xs font-semibold">{tx.inCart(count)}</p>}
         </div>
         {added && (
           <section
@@ -990,30 +1133,30 @@ export function AddedToCart() {
           >
             <div className="flex items-start justify-between gap-2">
               <h5 id={`${id}-ok`} ref={h} tabIndex={-1} className={`${heading} text-sm`}>
-                ✓ 장바구니에 담았어요
+                {tx.added}
               </h5>
-              <button type="button" aria-label="담기 확인 닫기" className="grid size-8 place-items-center rounded-lg text-ink-muted hover:bg-plate" onClick={close}>
+              <button type="button" aria-label={tx.close} className="grid size-8 place-items-center rounded-lg text-ink-muted hover:bg-plate" onClick={close}>
                 ×
               </button>
             </div>
             <div className="mt-1 flex items-center gap-2 text-sm">
-              <div aria-hidden="true" className={`size-10 shrink-0 rounded border border-line ${added === "검정" ? "bg-[#26262a]" : "bg-white"}`} />
+              <div aria-hidden="true" className={`size-10 shrink-0 rounded border border-line ${added === "black" ? "bg-[#26262a]" : "bg-white"}`} />
               <p className="min-w-0">
-                모아 텀블러 350ml
+                {tx.product}
                 <span className="block text-xs text-ink-muted">
-                  색: {added} · 수량 1 · {won(MUG_PRICE)}
+                  {tx.line(tx.colors[added], tx.price(MUG_PRICE))}
                 </span>
               </p>
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <button type="button" className={secondaryBtn} onClick={() => setMsg("장바구니 화면으로 가요 — 체험이라 이동하지 않아요.")}>
-                장바구니 보기
+              <button type="button" className={secondaryBtn} onClick={() => setMsg(tx.cartMsg)}>
+                {tx.view}
               </button>
-              <button type="button" className={primaryBtn} onClick={() => setMsg("주문 화면으로 가요 — 체험이라 이동하지 않아요.")}>
-                주문하기
+              <button type="button" className={primaryBtn} onClick={() => setMsg(tx.checkoutMsg)}>
+                {tx.checkout}
               </button>
               <button type="button" className={`${secondaryBtn} col-span-2`} onClick={close}>
-                쇼핑 계속
+                {tx.keep}
               </button>
             </div>
           </section>
@@ -1203,12 +1346,40 @@ export function TaskListScreen({ locale = "ko" }: { locale?: Locale }) {
 }
 
 const PTR_LIMIT = 60;
-const PTR_NEW = ["새 소식: 회의 시간이 바뀌었어요", "새 소식: 사진이 올라왔어요", "새 소식: 주문이 출발했어요"];
+const PTR_TEXT = {
+  ko: {
+    fresh: ["새 소식: 회의 시간이 바뀌었어요", "새 소식: 사진이 올라왔어요", "새 소식: 주문이 출발했어요"],
+    initial: ["팀 공지: 금요일은 일찍 마쳐요", "모아: 사진 3장이 정리됐어요", "수빈: 내일 봐요"],
+    busy: "새로고침 중…",
+    loaded: "새 글 1개를 불러왔어요.",
+    release: "놓으면 새로고침",
+    pull: "당겨서 새로고침",
+    inbox: "받은 편지",
+    refresh: "↻ 새로고침",
+    early: "기준선 전에 놓아서 새로고침하지 않았어요.",
+    list: "받은 편지 목록",
+    hint: (limit: number) => `목록 위 회색 띠를 아래로 끌었다 놓아 보세요(기준선 ${limit}px). 목록 자체는 평소처럼 스크롤돼요. 키보드는 ‘새로고침’ 버튼.`,
+  },
+  en: {
+    fresh: ["New: the meeting time changed", "New: a photo was posted", "New: your order has shipped"],
+    initial: ["Team notice: we finish early on Friday", "Moa: 3 photos were sorted", "Seoyeon: See you tomorrow"],
+    busy: "Refreshing…",
+    loaded: "Loaded 1 new message.",
+    release: "Release to refresh",
+    pull: "Pull to refresh",
+    inbox: "Inbox",
+    refresh: "↻ Refresh",
+    early: "Released before the threshold, so it didn't refresh.",
+    list: "Inbox messages",
+    hint: (limit: number) => `Drag the gray strip above the list down and let go (threshold ${limit}px). The list itself scrolls as usual. On a keyboard, use the ‘Refresh’ button.`,
+  },
+};
 
 /** 당겨서 새로고침: 목록 위 당김 띠를 아래로 끌어 기준선을 넘겨 놓으면 새로 불러오고, 전에 놓으면 취소. 키보드는 '새로고침' 버튼.
  * 몸짓은 당김 띠에서만 받아(touch-action: none은 띠에만) 목록 자체의 세로 스크롤은 막지 않는다. */
-export function PullToRefresh() {
-  const [items, setItems] = useState(["팀 공지: 금요일은 일찍 마쳐요", "모아: 사진 3장이 정리됐어요", "수빈: 내일 봐요"].map((text, i) => ({ id: -i - 1, text })));
+export function PullToRefresh({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PTR_TEXT[locale];
+  const [items, setItems] = useState(tx.initial.map((text, i) => ({ id: -i - 1, text })));
   const [pull, setPull] = useState(0);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -1222,25 +1393,25 @@ export function PullToRefresh() {
     if (busy) return;
     setBusy(true);
     setPull(48);
-    setMsg("새로고침 중…");
+    setMsg(tx.busy);
     timer.current = setTimeout(() => {
       const id = fresh.current;
       fresh.current += 1;
-      setItems((list) => [{ id, text: PTR_NEW[id % PTR_NEW.length] }, ...list]); // 예시 글은 돌려 쓰지만 id는 늘 새로
+      setItems((list) => [{ id, text: tx.fresh[id % tx.fresh.length] }, ...list]); // 예시 글은 돌려 쓰지만 id는 늘 새로
       setBusy(false);
       setPull(0);
-      setMsg("새 글 1개를 불러왔어요.");
+      setMsg(tx.loaded);
     }, 700);
   };
-  const label = busy ? "새로고침 중…" : pull >= PTR_LIMIT ? "놓으면 새로고침" : "당겨서 새로고침";
+  const label = busy ? tx.busy : pull >= PTR_LIMIT ? tx.release : tx.pull;
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div className={screen}>
         <div className="flex items-center justify-between gap-2">
-          <h4 className={heading}>받은 편지</h4>
+          <h4 className={heading}>{tx.inbox}</h4>
           <button type="button" className={secondaryBtn} onClick={refresh}>
-            ↻ 새로고침
+            {tx.refresh}
           </button>
         </div>
         <div className="mt-2 overflow-hidden rounded-lg bg-surface">
@@ -1264,7 +1435,7 @@ export function PullToRefresh() {
               setDragging(false);
               if (pull >= PTR_LIMIT) refresh();
               else {
-                if (pull > 0) setMsg("기준선 전에 놓아서 새로고침하지 않았어요.");
+                if (pull > 0) setMsg(tx.early);
                 setPull(0);
               }
             }}
@@ -1287,7 +1458,7 @@ export function PullToRefresh() {
             />
             {label}
           </div>
-          <ul aria-label="받은 편지 목록" aria-busy={busy} className="divide-y divide-line">
+          <ul aria-label={tx.list} aria-busy={busy} className="divide-y divide-line">
             {items.map((m) => (
               <li key={m.id} className="px-3 py-2 text-sm">
                 {m.text}
@@ -1295,7 +1466,7 @@ export function PullToRefresh() {
             ))}
           </ul>
         </div>
-        <p className="mt-1 text-xs text-ink-muted">목록 위 회색 띠를 아래로 끌었다 놓아 보세요(기준선 {PTR_LIMIT}px). 목록 자체는 평소처럼 스크롤돼요. 키보드는 ‘새로고침’ 버튼.</p>
+        <p className="mt-1 text-xs text-ink-muted">{tx.hint(PTR_LIMIT)}</p>
       </div>
       <Status msg={msg} />
     </div>

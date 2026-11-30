@@ -206,13 +206,37 @@ export function Density({ locale = "ko" }: { locale?: Locale }) {
 /* ───────── 균형 ───────── */
 
 type Bal = "sym" | "asym" | "off";
-const BAL_TEXT: Record<Bal, string> = {
-  sym: "대칭 균형: 가운데 축 양쪽이 같아요 — 조용하고 안정적(NN/g).",
-  asym: "비대칭 균형: 왼쪽 큰 글자와 오른쪽 그림의 무게가 맞아요 — 역동적(NN/g).",
-  off: "쏠림: 무거운 것이 다 왼쪽에 있어 오른쪽이 비어 보여요 — 균형이 깨졌어요.",
+const BAL_TEXT: Record<Locale, { live: Record<Bal, string>; promo: string; promoShort: string; legend: string; sym: string; asym: string; off: string }> = {
+  ko: {
+    live: {
+      sym: "대칭 균형: 가운데 축 양쪽이 같아요 — 조용하고 안정적(NN/g).",
+      asym: "비대칭 균형: 왼쪽 큰 글자와 오른쪽 그림의 무게가 맞아요 — 역동적(NN/g).",
+      off: "쏠림: 무거운 것이 다 왼쪽에 있어 오른쪽이 비어 보여요 — 균형이 깨졌어요.",
+    },
+    promo: "봄 신상품 30%",
+    promoShort: "봄 신상품",
+    legend: "배치",
+    sym: "대칭",
+    asym: "비대칭",
+    off: "쏠림",
+  },
+  en: {
+    live: {
+      sym: "Symmetrical balance: both sides of the center axis match — calm and stable (NN/g).",
+      asym: "Asymmetrical balance: the big text on the left and the picture on the right weigh the same — dynamic (NN/g).",
+      off: "Lopsided: everything heavy sits on the left, so the right looks empty — the balance is broken.",
+    },
+    promo: "Spring arrivals 30%",
+    promoShort: "Spring arrivals",
+    legend: "Layout",
+    sym: "Symmetrical",
+    asym: "Asymmetrical",
+    off: "Lopsided",
+  },
 };
 
-export function Balance() {
+export function Balance({ locale = "ko" }: { locale?: Locale }) {
+  const x = BAL_TEXT[locale];
   const [b, setB] = useState<Bal>("asym");
   const box = "rounded-lg bg-accent-soft";
   return (
@@ -227,28 +251,42 @@ export function Balance() {
         )}
         {b === "asym" && (
           <div className="flex h-full items-center justify-between">
-            <p className="w-1/2 text-2xl leading-tight font-black">봄 신상품 30%</p>
+            <p className="w-1/2 text-2xl leading-tight font-black">{x.promo}</p>
             <div className={`${box} h-28 w-32`} />
           </div>
         )}
         {b === "off" && (
           <div className="flex h-full items-center gap-2">
-            <p className="text-2xl leading-tight font-black">봄 신상품</p>
+            <p className="text-2xl leading-tight font-black">{x.promoShort}</p>
             <div className={`${box} h-28 w-24`} />
           </div>
         )}
       </div>
       <div className="mt-3">
-        <Pills legend="배치" value={b} options={[{ value: "sym", label: "대칭" }, { value: "asym", label: "비대칭" }, { value: "off", label: "쏠림" }]} onChange={setB} />
+        <Pills legend={x.legend} value={b} options={[{ value: "sym", label: x.sym }, { value: "asym", label: x.asym }, { value: "off", label: x.off }]} onChange={setB} />
       </div>
-      <Live className="mt-2">{BAL_TEXT[b]}</Live>
+      <Live className="mt-2">{x.live[b]}</Live>
     </div>
   );
 }
 
 /* ───────── 반응형 간격 ───────── */
 
-export function ResponsiveSpacing() {
+const RS_TEXT = {
+  ko: {
+    cards: ["공지", "이벤트"],
+    range: "화면 폭 (이 사전의 체험: 흉내)",
+    live: (large: boolean, sec: number, card: number, tiny: number) => `${large ? "큰 화면" : "작은 화면"}(640px 기준): 구역 여백(단위 8) ${sec}px, 카드 사이(단위 4) ${card}px, 점과 글자 사이(단위 2) ${tiny}px — 단위 0~3은 화면과 상관없이 같아요(GOV.UK).`,
+  },
+  en: {
+    cards: ["Notices", "Events"],
+    range: "Screen width (simulated in this demo)",
+    live: (large: boolean, sec: number, card: number, tiny: number) => `${large ? "Large screen" : "Small screen"} (640px breakpoint): section spacing (unit 8) ${sec}px, between cards (unit 4) ${card}px, between dot and text (unit 2) ${tiny}px — units 0–3 stay the same on any screen (GOV.UK).`,
+  },
+};
+
+export function ResponsiveSpacing({ locale = "ko" }: { locale?: Locale }) {
+  const x = RS_TEXT[locale];
   const [vp, setVp] = useState(1024);
   const sec = govukSpacing(8, vp);
   const card = govukSpacing(4, vp);
@@ -257,7 +295,7 @@ export function ResponsiveSpacing() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className={stage} style={{ paddingBlock: sec / 2 }}>
         <div className="grid grid-cols-2" style={{ gap: card }}>
-          {["공지", "이벤트"].map((t) => (
+          {x.cards.map((t) => (
             <div key={t} className="flex items-center rounded-lg bg-surface p-2 text-sm font-semibold shadow-[0_0_0_1px_var(--line)]" style={{ gap: tiny }}>
               <span className="size-3 rounded-full bg-accent" />
               {t}
@@ -266,11 +304,9 @@ export function ResponsiveSpacing() {
         </div>
       </div>
       <div className="mt-3">
-        <Range label="화면 폭 (이 사전의 체험: 흉내)" value={vp} min={320} max={1440} step={20} unit="px" onChange={setVp} />
+        <Range label={x.range} value={vp} min={320} max={1440} step={20} unit="px" onChange={setVp} />
       </div>
-      <Live className="mt-1">
-        {vp > 640 ? "큰 화면" : "작은 화면"}(640px 기준): 구역 여백(단위 8) {sec}px, 카드 사이(단위 4) {card}px, 점과 글자 사이(단위 2) {tiny}px — 단위 0~3은 화면과 상관없이 같아요(GOV.UK).
-      </Live>
+      <Live className="mt-1">{x.live(vp > 640, sec, card, tiny)}</Live>
     </div>
   );
 }
@@ -279,7 +315,33 @@ export function ResponsiveSpacing() {
 
 type Diff = "none" | "size" | "color" | "both";
 
-export function VisualContrast() {
+const VC_TEXT = {
+  ko: {
+    tools: ["복사", "이동", "이름 바꾸기"],
+    del: "삭제",
+    legend: "삭제 버튼을 다르게",
+    same: "똑같이",
+    size: "크기",
+    color: "색",
+    both: "크기+색",
+    liveNone: "삭제가 다른 버튼과 똑같아 다르게 동작한다는 걸 알 수 없어요.",
+    liveDiff: "삭제만 다르게 보여요 — NN/g: 다른 것을 다르게 보여 구분하는 것이 대비 원리. 다른 버튼 글자는 흐리지 않았어요(명도 대비는 그대로).",
+  },
+  en: {
+    tools: ["Copy", "Move", "Rename"],
+    del: "Delete",
+    legend: "Make the Delete button different",
+    same: "Same",
+    size: "Size",
+    color: "Color",
+    both: "Size + color",
+    liveNone: "Delete looks just like the other buttons, so you can't tell it behaves differently.",
+    liveDiff: "Only Delete looks different — NN/g: showing different things differently so they stand apart is the contrast principle. The other buttons' text wasn't dimmed (their color contrast stays the same).",
+  },
+};
+
+export function VisualContrast({ locale = "ko" }: { locale?: Locale }) {
+  const x = VC_TEXT[locale];
   const [d, setD] = useState<Diff>("none");
   const del: CSSProperties = {
     color: d === "color" || d === "both" ? "#b91c1c" : undefined,
@@ -290,26 +352,46 @@ export function VisualContrast() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className="flex flex-wrap items-center gap-2 rounded-xl bg-white p-4 text-[#1d1d1f]">
-        {["복사", "이동", "이름 바꾸기"].map((t) => (
+        {x.tools.map((t) => (
           <span key={t} className="rounded-lg px-3 py-2 text-sm font-semibold shadow-[inset_0_0_0_1px_#d4d4d8]">
             {t}
           </span>
         ))}
         <span className="rounded-lg px-3 py-2" style={del}>
-          {d === "none" ? "삭제" : "🗑 삭제"}
+          {d === "none" ? x.del : `🗑 ${x.del}`}
         </span>
       </div>
       <div className="mt-3">
-        <Pills legend="삭제 버튼을 다르게" value={d} options={[{ value: "none", label: "똑같이" }, { value: "size", label: "크기" }, { value: "color", label: "색" }, { value: "both", label: "크기+색" }]} onChange={setD} />
+        <Pills legend={x.legend} value={d} options={[{ value: "none", label: x.same }, { value: "size", label: x.size }, { value: "color", label: x.color }, { value: "both", label: x.both }]} onChange={setD} />
       </div>
-      <Live className="mt-2">{d === "none" ? "삭제가 다른 버튼과 똑같아 다르게 동작한다는 걸 알 수 없어요." : "삭제만 다르게 보여요 — NN/g: 다른 것을 다르게 보여 구분하는 것이 대비 원리. 다른 버튼 글자는 흐리지 않았어요(명도 대비는 그대로)."}</Live>
+      <Live className="mt-2">{d === "none" ? x.liveNone : x.liveDiff}</Live>
     </div>
   );
 }
 
 /* ───────── 황금비 ───────── */
 
-export function GoldenRatio() {
+const GR_TEXT = {
+  ko: {
+    body: "본문",
+    range: "큰 쪽 : 작은 쪽 비율",
+    live: (big: number, small: number, r: number) => `960px를 ${big} : ${small}로 나눴어요(비율 ${r}).`,
+    golden: " 황금비 — Smashing Magazine 예(593 : 367)와 같아요.",
+    hint: " 황금비는 1.618이에요.",
+    note: "Smashing Magazine: 웹 디자인이 꼭 황금비로 짜여야 하는 것은 아니다.",
+  },
+  en: {
+    body: "Content",
+    range: "Large : small ratio",
+    live: (big: number, small: number, r: number) => `960px split into ${big} : ${small} (ratio ${r}).`,
+    golden: " The golden ratio — same as the Smashing Magazine example (593 : 367).",
+    hint: " The golden ratio is 1.618.",
+    note: "Smashing Magazine: web design doesn't have to be built on the golden ratio.",
+  },
+};
+
+export function GoldenRatio({ locale = "ko" }: { locale?: Locale }) {
+  const x = GR_TEXT[locale];
   const [r, setR] = useState(1.618);
   const W = 960;
   const big = Math.round(W / (1 + 1 / r));
@@ -317,19 +399,20 @@ export function GoldenRatio() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className={`${stage} flex h-28 gap-1`}>
         <div className="grid place-items-center rounded-lg bg-accent-soft text-sm font-bold" style={{ flex: r }}>
-          본문 {big}px
+          {x.body} {big}px
         </div>
         <div className="grid place-items-center rounded-lg bg-plate text-sm font-bold" style={{ flex: 1 }}>
           {W - big}px
         </div>
       </div>
       <div className="mt-3">
-        <Range label="큰 쪽 : 작은 쪽 비율" value={r} min={1} max={2.5} step={0.001} onChange={(v) => setR(Math.round(v * 1000) / 1000)} />
+        <Range label={x.range} value={r} min={1} max={2.5} step={0.001} onChange={(v) => setR(Math.round(v * 1000) / 1000)} />
       </div>
       <Live className="mt-1">
-        960px를 {big} : {W - big}로 나눴어요(비율 {r}).{Math.abs(r - 1.618) < 0.01 ? " 황금비 — Smashing Magazine 예(593 : 367)와 같아요." : " 황금비는 1.618이에요."}
+        {x.live(big, W - big, r)}
+        {Math.abs(r - 1.618) < 0.01 ? x.golden : x.hint}
       </Live>
-      <p className={note}>Smashing Magazine: 웹 디자인이 꼭 황금비로 짜여야 하는 것은 아니다.</p>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }
@@ -337,47 +420,95 @@ export function GoldenRatio() {
 /* ───────── 외곽선·채움 아이콘 ───────── */
 
 const TABS = [
-  { k: "home", label: "홈", d: "M4 11 12 4l8 7v9h-5v-6H9v6H4z" },
-  { k: "fav", label: "즐겨찾기", d: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" },
-  { k: "me", label: "내 정보", d: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0z" },
+  { k: "home", d: "M4 11 12 4l8 7v9h-5v-6H9v6H4z" },
+  { k: "fav", d: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" },
+  { k: "me", d: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0z" },
 ];
 
-export function OutlinedFilledIcons() {
+const OF_TEXT = {
+  ko: {
+    tabs: ["홈", "즐겨찾기", "내 정보"],
+    tablist: "하단 탭 예시",
+    legend: "고른 탭 표시",
+    fill: "채움 + 색",
+    color: "색만",
+    liveFill: "고른 탭은 채움 아이콘, 나머지는 외곽선 — 색을 구분하기 어려워도 모양으로 알아봐요(애플 fill 변형, 플루언트 Filled = 선택).",
+    liveColor: "색만 바뀌어요 — 색을 구분하기 어려우면 어느 탭인지 알기 어려워요.",
+  },
+  en: {
+    tabs: ["Home", "Favorites", "Profile"],
+    tablist: "Example bottom tabs",
+    legend: "How the selected tab shows",
+    fill: "Fill + color",
+    color: "Color only",
+    liveFill: "The selected tab gets a filled icon, the rest stay outlined — even if colors are hard to tell apart, the shape shows it (Apple's fill variant, Fluent Filled = selected).",
+    liveColor: "Only the color changes — if colors are hard to tell apart, it's hard to know which tab is selected.",
+  },
+};
+
+export function OutlinedFilledIcons({ locale = "ko" }: { locale?: Locale }) {
+  const x = OF_TEXT[locale];
   const [sel, setSel] = useState("fav");
   const [fill, setFill] = useState(true);
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <div className="flex justify-around rounded-xl bg-surface p-2 shadow-[0_0_0_1px_var(--line)]" role="tablist" aria-label="하단 탭 예시">
-        {TABS.map((t) => {
+      <div className="flex justify-around rounded-xl bg-surface p-2 shadow-[0_0_0_1px_var(--line)]" role="tablist" aria-label={x.tablist}>
+        {TABS.map((t, i) => {
           const on = sel === t.k;
           return (
             <button key={t.k} type="button" role="tab" aria-selected={on} onClick={() => setSel(t.k)} className={`flex min-w-16 flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-xs font-semibold ${on ? "text-accent" : "text-ink-muted"}`}>
               <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill={on && fill ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
                 <path d={t.d} />
               </svg>
-              {t.label}
+              {x.tabs[i]}
             </button>
           );
         })}
       </div>
       <div className="mt-3">
-        <Pills legend="고른 탭 표시" value={fill ? "fill" : "color"} options={[{ value: "fill", label: "채움 + 색" }, { value: "color", label: "색만" }]} onChange={(v) => setFill(v === "fill")} />
+        <Pills legend={x.legend} value={fill ? "fill" : "color"} options={[{ value: "fill", label: x.fill }, { value: "color", label: x.color }]} onChange={(v) => setFill(v === "fill")} />
       </div>
-      <Live className="mt-2">{fill ? "고른 탭은 채움 아이콘, 나머지는 외곽선 — 색을 구분하기 어려워도 모양으로 알아봐요(애플 fill 변형, 플루언트 Filled = 선택)." : "색만 바뀌어요 — 색을 구분하기 어려우면 어느 탭인지 알기 어려워요."}</Live>
+      <Live className="mt-2">{fill ? x.liveFill : x.liveColor}</Live>
     </div>
   );
 }
 
 /* ───────── 아이콘 획 굵기 ───────── */
 
-export function IconStrokeWeight() {
+const SW_TEXT = {
+  ko: {
+    rows: ["알림", "보안", "저장 공간"],
+    range: "아이콘 획 굵기 (stroke-width)",
+    legend: "옆 글자",
+    regular: "보통 400",
+    bold: "굵게 700",
+    match: "아이콘 선과 옆 글자 굵기가 어울려요 — 애플: 아이콘과 옆 글자의 굵기를 맞춰라.",
+    thin: "아이콘이 글자보다 가늘어 흐려 보여요 — 머티리얼 3: 24dp 아이콘에 너무 가는 굵기는 피한다.",
+    heavy: "아이콘이 글자보다 무거워 아이콘만 튀어요.",
+    note: "어울림 기준(보통 글자 1.4~2.1, 굵은 글자 2.2 이상)은 이 체험의 예시예요.",
+  },
+  en: {
+    rows: ["Notifications", "Security", "Storage"],
+    range: "Icon stroke weight (stroke-width)",
+    legend: "Text beside it",
+    regular: "Regular 400",
+    bold: "Bold 700",
+    match: "The icon lines and the text beside them match in weight — Apple: match an icon's weight to the text next to it.",
+    thin: "The icons are thinner than the text and look faint — Material 3: avoid weights that are too thin for 24dp icons.",
+    heavy: "The icons are heavier than the text, so only the icons stand out.",
+    note: "The matching ranges (1.4–2.1 for regular text, 2.2 or more for bold) are examples for this demo.",
+  },
+};
+
+export function IconStrokeWeight({ locale = "ko" }: { locale?: Locale }) {
+  const x = SW_TEXT[locale];
   const [sw, setSw] = useState(1.8);
   const [bold, setBold] = useState(false);
   const match = bold ? sw >= 2.2 : sw >= 1.4 && sw <= 2.1;
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className={`${stage} space-y-2`}>
-        {["알림", "보안", "저장 공간"].map((t, i) => (
+        {x.rows.map((t, i) => (
           <div key={t} className="flex items-center gap-2 text-base" style={{ fontWeight: bold ? 700 : 400 }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
               <path d={["M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5zM10 20h4", "M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z", "M4 7h16v10H4zM8 11h8"][i]} />
@@ -387,18 +518,36 @@ export function IconStrokeWeight() {
         ))}
       </div>
       <div className="mt-3 space-y-1">
-        <Range label="아이콘 획 굵기 (stroke-width)" value={sw} min={0.8} max={3} step={0.1} onChange={(v) => setSw(Math.round(v * 10) / 10)} />
-        <Pills legend="옆 글자" value={bold ? "bold" : "regular"} options={[{ value: "regular", label: "보통 400" }, { value: "bold", label: "굵게 700" }]} onChange={(v) => setBold(v === "bold")} />
+        <Range label={x.range} value={sw} min={0.8} max={3} step={0.1} onChange={(v) => setSw(Math.round(v * 10) / 10)} />
+        <Pills legend={x.legend} value={bold ? "bold" : "regular"} options={[{ value: "regular", label: x.regular }, { value: "bold", label: x.bold }]} onChange={(v) => setBold(v === "bold")} />
       </div>
-      <Live className="mt-1">{match ? "아이콘 선과 옆 글자 굵기가 어울려요 — 애플: 아이콘과 옆 글자의 굵기를 맞춰라." : sw < 1.4 ? "아이콘이 글자보다 가늘어 흐려 보여요 — 머티리얼 3: 24dp 아이콘에 너무 가는 굵기는 피한다." : "아이콘이 글자보다 무거워 아이콘만 튀어요."}</Live>
-      <p className={note}>어울림 기준(보통 글자 1.4~2.1, 굵은 글자 2.2 이상)은 이 체험의 예시예요.</p>
+      <Live className="mt-1">{match ? x.match : sw < 1.4 ? x.thin : x.heavy}</Live>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }
 
 /* ───────── 일러스트레이션 ───────── */
 
-export function Illustration() {
+const IL_TEXT = {
+  ko: {
+    title: "‘파란 고래’에 맞는 결과가 없어요",
+    desc: "다른 검색어로 찾아보세요.",
+    check: "스팟 일러스트 넣기",
+    liveOn: "한 개념(찾아봤지만 없음)을 담은 스팟 일러스트 — 애틀래시안: 빈 상태·오류 상태에. 단색 면, 그림자·그라디언트 없음(GOV.UK).",
+    liveOff: "글만 있어요 — 무슨 상황인지는 전해지지만 분위기는 덜 전해져요.",
+  },
+  en: {
+    title: "No results for ‘blue whale’",
+    desc: "Try a different search term.",
+    check: "Add a spot illustration",
+    liveOn: "A spot illustration carrying one idea (searched, found nothing) — Atlassian: for empty and error states. Flat color, no shadows or gradients (GOV.UK).",
+    liveOff: "Text only — the situation still comes across, but less of the mood does.",
+  },
+};
+
+export function Illustration({ locale = "ko" }: { locale?: Locale }) {
+  const x = IL_TEXT[locale];
   const [on, setOn] = useState(true);
   return (
     <div className={`${panel} mx-auto max-w-md`}>
@@ -412,47 +561,71 @@ export function Illustration() {
             <path d="m71 49 8 8" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" />
           </svg>
         )}
-        <p className="mt-2 text-base font-bold">‘파란 고래’에 맞는 결과가 없어요</p>
-        <p className="mt-1 text-sm text-ink-muted">다른 검색어로 찾아보세요.</p>
+        <p className="mt-2 text-base font-bold">{x.title}</p>
+        <p className="mt-1 text-sm text-ink-muted">{x.desc}</p>
       </div>
       <label className="mt-3 flex min-h-10 items-center gap-2 text-sm font-semibold">
         <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} className="size-4 accent-accent" />
-        스팟 일러스트 넣기
+        {x.check}
       </label>
-      <Live className="mt-1">{on ? "한 개념(찾아봤지만 없음)을 담은 스팟 일러스트 — 애틀래시안: 빈 상태·오류 상태에. 단색 면, 그림자·그라디언트 없음(GOV.UK)." : "글만 있어요 — 무슨 상황인지는 전해지지만 분위기는 덜 전해져요."}</Live>
+      <Live className="mt-1">{on ? x.liveOn : x.liveOff}</Live>
     </div>
   );
 }
 
 /* ───────── 광학 정렬 ───────── */
 
-export function OpticalAlignment() {
+const OA_TEXT = {
+  ko: {
+    center: "기하학적 가운데",
+    right: (dx: number) => `오른쪽 ${dx}px`,
+    range: "오른쪽으로 옮기기",
+    guide: "가운데 선 보기",
+    live0: "둘 다 수치상 가운데 — ▶는 왼쪽이 무거워 왼쪽으로 치우쳐 보여요(애플 HIG: 비대칭 아이콘).",
+    liveOk: (dx: number) => `오른쪽 원은 ${dx}px 옮겨 눈에 더 가운데로 보여요 — 광학 정렬.`,
+    liveFar: (dx: number) => `${dx}px는 너무 옮겨 이번엔 오른쪽으로 치우쳐 보여요.`,
+    note: "몇 px가 알맞은지는 눈으로 정해요 — 애플은 보정을 아이콘 여백에 넣으라고 해요.",
+  },
+  en: {
+    center: "Geometric center",
+    right: (dx: number) => `Right ${dx}px`,
+    range: "Shift right",
+    guide: "Show center line",
+    live0: "Both are centered by the numbers — ▶ is heavier on the left, so it looks shifted left (Apple HIG: asymmetric icons).",
+    liveOk: (dx: number) => `The right circle is shifted ${dx}px and looks more centered to the eye — optical alignment.`,
+    liveFar: (dx: number) => `${dx}px is too far — now it looks shifted right.`,
+    note: "How many px is right is decided by eye — Apple says to build the correction into the icon's padding.",
+  },
+};
+
+export function OpticalAlignment({ locale = "ko" }: { locale?: Locale }) {
+  const x = OA_TEXT[locale];
   const [dx, setDx] = useState(0);
   const [guide, setGuide] = useState(true);
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className={`${stage} flex items-center justify-center gap-8`}>
-        {[0, dx].map((x, i) => (
+        {[0, dx].map((v, i) => (
           <div key={i} className="text-center">
             <div className="relative grid size-24 place-items-center rounded-full bg-accent text-accent-ink">
               {guide && <span className="absolute inset-y-2 left-1/2 border-l border-dashed border-accent-ink/60" />}
-              <svg width="40" height="40" viewBox="0 0 40 40" style={{ transform: `translateX(${x}px)` }}>
+              <svg width="40" height="40" viewBox="0 0 40 40" style={{ transform: `translateX(${v}px)` }}>
                 <path d="M8 4 36 20 8 36z" fill="currentColor" />
               </svg>
             </div>
-            <p className="mt-1 text-xs font-semibold text-ink-muted">{i === 0 ? "기하학적 가운데" : `오른쪽 ${dx}px`}</p>
+            <p className="mt-1 text-xs font-semibold text-ink-muted">{i === 0 ? x.center : x.right(dx)}</p>
           </div>
         ))}
       </div>
       <div className="mt-3 space-y-1">
-        <Range label="오른쪽으로 옮기기" value={dx} min={0} max={8} step={1} unit="px" onChange={setDx} />
+        <Range label={x.range} value={dx} min={0} max={8} step={1} unit="px" onChange={setDx} />
         <label className="flex min-h-10 items-center gap-2 text-sm font-semibold">
           <input type="checkbox" checked={guide} onChange={(e) => setGuide(e.target.checked)} className="size-4 accent-accent" />
-          가운데 선 보기
+          {x.guide}
         </label>
       </div>
-      <Live className="mt-1">{dx === 0 ? "둘 다 수치상 가운데 — ▶는 왼쪽이 무거워 왼쪽으로 치우쳐 보여요(애플 HIG: 비대칭 아이콘)." : dx <= 4 ? `오른쪽 원은 ${dx}px 옮겨 눈에 더 가운데로 보여요 — 광학 정렬.` : `${dx}px는 너무 옮겨 이번엔 오른쪽으로 치우쳐 보여요.`}</Live>
-      <p className={note}>몇 px가 알맞은지는 눈으로 정해요 — 애플은 보정을 아이콘 여백에 넣으라고 해요.</p>
+      <Live className="mt-1">{dx === 0 ? x.live0 : dx <= 4 ? x.liveOk(dx) : x.liveFar(dx)}</Live>
+      <p className={note}>{x.note}</p>
     </div>
   );
 }

@@ -31,7 +31,7 @@ export function LibraryNames({ term: t, H, locale = "ko" }: { term: Term; H: "h2
   const en = locale === "en";
   const d = dict(locale).libs;
   // 영어판은 메모도 영어(content/en.ts가 메모 번역이 빠지지 않았는지 검사한다)
-  const refs = librariesOf(t.slug).map((r) => (en && r.note ? { ...r, note: libraryNoteEn(t.slug, `${r.lib}:${r.name}`) } : r));
+  const refs = librariesOf(t.slug).map((r) => (en ? { ...r, name: r.nameEn ?? r.name, note: r.note && libraryNoteEn(t.slug, `${r.lib}:${r.name}`) } : r));
   if (!refs.length) return null;
   const homonyms = refs.filter((r) => r.verdict === "homonym");
   const Sub = H === "h2" ? "h3" : "h4";

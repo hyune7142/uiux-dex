@@ -317,8 +317,28 @@ const SHORTCUTS = [
   { id: "help", action: "단축키 도움말", keys: () => ["Shift", "?"], hit: (e: KeyboardEvent) => e.shiftKey && e.key === "?" },
 ];
 
+const KBD_TEXT = {
+  ko: {
+    actions: { k: "검색 열기", enter: "메시지 보내기", help: "단축키 도움말" } as Record<string, string>,
+    hit: (keys: string, action: string) => `${keys} — ${action} (체험)`,
+    os: "키 이름",
+    title: "키보드 단축키",
+    tryLabel: "단축키 연습 칸",
+    placeholder: "여기를 누르고 단축키를 눌러 보세요",
+  },
+  en: {
+    actions: { k: "Open search", enter: "Send message", help: "Shortcut help" } as Record<string, string>,
+    hit: (keys: string, action: string) => `${keys} — ${action} (demo)`,
+    os: "Key names",
+    title: "Keyboard shortcuts",
+    tryLabel: "Shortcut practice field",
+    placeholder: "Click here, then press a shortcut",
+  },
+};
+
 /** 키보드 키 표시: 제목 + 동작 이름과 함께 단축키를 <kbd>로(폴라리스). 연습 칸에서 누르면 어느 줄인지 알려 주는 것은 이 사전의 체험. */
-export function KeyboardKey() {
+export function KeyboardKey({ locale = "ko" }: { locale?: Locale }) {
+  const tx = KBD_TEXT[locale];
   const id = useId();
   const [os, setOs] = useState<Os>("win");
   const [hit, setHit] = useState<string | null>(null);
@@ -328,12 +348,12 @@ export function KeyboardKey() {
     if (!s) return;
     e.preventDefault();
     setHit(s.id);
-    setMsg(`${s.keys(os).join(" + ")} — ${s.action} (체험)`);
+    setMsg(tx.hit(s.keys(os).join(" + "), tx.actions[s.id]));
   };
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <fieldset className="flex gap-4 text-sm">
-        <legend className="sr-only">키 이름</legend>
+        <legend className="sr-only">{tx.os}</legend>
         {(["win", "mac"] as const).map((o) => (
           <label key={o} className="flex items-center gap-1.5">
             <input type="radio" name={`${id}-os`} checked={os === o} onChange={() => setOs(o)} className="size-4 accent-[var(--accent)]" />
@@ -342,12 +362,12 @@ export function KeyboardKey() {
         ))}
       </fieldset>
       <h4 id={`${id}-t`} className="mt-3 text-base font-bold">
-        키보드 단축키
+        {tx.title}
       </h4>
       <ul aria-labelledby={`${id}-t`} className="mt-2 space-y-1.5">
         {SHORTCUTS.map((s) => (
           <li key={s.id} data-hit={hit === s.id || undefined} className="flex items-center justify-between gap-3 rounded-lg px-2 py-1 data-hit:bg-accent-soft">
-            <span className="text-sm">{s.action}</span>
+            <span className="text-sm">{tx.actions[s.id]}</span>
             <span className="flex items-center gap-1 text-xs text-ink-muted">
               {s.keys(os).map((k, i) => (
                 <span key={k} className="flex items-center gap-1">
@@ -360,9 +380,9 @@ export function KeyboardKey() {
         ))}
       </ul>
       <label htmlFor={`${id}-try`} className={`${labelCls} mt-4`}>
-        단축키 연습 칸
+        {tx.tryLabel}
       </label>
-      <input id={`${id}-try`} readOnly onKeyDown={onKey} placeholder="여기를 누르고 단축키를 눌러 보세요" className={`${field} mt-1`} />
+      <input id={`${id}-try`} readOnly onKeyDown={onKey} placeholder={tx.placeholder} className={`${field} mt-1`} />
       <Status>{msg}</Status>
     </div>
   );
@@ -372,8 +392,32 @@ export function KeyboardKey() {
 
 const CUES = ["[소리 없음] 손가락이 '저장' 버튼으로 가요.", "'저장됐어요' 토스트가 아래에 떠요.", "토스트가 저절로 사라져요."];
 
+const VIDEO_TEXT = {
+  ko: {
+    cues: CUES,
+    title: "토스트 사용법",
+    lang: "ko",
+    langLabel: "한국어",
+    vtt: "/captions/toast.vtt",
+    cc: "자막",
+    note: "체험 영상에는 소리가 없어 자막에 화면 설명을 넣었어요.",
+    transcript: "대본 보기",
+  },
+  en: {
+    cues: ["[No sound] A finger moves to the 'Save' button.", "A 'Saved' toast appears at the bottom.", "The toast goes away on its own."],
+    title: "How to use a toast",
+    lang: "en",
+    langLabel: "English",
+    vtt: "/captions/toast.en.vtt",
+    cc: "Captions",
+    note: "The demo video has no sound, so the captions describe what's on screen.",
+    transcript: "Show transcript",
+  },
+};
+
 /** 동영상 재생기: <video controls> + <track kind="captions">(MDN), 대본은 <details>. 자막 버튼은 textTracks의 mode를 바꾼다. */
-export function VideoPlayer() {
+export function VideoPlayer({ locale = "ko" }: { locale?: Locale }) {
+  const tx = VIDEO_TEXT[locale];
   const id = useId();
   const video = useRef<HTMLVideoElement>(null);
   const [cc, setCc] = useState(true);
@@ -385,7 +429,7 @@ export function VideoPlayer() {
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <h4 id={`${id}-t`} className="text-base font-bold">
-        토스트 사용법
+        {tx.title}
       </h4>
       <video
         ref={video}
@@ -397,18 +441,18 @@ export function VideoPlayer() {
         className="mt-2 aspect-[8/5] w-full rounded-xl bg-plate"
       >
         <source src="/previews/toast-light.mp4" type="video/mp4" />
-        <track kind="captions" srcLang="ko" label="한국어" src="/captions/toast.vtt" default />
+        <track kind="captions" srcLang={tx.lang} label={tx.langLabel} src={tx.vtt} default />
       </video>
       <div className="mt-2 flex items-center gap-2">
         <button type="button" aria-pressed={cc} onClick={toggleCc} className={`${secondaryBtn} aria-pressed:border-accent aria-pressed:text-accent`}>
-          자막
+          {tx.cc}
         </button>
-        <span className="text-xs text-ink-muted">체험 영상에는 소리가 없어 자막에 화면 설명을 넣었어요.</span>
+        <span className="text-xs text-ink-muted">{tx.note}</span>
       </div>
       <details className="mt-3 text-sm">
-        <summary className="cursor-pointer font-semibold text-accent">대본 보기</summary>
+        <summary className="cursor-pointer font-semibold text-accent">{tx.transcript}</summary>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-ink-muted">
-          {CUES.map((c) => (
+          {tx.cues.map((c) => (
             <li key={c}>{c}</li>
           ))}
         </ol>
@@ -422,28 +466,34 @@ export function VideoPlayer() {
 const MDN_BLOCKQUOTE = "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/blockquote";
 const MDN_TEXT = "The <blockquote> HTML element indicates that the enclosed text is an extended quotation.";
 
+const QUOTE_TEXT = {
+  ko: { shape: "인용 모양", inline: "줄 안 인용 <q>", block: "블록 인용 <blockquote>", pre: "MDN은 blockquote를", post: "라고 설명해요." },
+  en: { shape: "Quote style", inline: "Inline quote <q>", block: "Block quote <blockquote>", pre: "MDN describes blockquote like this:", post: "" },
+};
+
 /** 인용문: <figure> + <blockquote cite> + 바깥 <figcaption>(MDN), 줄 안 인용은 <q>. 인용한 글은 MDN 문서의 실제 첫 문장. */
-export function Quote() {
+export function Quote({ locale = "ko" }: { locale?: Locale }) {
+  const tx = QUOTE_TEXT[locale];
   const id = useId();
   const [inline, setInline] = useState(false);
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <fieldset className="flex gap-4 text-sm">
-        <legend className="sr-only">인용 모양</legend>
+        <legend className="sr-only">{tx.shape}</legend>
         {[false, true].map((v) => (
           <label key={String(v)} className="flex items-center gap-1.5">
             <input type="radio" name={`${id}-k`} checked={inline === v} onChange={() => setInline(v)} className="size-4 accent-[var(--accent)]" />
-            {v ? "줄 안 인용 <q>" : "블록 인용 <blockquote>"}
+            {v ? tx.inline : tx.block}
           </label>
         ))}
       </fieldset>
       {inline ? (
         <p className="mt-4 leading-7">
-          MDN은 blockquote를{" "}
+          {tx.pre}{" "}
           <q lang="en" cite={MDN_BLOCKQUOTE}>
             {MDN_TEXT}
           </q>
-          라고 설명해요.
+          {tx.post}
         </p>
       ) : (
         <figure className="mt-4">
@@ -594,10 +644,42 @@ const CHAT: Msg[] = [
   { id: 3, me: false, text: "주문 번호를 알려 주시겠어요?" },
 ];
 
+const CHAT_TEXT = {
+  ko: {
+    chat: CHAT,
+    reply: "확인해 볼게요. 잠시만 기다려 주세요.",
+    log: "상담 대화",
+    agentName: "상담원 하나",
+    me: "나: ",
+    agent: "상담원: ",
+    typing: "상담원이 입력 중이에요",
+    label: "메시지",
+    placeholder: "메시지를 입력하세요",
+    send: "보내기",
+  },
+  en: {
+    chat: [
+      { id: 1, me: false, text: "Hello, how can I help you?" },
+      { id: 2, me: true, text: "My order hasn't arrived yet." },
+      { id: 3, me: false, text: "Could you tell me your order number?" },
+    ],
+    reply: "Let me check. One moment, please.",
+    log: "Support chat",
+    agentName: "Agent Hana",
+    me: "Me: ",
+    agent: "Agent: ",
+    typing: "The agent is typing",
+    label: "Message",
+    placeholder: "Type a message",
+    send: "Send",
+  },
+};
+
 /** 채팅 말풍선: role="log"(MDN) 안에 내 말풍선은 끝 쪽, 상담원은 시작 쪽. 보낸 쪽은 숨긴 글로도 알린다(색만으로 알리지 않음 — 섀드씨엔). */
-export function ChatBubble() {
+export function ChatBubble({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CHAT_TEXT[locale];
   const id = useId();
-  const [list, setList] = useState(CHAT);
+  const [list, setList] = useState<Msg[]>(tx.chat);
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
   const log = useRef<HTMLDivElement>(null);
@@ -607,11 +689,11 @@ export function ChatBubble() {
   useEffect(() => {
     if (!typing) return;
     const t = setTimeout(() => {
-      setList((l) => [...l, { id: l.length + 1, me: false, text: "확인해 볼게요. 잠시만 기다려 주세요." }]);
+      setList((l) => [...l, { id: l.length + 1, me: false, text: tx.reply }]);
       setTyping(false);
     }, 1000);
     return () => clearTimeout(t);
-  }, [typing]);
+  }, [typing, tx]);
   const send = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
@@ -622,12 +704,12 @@ export function ChatBubble() {
   const bubble = (me: boolean) => `max-w-[80%] rounded-2xl px-3.5 py-2 text-sm leading-6 ${me ? "rounded-br-md bg-accent text-accent-ink" : "rounded-bl-md bg-plate text-ink"}`;
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <div ref={log} role="log" aria-label="상담 대화" className="flex max-h-72 flex-col gap-2 overflow-y-auto">
+      <div ref={log} role="log" aria-label={tx.log} className="flex max-h-72 flex-col gap-2 overflow-y-auto">
         {list.map((m, i) => (
           <div key={m.id} className={`flex flex-col ${m.me ? "items-end" : "items-start"}`}>
-            {!m.me && list[i - 1]?.me !== false && <span className="mb-1 text-xs font-semibold text-ink-muted">상담원 하나</span>}
+            {!m.me && list[i - 1]?.me !== false && <span className="mb-1 text-xs font-semibold text-ink-muted">{tx.agentName}</span>}
             <p className={bubble(m.me)}>
-              <span className="sr-only">{m.me ? "나: " : "상담원: "}</span>
+              <span className="sr-only">{m.me ? tx.me : tx.agent}</span>
               {m.text}
             </p>
           </div>
@@ -635,7 +717,7 @@ export function ChatBubble() {
         {typing && (
           <div className="flex items-start">
             <p className={bubble(false)}>
-              <span className="sr-only">상담원이 입력 중이에요</span>
+              <span className="sr-only">{tx.typing}</span>
               <span aria-hidden="true" className="tracking-widest">
                 •••
               </span>
@@ -645,10 +727,10 @@ export function ChatBubble() {
       </div>
       <form onSubmit={send} className="mt-3 flex gap-2">
         <label htmlFor={`${id}-m`} className="sr-only">
-          메시지
+          {tx.label}
         </label>
-        <input id={`${id}-m`} value={text} onChange={(e) => setText(e.target.value)} placeholder="메시지를 입력하세요" className={`${field} min-w-0 flex-1`} />
-        <button className={primaryBtn + " h-11 shrink-0"}>보내기</button>
+        <input id={`${id}-m`} value={text} onChange={(e) => setText(e.target.value)} placeholder={tx.placeholder} className={`${field} min-w-0 flex-1`} />
+        <button className={primaryBtn + " h-11 shrink-0"}>{tx.send}</button>
       </form>
     </div>
   );
@@ -669,24 +751,56 @@ const useMountedAt = () =>
   );
 // 이벤트 처리 함수에서만 부른다(그리는 중에 부르지 않음)
 const clockNow = () => Date.now();
-const ago = (now: number, at: number) => {
-  const m = Math.floor((now - at) / MIN);
-  return m < 1 ? "방금" : m < 60 ? `${m}분 전` : `${Math.floor(m / 60)}시간 전`;
+const COMMENT_TEXT = {
+  ko: {
+    ago: (m: number) => (m < 1 ? "방금" : m < 60 ? `${m}분 전` : `${Math.floor(m / 60)}시간 전`),
+    seed: ["김도윤", "버튼 문구를 '저장'에서 '변경 사항 저장'으로 바꾸면 어떨까요?", "이서연", "좋아요. 설정 화면도 같이 바꿀게요."],
+    me: "나",
+    avatar: (author: string) => author.slice(-2),
+    dateLocale: "ko-KR",
+    edited: "· 수정됨",
+    reply: "답글",
+    like: "좋아요",
+    replyTo: (author: string) => `${author} 님에게 답글`,
+    postReply: "답글 달기",
+    cancel: "취소",
+    leave: "댓글 남기기",
+    post: "댓글 달기",
+    list: "댓글",
+  },
+  en: {
+    ago: (m: number) => (m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} hr ago`),
+    seed: ["Jun Park", "How about changing the button label from 'Save' to 'Save changes'?", "Seoyeon Lee", "Sounds good. I'll change the settings screen too."],
+    me: "Me",
+    avatar: (author: string) => author.split(" ").map((w) => w[0]).join(""),
+    dateLocale: "en-US",
+    edited: "· Edited",
+    reply: "Reply",
+    like: "Like",
+    replyTo: (author: string) => `Reply to ${author}`,
+    postReply: "Post reply",
+    cancel: "Cancel",
+    leave: "Leave a comment",
+    post: "Post comment",
+    list: "Comments",
+  },
 };
-const seed = (now: number): Reply[] => [
+const seed = (now: number, [a1, t1, a2, t2]: string[]): Reply[] => [
   {
     id: 1,
-    author: "김도윤",
-    text: "버튼 문구를 '저장'에서 '변경 사항 저장'으로 바꾸면 어떨까요?",
+    author: a1,
+    text: t1,
     at: now - 120 * MIN,
     likes: 3,
     liked: false,
-    replies: [{ id: 2, author: "이서연", text: "좋아요. 설정 화면도 같이 바꿀게요.", at: now - 50 * MIN, editedAt: now - 30 * MIN, likes: 0, liked: false, replies: [] }],
+    replies: [{ id: 2, author: a2, text: t2, at: now - 50 * MIN, editedAt: now - 30 * MIN, likes: 0, liked: false, replies: [] }],
   },
 ];
 
 /** 댓글: 아바타·작성자·시간·본문·동작, 답글은 들여 붙인다(애틀래시안·Salt). 답글 입력칸·새 답글로 초점을 옮기는 것은 이 사전의 체험. */
-export function Comment() {
+export function Comment({ locale = "ko" }: { locale?: Locale }) {
+  const tx = COMMENT_TEXT[locale];
+  const ago = (now: number, at: number) => tx.ago(Math.floor((now - at) / MIN));
   const id = useId();
   const mountedAt = useMountedAt();
   const [added, setAdded] = useState<(Reply & { parent?: number })[]>([]);
@@ -705,14 +819,14 @@ export function Comment() {
   if (mountedAt === null) return <div className={`${panel} mx-auto max-w-md min-h-40`} />;
   const clock = now ?? mountedAt;
   // 처음 댓글 + 새로 단 것(부모 id를 가진 답글은 그 아래로)
-  const all = [...seed(mountedAt), ...added.filter((a) => a.parent === undefined)];
+  const all = [...seed(mountedAt, tx.seed), ...added.filter((a) => a.parent === undefined)];
   const childrenOf = (r: Reply): Reply[] => [...r.replies, ...added.filter((a) => a.parent === r.id)];
   const merged = (r: Reply) => ({ ...r, ...overrides[r.id] });
 
   const post = (text: string, parent?: number) => {
     const t = clockNow();
     const nid = 100 + added.length;
-    setAdded((l) => [...l, { id: nid, author: "나", text, at: t, likes: 0, liked: false, replies: [], parent }]);
+    setAdded((l) => [...l, { id: nid, author: tx.me, text, at: t, likes: 0, liked: false, replies: [], parent }]);
     setNow(t);
     setFocusId(nid);
   };
@@ -733,20 +847,20 @@ export function Comment() {
       >
         <div className="flex gap-2.5">
           <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent">
-            {r.author.slice(-2)}
+            {tx.avatar(r.author)}
           </span>
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
               <span id={`${id}-a${r.id}`} className="font-bold">
                 {r.author}
               </span>
-              <time dateTime={new Date(r.at).toISOString()} title={new Date(r.at).toLocaleString("ko-KR")} className="text-xs text-ink-muted">
+              <time dateTime={new Date(r.at).toISOString()} title={new Date(r.at).toLocaleString(tx.dateLocale)} className="text-xs text-ink-muted">
                 {ago(clock, r.at)}
               </time>
               {r.editedAt && (
                 <span className="text-xs text-ink-muted">
-                  · 수정됨{" "}
-                  <time dateTime={new Date(r.editedAt).toISOString()} title={new Date(r.editedAt).toLocaleString("ko-KR")}>
+                  {tx.edited}{" "}
+                  <time dateTime={new Date(r.editedAt).toISOString()} title={new Date(r.editedAt).toLocaleString(tx.dateLocale)}>
                     {ago(clock, r.editedAt)}
                   </time>
                 </span>
@@ -766,10 +880,10 @@ export function Comment() {
                 }}
                 className={smallBtn}
               >
-                답글
+                {tx.reply}
               </button>
               <button type="button" aria-pressed={r.liked} onClick={() => like(r)} className={`${smallBtn} aria-pressed:text-accent`}>
-                좋아요 {r.likes}
+                {tx.like} {r.likes}
               </button>
             </div>
             {replyTo === r.id && (
@@ -783,11 +897,11 @@ export function Comment() {
                 className="mt-2"
               >
                 <label htmlFor={`${id}-r${r.id}`} className="sr-only">
-                  {r.author} 님에게 답글
+                  {tx.replyTo(r.author)}
                 </label>
                 <textarea id={`${id}-r${r.id}`} autoFocus rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} className={`${field} h-auto py-2 text-sm`} />
                 <div className="mt-2 flex gap-2">
-                  <button className={`${primaryBtn} h-9`}>답글 달기</button>
+                  <button className={`${primaryBtn} h-9`}>{tx.postReply}</button>
                   <button
                     type="button"
                     onClick={() => {
@@ -796,7 +910,7 @@ export function Comment() {
                     }}
                     className={`${secondaryBtn} h-9`}
                   >
-                    취소
+                    {tx.cancel}
                   </button>
                 </div>
               </form>
@@ -819,12 +933,12 @@ export function Comment() {
         }}
       >
         <label htmlFor={`${id}-new`} className={labelCls}>
-          댓글 남기기
+          {tx.leave}
         </label>
         <textarea id={`${id}-new`} rows={2} value={top} onChange={(e) => setTop(e.target.value)} className={`${field} mt-1 h-auto py-2 text-sm`} />
-        <button className={`${primaryBtn} mt-2 h-9`}>댓글 달기</button>
+        <button className={`${primaryBtn} mt-2 h-9`}>{tx.post}</button>
       </form>
-      <section aria-label="댓글">{all.map((r) => render(r, 0))}</section>
+      <section aria-label={tx.list}>{all.map((r) => render(r, 0))}</section>
     </div>
   );
 }
@@ -850,8 +964,34 @@ for (let y = 0; y < N; y++)
   for (let x = 0; x < N; x++) if (nearFinder(x, y) ? finder(x, y) : (x * 7 + y * 13 + x * y) % 5 < 2) CELLS.push([x, y]);
 const APP_URL = "https://example.com/app";
 
+const QR_TEXT = {
+  ko: {
+    copied: "주소를 복사했어요",
+    failed: "복사하지 못했어요. 주소를 직접 골라 복사해 주세요",
+    size: "크기",
+    big: "크게 200px",
+    small: "작게 120px",
+    alt: "앱 받기 주소 QR 코드 (예시 그림, 스캔되지 않아요)",
+    caption: "휴대폰 카메라로 앱 받기",
+    copy: "주소 복사",
+    note: "예시 그림이에요 — 실제로 스캔되지 않아요.",
+  },
+  en: {
+    copied: "Link copied",
+    failed: "Couldn't copy. Please select the link and copy it yourself",
+    size: "Size",
+    big: "Large 200px",
+    small: "Small 120px",
+    alt: "QR code for the app download link (sample image, it won't scan)",
+    caption: "Get the app with your phone camera",
+    copy: "Copy link",
+    note: "This is a sample image — it won't actually scan.",
+  },
+};
+
 /** QR 코드: 정적 예시 그림. 크기 고르기(앤트 FAQ — 안 읽히면 키우기)와 같은 주소의 글 링크·복사 버튼. */
-export function QrCode() {
+export function QrCode({ locale = "ko" }: { locale?: Locale }) {
+  const tx = QR_TEXT[locale];
   const id = useId();
   const [big, setBig] = useState(false);
   const [msg, setMsg] = useState("");
@@ -859,26 +999,26 @@ export function QrCode() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(APP_URL);
-      setMsg("주소를 복사했어요");
+      setMsg(tx.copied);
     } catch {
-      setMsg("복사하지 못했어요. 주소를 직접 골라 복사해 주세요");
+      setMsg(tx.failed);
     }
   };
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <fieldset className="flex gap-4 text-sm">
-        <legend className={labelCls}>크기</legend>
+        <legend className={labelCls}>{tx.size}</legend>
         {[false, true].map((v) => (
           <label key={String(v)} className="mt-1 flex items-center gap-1.5">
             <input type="radio" name={`${id}-s`} checked={big === v} onChange={() => setBig(v)} className="size-4 accent-[var(--accent)]" />
-            {v ? "크게 200px" : "작게 120px"}
+            {v ? tx.big : tx.small}
           </label>
         ))}
       </fieldset>
       <figure className="mt-3 flex flex-wrap items-center gap-4">
         <svg
           role="img"
-          aria-label="앱 받기 주소 QR 코드 (예시 그림, 스캔되지 않아요)"
+          aria-label={tx.alt}
           viewBox={`-2 -2 ${N + 4} ${N + 4}`}
           width={size}
           height={size}
@@ -890,14 +1030,14 @@ export function QrCode() {
           ))}
         </svg>
         <figcaption className="min-w-40 flex-1 text-sm">
-          <span className="block font-semibold">휴대폰 카메라로 앱 받기</span>
+          <span className="block font-semibold">{tx.caption}</span>
           <a href={APP_URL} className="mt-1 block font-semibold break-all text-accent underline underline-offset-4">
             {APP_URL.replace("https://", "")}
           </a>
           <button type="button" onClick={copy} className={`${secondaryBtn} mt-2 h-9`}>
-            주소 복사
+            {tx.copy}
           </button>
-          <span className="mt-2 block text-xs text-ink-muted">예시 그림이에요 — 실제로 스캔되지 않아요.</span>
+          <span className="mt-2 block text-xs text-ink-muted">{tx.note}</span>
         </figcaption>
       </figure>
       <Status>{msg}</Status>
@@ -909,17 +1049,30 @@ export function QrCode() {
 
 const PASSAGE = "버튼은 누르면 바로 일이 일어나는 요소다. 링크는 다른 곳으로 이동하고, 버튼은 이 화면에서 동작한다. 아이콘 버튼에는 이름을 따로 준다.";
 
+const HIGHLIGHT_TEXT = {
+  ko: { passage: PASSAGE, query: "버튼", label: "본문에서 찾기", hits: (q: string, n: number) => `'${q}' ${n}곳`, none: "맞는 곳이 없어요" },
+  en: {
+    passage: "A button is an element that makes something happen right when you press it. A link goes somewhere else, and a button acts on this screen. Give an icon button a separate name.",
+    query: "button",
+    label: "Find in the text",
+    hits: (q: string, n: number) => `'${q}' — ${n} ${n === 1 ? "match" : "matches"}`,
+    none: "No matches",
+  },
+};
+
 /** 하이라이트: 검색과 맞은 낱말을 <mark>로(MDN의 예, 차크라 Highlight의 ignoreCase·matchAll과 같은 동작). 수는 role="status". */
-export function Highlight() {
+export function Highlight({ locale = "ko" }: { locale?: Locale }) {
+  const tx = HIGHLIGHT_TEXT[locale];
+  const PASSAGE = tx.passage;
   const id = useId();
-  const [q, setQ] = useState("버튼");
+  const [q, setQ] = useState(tx.query);
   const query = q.trim();
   const parts = query ? PASSAGE.split(new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi")) : [PASSAGE];
   const hits = query ? (parts.length - 1) / 2 : 0;
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <label htmlFor={`${id}-q`} className={labelCls}>
-        본문에서 찾기
+        {tx.label}
       </label>
       <input id={`${id}-q`} type="search" value={q} onChange={(e) => setQ(e.target.value)} className={`${field} mt-1`} />
       <p data-passage className="mt-3 rounded-lg bg-plate p-3 leading-7">
@@ -933,7 +1086,7 @@ export function Highlight() {
           ),
         )}
       </p>
-      <Status>{query ? (hits ? `'${query}' ${hits}곳` : "맞는 곳이 없어요") : ""}</Status>
+      <Status>{query ? (hits ? tx.hits(query, hits) : tx.none) : ""}</Status>
     </div>
   );
 }

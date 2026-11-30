@@ -24,7 +24,7 @@ const term: TermEn = {
   ],
   anatomy: {
     markup: ["Leave <input type=\"checkbox\"> for add-on products and marketing consent without checked. Bundle only one thing per box — this dictionary's note."],
-    aria: ["Put the price and result in the box's name ('Add travel insurance, ₩5,000'). Decide each box's initial checked state one by one, in the direction that benefits the user — this dictionary's note."],
+    aria: ["Put the price and result in the box's name ('Add travel insurance, $5.00'). Decide each box's initial checked state one by one, in the direction that benefits the user — this dictionary's note."],
     keyboard: ["Tab reaches every box and Space toggles it — a default made hard to change is a trick."],
   },
   sourceTitles: {

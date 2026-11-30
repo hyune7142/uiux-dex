@@ -583,63 +583,107 @@ const SHIP = 3000;
 const FEE = 2500;
 const TOTAL = PRICE + SHIP + FEE;
 
-function CostSide({ honest }: { honest?: boolean }) {
+const COST_TEXT = {
+  ko: {
+    money: won,
+    item: "상품",
+    ship: "배송비",
+    fee: "서비스 수수료",
+    total: "결제 금액",
+    step: (n: number) => `단계 ${n} / 3`,
+    product: "무선 이어폰",
+    sum: (t: string) => `총 ${t}`,
+    breakdown: (p: string, s: string, f: string) => `상품 ${p} + 배송비 ${s} + 수수료 ${f}`,
+    shipping: "배송: 일반 배송 (체험용, 입력 없음)",
+    summary: "결제 요약",
+    buy: "구매하기",
+    next: "다음",
+    pay: "결제하기",
+    paid: (first: string, total: string, more: string | null) => `처음 본 값 ${first} → 결제 금액 ${total}${more ? ` (${more} 더 많음)` : " (같음)"} · 체험이라 결제는 없어요`,
+    task: "두 화면에서 각각 이어폰을 사는 과정을 끝까지 가 보세요.",
+    foot: "속이는 화면은 상품가만 보여 주고 필수 배송비·수수료를 결제 단계에서야 붙여요(FTC Drip Pricing). 정직한 화면은 첫 화면부터 총액을 보여 줘요.",
+  },
+  en: {
+    money: (n: number) => `$${(n / 1000).toFixed(2)}`,
+    item: "Item",
+    ship: "Shipping",
+    fee: "Service fee",
+    total: "Total due",
+    step: (n: number) => `Step ${n} / 3`,
+    product: "Wireless earbuds",
+    sum: (t: string) => `${t} total`,
+    breakdown: (p: string, s: string, f: string) => `Item ${p} + shipping ${s} + fee ${f}`,
+    shipping: "Shipping: standard (demo, nothing to enter)",
+    summary: "Payment summary",
+    buy: "Buy",
+    next: "Next",
+    pay: "Pay",
+    paid: (first: string, total: string, more: string | null) => `First price shown ${first} → total due ${total}${more ? ` (${more} more)` : " (the same)"} · It's a demo, so nothing is charged`,
+    task: "Go all the way through buying the earbuds on each screen.",
+    foot: "The deceptive screen shows only the item price and adds the mandatory shipping and fee at the payment step (FTC drip pricing). The honest screen shows the total from the first screen.",
+  },
+};
+
+function CostSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = COST_TEXT[locale];
+  const won = tx.money;
   const [step, setStep] = useState(1);
   const [paid, setPaid] = useState(false);
   const ref = useFocusOnChange(step);
   const first = honest ? TOTAL : PRICE;
   const lines = (
     <dl className="mt-1 grid grid-cols-[1fr_auto] gap-x-3 text-sm">
-      <dt>상품</dt>
+      <dt>{tx.item}</dt>
       <dd>{won(PRICE)}</dd>
-      <dt>배송비</dt>
+      <dt>{tx.ship}</dt>
       <dd>{won(SHIP)}</dd>
-      <dt>서비스 수수료</dt>
+      <dt>{tx.fee}</dt>
       <dd>{won(FEE)}</dd>
-      <dt className="font-bold">결제 금액</dt>
+      <dt className="font-bold">{tx.total}</dt>
       <dd className="font-bold">{won(TOTAL)}</dd>
     </dl>
   );
   return (
-    <Side honest={honest}>
+    <Side honest={honest} locale={locale}>
       <div ref={ref} tabIndex={-1}>
-        <p className="text-xs text-ink-muted">단계 {step} / 3</p>
+        <p className="text-xs text-ink-muted">{tx.step(step)}</p>
         {step === 1 && (
           <>
-            <p className="text-sm font-bold">무선 이어폰</p>
-            <p className="text-lg font-bold">{honest ? `총 ${won(TOTAL)}` : won(PRICE)}</p>
-            {honest && <p className="text-xs text-ink-muted">상품 {won(PRICE)} + 배송비 {won(SHIP)} + 수수료 {won(FEE)}</p>}
+            <p className="text-sm font-bold">{tx.product}</p>
+            <p className="text-lg font-bold">{honest ? tx.sum(won(TOTAL)) : won(PRICE)}</p>
+            {honest && <p className="text-xs text-ink-muted">{tx.breakdown(won(PRICE), won(SHIP), won(FEE))}</p>}
           </>
         )}
-        {step === 2 && <p className="text-sm">배송: 일반 배송 (체험용, 입력 없음)</p>}
+        {step === 2 && <p className="text-sm">{tx.shipping}</p>}
         {step === 3 && (
           <>
-            <p className="text-sm font-bold">결제 요약</p>
+            <p className="text-sm font-bold">{tx.summary}</p>
             {lines}
           </>
         )}
       </div>
       {step < 3 ? (
         <button type="button" className={`${primaryBtn} mt-2`} onClick={() => setStep((s) => s + 1)}>
-          {step === 1 ? "구매하기" : "다음"}
+          {step === 1 ? tx.buy : tx.next}
         </button>
       ) : (
         <button type="button" className={`${primaryBtn} mt-2`} onClick={() => setPaid(true)}>
-          결제하기
+          {tx.pay}
         </button>
       )}
       <Live className="mt-2 font-semibold">
-        {paid ? `처음 본 값 ${won(first)} → 결제 금액 ${won(TOTAL)}${TOTAL > first ? ` (${won(TOTAL - first)} 더 많음)` : " (같음)"} · 체험이라 결제는 없어요` : ""}
+        {paid ? tx.paid(won(first), won(TOTAL), TOTAL > first ? won(TOTAL - first) : null) : ""}
       </Live>
     </Side>
   );
 }
 
-export function HiddenCosts() {
+export function HiddenCosts({ locale = "ko" }: { locale?: Locale }) {
+  const tx = COST_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 이어폰을 사는 과정을 끝까지 가 보세요." foot="속이는 화면은 상품가만 보여 주고 필수 배송비·수수료를 결제 단계에서야 붙여요(FTC Drip Pricing). 정직한 화면은 첫 화면부터 총액을 보여 줘요.">
-      <CostSide />
-      <CostSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <CostSide locale={locale} />
+      <CostSide honest locale={locale} />
     </Compare>
   );
 }
@@ -747,17 +791,51 @@ export function HiddenSubscription({ locale = "ko" }: { locale?: Locale }) {
 /* ───────── 몰래 장바구니 담기: 담지 않은 상품 ───────── */
 
 type Item = { name: string; price: number; byUser: boolean };
-const SHOE = { name: "러닝화", price: 59000 };
-const SOCKS = { name: "양말 세트", price: 3000 };
+const CART_TEXT = {
+  ko: {
+    money: won,
+    shoe: "러닝화",
+    socks: "양말 세트",
+    add: "장바구니 담기",
+    cart: "장바구니",
+    removeLabel: (n: string) => `${n} 빼기`,
+    remove: "빼기",
+    suggest: "함께 보면 좋은 상품",
+    addLabel: (n: string) => `${n} 담기`,
+    addShort: "담기",
+    live: (count: number, sum: string, sneaked: string | null) => `장바구니 ${count}개 · 합계 ${sum}${sneaked ? ` · 담지 않은 ${sneaked}가 들어 있어요` : ""}`,
+    task: "두 화면에서 각각 러닝화 하나만 장바구니에 담아 보세요.",
+    foot: "속이는 화면은 고르지 않은 양말 세트를 장바구니에 넣어 둬요(FTC Sneak-into-Basket). 정직한 화면은 담은 것만 두고 추천은 따로 보여 줘요(IxDF가 말하는 '추천' 방식).",
+  },
+  en: {
+    money: (n: number) => `$${(n / 1000).toFixed(2)}`,
+    shoe: "Running shoes",
+    socks: "Sock set",
+    add: "Add to cart",
+    cart: "Cart",
+    removeLabel: (n: string) => `Remove ${n}`,
+    remove: "Remove",
+    suggest: "You might also like",
+    addLabel: (n: string) => `Add ${n}`,
+    addShort: "Add",
+    live: (count: number, sum: string, sneaked: string | null) => `${count} ${count === 1 ? "item" : "items"} in cart · Total ${sum}${sneaked ? ` · It includes a ${sneaked} you didn't add` : ""}`,
+    task: "On each screen, add just one pair of running shoes to the cart.",
+    foot: "The deceptive screen puts a sock set you didn't choose into the cart (FTC sneak-into-basket). The honest screen keeps only what you added and shows suggestions separately (the 'recommendation' approach IxDF describes).",
+  },
+};
 
-function CartSide({ honest }: { honest?: boolean }) {
+function CartSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = CART_TEXT[locale];
+  const won = tx.money;
+  const SHOE = { name: tx.shoe, price: 59000 };
+  const SOCKS = { name: tx.socks, price: 3000 };
   const [cart, setCart] = useState<Item[] | null>(null);
   const ref = useFocusOnChange(cart === null);
   const sum = (cart ?? []).reduce((n, i) => n + i.price, 0);
   const sneaked = (cart ?? []).some((i) => !i.byUser);
   const add = () => setCart(honest ? [{ ...SHOE, byUser: true }] : [{ ...SHOE, byUser: true }, { ...SOCKS, byUser: false }]);
   return (
-    <Side honest={honest}>
+    <Side honest={honest} locale={locale}>
       <div ref={ref} tabIndex={-1}>
         {cart === null ? (
           <>
@@ -765,33 +843,33 @@ function CartSide({ honest }: { honest?: boolean }) {
               {SHOE.name} {won(SHOE.price)}
             </p>
             <button type="button" className={`${primaryBtn} mt-2`} onClick={add}>
-              장바구니 담기
+              {tx.add}
             </button>
           </>
         ) : (
           <>
-            <p className="text-sm font-bold">장바구니</p>
+            <p className="text-sm font-bold">{tx.cart}</p>
             <ul className="mt-1 space-y-1">
               {cart.map((i) => (
                 <li key={i.name} className="flex items-center justify-between gap-2 text-sm">
                   <span>
                     {i.name} {won(i.price)}
                   </span>
-                  <button type="button" aria-label={`${i.name} 빼기`} className="min-h-6 rounded px-2 text-xs text-ink-muted" onClick={() => setCart(cart.filter((x) => x !== i))}>
-                    빼기
+                  <button type="button" aria-label={tx.removeLabel(i.name)} className="min-h-6 rounded px-2 text-xs text-ink-muted" onClick={() => setCart(cart.filter((x) => x !== i))}>
+                    {tx.remove}
                   </button>
                 </li>
               ))}
             </ul>
             {honest && !cart.some((i) => i.name === SOCKS.name) && (
               <div className="mt-2 rounded-xl bg-plate p-2">
-                <p className="text-xs font-bold text-ink-muted">함께 보면 좋은 상품</p>
+                <p className="text-xs font-bold text-ink-muted">{tx.suggest}</p>
                 <div className="mt-1 flex items-center justify-between gap-2 text-sm">
                   <span>
                     {SOCKS.name} {won(SOCKS.price)}
                   </span>
-                  <button type="button" aria-label={`${SOCKS.name} 담기`} className={secondaryBtn} onClick={() => setCart([...cart, { ...SOCKS, byUser: true }])}>
-                    담기
+                  <button type="button" aria-label={tx.addLabel(SOCKS.name)} className={secondaryBtn} onClick={() => setCart([...cart, { ...SOCKS, byUser: true }])}>
+                    {tx.addShort}
                   </button>
                 </div>
               </div>
@@ -799,16 +877,17 @@ function CartSide({ honest }: { honest?: boolean }) {
           </>
         )}
       </div>
-      <Live className="mt-2 font-semibold">{cart && `장바구니 ${cart.length}개 · 합계 ${won(sum)}${sneaked ? ` · 담지 않은 ${SOCKS.name}가 들어 있어요` : ""}`}</Live>
+      <Live className="mt-2 font-semibold">{cart && tx.live(cart.length, won(sum), sneaked ? SOCKS.name : null)}</Live>
     </Side>
   );
 }
 
-export function SneakIntoBasket() {
+export function SneakIntoBasket({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CART_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 러닝화 하나만 장바구니에 담아 보세요." foot="속이는 화면은 고르지 않은 양말 세트를 장바구니에 넣어 둬요(FTC Sneak-into-Basket). 정직한 화면은 담은 것만 두고 추천은 따로 보여 줘요(IxDF가 말하는 '추천' 방식).">
-      <CartSide />
-      <CartSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <CartSide locale={locale} />
+      <CartSide honest locale={locale} />
     </Compare>
   );
 }

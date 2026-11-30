@@ -19,6 +19,13 @@ describe("라이브러리 이름 대조 (T-14)", () => {
     expect(librariesOf("chip").some((r) => r.lib === "shadcn")).toBe(false); // 문서에 없으면 그대로 '없음'
   });
 
+  it("이름에 한글이 든 줄은 영어 이름(nameEn)이 있다 — 영어 상세에 한글 이름이 나오지 않게(T-20)", () => {
+    const ko = libraryRefs.filter((r) => /[가-힣]/.test(r.name));
+    expect(ko).toHaveLength(7);
+    for (const r of ko) expect(r.nameEn, r.name).toMatch(/^[^가-힣]+$/);
+    expect(libraryRefs.filter((r) => r.nameEn && !ko.includes(r))).toEqual([]);
+  });
+
   it("항목에 없는 slug를 거부한다", () => {
     expect(() => validateLibraries([{ ...ok, slug: "not-yet" }], terms)).toThrow(/not-yet/);
     expect(() => validateLibraries([{ ...ok, verdict: "homonym", note: "x", see: "not-yet" }], terms)).toThrow(/not-yet/);

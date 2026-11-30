@@ -301,6 +301,148 @@ import lineLength from "./terms-en/line-length";
 import letterSpacing from "./terms-en/letter-spacing";
 import kerning from "./terms-en/kerning";
 import fontWeight from "./terms-en/font-weight";
+import areaChart from "./terms-en/area-chart";
+import barChart from "./terms-en/bar-chart";
+import boxPlot from "./terms-en/box-plot";
+import bulletChart from "./terms-en/bullet-chart";
+import calendar from "./terms-en/calendar";
+import comboChart from "./terms-en/combo-chart";
+import ganttChart from "./terms-en/gantt-chart";
+import heatmap from "./terms-en/heatmap";
+import histogram from "./terms-en/histogram";
+import lineChart from "./terms-en/line-chart";
+import pieChart from "./terms-en/pie-chart";
+import radarChart from "./terms-en/radar-chart";
+import scatterPlot from "./terms-en/scatter-plot";
+import treemap from "./terms-en/treemap";
+import chartAnnotation from "./terms-en/chart-annotation";
+import chartAxis from "./terms-en/chart-axis";
+import chartColorPalette from "./terms-en/chart-color-palette";
+import chartLegend from "./terms-en/chart-legend";
+import chartTextAlternative from "./terms-en/chart-text-alternative";
+import chartTooltip from "./terms-en/chart-tooltip";
+import chartZoom from "./terms-en/chart-zoom";
+import dataLabel from "./terms-en/data-label";
+import drillDown from "./terms-en/drill-down";
+import errorBars from "./terms-en/error-bars";
+import gridlines from "./terms-en/gridlines";
+import referenceLine from "./terms-en/reference-line";
+import sankeyDiagram from "./terms-en/sankey-diagram";
+import smallMultiples from "./terms-en/small-multiples";
+import sparkline from "./terms-en/sparkline";
+import waterfallChart from "./terms-en/waterfall-chart";
+import allCaps from "./terms-en/all-caps";
+import dropCap from "./terms-en/drop-cap";
+import fluidTypography from "./terms-en/fluid-typography";
+import fontPairing from "./terms-en/font-pairing";
+import fontStack from "./terms-en/font-stack";
+import legibility from "./terms-en/legibility";
+import monospacedFont from "./terms-en/monospaced-font";
+import opticalSize from "./terms-en/optical-size";
+import remFontSize from "./terms-en/rem-font-size";
+import serifSansSerif from "./terms-en/serif-sans-serif";
+import systemFont from "./terms-en/system-font";
+import tabularNumbers from "./terms-en/tabular-numbers";
+import textWrapBalance from "./terms-en/text-wrap-balance";
+import variableFont from "./terms-en/variable-font";
+import affordance from "./terms-en/affordance";
+import balance from "./terms-en/balance";
+import colorContrast from "./terms-en/color-contrast";
+import discoverability from "./terms-en/discoverability";
+import focusVisible from "./terms-en/focus-visible";
+import goldenRatio from "./terms-en/golden-ratio";
+import iconStrokeWeight from "./terms-en/icon-stroke-weight";
+import illustration from "./terms-en/illustration";
+import opticalAlignment from "./terms-en/optical-alignment";
+import outlinedFilledIcons from "./terms-en/outlined-filled-icons";
+import pour from "./terms-en/pour";
+import responsiveSpacing from "./terms-en/responsive-spacing";
+import signifier from "./terms-en/signifier";
+import targetSize from "./terms-en/target-size";
+import useOfColor from "./terms-en/use-of-color";
+import visualContrast from "./terms-en/visual-contrast";
+import anchoring from "./terms-en/anchoring";
+import availabilityHeuristic from "./terms-en/availability-heuristic";
+import commitmentConsistency from "./terms-en/commitment-consistency";
+import comparisonPrevention from "./terms-en/comparison-prevention";
+import endowmentEffect from "./terms-en/endowment-effect";
+import framingEffect from "./terms-en/framing-effect";
+import haloEffect from "./terms-en/halo-effect";
+import hiddenCosts from "./terms-en/hidden-costs";
+import ikeaEffect from "./terms-en/ikea-effect";
+import negativityBias from "./terms-en/negativity-bias";
+import paretoPrinciple from "./terms-en/pareto-principle";
+import priming from "./terms-en/priming";
+import reciprocityPrinciple from "./terms-en/reciprocity-principle";
+import satisficing from "./terms-en/satisficing";
+import sneakIntoBasket from "./terms-en/sneak-into-basket";
+import animationPrinciples from "./terms-en/animation-principles";
+import anticipation from "./terms-en/anticipation";
+import asymmetricTiming from "./terms-en/asymmetric-timing";
+import choreography from "./terms-en/choreography";
+import exaggeration from "./terms-en/exaggeration";
+import forcedAction from "./terms-en/forced-action";
+import interpolation from "./terms-en/interpolation";
+import keyframes from "./terms-en/keyframes";
+import postelsLaw from "./terms-en/postels-law";
+import productiveExpressiveMotion from "./terms-en/productive-expressive-motion";
+import secondaryAction from "./terms-en/secondary-action";
+import squashAndStretch from "./terms-en/squash-and-stretch";
+import staging from "./terms-en/staging";
+import standardEasing from "./terms-en/standard-easing";
+import trickWording from "./terms-en/trick-wording";
+import comparisonTable from "./terms-en/comparison-table";
+import hoverState from "./terms-en/hover-state";
+import inertia from "./terms-en/inertia";
+import interactionStates from "./terms-en/interaction-states";
+import lottie from "./terms-en/lottie";
+import mediaObject from "./terms-en/media-object";
+import motionPath from "./terms-en/motion-path";
+import overscrollBounce from "./terms-en/overscroll-bounce";
+import pressedState from "./terms-en/pressed-state";
+import pricingTable from "./terms-en/pricing-table";
+import responsiveLayout from "./terms-en/responsive-layout";
+import selectedState from "./terms-en/selected-state";
+import spin from "./terms-en/spin";
+import visitedLink from "./terms-en/visited-link";
+import cascader from "./terms-en/cascader";
+import chatBubble from "./terms-en/chat-bubble";
+import comment from "./terms-en/comment";
+import dateInput from "./terms-en/date-input";
+import datePicker from "./terms-en/date-picker";
+import dateRangePicker from "./terms-en/date-range-picker";
+import highlight from "./terms-en/highlight";
+import kbd from "./terms-en/kbd";
+import otpInput from "./terms-en/otp-input";
+import passwordInput from "./terms-en/password-input";
+import qrCode from "./terms-en/qr-code";
+import quote from "./terms-en/quote";
+import rangeSlider from "./terms-en/range-slider";
+import timeInput from "./terms-en/time-input";
+import treeSelect from "./terms-en/tree-select";
+import videoPlayer from "./terms-en/video-player";
+import aboveTheFold from "./terms-en/above-the-fold";
+import aspectRatio from "./terms-en/aspect-ratio";
+import chatScreen from "./terms-en/chat-screen";
+import contactSection from "./terms-en/contact-section";
+import icon from "./terms-en/icon";
+import passwordReset from "./terms-en/password-reset";
+import prose from "./terms-en/prose";
+import rtlLayout from "./terms-en/rtl-layout";
+import scrollbar from "./terms-en/scrollbar";
+import stack from "./terms-en/stack";
+import stickySectionHeader from "./terms-en/sticky-section-header";
+import twoFactorAuth from "./terms-en/two-factor-auth";
+import addedToCart from "./terms-en/added-to-cart";
+import categoryPage from "./terms-en/category-page";
+import checkoutFlow from "./terms-en/checkout-flow";
+import confirmationScreen from "./terms-en/confirmation-screen";
+import guestCheckout from "./terms-en/guest-checkout";
+import landingPage from "./terms-en/landing-page";
+import loginScreen from "./terms-en/login-screen";
+import pullToRefresh from "./terms-en/pull-to-refresh";
+import reviewScreen from "./terms-en/review-screen";
+import shoppingCart from "./terms-en/shopping-cart";
 
 // 영어판 항목(T-20, docs/adr/0003-i18n.md). 파일이 있는 항목만 영어 상세·목록·사이트맵에 나온다.
 // 번역 묶음 목록·상태는 docs/research/i18n-batches.md.
@@ -605,6 +747,148 @@ const raw: unknown[] = [
   letterSpacing,
   kerning,
   fontWeight,
+  areaChart,
+  barChart,
+  boxPlot,
+  bulletChart,
+  calendar,
+  comboChart,
+  ganttChart,
+  heatmap,
+  histogram,
+  lineChart,
+  pieChart,
+  radarChart,
+  scatterPlot,
+  treemap,
+  chartAnnotation,
+  chartAxis,
+  chartColorPalette,
+  chartLegend,
+  chartTextAlternative,
+  chartTooltip,
+  chartZoom,
+  dataLabel,
+  drillDown,
+  errorBars,
+  gridlines,
+  referenceLine,
+  sankeyDiagram,
+  smallMultiples,
+  sparkline,
+  waterfallChart,
+  allCaps,
+  dropCap,
+  fluidTypography,
+  fontPairing,
+  fontStack,
+  legibility,
+  monospacedFont,
+  opticalSize,
+  remFontSize,
+  serifSansSerif,
+  systemFont,
+  tabularNumbers,
+  textWrapBalance,
+  variableFont,
+  affordance,
+  balance,
+  colorContrast,
+  discoverability,
+  focusVisible,
+  goldenRatio,
+  iconStrokeWeight,
+  illustration,
+  opticalAlignment,
+  outlinedFilledIcons,
+  pour,
+  responsiveSpacing,
+  signifier,
+  targetSize,
+  useOfColor,
+  visualContrast,
+  anchoring,
+  availabilityHeuristic,
+  commitmentConsistency,
+  comparisonPrevention,
+  endowmentEffect,
+  framingEffect,
+  haloEffect,
+  hiddenCosts,
+  ikeaEffect,
+  negativityBias,
+  paretoPrinciple,
+  priming,
+  reciprocityPrinciple,
+  satisficing,
+  sneakIntoBasket,
+  animationPrinciples,
+  anticipation,
+  asymmetricTiming,
+  choreography,
+  exaggeration,
+  forcedAction,
+  interpolation,
+  keyframes,
+  postelsLaw,
+  productiveExpressiveMotion,
+  secondaryAction,
+  squashAndStretch,
+  staging,
+  standardEasing,
+  trickWording,
+  comparisonTable,
+  hoverState,
+  inertia,
+  interactionStates,
+  lottie,
+  mediaObject,
+  motionPath,
+  overscrollBounce,
+  pressedState,
+  pricingTable,
+  responsiveLayout,
+  selectedState,
+  spin,
+  visitedLink,
+  cascader,
+  chatBubble,
+  comment,
+  dateInput,
+  datePicker,
+  dateRangePicker,
+  highlight,
+  kbd,
+  otpInput,
+  passwordInput,
+  qrCode,
+  quote,
+  rangeSlider,
+  timeInput,
+  treeSelect,
+  videoPlayer,
+  aboveTheFold,
+  aspectRatio,
+  chatScreen,
+  contactSection,
+  icon,
+  passwordReset,
+  prose,
+  rtlLayout,
+  scrollbar,
+  stack,
+  stickySectionHeader,
+  twoFactorAuth,
+  addedToCart,
+  categoryPage,
+  checkoutFlow,
+  confirmationScreen,
+  guestCheckout,
+  landingPage,
+  loginScreen,
+  pullToRefresh,
+  reviewScreen,
+  shoppingCart,
 ];
 
 const same = (a: unknown[], b: unknown[], what: string, slug: string) => {

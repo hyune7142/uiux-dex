@@ -418,7 +418,31 @@ export function fallbackWeight(target: number, available: number[]) {
   return pick(asc.filter((w) => w > target), desc.filter((w) => w < target));
 }
 
-export function VariableFont() {
+const VF_TEXT = {
+  ko: {
+    sample: "가변 글꼴 Aa",
+    drawn: "그려진 굵기",
+    legend: "글꼴 파일",
+    variable: "가변 글꼴 1개",
+    static: "정적 400·700 두 개",
+    range: "고른 굵기 (wght 축)",
+    liveVar: (wt: number) => `파일 하나에서 ${wt} 그대로 그려요 — 이 사전의 Pretendard 가변 글꼴은 굵기 축 45~930.`,
+    liveStatic: (wt: number, shown: number) => `파일에 400·700만 있어 ${wt}을(를) 골라도 MDN 대체 규칙(500 이하는 아래쪽, 500 초과는 위쪽 먼저)에 따라 ${shown}으로 그려요. 굵기를 늘리려면 파일이 더 필요해요.`,
+  },
+  en: {
+    sample: "Variable Aa",
+    drawn: "Rendered weight",
+    legend: "Font files",
+    variable: "1 variable font",
+    static: "2 static files (400, 700)",
+    range: "Chosen weight (wght axis)",
+    liveVar: (wt: number) => `One file renders ${wt} exactly — this glossary's Pretendard variable font has a weight axis of 45–930.`,
+    liveStatic: (wt: number, shown: number) => `The files only have 400 and 700, so even if you pick ${wt}, it renders at ${shown} by MDN's fallback rule (500 and under look lower first, over 500 look higher first). More weights need more files.`,
+  },
+};
+
+export function VariableFont({ locale = "ko" }: { locale?: Locale }) {
+  const t = VF_TEXT[locale];
   const [wt, setWt] = useState(550);
   const [mode, setMode] = useState<"variable" | "static">("variable");
   const shown = mode === "variable" ? wt : fallbackWeight(wt, [400, 700]);
@@ -426,16 +450,16 @@ export function VariableFont() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div aria-hidden="true" className={`${stage} flex h-32 flex-col justify-center`}>
         <p className="text-[34px] leading-tight transition-[font-weight] duration-150 motion-reduce:transition-none" style={{ fontWeight: shown }}>
-          가변 글꼴 Aa
+          {t.sample}
         </p>
-        <p className="mt-1 text-xs font-semibold text-ink-muted tabular-nums">그려진 굵기 {shown}</p>
+        <p className="mt-1 text-xs font-semibold text-ink-muted tabular-nums">{t.drawn} {shown}</p>
       </div>
       <div className="mt-3 space-y-1">
-        <Pills legend="글꼴 파일" value={mode} options={[{ value: "variable", label: "가변 글꼴 1개" }, { value: "static", label: "정적 400·700 두 개" }]} onChange={setMode} />
-        <Range label="고른 굵기 (wght 축)" value={wt} min={50} max={900} step={10} onChange={setWt} />
+        <Pills legend={t.legend} value={mode} options={[{ value: "variable", label: t.variable }, { value: "static", label: t.static }]} onChange={setMode} />
+        <Range label={t.range} value={wt} min={50} max={900} step={10} onChange={setWt} />
       </div>
       <Live className="mt-1">
-        {mode === "variable" ? `파일 하나에서 ${wt} 그대로 그려요 — 이 사전의 Pretendard 가변 글꼴은 굵기 축 45~930.` : `파일에 400·700만 있어 ${wt}을(를) 골라도 MDN 대체 규칙(500 이하는 아래쪽, 500 초과는 위쪽 먼저)에 따라 ${shown}으로 그려요. 굵기를 늘리려면 파일이 더 필요해요.`}
+        {mode === "variable" ? t.liveVar(wt) : t.liveStatic(wt, shown)}
       </Live>
       <code className={code}>{mode === "variable" ? `@font-face { font-weight: 45 930; }\nfont-weight: ${wt};` : `/* Regular.woff2 + Bold.woff2 */\nfont-weight: ${wt}; /* → ${shown} */`}</code>
     </div>
@@ -444,7 +468,31 @@ export function VariableFont() {
 
 /* ───────── 광학 크기: 글꼴에 opsz 축이 있어야 ───────── */
 
-export function OpticalSize() {
+const OS_TEXT = {
+  ko: {
+    legend: "글꼴",
+    system: "시스템 글꼴 (system-ui)",
+    auto: "auto (켬)",
+    none: "none (끔)",
+    livePretendard: "Pretendard 가변 글꼴은 굵기 축(wght)만 있어 켜고 꺼도 그대로예요 — 광학 크기는 opsz 축이 있는 글꼴에서만 동작해요(MDN).",
+    liveAuto: "애플 기기의 시스템 글꼴(SF)은 동적 광학 크기를 지원해요(애플 HIG) — 작은 글자는 획을 더 두껍게, 큰 글자는 더 섬세하게. 다른 운영체제의 시스템 글꼴은 축이 없을 수 있어요(이 사전의 체험).",
+    liveNone: "끔(none): 글꼴이 크기에 맞춰 모양을 바꾸지 않아요 — 차이는 아주 작아 크게 확대해야 보여요.",
+    note: "MDN: 광학 크기를 쓰면 작은 글자는 흔히 더 두꺼운 획·큰 세리프로, 큰 글자는 굵고 가는 획의 대비가 더 섬세하게 그려진다.",
+  },
+  en: {
+    legend: "Font",
+    system: "System font (system-ui)",
+    auto: "auto (on)",
+    none: "none (off)",
+    livePretendard: "The Pretendard variable font only has a weight axis (wght), so on or off looks the same — optical sizing only works in fonts with an opsz axis (MDN).",
+    liveAuto: "The system font on Apple devices (SF) supports dynamic optical sizes (Apple HIG) — thicker strokes for small text, finer detail for large text. System fonts on other operating systems may not have the axis (this glossary's demo).",
+    liveNone: "Off (none): the font doesn't adapt its shapes to the size — the difference is tiny, so you need to zoom in a lot to see it.",
+    note: "MDN: with optical sizing, small text is often drawn with thicker strokes and larger serifs, and large text with more delicate contrast between thick and thin strokes.",
+  },
+};
+
+export function OpticalSize({ locale = "ko" }: { locale?: Locale }) {
+  const t = OS_TEXT[locale];
   const [font, setFont] = useState<"system" | "pretendard">("system");
   const [opt, setOpt] = useState<"auto" | "none">("auto");
   const family = font === "system" ? "system-ui, sans-serif" : "var(--font-sans)";
@@ -455,17 +503,17 @@ export function OpticalSize() {
         <span className="text-[56px] leading-none font-semibold">Aa</span>
       </div>
       <div className="mt-3 space-y-1">
-        <Pills legend="글꼴" value={font} options={[{ value: "system", label: "시스템 글꼴 (system-ui)" }, { value: "pretendard", label: "Pretendard" }]} onChange={setFont} />
-        <Pills legend="font-optical-sizing" value={opt} options={[{ value: "auto", label: "auto (켬)" }, { value: "none", label: "none (끔)" }]} onChange={setOpt} />
+        <Pills legend={t.legend} value={font} options={[{ value: "system", label: t.system }, { value: "pretendard", label: "Pretendard" }]} onChange={setFont} />
+        <Pills legend="font-optical-sizing" value={opt} options={[{ value: "auto", label: t.auto }, { value: "none", label: t.none }]} onChange={setOpt} />
       </div>
       <Live className="mt-2">
         {font === "pretendard"
-          ? "Pretendard 가변 글꼴은 굵기 축(wght)만 있어 켜고 꺼도 그대로예요 — 광학 크기는 opsz 축이 있는 글꼴에서만 동작해요(MDN)."
+          ? t.livePretendard
           : opt === "auto"
-            ? "애플 기기의 시스템 글꼴(SF)은 동적 광학 크기를 지원해요(애플 HIG) — 작은 글자는 획을 더 두껍게, 큰 글자는 더 섬세하게. 다른 운영체제의 시스템 글꼴은 축이 없을 수 있어요(이 사전의 체험)."
-            : "끔(none): 글꼴이 크기에 맞춰 모양을 바꾸지 않아요 — 차이는 아주 작아 크게 확대해야 보여요."}
+            ? t.liveAuto
+            : t.liveNone}
       </Live>
-      <p className={note}>MDN: 광학 크기를 쓰면 작은 글자는 흔히 더 두꺼운 획·큰 세리프로, 큰 글자는 굵고 가는 획의 대비가 더 섬세하게 그려진다.</p>
+      <p className={note}>{t.note}</p>
     </div>
   );
 }

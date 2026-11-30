@@ -41,7 +41,57 @@ function Status({ msg }: { msg: string }) {
 }
 
 /** 로그인·가입 화면: 한 번에 / 단계별(아이디 먼저). 틀리면 무엇이 틀렸는지 가리지 않는 같은 문구. */
-export function LoginScreen() {
+const LOGIN_TEXT = {
+  ko: {
+    mode: "방식",
+    progressive: "단계별",
+    single: "한 번에",
+    password: "비밀번호",
+    right: "맞게",
+    wrong: "틀리게",
+    title: "모아에 로그인",
+    idOk: "아이디를 확인했어요. 비밀번호를 넣어 주세요.",
+    signedIn: "로그인했어요 — 체험이라 아무 데도 보내지 않았어요.",
+    error: "⚠ 아이디 또는 비밀번호가 맞지 않아요. 다시 해 보세요.",
+    changeId: "아이디 바꾸기",
+    idLabel: "아이디 (예시 값)",
+    remember: "아이디 저장",
+    pwLabel: "비밀번호 (예시 값)",
+    signIn: "로그인",
+    next: "계속",
+    forgotMsg: "비밀번호 찾기 화면으로 가요 — 체험이라 이동하지 않아요.",
+    forgot: "비밀번호 찾기",
+    createMsg: "계정 만들기 화면으로 가요 — 체험이라 이동하지 않아요.",
+    create: "계정 만들기",
+    note: "칸은 예시 값으로 채워져 있고 고칠 수 없어요(개인정보를 받지 않아요).",
+  },
+  en: {
+    mode: "Mode",
+    progressive: "Step by step",
+    single: "All at once",
+    password: "Password",
+    right: "Correct",
+    wrong: "Wrong",
+    title: "Sign in to Moa",
+    idOk: "ID confirmed. Enter your password.",
+    signedIn: "Signed in — this is a demo, so nothing was sent anywhere.",
+    error: "⚠ Incorrect ID or password. Try again.",
+    changeId: "Change ID",
+    idLabel: "ID (sample value)",
+    remember: "Remember ID",
+    pwLabel: "Password (sample value)",
+    signIn: "Sign in",
+    next: "Continue",
+    forgotMsg: "Going to the forgot-password screen — this is a demo, so nothing opens.",
+    forgot: "Forgot password",
+    createMsg: "Going to the create-account screen — this is a demo, so nothing opens.",
+    create: "Create account",
+    note: "The fields are filled with sample values and can't be edited (no personal data is collected).",
+  },
+};
+
+export function LoginScreen({ locale = "ko" }: { locale?: Locale }) {
+  const tx = LOGIN_TEXT[locale];
   const id = useId();
   const [mode, setMode] = useState<"progressive" | "single">("progressive");
   const [result, setResult] = useState<"right" | "wrong">("right");
@@ -70,16 +120,16 @@ export function LoginScreen() {
   return (
     <div className={`${panel} mx-auto max-w-md space-y-2`}>
       <Seg
-        legend="방식"
+        legend={tx.mode}
         value={mode}
         onChange={reset}
         options={[
-          ["progressive", "단계별"],
-          ["single", "한 번에"],
+          ["progressive", tx.progressive],
+          ["single", tx.single],
         ]}
       />
       <Seg
-        legend="비밀번호"
+        legend={tx.password}
         value={result}
         onChange={(v) => {
           setResult(v);
@@ -87,12 +137,12 @@ export function LoginScreen() {
           setMsg("");
         }}
         options={[
-          ["right", "맞게"],
-          ["wrong", "틀리게"],
+          ["right", tx.right],
+          ["wrong", tx.wrong],
         ]}
       />
       <div className={screen}>
-        <h4 className="font-bold">모아에 로그인</h4>
+        <h4 className="font-bold">{tx.title}</h4>
         <form
           className="mt-2 space-y-2"
           onSubmit={(e) => {
@@ -100,16 +150,16 @@ export function LoginScreen() {
             if (!showPw) {
               moved.current = "pw";
               setStep(1);
-              setMsg("아이디를 확인했어요. 비밀번호를 넣어 주세요.");
+              setMsg(tx.idOk);
               return;
             }
             setError(result === "wrong");
-            setMsg(result === "wrong" ? "" : "로그인했어요 — 체험이라 아무 데도 보내지 않았어요.");
+            setMsg(result === "wrong" ? "" : tx.signedIn);
           }}
         >
           {error && (
             <p role="alert" className="rounded-lg border border-line bg-surface p-2 text-sm font-semibold">
-              ⚠ 아이디 또는 비밀번호가 맞지 않아요. 다시 해 보세요.
+              {tx.error}
             </p>
           )}
           {mode === "progressive" && step === 1 ? (
@@ -123,92 +173,132 @@ export function LoginScreen() {
                   setMsg("");
                 }}
               >
-                아이디 바꾸기
+                {tx.changeId}
               </FakeLink>
             </p>
           ) : (
             <div>
               <label htmlFor={`${id}-id`} className="text-xs font-bold text-ink-muted">
-                아이디 (예시 값)
+                {tx.idLabel}
               </label>
               <input ref={idRef} id={`${id}-id`} readOnly value="moa@example.com" autoComplete="off" className={field} />
               <label className="mt-1.5 flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-accent" />
-                아이디 저장
+                {tx.remember}
               </label>
             </div>
           )}
           {showPw && (
             <div>
               <label htmlFor={`${id}-pw`} className="text-xs font-bold text-ink-muted">
-                비밀번호 (예시 값)
+                {tx.pwLabel}
               </label>
               <input ref={pwRef} id={`${id}-pw`} type="password" readOnly value="example1234" autoComplete="off" className={field} />
             </div>
           )}
           <button type="submit" className={`${primaryBtn} w-full`}>
-            {showPw ? "로그인" : "계속"}
+            {showPw ? tx.signIn : tx.next}
           </button>
         </form>
         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-          <FakeLink onGo={() => setMsg("비밀번호 찾기 화면으로 가요 — 체험이라 이동하지 않아요.")}>비밀번호 찾기</FakeLink>
-          <FakeLink onGo={() => setMsg("계정 만들기 화면으로 가요 — 체험이라 이동하지 않아요.")}>계정 만들기</FakeLink>
+          <FakeLink onGo={() => setMsg(tx.forgotMsg)}>{tx.forgot}</FakeLink>
+          <FakeLink onGo={() => setMsg(tx.createMsg)}>{tx.create}</FakeLink>
         </p>
       </div>
-      <p className="text-xs text-ink-muted">칸은 예시 값으로 채워져 있고 고칠 수 없어요(개인정보를 받지 않아요).</p>
+      <p className="text-xs text-ink-muted">{tx.note}</p>
       <Status msg={msg} />
     </div>
   );
 }
 
 /** 랜딩 페이지: 페이지 전체와 그 안의 히어로 구역을 번갈아 밝힌다. */
-export function LandingPage() {
+const LANDING_TEXT = {
+  ko: {
+    legend: "밝히기",
+    page: "랜딩 페이지 전체",
+    hero: "히어로 구역만",
+    brand: "모아",
+    signInMsg: "로그인 화면으로 가요 — 체험이라 이동하지 않아요.",
+    signIn: "로그인",
+    heroLabel: "히어로",
+    title: "사진을 한곳에 모아요",
+    desc: "가족 사진을 올리면 날짜별 앨범으로 정리해 줘요.",
+    startMsg: "가입 화면으로 가요 — 체험이라 이동하지 않아요.",
+    start: "무료로 시작하기",
+    how: "이렇게 써요",
+    uses: ["여행 앨범", "아기 성장", "가족 공유"],
+    footer: "푸터 · 이용 약관 · 문의",
+    pageNote: "랜딩 페이지 = 머리줄부터 푸터까지 페이지 한 장 전체.",
+    heroNote: "히어로 = 그 페이지 맨 위의 구역 하나.",
+  },
+  en: {
+    legend: "Highlight",
+    page: "Whole landing page",
+    hero: "Hero section only",
+    brand: "Moa",
+    signInMsg: "Going to the sign-in screen — this is a demo, so nothing opens.",
+    signIn: "Sign in",
+    heroLabel: "Hero",
+    title: "All your photos in one place",
+    desc: "Upload family photos and they're sorted into albums by date.",
+    startMsg: "Going to the sign-up screen — this is a demo, so nothing opens.",
+    start: "Start for free",
+    how: "How people use it",
+    uses: ["Travel albums", "Baby's growth", "Family sharing"],
+    footer: "Footer · Terms of service · Contact",
+    pageNote: "Landing page = the whole page, from the header to the footer.",
+    heroNote: "Hero = one section at the very top of that page.",
+  },
+};
+
+export function LandingPage({ locale = "ko" }: { locale?: Locale }) {
+  const tx = LANDING_TEXT[locale];
   const [view, setView] = useState<"page" | "hero">("page");
   const [msg, setMsg] = useState("");
   const dim = view === "hero" ? "opacity-40" : "";
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <Seg
-        legend="밝히기"
+        legend={tx.legend}
         value={view}
         onChange={setView}
         options={[
-          ["page", "랜딩 페이지 전체"],
-          ["hero", "히어로 구역만"],
+          ["page", tx.page],
+          ["hero", tx.hero],
         ]}
       />
       <div className={`mt-3 overflow-hidden rounded-xl bg-plate ${view === "page" ? "ring-2 ring-accent" : ""}`}>
         <div className={`flex items-center justify-between border-b border-line bg-surface px-3 py-2 text-xs font-bold ${dim}`}>
-          <span>모아</span>
-          <FakeLink className="text-xs font-semibold text-accent" onGo={() => setMsg("로그인 화면으로 가요 — 체험이라 이동하지 않아요.")}>
-            로그인
+          <span>{tx.brand}</span>
+          <FakeLink className="text-xs font-semibold text-accent" onGo={() => setMsg(tx.signInMsg)}>
+            {tx.signIn}
           </FakeLink>
         </div>
-        <section aria-label="히어로" className={`m-2 rounded-lg bg-surface p-3 ${view === "hero" ? "ring-2 ring-accent" : ""}`}>
-          <h4 className="text-lg font-bold">사진을 한곳에 모아요</h4>
-          <p className="mt-1 text-xs text-ink-muted">가족 사진을 올리면 날짜별 앨범으로 정리해 줘요.</p>
+        <section aria-label={tx.heroLabel} className={`m-2 rounded-lg bg-surface p-3 ${view === "hero" ? "ring-2 ring-accent" : ""}`}>
+          <h4 className="text-lg font-bold">{tx.title}</h4>
+          <p className="mt-1 text-xs text-ink-muted">{tx.desc}</p>
           <FakeLink
             className={`${primaryBtn} mt-2 inline-flex items-center`}
-            onGo={() => setMsg("가입 화면으로 가요 — 체험이라 이동하지 않아요.")}
+            onGo={() => setMsg(tx.startMsg)}
           >
-            무료로 시작하기
+            {tx.start}
           </FakeLink>
         </section>
         <div className={dim}>
-          <p className="px-3 text-xs font-bold text-ink-muted">이렇게 써요</p>
+          <p className="px-3 text-xs font-bold text-ink-muted">{tx.how}</p>
           <ul className="grid grid-cols-3 gap-2 p-2">
-            {["여행 앨범", "아기 성장", "가족 공유"].map((t) => (
+            {tx.uses.map((t) => (
               <li key={t} className="rounded-lg bg-surface p-2 text-center text-[11px] font-semibold">
                 <div aria-hidden="true" className="mx-auto mb-1 h-8 rounded bg-accent-soft" />
                 {t}
               </li>
             ))}
           </ul>
-          <p className="border-t border-line bg-surface px-3 py-2 text-[11px] text-ink-muted">푸터 · 이용 약관 · 문의</p>
+          <p className="border-t border-line bg-surface px-3 py-2 text-[11px] text-ink-muted">{tx.footer}</p>
         </div>
       </div>
       <p className="mt-2 text-xs text-ink-muted">
-        {view === "page" ? "랜딩 페이지 = 머리줄부터 푸터까지 페이지 한 장 전체." : "히어로 = 그 페이지 맨 위의 구역 하나."}
+        {view === "page" ? tx.pageNote : tx.heroNote}
       </p>
       <Status msg={msg} />
     </div>
@@ -829,15 +919,39 @@ export function SearchResults({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
-const SUBS = [
-  { name: "텀블러", items: ["모아 텀블러 350ml", "보온 텀블러 500ml", "미니 텀블러 250ml"] },
-  { name: "냄비", items: ["편수 냄비 18cm", "양수 냄비 22cm"] },
-  { name: "접시", items: ["앞접시 4개", "큰 접시", "오목 접시", "사각 접시"] },
-  { name: "수저", items: ["수저 2벌", "어린이 수저"] },
-];
+const CATEGORY_TEXT = {
+  ko: {
+    subs: [
+      { name: "텀블러", items: ["모아 텀블러 350ml", "보온 텀블러 500ml", "미니 텀블러 250ml"] },
+      { name: "냄비", items: ["편수 냄비 18cm", "양수 냄비 22cm"] },
+      { name: "접시", items: ["앞접시 4개", "큰 접시", "오목 접시", "사각 접시"] },
+      { name: "수저", items: ["수저 2벌", "어린이 수저"] },
+    ],
+    back: "← 주방",
+    count: (n: number) => `${n}개`,
+    note: "상품 목록 화면 — 여기서부터 상품을 늘어놓고 걸러 봐요.",
+    kitchen: "주방",
+    tiles: "주방 하위 분류",
+  },
+  en: {
+    subs: [
+      { name: "Tumblers", items: ["Moa Tumbler 350ml", "Thermal Tumbler 500ml", "Mini Tumbler 250ml"] },
+      { name: "Pots", items: ["Saucepan 18cm", "Two-handle pot 22cm"] },
+      { name: "Plates", items: ["Side plates, set of 4", "Large plate", "Deep plate", "Square plate"] },
+      { name: "Cutlery", items: ["Spoon and chopsticks, 2 sets", "Kids' cutlery"] },
+    ],
+    back: "← Kitchen",
+    count: (n: number) => `${n} ${n === 1 ? "item" : "items"}`,
+    note: "Product list screen — from here on, products are laid out and filtered.",
+    kitchen: "Kitchen",
+    tiles: "Kitchen subcategories",
+  },
+};
 
 /** 카테고리 화면: 하위 분류 타일 → 그 목록. '← 주방'으로 돌아오면 고른 타일로 초점. */
-export function CategoryPage() {
+export function CategoryPage({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CATEGORY_TEXT[locale];
+  const SUBS = tx.subs;
   const [open, setOpen] = useState<number | null>(null);
   const tiles = useRef<(HTMLAnchorElement | null)[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -860,12 +974,12 @@ export function CategoryPage() {
                 setOpen(null);
               }}
             >
-              ← 주방
+              {tx.back}
             </button>
             <h4 ref={heading} tabIndex={-1} className="mt-1 font-bold outline-none">
-              {sub.name} <span className="text-sm text-ink-muted">{sub.items.length}개</span>
+              {sub.name} <span className="text-sm text-ink-muted">{tx.count(sub.items.length)}</span>
             </h4>
-            <p className="text-xs text-ink-muted">상품 목록 화면 — 여기서부터 상품을 늘어놓고 걸러 봐요.</p>
+            <p className="text-xs text-ink-muted">{tx.note}</p>
             <ul className="mt-2 space-y-1.5">
               {sub.items.map((t) => (
                 <li key={t} className="rounded-lg bg-surface px-3 py-2 text-sm">
@@ -876,8 +990,8 @@ export function CategoryPage() {
           </>
         ) : (
           <>
-            <h4 className="font-bold">주방</h4>
-            <ul aria-label="주방 하위 분류" className="mt-2 grid grid-cols-2 gap-2">
+            <h4 className="font-bold">{tx.kitchen}</h4>
+            <ul aria-label={tx.tiles} className="mt-2 grid grid-cols-2 gap-2">
               {SUBS.map((s, i) => (
                 <li key={s.name}>
                   <a
@@ -910,10 +1024,62 @@ const CART = [
 ];
 const FREE_FROM = 30000;
 const SHIP = 3000;
+const CART_TEXT = {
+  ko: {
+    items: CART,
+    price: won,
+    pay: (what: string, total: string) => `${what} 결제 금액 ${total}.`,
+    removed: (name: string) => `‘${name}’${eulReul(name)} 뺐어요.`,
+    qtySet: (name: string, q: number) => `‘${name}’ ${q}개.`,
+    cart: "장바구니",
+    count: (n: number) => `${n}개`,
+    list: "담은 상품",
+    less: (name: string) => `${name} 수량 줄이기`,
+    qtyOf: (name: string) => `${name} 수량 `,
+    more: (name: string) => `${name} 수량 늘리기`,
+    removeLabel: (name: string) => `${name} 빼기`,
+    remove: "빼기",
+    subtotal: "상품 합계",
+    shipping: (free: string) => `배송비 (${free} 이상 무료)`,
+    total: "결제 금액",
+    checkoutMsg: "배송·결제 입력으로 넘어가요 — 체험이라 주문하지 않아요.",
+    checkout: "주문하기",
+    empty: "장바구니가 비었어요.",
+    refilled: "예시 상품을 다시 담았어요.",
+    refill: "예시 상품 다시 담기",
+  },
+  en: {
+    items: [
+      { id: "a", name: "Moa Tumbler", opt: "White · 350ml", price: 18000, qty: 1 },
+      { id: "b", name: "Spoon and chopsticks, 2 sets", opt: "Wood", price: 9000, qty: 2 },
+    ],
+    price: dollarsOf,
+    pay: (what: string, total: string) => `${what} Total ${total}.`,
+    removed: (name: string) => `Removed ‘${name}’.`,
+    qtySet: (name: string, q: number) => `‘${name}’ × ${q}.`,
+    cart: "Cart",
+    count: (n: number) => `${n} ${n === 1 ? "item" : "items"}`,
+    list: "Items in your cart",
+    less: (name: string) => `Decrease quantity of ${name}`,
+    qtyOf: (name: string) => `${name} quantity `,
+    more: (name: string) => `Increase quantity of ${name}`,
+    removeLabel: (name: string) => `Remove ${name}`,
+    remove: "Remove",
+    subtotal: "Item subtotal",
+    shipping: (free: string) => `Shipping (free over ${free})`,
+    total: "Total",
+    checkoutMsg: "Moving on to shipping and payment — this is a demo, so no order is placed.",
+    checkout: "Check out",
+    empty: "Your cart is empty.",
+    refilled: "Put the sample items back in.",
+    refill: "Add the sample items again",
+  },
+};
 
 /** 장바구니 화면: 수량 −/+ (0이면 빼기), 빼기, 합계·배송비·결제 금액. 빼면 초점을 다음 항목이나 제목으로. */
-export function ShoppingCart() {
-  const [items, setItems] = useState(CART);
+export function ShoppingCart({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CART_TEXT[locale];
+  const [items, setItems] = useState(tx.items);
   const [msg, setMsg] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const rows = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -933,18 +1099,18 @@ export function ShoppingCart() {
     const s = next.reduce((a, t) => a + t.price * t.qty, 0);
     const sh = s === 0 || s >= FREE_FROM ? 0 : SHIP;
     setItems(next);
-    setMsg(`${what} 결제 금액 ${won(s + sh)}.`);
+    setMsg(tx.pay(what, tx.price(s + sh)));
   };
   const remove = (i: number) => {
     const next = items.filter((_, k) => k !== i);
     focusNext.current = next[i]?.id ?? next[i - 1]?.id ?? "";
-    update(next, `‘${items[i].name}’${eulReul(items[i].name)} 뺐어요.`);
+    update(next, tx.removed(items[i].name));
   };
   const setQty = (i: number, q: number) => {
     if (q === 0) return remove(i);
     update(
       items.map((t, k) => (k === i ? { ...t, qty: q } : t)),
-      `‘${items[i].name}’ ${q}개.`,
+      tx.qtySet(items[i].name, q),
     );
   };
 
@@ -952,18 +1118,18 @@ export function ShoppingCart() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div className={screen}>
         <h4 ref={heading} tabIndex={-1} className="font-bold outline-none">
-          장바구니 <span className="text-sm text-ink-muted tabular-nums">{items.length}개</span>
+          {tx.cart} <span className="text-sm text-ink-muted tabular-nums">{tx.count(items.length)}</span>
         </h4>
         {items.length ? (
           <>
-            <ul aria-label="담은 상품" className="mt-2 space-y-2">
+            <ul aria-label={tx.list} className="mt-2 space-y-2">
               {items.map((t, i) => (
                 <li key={t.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-surface p-2">
                   <span aria-hidden="true" className="size-10 shrink-0 rounded-md bg-accent-soft" />
                   <span className="min-w-0 flex-1 basis-36 text-xs">
                     <span className="block font-bold">{t.name}</span>
                     <span className="block text-ink-muted">{t.opt}</span>
-                    <span className="block tabular-nums">{won(t.price * t.qty)}</span>
+                    <span className="block tabular-nums">{tx.price(t.price * t.qty)}</span>
                   </span>
                   <span className="flex items-center gap-1">
                     <button
@@ -971,21 +1137,21 @@ export function ShoppingCart() {
                         rows.current[t.id] = el;
                       }}
                       type="button"
-                      aria-label={`${t.name} 수량 줄이기`}
+                      aria-label={tx.less(t.name)}
                       onClick={() => setQty(i, t.qty - 1)}
                       className="size-8 rounded-lg border border-line text-sm font-bold"
                     >
                       −
                     </button>
                     <span className="w-6 text-center text-sm tabular-nums">
-                      <span className="sr-only">{t.name} 수량 </span>
+                      <span className="sr-only">{tx.qtyOf(t.name)}</span>
                       {t.qty}
                     </span>
-                    <button type="button" aria-label={`${t.name} 수량 늘리기`} onClick={() => setQty(i, t.qty + 1)} className="size-8 rounded-lg border border-line text-sm font-bold">
+                    <button type="button" aria-label={tx.more(t.name)} onClick={() => setQty(i, t.qty + 1)} className="size-8 rounded-lg border border-line text-sm font-bold">
                       +
                     </button>
-                    <button type="button" aria-label={`${t.name} 빼기`} onClick={() => remove(i)} className="h-8 rounded-lg px-2 text-xs font-semibold text-ink-muted hover:bg-plate">
-                      빼기
+                    <button type="button" aria-label={tx.removeLabel(t.name)} onClick={() => remove(i)} className="h-8 rounded-lg px-2 text-xs font-semibold text-ink-muted hover:bg-plate">
+                      {tx.remove}
                     </button>
                   </span>
                 </li>
@@ -993,27 +1159,27 @@ export function ShoppingCart() {
             </ul>
             <dl className="mt-2 space-y-0.5 rounded-lg bg-surface p-2 text-xs tabular-nums">
               <div className="flex justify-between">
-                <dt>상품 합계</dt>
-                <dd>{won(sum)}</dd>
+                <dt>{tx.subtotal}</dt>
+                <dd>{tx.price(sum)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt>배송비 ({won(FREE_FROM)} 이상 무료)</dt>
-                <dd>{won(ship)}</dd>
+                <dt>{tx.shipping(tx.price(FREE_FROM))}</dt>
+                <dd>{tx.price(ship)}</dd>
               </div>
               <div className="flex justify-between text-sm font-bold">
-                <dt>결제 금액</dt>
-                <dd>{won(total)}</dd>
+                <dt>{tx.total}</dt>
+                <dd>{tx.price(total)}</dd>
               </div>
             </dl>
-            <button type="button" onClick={() => setMsg("배송·결제 입력으로 넘어가요 — 체험이라 주문하지 않아요.")} className={`${primaryBtn} mt-2 w-full`}>
-              주문하기
+            <button type="button" onClick={() => setMsg(tx.checkoutMsg)} className={`${primaryBtn} mt-2 w-full`}>
+              {tx.checkout}
             </button>
           </>
         ) : (
           <div className="mt-2 rounded-lg bg-surface p-3 text-sm">
-            <p>장바구니가 비었어요.</p>
-            <button type="button" className={`${secondaryBtn} mt-2`} onClick={() => update(CART, "예시 상품을 다시 담았어요.")}>
-              예시 상품 다시 담기
+            <p>{tx.empty}</p>
+            <button type="button" className={`${secondaryBtn} mt-2`} onClick={() => update(tx.items, tx.refilled)}>
+              {tx.refill}
             </button>
           </div>
         )}
@@ -1023,17 +1189,47 @@ export function ShoppingCart() {
   );
 }
 
-const QUESTIONS = [
-  { key: "delivery", q: "배송 방법", options: ["일반 배송", "빠른 배송"] },
-  { key: "time", q: "받는 시간", options: ["오전", "오후", "저녁"] },
-  { key: "wrap", q: "선물 포장", options: ["안 함", "함"] },
-] as const;
-type QKey = (typeof QUESTIONS)[number]["key"];
+type QKey = "delivery" | "time" | "wrap";
+type Question = { key: QKey; q: string; options: string[] };
+const REVIEW_TEXT = {
+  ko: {
+    questions: [
+      { key: "delivery", q: "배송 방법", options: ["일반 배송", "빠른 배송"] },
+      { key: "time", q: "받는 시간", options: ["오전", "오후", "저녁"] },
+      { key: "wrap", q: "선물 포장", options: ["안 함", "함"] },
+    ] as Question[],
+    changed: (q: string, pick: string) => `${q}을(를) ‘${pick}’(으)로 바꿨어요.`,
+    choose: (q: string) => `${q}을(를) 골라 주세요`,
+    next: "계속",
+    title: "보내기 전에 답을 확인해 주세요",
+    change: "바꾸기",
+    declare: "보내면 이 정보가 맞다고 확인하는 거예요.",
+    sentMsg: "동의하고 보냈어요 — 체험이라 아무 데도 보내지 않았어요. 실제로는 완료 화면으로 넘어가요.",
+    send: "동의하고 보내기",
+  },
+  en: {
+    questions: [
+      { key: "delivery", q: "Delivery method", options: ["Standard delivery", "Express delivery"] },
+      { key: "time", q: "Delivery time", options: ["Morning", "Afternoon", "Evening"] },
+      { key: "wrap", q: "Gift wrap", options: ["No", "Yes"] },
+    ] as Question[],
+    changed: (q: string, pick: string) => `Changed ${q.toLowerCase()} to ‘${pick}’.`,
+    choose: (q: string) => `${q} — choose one`,
+    next: "Continue",
+    title: "Check your answers before sending",
+    change: "Change",
+    declare: "By sending, you confirm that this information is correct.",
+    sentMsg: "Accepted and sent — this is a demo, so nothing was sent anywhere. In a real service you'd move on to the confirmation screen.",
+    send: "Accept and send",
+  },
+};
 
 /** 검토 화면: 답을 항목: 값으로 모아 보이고 줄마다 '바꾸기'. 고친 뒤 '계속'이면 그 줄의 바꾸기로 초점이 돌아온다. */
-export function ReviewScreen() {
+export function ReviewScreen({ locale = "ko" }: { locale?: Locale }) {
+  const tx = REVIEW_TEXT[locale];
+  const QUESTIONS = tx.questions;
   const id = useId();
-  const [answers, setAnswers] = useState<Record<QKey, string>>({ delivery: "일반 배송", time: "오전", wrap: "안 함" });
+  const [answers, setAnswers] = useState<Record<QKey, string>>({ delivery: QUESTIONS[0].options[0], time: QUESTIONS[1].options[0], wrap: QUESTIONS[2].options[0] });
   const [editing, setEditing] = useState<QKey | null>(null);
   const [pick, setPick] = useState("");
   const [msg, setMsg] = useState("");
@@ -1056,13 +1252,13 @@ export function ReviewScreen() {
               e.preventDefault();
               setAnswers({ ...answers, [q.key]: pick });
               returnTo.current = q.key;
-              setMsg(`${q.q}을(를) ‘${pick}’(으)로 바꿨어요.`);
+              setMsg(tx.changed(q.q, pick));
               setEditing(null);
             }}
           >
             <fieldset>
               <legend ref={editHeading} tabIndex={-1} className="font-bold outline-none">
-                {q.q}을(를) 골라 주세요
+                {tx.choose(q.q)}
               </legend>
               <div className="mt-2 space-y-1">
                 {q.options.map((o) => (
@@ -1074,12 +1270,12 @@ export function ReviewScreen() {
               </div>
             </fieldset>
             <button type="submit" className={`${primaryBtn} mt-3`}>
-              계속
+              {tx.next}
             </button>
           </form>
         ) : (
           <>
-            <h4 className="font-bold">보내기 전에 답을 확인해 주세요</h4>
+            <h4 className="font-bold">{tx.title}</h4>
             <dl className="mt-2 divide-y divide-line rounded-lg bg-surface px-3 text-sm">
               {QUESTIONS.map((x) => (
                 <div key={x.key} className="flex flex-wrap items-center gap-x-3 py-2">
@@ -1099,15 +1295,15 @@ export function ReviewScreen() {
                         setEditing(x.key);
                       }}
                     >
-                      바꾸기<span className="sr-only"> {x.q}</span>
+                      {tx.change}<span className="sr-only"> {x.q}</span>
                     </a>
                   </dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-2 text-xs">보내면 이 정보가 맞다고 확인하는 거예요.</p>
-            <button type="button" onClick={() => setMsg("동의하고 보냈어요 — 체험이라 아무 데도 보내지 않았어요. 실제로는 완료 화면으로 넘어가요.")} className={`${primaryBtn} mt-2`}>
-              동의하고 보내기
+            <p className="mt-2 text-xs">{tx.declare}</p>
+            <button type="button" onClick={() => setMsg(tx.sentMsg)} className={`${primaryBtn} mt-2`}>
+              {tx.send}
             </button>
           </>
         )}
@@ -1118,7 +1314,45 @@ export function ReviewScreen() {
 }
 
 /** 완료 화면: 보내면 완료 제목으로 초점, 접수 번호(복사), 다음에 일어날 일, 기록 저장, 의견 링크. */
-export function ConfirmationScreen() {
+const CONFIRM_TEXT = {
+  ko: {
+    copied: (ref: string | null) => `접수 번호 ${ref}을(를) 복사했어요.`,
+    copyFail: "복사하지 못했어요. 번호를 직접 적어 두세요.",
+    done: "신청이 끝났어요",
+    refNo: "접수 번호",
+    copy: "번호 복사",
+    saveMsg: "기록을 PDF로 저장해요 — 체험이라 파일을 만들지 않아요.",
+    save: "기록 저장(PDF)",
+    nextTitle: "다음에 일어날 일",
+    next: "담당자가 신청을 확인한 뒤 결과를 문자로 보내 드려요. 궁금하면 고객센터(예시)로 연락해 주세요.",
+    feedbackMsg: "의견 남기기 화면으로 가요 — 체험이라 이동하지 않아요.",
+    feedback: "이 서비스에 대한 의견 남기기",
+    restart: "체험 처음으로",
+    before: "검토 화면(앞 단계)",
+    beforeNote: "답을 확인했다면 보내 보세요. 보내면 완료 화면으로 바뀌어요.",
+    send: "동의하고 보내기",
+  },
+  en: {
+    copied: (ref: string | null) => `Copied reference number ${ref}.`,
+    copyFail: "Couldn't copy. Write the number down yourself.",
+    done: "Application complete",
+    refNo: "Reference number",
+    copy: "Copy number",
+    saveMsg: "Saving the record as a PDF — this is a demo, so no file is created.",
+    save: "Save a record (PDF)",
+    nextTitle: "What happens next",
+    next: "Someone will check your application and text you the result. If you have questions, contact the help center (example).",
+    feedbackMsg: "Going to the feedback screen — this is a demo, so nothing opens.",
+    feedback: "Give feedback on this service",
+    restart: "Restart the demo",
+    before: "Review screen (previous step)",
+    beforeNote: "If you've checked your answers, try sending. Sending switches to the confirmation screen.",
+    send: "Accept and send",
+  },
+};
+
+export function ConfirmationScreen({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CONFIRM_TEXT[locale];
   const [ref, setRef] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -1132,9 +1366,9 @@ export function ConfirmationScreen() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(ref!);
-      setMsg(`접수 번호 ${ref}을(를) 복사했어요.`);
+      setMsg(tx.copied(ref));
     } catch {
-      setMsg("복사하지 못했어요. 번호를 직접 적어 두세요.");
+      setMsg(tx.copyFail);
     }
   };
 
@@ -1145,24 +1379,24 @@ export function ConfirmationScreen() {
           <>
             <div className="rounded-lg border-2 border-accent bg-surface p-3 text-center">
               <h4 ref={heading} tabIndex={-1} className="text-lg font-bold outline-none">
-                신청이 끝났어요
+                {tx.done}
               </h4>
               <p className="mt-1 text-sm">
-                접수 번호 <strong className="tabular-nums">{ref}</strong>
+                {tx.refNo} <strong className="tabular-nums">{ref}</strong>
               </p>
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
               <button type="button" className={secondaryBtn} onClick={copy}>
-                번호 복사
+                {tx.copy}
               </button>
-              <button type="button" className={secondaryBtn} onClick={() => setMsg("기록을 PDF로 저장해요 — 체험이라 파일을 만들지 않아요.")}>
-                기록 저장(PDF)
+              <button type="button" className={secondaryBtn} onClick={() => setMsg(tx.saveMsg)}>
+                {tx.save}
               </button>
             </div>
-            <h5 className="mt-3 text-sm font-bold">다음에 일어날 일</h5>
-            <p className="text-sm">담당자가 신청을 확인한 뒤 결과를 문자로 보내 드려요. 궁금하면 고객센터(예시)로 연락해 주세요.</p>
+            <h5 className="mt-3 text-sm font-bold">{tx.nextTitle}</h5>
+            <p className="text-sm">{tx.next}</p>
             <p className="mt-2 flex flex-wrap gap-x-4">
-              <FakeLink onGo={() => setMsg("의견 남기기 화면으로 가요 — 체험이라 이동하지 않아요.")}>이 서비스에 대한 의견 남기기</FakeLink>
+              <FakeLink onGo={() => setMsg(tx.feedbackMsg)}>{tx.feedback}</FakeLink>
               <button
                 type="button"
                 className="text-sm font-semibold text-ink-muted underline underline-offset-2"
@@ -1172,14 +1406,14 @@ export function ConfirmationScreen() {
                   setRef(null);
                 }}
               >
-                체험 처음으로
+                {tx.restart}
               </button>
             </p>
           </>
         ) : (
           <>
-            <h4 className="font-bold">검토 화면(앞 단계)</h4>
-            <p className="mt-1 text-sm text-ink-muted">답을 확인했다면 보내 보세요. 보내면 완료 화면으로 바뀌어요.</p>
+            <h4 className="font-bold">{tx.before}</h4>
+            <p className="mt-1 text-sm text-ink-muted">{tx.beforeNote}</p>
             <button
               ref={sendBtn}
               type="button"
@@ -1190,7 +1424,7 @@ export function ConfirmationScreen() {
                 setRef(`MOA-${Math.random().toString(36).slice(2, 8).toUpperCase()}`);
               }}
             >
-              동의하고 보내기
+              {tx.send}
             </button>
           </>
         )}

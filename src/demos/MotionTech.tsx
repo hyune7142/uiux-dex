@@ -284,7 +284,41 @@ export function SmoothScrolling({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 오버스크롤 바운스 ───────── */
 
-export function OverscrollBounce() {
+const OSB_TEXT = {
+  ko: {
+    label: "안쪽 목록의 overscroll-behavior",
+    auto: "auto (바깥으로 이어짐)",
+    contain: "contain (바깥으로 안 이어짐)",
+    none: "none (이어지지 않고 바운스도 막음)",
+    button: "바운스 흉내 보기",
+    reduced: "움직임 줄이기 설정이어도 버튼을 누르면 흉내를 보여 드려요.",
+    cap: "안쪽 목록을 끝까지 내린 뒤 계속 굴려 보세요 · 바깥 상자 위치 ",
+    outer: "바깥 스크롤 상자",
+    inner: "안쪽 목록",
+    outerTitle: "바깥 상자",
+    item: (n: number) => `알림 ${n}`,
+    rest: "바깥 상자의 나머지 내용",
+    note: "진짜 바운스는 터치·트랙패드와 브라우저에 따라 보여요(MDN: 모바일 브라우저가 흔히 준다). 버튼은 이 사전의 흉내예요.",
+  },
+  en: {
+    label: "overscroll-behavior of the inner list",
+    auto: "auto (chains to the outer box)",
+    contain: "contain (doesn't chain to the outer box)",
+    none: "none (no chaining, and no bounce either)",
+    button: "Show a bounce simulation",
+    reduced: "Even with Reduce motion on, pressing the button shows the simulation.",
+    cap: "Scroll the inner list to the end, then keep scrolling · Outer box position ",
+    outer: "Outer scroll box",
+    inner: "Inner list",
+    outerTitle: "Outer box",
+    item: (n: number) => `Notification ${n}`,
+    rest: "The rest of the outer box's content",
+    note: "A real bounce depends on touch or trackpad input and the browser (MDN: mobile browsers commonly provide it). The button is this glossary's simulation.",
+  },
+};
+
+export function OverscrollBounce({ locale = "ko" }: { locale?: Locale }) {
+  const t = OSB_TEXT[locale];
   const reduced = useReducedMotion();
   const [osb, setOsb] = useState("auto");
   const [outerTop, setOuterTop] = useState(0);
@@ -297,39 +331,39 @@ export function OverscrollBounce() {
     <div>
       <Controls>
         <Select
-          label="안쪽 목록의 overscroll-behavior"
+          label={t.label}
           value={osb}
           options={[
-            { value: "auto", label: "auto (바깥으로 이어짐)" },
-            { value: "contain", label: "contain (바깥으로 안 이어짐)" },
-            { value: "none", label: "none (이어지지 않고 바운스도 막음)" },
+            { value: "auto", label: t.auto },
+            { value: "contain", label: t.contain },
+            { value: "none", label: t.none },
           ]}
           onChange={setOsb}
         />
         <button type="button" className={secondaryBtn} onClick={bounce}>
-          바운스 흉내 보기
+          {t.button}
         </button>
       </Controls>
-      {reduced && <p className="mt-3 text-sm text-ink-muted">움직임 줄이기 설정이어도 버튼을 누르면 흉내를 보여 드려요.</p>}
+      {reduced && <p className="mt-3 text-sm text-ink-muted">{t.reduced}</p>}
       <figure data-stage className="mt-4 min-w-0">
         <figcaption className={caption}>
-          안쪽 목록을 끝까지 내린 뒤 계속 굴려 보세요 · 바깥 상자 위치 <span data-outer className="tabular-nums">{Math.round(outerTop)}</span>px
+          {t.cap}<span data-outer className="tabular-nums">{Math.round(outerTop)}</span>px
         </figcaption>
-        <div tabIndex={0} role="region" aria-label="바깥 스크롤 상자" onScroll={(e) => setOuterTop(e.currentTarget.scrollTop)} className={`${scrollBox} h-64`}>
-          <p className="text-sm text-ink-muted">바깥 상자</p>
-          <div tabIndex={0} role="region" aria-label="안쪽 목록" style={{ overscrollBehavior: osb }} className="mt-2 h-32 overflow-auto rounded-lg border border-line">
+        <div tabIndex={0} role="region" aria-label={t.outer} onScroll={(e) => setOuterTop(e.currentTarget.scrollTop)} className={`${scrollBox} h-64`}>
+          <p className="text-sm text-ink-muted">{t.outerTitle}</p>
+          <div tabIndex={0} role="region" aria-label={t.inner} style={{ overscrollBehavior: osb }} className="mt-2 h-32 overflow-auto rounded-lg border border-line">
             <ul ref={inner} className="divide-y divide-line">
               {Array.from({ length: 8 }, (_, i) => (
                 <li key={i} className="px-3 py-2 text-sm">
-                  알림 {i + 1}
+                  {t.item(i + 1)}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="h-72 pt-2 text-sm text-ink-muted">바깥 상자의 나머지 내용</div>
+          <div className="h-72 pt-2 text-sm text-ink-muted">{t.rest}</div>
         </div>
       </figure>
-      <p className="mt-2 text-xs text-ink-muted">진짜 바운스는 터치·트랙패드와 브라우저에 따라 보여요(MDN: 모바일 브라우저가 흔히 준다). 버튼은 이 사전의 흉내예요.</p>
+      <p className="mt-2 text-xs text-ink-muted">{t.note}</p>
     </div>
   );
 }
@@ -521,7 +555,27 @@ export function LayoutAnimation({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 로티 (이 사전의 체험: 흉내) ───────── */
 
-export function Lottie() {
+const LOTTIE_TEXT = {
+  ko: {
+    label: "재생 시간",
+    speed: SPEED.slice(1).concat({ value: 2400, label: "아주 느리게 2400ms" }),
+    replay: "다시 재생",
+    cap: "완료 체크",
+    done: "결제가 끝났어요",
+    note: "이 사전의 체험: 로티 파일이 아니라 SVG로 흉내 낸 것이에요(외부 파일·라이브러리를 들이지 않으려고). 실제 로티는 애프터 이펙트로 만든 애니메이션을 JSON으로 내보내 lottie-web 같은 재생기로 그려요(LAC·에어비앤비).",
+  },
+  en: {
+    label: "Duration",
+    speed: SPEED_EN.slice(1).concat({ value: 2400, label: "Very slow 2400ms" }),
+    replay: "Replay",
+    cap: "Completion check",
+    done: "Payment complete",
+    note: "This glossary's demo: it's simulated with SVG, not a Lottie file (to avoid bringing in outside files or libraries). Real Lottie exports an animation made in After Effects as JSON and draws it with a player such as lottie-web (LAC, Airbnb).",
+  },
+};
+
+export function Lottie({ locale = "ko" }: { locale?: Locale }) {
+  const t = LOTTIE_TEXT[locale];
   const reduced = useReducedMotion();
   const [ms, setMs] = useState(1200);
   const svg = useRef<SVGSVGElement>(null);
@@ -541,9 +595,9 @@ export function Lottie() {
     <div>
       <Controls>
         <Select
-          label="재생 시간"
+          label={t.label}
           value={ms}
-          options={SPEED.slice(1).concat({ value: 2400, label: "아주 느리게 2400ms" })}
+          options={t.speed}
           onChange={(v) => {
             touched.current = true;
             setMs(v);
@@ -557,23 +611,21 @@ export function Lottie() {
             play();
           }}
         >
-          다시 재생
+          {t.replay}
         </button>
       </Controls>
-      <ReducedNote />
+      <ReducedNote locale={locale} />
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className={caption}>완료 체크 · {ms}ms</figcaption>
+        <figcaption className={caption}>{t.cap} · {ms}ms</figcaption>
         <div className="mt-2 flex items-center gap-4 rounded-xl bg-surface p-4">
           <svg ref={svg} aria-hidden="true" viewBox="0 0 64 64" className="size-16 text-[#2a8a3a]">
             <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeWidth="4" strokeDasharray="176" strokeDashoffset="0" />
             <path d="M20 33l8 8 16-17" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="48" strokeDashoffset="0" />
           </svg>
-          <p className="font-semibold">결제가 끝났어요</p>
+          <p className="font-semibold">{t.done}</p>
         </div>
       </figure>
-      <p className="mt-2 text-xs text-ink-muted">
-        이 사전의 체험: 로티 파일이 아니라 SVG로 흉내 낸 것이에요(외부 파일·라이브러리를 들이지 않으려고). 실제 로티는 애프터 이펙트로 만든 애니메이션을 JSON으로 내보내 lottie-web 같은 재생기로 그려요(LAC·에어비앤비).
-      </p>
+      <p className="mt-2 text-xs text-ink-muted">{t.note}</p>
     </div>
   );
 }
@@ -582,7 +634,31 @@ export function Lottie() {
 
 const FRICTION = { none: 0, soft: 0.96, strong: 0.88 } as const;
 
-export function Inertia() {
+const INERTIA_TEXT = {
+  ko: {
+    label: "손을 뗀 뒤",
+    none: "관성 없음 (바로 멈춤)",
+    soft: "관성 — 마찰 약하게 (멀리 미끄러짐)",
+    strong: "관성 — 마찰 세게 (금방 멈춤)",
+    left: "왼쪽으로 던지기",
+    right: "오른쪽으로 던지기",
+    cap: "사진 줄을 손가락·마우스로 끌다가 던지듯 놓아 보세요",
+    pos: (px: number) => `위치 ${px}px`,
+  },
+  en: {
+    label: "After you let go",
+    none: "No inertia (stops right away)",
+    soft: "Inertia — low friction (glides far)",
+    strong: "Inertia — high friction (stops soon)",
+    left: "Fling left",
+    right: "Fling right",
+    cap: "Drag the photo strip with your finger or mouse, then let go as if flinging it",
+    pos: (px: number) => `Position ${px}px`,
+  },
+};
+
+export function Inertia({ locale = "ko" }: { locale?: Locale }) {
+  const t = INERTIA_TEXT[locale];
   const [friction, setFriction] = useState<keyof typeof FRICTION>("soft");
   const [x, setX] = useState(0);
   const track = useRef<HTMLDivElement>(null);
@@ -631,25 +707,25 @@ export function Inertia() {
     <div>
       <Controls>
         <Select
-          label="손을 뗀 뒤"
+          label={t.label}
           value={friction}
           options={[
-            { value: "none", label: "관성 없음 (바로 멈춤)" },
-            { value: "soft", label: "관성 — 마찰 약하게 (멀리 미끄러짐)" },
-            { value: "strong", label: "관성 — 마찰 세게 (금방 멈춤)" },
+            { value: "none", label: t.none },
+            { value: "soft", label: t.soft },
+            { value: "strong", label: t.strong },
           ]}
           onChange={setFriction}
         />
         <button type="button" className={secondaryBtn} onClick={() => glide(clamp(x), -24)}>
-          왼쪽으로 던지기
+          {t.left}
         </button>
         <button type="button" className={secondaryBtn} onClick={() => glide(clamp(x), 24)}>
-          오른쪽으로 던지기
+          {t.right}
         </button>
       </Controls>
-      <ReducedNote />
+      <ReducedNote locale={locale} />
       <figure data-stage className="mt-4 min-w-0">
-        <figcaption className={caption}>사진 줄을 손가락·마우스로 끌다가 던지듯 놓아 보세요</figcaption>
+        <figcaption className={caption}>{t.cap}</figcaption>
         <div ref={track} className="mt-2 touch-pan-y overflow-hidden rounded-xl bg-surface p-3">
           <div ref={strip} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} style={{ transform: `translateX(${x}px)` }} className="flex w-max cursor-grab gap-3 select-none active:cursor-grabbing">
             {Array.from({ length: 12 }, (_, i) => (
@@ -660,7 +736,7 @@ export function Inertia() {
           </div>
         </div>
         <p data-x className="mt-2 text-sm tabular-nums">
-          위치 {Math.round(-x)}px
+          {t.pos(Math.round(-x))}
         </p>
       </figure>
     </div>

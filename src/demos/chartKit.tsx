@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type SVGProps } from "react";
+import type { Locale } from "@/lib/i18n";
 import { fmt, niceTicks, stackValues } from "./chartMath";
 import { panel } from "./ui";
 
@@ -15,6 +16,13 @@ export const SIGNUPS: Series[] = [
   { name: "매장", values: [60, 58, 64, 55, 62, 70] },
 ];
 export const UNIT = "명";
+// 영어판(T-20): 같은 데이터, 보이는 글자만 영어
+export const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+export const SIGNUPS_EN: Series[] = SIGNUPS.map((s, i) => ({ ...s, name: ["Web", "App", "Store"][i] }));
+const KIT_TEXT = {
+  ko: { show: "데이터 표 보기", hide: "데이터 표 닫기", table: "데이터 표", month: "월", none: "없음", noValue: "값 없음", legend: "범례", pinned: "고정됨", signups: "가입자", num: (v: number) => `${fmt(v)}${UNIT}`, pct: (p: string) => ` (전체의 ${p}%)`, unitHead: (n: string) => `${n}(${UNIT})` },
+  en: { show: "Show data table", hide: "Hide data table", table: "data table", month: "Month", none: "None", noValue: "no value", legend: "Legend", pinned: "pinned", signups: "Sign-ups", num: (v: number) => `${fmt(v)} sign-ups`, pct: (p: string) => ` (${p}% of total)`, unitHead: (n: string) => `${n} (sign-ups)` },
+};
 
 /** 범주형 3색 — 흰 바탕·어두운 바탕 모두 그림 대비 3:1 이상(이 사전의 값). */
 export const paletteVars =
@@ -56,7 +64,9 @@ export function ChartFrame({
   table,
   controls,
   hint,
+  locale = "ko",
 }: {
+  locale?: Locale;
   title: string;
   subtitle?: string;
   children: ReactNode;
@@ -66,6 +76,7 @@ export function ChartFrame({
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const tx = KIT_TEXT[locale];
   return (
     <div className={`${panel} ${paletteVars} mx-auto max-w-xl space-y-3`}>
       {controls && <div className="grid gap-3">{controls}</div>}
@@ -82,12 +93,12 @@ export function ChartFrame({
       {table && (
         <div>
           <button type="button" aria-expanded={open} aria-controls={`${id}-tbl`} onClick={() => setOpen(!open)} className="text-sm font-semibold text-accent underline-offset-4 hover:underline">
-            {open ? "데이터 표 닫기" : "데이터 표 보기"}
+            {open ? tx.hide : tx.show}
           </button>
           {open && (
             <div id={`${id}-tbl`} className="mt-2 overflow-x-auto">
               <table className="w-full text-left text-sm tabular-nums">
-                <caption className="sr-only">{title} — 데이터 표</caption>
+                <caption className="sr-only">{title} — {tx.table}</caption>
                 <thead>
                   <tr>
                     {table.head.map((h) => (
@@ -123,9 +134,9 @@ export function ChartFrame({
   );
 }
 
-export const seriesTable = (series: Series[], labels = MONTHS) => ({
-  head: ["월", ...series.map((s) => `${s.name}(${UNIT})`)],
-  rows: labels.map((m, ci) => [m, ...series.map((s) => s.values[ci] ?? "없음")]),
+export const seriesTable = (series: Series[], labels = MONTHS, locale: Locale = "ko") => ({
+  head: [KIT_TEXT[locale].month, ...series.map((s) => KIT_TEXT[locale].unitHead(s.name))],
+  rows: labels.map((m, ci) => [m, ...series.map((s) => s.values[ci] ?? KIT_TEXT[locale].none)]),
 });
 
 /** 범례: 누르면 계열 숨기기·보이기(aria-pressed), 올리거나 초점이면 나머지를 흐리게(카본 30%). */
@@ -136,7 +147,9 @@ export function Legend({
   onFocusSeries,
   interactive = true,
   colors,
+  locale = "ko",
 }: {
+  locale?: Locale;
   colors?: string[];
   series: Series[];
   hidden: Set<number>;
@@ -145,7 +158,7 @@ export function Legend({
   interactive?: boolean;
 }) {
   return (
-    <ul aria-label="범례" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+    <ul aria-label={KIT_TEXT[locale].legend} className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
       {series.map((s, i) => {
         const sw = <span aria-hidden="true" className="inline-block size-3 rounded-sm" style={{ background: colors?.[i] ?? seriesColor(i), opacity: hidden.has(i) ? 0.3 : 1 }} />;
         return (
@@ -204,13 +217,15 @@ export type XYProps = {
   /** 계열이 둘 이상이면 차트 아래 범례(보기만). 범례 체험은 false로 끄고 직접 그린다. */
   legend?: boolean;
   label: string;
+  locale?: Locale;
 };
 
 /** 막대·선·영역 차트. 표시마다 role=img + 이름, 묶음은 Tab 한 번(나머지는 tabIndex -1). */
 export function XY({
   kind,
   series,
-  labels = MONTHS,
+  locale = "ko",
+  labels = locale === "en" ? MONTHS_EN : MONTHS,
   stack = "none",
   horizontal = false,
   grid = 4,
@@ -250,11 +265,12 @@ export function XY({
   // 범주 위치(가운데)와 값 위치
   const cx = (ci: number) => (horizontal ? M.t + band * (ci + 0.5) : M.l + band * (ci + 0.5));
   const vy = (v: number) => (horizontal ? M.l + val(v) : M.t + PH - val(v));
-  const unit = stack === "percent" ? "%" : UNIT;
+  const tx = KIT_TEXT[locale];
+  const unit = stack === "percent" ? "%" : locale === "en" ? "count" : UNIT;
   const nameOf = (si: number, ci: number) => {
     const v = series[si].values[ci];
-    const pct = stack === "percent" ? ` (전체의 ${fmt(segs[si][ci][1] - segs[si][ci][0])}%)` : "";
-    return `${labels[ci]} ${series[si].name} ${v == null ? "값 없음" : `${fmt(v)}${UNIT}`}${pct}`;
+    const pct = stack === "percent" ? tx.pct(fmt(segs[si][ci][1] - segs[si][ci][0])) : "";
+    return `${labels[ci]} ${series[si].name} ${v == null ? tx.noValue : tx.num(v)}${pct}`;
   };
 
   const move = (e: KeyboardEvent) => {
@@ -389,12 +405,12 @@ export function XY({
       >
         <p className="font-bold">
           {labels[cur.ci]}
-          {pinned && <span className="ml-1 font-normal text-ink-muted">(고정됨)</span>}
+          {pinned && <span className="ml-1 font-normal text-ink-muted">({tx.pinned})</span>}
         </p>
         {(tooltip === "axis" ? vis : [cur.si]).map((si) => (
           <p key={si} className="flex items-center gap-1.5">
             <span className="inline-block size-2 rounded-full" style={{ background: color(si) }} />
-            {series[si].name} <span className="ml-auto pl-2 font-semibold tabular-nums">{series[si].values[cur.ci] == null ? "없음" : `${fmt(series[si].values[cur.ci]!)}${UNIT}`}</span>
+            {series[si].name} <span className="ml-auto pl-2 font-semibold tabular-nums">{series[si].values[cur.ci] == null ? tx.none : tx.num(series[si].values[cur.ci]!)}</span>
           </p>
         ))}
       </div>
@@ -438,10 +454,10 @@ export function XY({
           {axisTitles && (
             <>
               <text x={M.l} y={8} fontWeight={700}>
-                {horizontal ? "월" : `가입자(${unit})`}
+                {horizontal ? tx.month : `${tx.signups}${locale === "en" ? " " : ""}(${unit})`}
               </text>
               <text x={M.l + PW} y={H - 2} textAnchor="end" fontWeight={700}>
-                {horizontal ? `가입자(${unit})` : "월"}
+                {horizontal ? `${tx.signups}${locale === "en" ? " " : ""}(${unit})` : tx.month}
               </text>
             </>
           )}
@@ -454,7 +470,7 @@ export function XY({
       {tip}
       {legend && series.length > 1 && (
         <div className="mt-1">
-          <Legend series={series} hidden={hidden} interactive={false} colors={colors} />
+          <Legend series={series} hidden={hidden} interactive={false} colors={colors} locale={locale} />
         </div>
       )}
     </div>
@@ -462,3 +478,4 @@ export function XY({
 }
 
 export const keyHint = "차트에 Tab으로 들어가 ←/→로 달, ↑/↓로 계열을 옮겨요. 누르면 툴팁이 고정되고 Esc로 닫혀요.";
+export const keyHintEn = "Tab into the chart, then use ←/→ to move between months and ↑/↓ between series. Click to pin the tooltip; Esc closes it.";

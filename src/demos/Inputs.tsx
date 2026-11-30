@@ -82,14 +82,20 @@ export function Textarea({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
-export function PasswordInput() {
+const PASSWORD_TEXT = {
+  ko: { label: "비밀번호", hidden: "비밀번호를 가렸어요", shown: "비밀번호가 글자로 보여요", hide: "숨기기", show: "보기", hint: "8자 이상. 붙여넣기도 돼요." },
+  en: { label: "Password", hidden: "Password hidden", shown: "Password is shown as text", hide: "Hide", show: "Show", hint: "At least 8 characters. Pasting works too." },
+};
+
+export function PasswordInput({ locale = "ko" }: { locale?: Locale }) {
+  const x = PASSWORD_TEXT[locale];
   const id = useId();
   const [show, setShow] = useState(false);
   const [msg, setMsg] = useState("");
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <label htmlFor={id} className={labelCls}>
-        비밀번호
+        {x.label}
       </label>
       <div className="mt-2 flex gap-2">
         <input id={id} type={show ? "text" : "password"} autoComplete="current-password" aria-describedby={`${id}-hint`} className={field} />
@@ -98,22 +104,28 @@ export function PasswordInput() {
           aria-controls={id}
           onClick={() => {
             setShow(!show);
-            setMsg(show ? "비밀번호를 가렸어요" : "비밀번호가 글자로 보여요");
+            setMsg(show ? x.hidden : x.shown);
           }}
           className={`${secondaryBtn} h-11 shrink-0`}
         >
-          {show ? "숨기기" : "보기"}
+          {show ? x.hide : x.show}
         </button>
       </div>
       <p id={`${id}-hint`} className="mt-1 text-sm text-ink-muted">
-        8자 이상. 붙여넣기도 돼요.
+        {x.hint}
       </p>
       <Status>{msg}</Status>
     </div>
   );
 }
 
-export function OtpInput() {
+const OTP_TEXT = {
+  ko: { ok: "확인됐어요", wrong: "번호가 맞지 않아요. 다시 넣어 주세요", label: "인증번호 6자리", hint: "체험용 번호는 123456 · 남은 시간 2:59" },
+  en: { ok: "Verified", wrong: "That code doesn't match. Please enter it again", label: "6-digit verification code", hint: "The demo code is 123456 · Time left 2:59" },
+};
+
+export function OtpInput({ locale = "ko" }: { locale?: Locale }) {
+  const x = OTP_TEXT[locale];
   const id = useId();
   const LEN = 6;
   const [v, setV] = useState("");
@@ -123,16 +135,16 @@ export function OtpInput() {
     const next = raw.replace(/\D/g, "").slice(0, LEN);
     setV(next);
     if (next.length < LEN) return setMsg("");
-    if (next === "123456") setMsg("확인됐어요");
+    if (next === "123456") setMsg(x.ok);
     else {
-      setMsg("번호가 맞지 않아요. 다시 넣어 주세요");
+      setMsg(x.wrong);
       setV("");
     }
   };
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <label htmlFor={id} className={labelCls}>
-        인증번호 6자리
+        {x.label}
       </label>
       <div className="relative mt-2 flex gap-2">
         {Array.from({ length: LEN }, (_, i) => (
@@ -161,7 +173,7 @@ export function OtpInput() {
         />
       </div>
       <p id={`${id}-hint`} className="mt-2 text-sm text-ink-muted">
-        체험용 번호는 123456 · 남은 시간 2:59
+        {x.hint}
       </p>
       <Status>{msg}</Status>
     </div>
@@ -263,13 +275,31 @@ export function TagInput({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
-export function RangeSlider() {
+const RANGE_TEXT = {
+  ko: {
+    money: (n: number) => `${n}만 원`,
+    min: "최소 가격",
+    max: "최대 가격",
+    label: "가격",
+    note: (n: number) => `이 가격대 상품 ${n}개 · 손잡이를 끌거나 Tab으로 옮겨 ←/→, PageUp/PageDown`,
+  },
+  en: {
+    money: (n: number) => `$${n * 10}`, // 1만 원 → $10 (1/1000 달러 관례)
+    min: "Minimum price",
+    max: "Maximum price",
+    label: "Price",
+    note: (n: number) => `${n} ${n === 1 ? "item" : "items"} in this price range · Drag a handle, or Tab to it and use ←/→, PageUp/PageDown`,
+  },
+};
+
+export function RangeSlider({ locale = "ko" }: { locale?: Locale }) {
+  const x = RANGE_TEXT[locale];
   const MIN = 0;
   const MAX = 50;
   const [lo, setLo] = useState(10);
   const [hi, setHi] = useState(30);
   const track = useRef<HTMLDivElement>(null);
-  const won = (n: number) => `${n}만 원`;
+  const won = x.money;
   const pct = (n: number) => ((n - MIN) / (MAX - MIN)) * 100;
 
   const thumb = (which: "lo" | "hi") => {
@@ -291,7 +321,7 @@ export function RangeSlider() {
       <div
         role="slider"
         tabIndex={0}
-        aria-label={which === "lo" ? "최소 가격" : "최대 가격"}
+        aria-label={which === "lo" ? x.min : x.max}
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={v}
@@ -309,7 +339,7 @@ export function RangeSlider() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="flex items-center justify-between">
         <p className={labelCls}>
-          가격
+          {x.label}
         </p>
         <p className="text-sm font-bold text-ink tabular-nums">
           {won(lo)} ~ {won(hi)}
@@ -321,7 +351,7 @@ export function RangeSlider() {
         {thumb("hi")}
       </div>
       <p className="text-sm text-ink-muted">
-        이 가격대 상품 {Math.max(0, Math.round((hi - lo) * 2.4))}개 · 손잡이를 끌거나 Tab으로 옮겨 ←/→, PageUp/PageDown
+        {x.note(Math.max(0, Math.round((hi - lo) * 2.4)))}
       </p>
     </div>
   );
@@ -414,29 +444,49 @@ export function ColorPicker({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
-export function TimeInput() {
+const TIME_TEXT = {
+  ko: {
+    say: (h: number, m: number) => `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}시${m ? ` ${m}분` : ""}`,
+    set: (t: string) => `${t}에 울려요`,
+    empty: "시간을 넣어 주세요",
+    label: "알람 시간",
+    hint: "시·분 칸에 숫자를 치거나 ↑/↓로 바꿔요",
+    save: "저장",
+  },
+  en: {
+    say: (h: number, m: number) => `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`,
+    set: (t: string) => `The alarm will ring at ${t}`,
+    empty: "Please enter a time",
+    label: "Alarm time",
+    hint: "Type digits in the hour and minute fields, or change them with ↑/↓",
+    save: "Save",
+  },
+};
+
+export function TimeInput({ locale = "ko" }: { locale?: Locale }) {
+  const x = TIME_TEXT[locale];
   const id = useId();
   const [v, setV] = useState("07:30");
   const [msg, setMsg] = useState("");
   const say = (t: string) => {
     const [h, m] = t.split(":").map(Number);
-    return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}시${m ? ` ${m}분` : ""}`;
+    return x.say(h, m);
   };
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        setMsg(v ? `${say(v)}에 울려요` : "시간을 넣어 주세요");
+        setMsg(v ? x.set(say(v)) : x.empty);
       }}
       className={`${panel} mx-auto max-w-sm`}
     >
       <label htmlFor={id} className={labelCls}>
-        알람 시간
+        {x.label}
       </label>
       <input id={id} type="time" step={300} value={v} onChange={(e) => setV(e.target.value)} className={`${field.replace("w-full", "w-44")} mt-2 tabular-nums`} />
-      <p className="mt-1 text-sm text-ink-muted">시·분 칸에 숫자를 치거나 ↑/↓로 바꿔요</p>
+      <p className="mt-1 text-sm text-ink-muted">{x.hint}</p>
       <button type="submit" className={`${primaryBtn} mt-3`}>
-        저장
+        {x.save}
       </button>
       <Status>{msg}</Status>
     </form>
@@ -448,8 +498,48 @@ export const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 export const ymd = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 export const md = (d: Date) => `${d.getMonth() + 1}월 ${d.getDate()}일`;
 export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+/** 달력 데모(기간 선택·데이트 피커)가 함께 쓰는 언어별 날짜 글자. 영어는 Dec 24 순서. */
+export const CAL_TEXT = {
+  ko: {
+    week: WEEK,
+    md,
+    dayLabel: (d: Date) => `${md(d)} ${WEEK[d.getDay()]}요일`,
+    month: (y: number, m: number) => `${y}년 ${m + 1}월`,
+    prev: "이전 달",
+    next: "다음 달",
+  },
+  en: {
+    week: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    md: (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+    dayLabel: (d: Date) => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }),
+    month: (y: number, m: number) => new Date(y, m, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+    prev: "Previous month",
+    next: "Next month",
+  },
+};
+const RANGE_PICKER_TEXT = {
+  ko: {
+    checkIn: "체크인",
+    checkOut: "체크아웃",
+    pickIn: "체크인 날짜를 골라 주세요",
+    pickOut: "체크아웃 날짜를 골라 주세요",
+    range: (a: string, b: string, nights: number) => `${a} ~ ${b} · ${nights}박`,
+    keys: "←/→ 하루, ↑/↓ 한 주, PageUp/PageDown 한 달, Enter로 고르기 (체험은 2026년 12월 24일에서 시작)",
+  },
+  en: {
+    checkIn: "Check-in",
+    checkOut: "Check-out",
+    pickIn: "Choose a check-in date",
+    pickOut: "Choose a check-out date",
+    range: (a: string, b: string, nights: number) => `${a} – ${b} · ${nights} ${nights === 1 ? "night" : "nights"}`,
+    keys: "←/→ one day, ↑/↓ one week, PageUp/PageDown one month, Enter to choose (the demo starts on Dec 24, 2026)",
+  },
+};
 
-export function DateRangePicker() {
+export function DateRangePicker({ locale = "ko" }: { locale?: Locale }) {
+  const x = RANGE_PICKER_TEXT[locale];
+  const c = CAL_TEXT[locale];
+  const md = c.md;
   const id = useId();
   const [active, setActive] = useState(() => new Date(2026, 11, 24));
   const [start, setStart] = useState<Date | null>(null);
@@ -501,29 +591,29 @@ export function DateRangePicker() {
     <div className={`${panel} mx-auto max-w-sm`}>
       <div className="grid grid-cols-2 gap-2 text-sm">
         <p className="rounded-xl border border-line p-2">
-          <span className="block text-ink-muted">체크인</span>
+          <span className="block text-ink-muted">{x.checkIn}</span>
           <b>{start ? md(start) : "—"}</b>
         </p>
         <p className="rounded-xl border border-line p-2">
-          <span className="block text-ink-muted">체크아웃</span>
+          <span className="block text-ink-muted">{x.checkOut}</span>
           <b>{end ? md(end) : "—"}</b>
         </p>
       </div>
       <div className="mt-3 flex items-center justify-between">
-        <button type="button" aria-label="이전 달" onClick={() => setActive(new Date(y, m - 1, 1))} className="size-9 rounded-lg hover:bg-plate">
+        <button type="button" aria-label={c.prev} onClick={() => setActive(new Date(y, m - 1, 1))} className="size-9 rounded-lg hover:bg-plate">
           ‹
         </button>
         <h3 id={`${id}-m`} aria-live="polite" className="font-semibold">
-          {y}년 {m + 1}월
+          {c.month(y, m)}
         </h3>
-        <button type="button" aria-label="다음 달" onClick={() => setActive(new Date(y, m + 1, 1))} className="size-9 rounded-lg hover:bg-plate">
+        <button type="button" aria-label={c.next} onClick={() => setActive(new Date(y, m + 1, 1))} className="size-9 rounded-lg hover:bg-plate">
           ›
         </button>
       </div>
       <table ref={grid} role="grid" aria-labelledby={`${id}-m`} onKeyDown={onKey} className="mt-1 w-full table-fixed text-center text-sm">
         <thead>
           <tr>
-            {WEEK.map((w) => (
+            {c.week.map((w) => (
               <th key={w} scope="col" className="h-8 font-semibold text-ink-muted">
                 {w}
               </th>
@@ -543,7 +633,7 @@ export function DateRangePicker() {
                     role="gridcell"
                     tabIndex={ymd(d) === ymd(active) ? 0 : -1}
                     aria-selected={!!isEdge || !!between}
-                    aria-label={`${md(d)} ${WEEK[d.getDay()]}요일`}
+                    aria-label={c.dayLabel(d)}
                     onClick={() => {
                       setActive(d);
                       pick(d);
@@ -559,9 +649,9 @@ export function DateRangePicker() {
         </tbody>
       </table>
       <Status>
-        {!start ? "체크인 날짜를 골라 주세요" : !end ? "체크아웃 날짜를 골라 주세요" : `${md(start)} ~ ${md(end)} · ${nights}박`}
+        {!start ? x.pickIn : !end ? x.pickOut : x.range(md(start), md(end), nights)}
       </Status>
-      <p className="text-xs text-ink-muted">←/→ 하루, ↑/↓ 한 주, PageUp/PageDown 한 달, Enter로 고르기 (체험은 2026년 12월 24일에서 시작)</p>
+      <p className="text-xs text-ink-muted">{x.keys}</p>
     </div>
   );
 }

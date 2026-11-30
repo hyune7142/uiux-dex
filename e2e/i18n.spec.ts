@@ -20,6 +20,12 @@ const translated = readdirSync("src/content/terms-en").map((f) => {
   return { slug, category: ko.match(/category: "([a-z-]+)"/)![1], nameEn: ko.match(/nameEn: "([^"]+)"/)![1] };
 });
 const HANGUL = /[가-힣]/;
+// 아직 영어판이 없는 항목(지금은 0개 — 새 항목이 한국어로 먼저 생기면 아래 시험들이 그 경로를 확인한다)
+const koAll = readdirSync("src/content/terms").map((f) => {
+  const ko = readFileSync(`src/content/terms/${f}`, "utf8");
+  return { slug: f.replace(/\.ts$/, ""), category: ko.match(/category: "([a-z-]+)"/)![1], sub: ko.match(/subcategory: "([a-z0-9-]+)"/)![1] };
+});
+const untranslated = koAll.filter((t) => !translated.some((x) => x.slug === t.slug));
 
 async function expectLangHead(page: Page, ko: string, en: string, self: "ko" | "en") {
   const head = page.locator("head");
@@ -79,8 +85,10 @@ test("/en 분류 페이지: 200, lang=en, 자기 주소 정규·언어 짝, h1 �
     await expect(page.locator('section[aria-labelledby^="sub-"] li > a')).toHaveCount(n);
     await expect(page.locator("main")).not.toContainText(HANGUL);
   }
-  // 번역된 항목이 없는 작은 분류는 영어 페이지가 없다
-  expect((await page.request.get("/en/components/chart-parts")).status()).toBe(404);
+  // 번역된 항목이 없는 작은 분류는 영어 페이지가 없다(그런 분류가 있을 때만 — 만드는 규칙은 category-pages.test.ts가 본다)
+  const key = (t: { category: string; sub: string }) => `${t.category}/${t.sub}`;
+  const done = new Set(koAll.filter((t) => !untranslated.includes(t)).map(key));
+  for (const sub of new Set(untranslated.map(key).filter((k) => !done.has(k)))) expect((await page.request.get(`/en/${sub}`)).status(), sub).toBe(404);
 });
 
 for (const t of translated) {
@@ -101,11 +109,11 @@ for (const t of translated) {
 }
 
 test("영어판이 없는 주소는 404(미번역 항목·바이브 코딩 안내·없는 분류)", async ({ request }) => {
-  for (const path of ["/en/components/cascader", "/en/vibe-coding", "/en/nope", "/en/components/nope", "/en/compare/cascader-vs-tree-select"]) {
+  for (const path of [...untranslated.map((t) => `/en/${t.category}/${t.slug}`), "/en/vibe-coding", "/en/nope", "/en/components/nope", "/en/compare/nope-vs-toggle"]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }
   // 한국어는 그대로 있다
-  expect((await request.get("/components/cascader")).status()).toBe(200);
+  expect((await request.get("/vibe-coding")).status()).toBe(200);
 });
 
 test("영어 나란히 비교: 두 항목 모두 영어판인 쌍만, 쌍 페이지는 영어", async ({ page }) => {
@@ -118,7 +126,10 @@ test("영어 나란히 비교: 두 항목 모두 영어판인 쌍만, 쌍 페이
   await expectLangHead(page, "/compare", "/en/compare", "en");
   const links = await page.locator('a[href^="/en/compare/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   expect(links.length).toBeGreaterThan(0);
-  for (const href of links) expect((await page.request.get(href!)).status(), href!).toBe(200);
+  // 쌍이 수백 개라 고르게 뽑은 20개 안팎(처음·끝 포함)만 받아 본다 — 전 쌍은 사이트맵·단위 시험(compare.test.ts)이 맡는다
+  const step = Math.max(1, Math.floor((links.length - 1) / 19));
+  const sample = links.filter((_, i) => i % step === 0 || i === links.length - 1);
+  for (const href of sample) expect((await page.request.get(href!)).status(), href!).toBe(200);
 });
 
 test("언어 전환: 같은 페이지의 다른 언어 주소로 전체 이동, 영어판이 없으면 영어 분류 페이지로 가며 알린다", async ({ page }) => {
@@ -136,11 +147,13 @@ test("언어 전환: 같은 페이지의 다른 언어 주소로 전체 이동, 
   await expect(page).toHaveURL("/components/toggle");
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
 
-  // 영어판이 없는 항목
-  await page.goto("/components/cascader");
+  // 영어판이 없는 페이지(바이브 코딩 안내)는 영어 첫 화면으로, 미번역 항목이 있으면 그 큰 분류의 영어 분류 페이지로
   const fallback = page.getByRole("banner").getByRole("link", { name: /English/ });
-  await expect(fallback).toContainText("영어판 준비 중");
-  await expect(fallback).toHaveAttribute("href", "/en/components");
+  for (const [path, to] of [["/vibe-coding", "/en"], ...untranslated.slice(0, 1).map((t) => [`/${t.category}/${t.slug}`, `/en/${t.category}`])]) {
+    await page.goto(path);
+    await expect(fallback).toContainText("영어판 준비 중");
+    await expect(fallback).toHaveAttribute("href", to);
+  }
   // 첫 화면은 거르기가 있어도 /en 으로
   await page.goto("/?c=components");
   await expect(page.getByRole("banner").getByRole("link", { name: "English" })).toHaveAttribute("href", "/en");
@@ -158,9 +171,12 @@ test("한국어 상세 창(가로채기)은 그대로: 목록 카드를 누르�
 test("한국어 페이지 머리 회귀 없음: 정규 주소 그대로, 영어 짝이 있을 때만 hreflang", async ({ page }) => {
   await page.goto("/components/toggle");
   await expectLangHead(page, "/components/toggle", "/en/components/toggle", "ko");
-  await page.goto("/components/cascader");
-  await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute("href", /\/components\/cascader$/);
-  await expect(page.locator('head link[rel="alternate"][hreflang]')).toHaveCount(0);
+  // 영어 짝이 없는 페이지: 바이브 코딩 안내(늘 없음) + 미번역 항목(있을 때만)
+  for (const path of ["/vibe-coding", ...untranslated.slice(0, 1).map((t) => `/${t.category}/${t.slug}`)]) {
+    await page.goto(path);
+    await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${path}$`));
+    await expect(page.locator('head link[rel="alternate"][hreflang]')).toHaveCount(0);
+  }
   await page.goto("/?c=components");
   await expectLangHead(page, "/", "/en", "ko");
 });

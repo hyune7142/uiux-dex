@@ -20,7 +20,7 @@ const term: TermEn = {
     "MDN: in languages where letters connect, like Arabic script, letter spacing can make the letters look broken apart.",
   ],
   confusables: [
-    { slug: "kerning", diff: "Kerning tightens or widens only specific letter pairs set in the font (AV, To), while letter spacing adds the same amount to every pair of letters (Butterick). IxDF writes that letter spacing also goes by the name kerning, so the two are often mixed up." },
+    { slug: "kerning", diff: "Kerning tightens or widens only specific letter pairs set in the font (AV, To), while letter spacing adds the same amount to every pair of letters (Butterick). IxDF writes of \"Letter and Line Spacing\" that \"These also go by the names of kerning and leading, respectively.\", so the two are often mixed up." },
     { slug: "line-height", diff: "Letter spacing is between letters (horizontal), and line height is between lines (vertical)." },
     { slug: "all-caps", diff: "All caps turns letters into capitals, and letter spacing is a value that widens the space between letters — Butterick says to always add letterspacing to capitals." },
   ],

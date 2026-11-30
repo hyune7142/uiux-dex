@@ -729,9 +729,48 @@ const TODAY = new Date(2026, 11, 3); // 체험 기준 날짜
 const ymd = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const md = (d: Date) => `${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEK[d.getDay()]}요일`;
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const CALENDAR_TEXT = {
+  ko: {
+    week: WEEK,
+    plans: PLANS,
+    md,
+    prev: "이전 달",
+    next: "다음 달",
+    title: (y: number, m: number) => `${y}년 ${m + 1}월 일정`,
+    today: ", 오늘",
+    count: (n: number) => (n ? `일정 ${n}개` : "일정 없음"),
+    dayTitle: (d: Date) => `${md(d)} 일정`,
+    none: "일정이 없어요",
+    pick: "날짜를 누르거나 Enter로 그날 일정을 봐요",
+    keys: "←/→ 하루, ↑/↓ 한 주, PageUp/PageDown 한 달, Enter로 그날 보기",
+  },
+  en: {
+    week: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    plans: {
+      "2026-12-3": ["10:00 AM Team meeting", "3:00 PM Design review"],
+      "2026-12-8": ["11:30 AM Dentist appointment"],
+      "2026-12-15": ["2:00 PM Quarterly presentation", "4:00 PM Retrospective", "6:30 PM Dinner plans"],
+      "2026-12-24": ["7:00 PM Year-end party"],
+      "2026-12-31": ["All day Vacation"],
+    } as Record<string, string[]>,
+    md: (d: Date) => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }),
+    prev: "Previous month",
+    next: "Next month",
+    title: (y: number, m: number) => `${new Date(y, m, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" })} events`,
+    today: ", today",
+    count: (n: number) => (n ? `${n} ${n === 1 ? "event" : "events"}` : "no events"),
+    dayTitle: (d: Date) => `Events on ${d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}`,
+    none: "No events",
+    pick: "Click a date or press Enter to see that day's events",
+    keys: "←/→ one day, ↑/↓ one week, PageUp/PageDown one month, Enter to view the day",
+  },
+};
 
 /** 캘린더(월 보기): 칸에 일정 점, 칸 이름에 날짜·요일·일정 수. APG 날짜 격자 키(←/→·↑/↓·Home/End·PageUp/Down), Enter로 그날 일정. */
-export function Calendar() {
+export function Calendar({ locale = "ko" }: { locale?: Locale }) {
+  const tx = CALENDAR_TEXT[locale];
+  const PLANS = tx.plans;
+  const md = tx.md;
   const id = useId();
   const [active, setActive] = useState(TODAY);
   const [day, setDay] = useState<Date | null>(null);
@@ -775,20 +814,20 @@ export function Calendar() {
   return (
     <div className={`${panel} mx-auto max-w-sm`}>
       <div className="flex items-center justify-between">
-        <button type="button" aria-label="이전 달" onClick={() => setActive(new Date(y, m - 1, 1))} className="size-9 rounded-lg hover:bg-plate">
+        <button type="button" aria-label={tx.prev} onClick={() => setActive(new Date(y, m - 1, 1))} className="size-9 rounded-lg hover:bg-plate">
           ‹
         </button>
         <h3 id={`${id}-m`} aria-live="polite" className="font-semibold">
-          {y}년 {m + 1}월 일정
+          {tx.title(y, m)}
         </h3>
-        <button type="button" aria-label="다음 달" onClick={() => setActive(new Date(y, m + 1, 1))} className="size-9 rounded-lg hover:bg-plate">
+        <button type="button" aria-label={tx.next} onClick={() => setActive(new Date(y, m + 1, 1))} className="size-9 rounded-lg hover:bg-plate">
           ›
         </button>
       </div>
       <table ref={grid} role="grid" aria-labelledby={`${id}-m`} onKeyDown={onKey} className="mt-1 w-full table-fixed text-center text-sm">
         <thead>
           <tr>
-            {WEEK.map((w) => (
+            {tx.week.map((w) => (
               <th key={w} scope="col" className="h-8 font-semibold text-ink-muted">
                 {w}
               </th>
@@ -810,7 +849,7 @@ export function Calendar() {
                     tabIndex={ymd(d) === ymd(active) ? 0 : -1}
                     aria-selected={!!open}
                     aria-current={today ? "date" : undefined}
-                    aria-label={`${md(d)}${today ? ", 오늘" : ""}, ${n ? `일정 ${n}개` : "일정 없음"}`}
+                    aria-label={`${md(d)}${today ? tx.today : ""}, ${tx.count(n)}`}
                     onClick={() => {
                       setActive(d);
                       setDay(d);
@@ -837,7 +876,7 @@ export function Calendar() {
       <div className="mt-3 rounded-xl border border-line bg-surface p-3">
         {day ? (
           <>
-            <h4 className="text-sm font-bold">{md(day)} 일정</h4>
+            <h4 className="text-sm font-bold">{tx.dayTitle(day)}</h4>
             {plans.length ? (
               <ul className="mt-1 space-y-0.5 text-sm">
                 {plans.map((p) => (
@@ -845,15 +884,15 @@ export function Calendar() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-1 text-sm text-ink-muted">일정이 없어요</p>
+              <p className="mt-1 text-sm text-ink-muted">{tx.none}</p>
             )}
           </>
         ) : (
-          <p className="text-sm text-ink-muted">날짜를 누르거나 Enter로 그날 일정을 봐요</p>
+          <p className="text-sm text-ink-muted">{tx.pick}</p>
         )}
       </div>
-      <Status>{day ? `${md(day)}, ${plans.length ? `일정 ${plans.length}개` : "일정 없음"}` : ""}</Status>
-      <p className="text-xs text-ink-muted">←/→ 하루, ↑/↓ 한 주, PageUp/PageDown 한 달, Enter로 그날 보기</p>
+      <Status>{day ? `${md(day)}, ${tx.count(plans.length)}` : ""}</Status>
+      <p className="text-xs text-ink-muted">{tx.keys}</p>
     </div>
   );
 }

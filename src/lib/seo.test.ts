@@ -31,12 +31,12 @@ describe("검색·AI 노출", () => {
     expect(urls).toContain(`${SITE_URL}/en`);
     expect(urls).toContain(`${SITE_URL}/en/components/toggle`);
     expect(urls).toContain(`${SITE_URL}/en/compare/toggle-vs-checkbox`);
-    expect(urls).not.toContain(`${SITE_URL}/en/components/cascader`); // 영어판 없음
     expect(urls).not.toContain(`${SITE_URL}/en/vibe-coding`);
     const langs = { ko: `${SITE_URL}/components/toggle`, en: `${SITE_URL}/en/components/toggle`, "x-default": `${SITE_URL}/components/toggle` };
     expect(map.find((e) => e.url === langs.ko)?.alternates?.languages).toEqual(langs);
     expect(map.find((e) => e.url === langs.en)?.alternates?.languages).toEqual(langs);
-    expect(map.find((e) => e.url === `${SITE_URL}/components/cascader`)?.alternates).toBeUndefined();
+    // 영어 짝이 없는 페이지에는 언어 짝을 달지 않는다(항목은 이제 모두 영어판이 있어 바이브 코딩 안내로 본다)
+    expect(map.find((e) => e.url === `${SITE_URL}/vibe-coding`)?.alternates).toBeUndefined();
   });
 
   it("언어 짝·정규 주소(T-20): 짝이 있을 때만 hreflang, 영어 정규 주소는 자기 주소", () => {

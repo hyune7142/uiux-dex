@@ -24,7 +24,7 @@ const term: Term = {
     "커닝은 글꼴에 짝 정보가 있어야 효과가 있다(MDN: 글꼴에 저장된 커닝 정보).",
   ],
   confusables: [
-    { slug: "letter-spacing", diff: "자간은 모든 글자 사이에 같은 양을 더하고, 커닝은 글꼴이 정한 특정 짝만 맞춘다(Butterick). IxDF는 글자 간격을 '커닝이라고도 부른다'고 써서 섞여 쓰이니, AI에게는 무엇을 원하는지 말한다." },
+    { slug: "letter-spacing", diff: "자간은 모든 글자 사이에 같은 양을 더하고, 커닝은 글꼴이 정한 특정 짝만 맞춘다(Butterick). IxDF는 글자·줄 간격을 각각 커닝·레딩이라고도 부른다고 써서 섞여 쓰이니, AI에게는 무엇을 원하는지 말한다." },
   ],
   prompts: {
     ko: "랜딩의 큰 영문 제목 'WAVE TOWN'에 font-kerning: normal을 켜서 글꼴의 커닝 짝(AV·WA·TO 등)이 적용되게 해 줘. 전체 자간은 바꾸지 마.",

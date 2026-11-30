@@ -113,14 +113,42 @@ export function SafeArea({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 폴드 위 ───────── */
 
-const SCREENS = [
-  { value: 560, label: "작은 휴대폰 (보이는 높이 560)" },
-  { value: 700, label: "휴대폰 (보이는 높이 700)" },
-  { value: 820, label: "노트북 (보이는 높이 820)" },
-];
 const SCALE = 0.3;
+const FOLD_TEXT = {
+  ko: {
+    screens: [
+      { value: 560, label: "작은 휴대폰 (보이는 높이 560)" },
+      { value: 700, label: "휴대폰 (보이는 높이 700)" },
+      { value: 820, label: "노트북 (보이는 높이 820)" },
+    ],
+    height: "화면 높이 (흉내)",
+    big: "히어로 이미지 크게",
+    page: "페이지 모형",
+    logo: "로고",
+    buy: "구매하기",
+    fold: "폴드",
+    above: (h: number) => `'구매하기' 버튼이 폴드 위에 있어요 — 스크롤 없이 보여요 (높이 ${h}).`,
+    below: (h: number) => `'구매하기' 버튼이 폴드 아래로 밀렸어요 — 스크롤해야 보여요 (높이 ${h}).`,
+  },
+  en: {
+    screens: [
+      { value: 560, label: "Small phone (visible height 560)" },
+      { value: 700, label: "Phone (visible height 700)" },
+      { value: 820, label: "Laptop (visible height 820)" },
+    ],
+    height: "Screen height (simulated)",
+    big: "Make the hero image big",
+    page: "Page mock-up",
+    logo: "Logo",
+    buy: "Buy now",
+    fold: "Fold",
+    above: (h: number) => `The 'Buy now' button is above the fold — visible without scrolling (height ${h}).`,
+    below: (h: number) => `The 'Buy now' button was pushed below the fold — you have to scroll to see it (height ${h}).`,
+  },
+};
 
-export function AboveTheFold() {
+export function AboveTheFold({ locale = "ko" }: { locale?: Locale }) {
+  const tx = FOLD_TEXT[locale];
   const [h, setH] = useState(700);
   const [big, setBig] = useState(false);
   // 모형 페이지 안 버튼의 아래 끝 위치(px, 원래 크기)
@@ -130,16 +158,16 @@ export function AboveTheFold() {
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
       <Controls>
-        <Select label="화면 높이 (흉내)" value={h} options={SCREENS} onChange={setH} />
+        <Select label={tx.height} value={h} options={tx.screens} onChange={setH} />
       </Controls>
-      <Check label="히어로 이미지 크게" checked={big} onChange={setBig} />
-      <div role="group" aria-label="페이지 모형" className="relative mx-auto w-48 overflow-hidden rounded-xl border border-line bg-surface" style={{ height: 1200 * SCALE }}>
+      <Check label={tx.big} checked={big} onChange={setBig} />
+      <div role="group" aria-label={tx.page} className="relative mx-auto w-48 overflow-hidden rounded-xl border border-line bg-surface" style={{ height: 1200 * SCALE }}>
         <div className="bg-plate px-2 text-[10px] font-bold" style={{ height: 64 * SCALE }}>
-          로고
+          {tx.logo}
         </div>
         <div className="mx-2 mt-1 rounded bg-accent-soft" style={{ height: heroH * SCALE }} aria-hidden="true" />
         <div data-cta className="mx-2 mt-1 rounded bg-accent text-center text-[10px] font-bold text-accent-ink" style={{ height: 40 * SCALE, lineHeight: `${40 * SCALE}px` }}>
-          구매하기
+          {tx.buy}
         </div>
         <div className="mx-2 mt-2 space-y-1">
           {[1, 2, 3].map((n) => (
@@ -147,33 +175,61 @@ export function AboveTheFold() {
           ))}
         </div>
         <div data-fold aria-hidden="true" className="absolute inset-x-0 border-t-2 border-dashed border-accent" style={{ top: h * SCALE }}>
-          <span className="absolute right-1 top-0.5 text-[10px] font-bold text-accent">폴드</span>
+          <span className="absolute right-1 top-0.5 text-[10px] font-bold text-accent">{tx.fold}</span>
         </div>
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 bg-ink/10" style={{ top: h * SCALE }} />
       </div>
-      <Status msg={above ? `'구매하기' 버튼이 폴드 위에 있어요 — 스크롤 없이 보여요 (높이 ${h}).` : `'구매하기' 버튼이 폴드 아래로 밀렸어요 — 스크롤해야 보여요 (높이 ${h}).`} />
+      <Status msg={above ? tx.above(h) : tx.below(h)} />
     </div>
   );
 }
 
 /* ───────── 양방향 배치(RTL) ───────── */
 
-export function RtlLayout() {
+const RTL_TEXT = {
+  ko: {
+    ltr: "ltr (왼→오)",
+    rtl: "rtl (오→왼)",
+    mock: "앱 화면 모형",
+    back: "뒤로",
+    title: "주문 상세",
+    start: "글은 시작 쪽(start)에 맞춰요",
+    step: "배송 3단계 중 2단계",
+    paid: " 결제 완료 · 사진·로고·체크 표시는 뒤집지 않아요",
+    saidRtl: "rtl: 줄이 오른쪽부터 놓이고, 뒤로 가기 화살표·진행 막대 방향·1·2·3 순서가 뒤집혔어요. 숫자 모양·로고·체크 표시는 그대로예요.",
+    saidLtr: "ltr: 왼쪽부터 놓여요.",
+  },
+  en: {
+    ltr: "ltr (left→right)",
+    rtl: "rtl (right→left)",
+    mock: "App screen mock-up",
+    back: "Back",
+    title: "Order details",
+    start: "Text aligns to the start side",
+    step: "Step 2 of 3 in delivery",
+    paid: " Payment complete · photos, logos, and checkmarks are not mirrored",
+    saidRtl: "rtl: rows start from the right, and the back arrow, the progress bar direction, and the 1·2·3 order are mirrored. Digit shapes, the logo, and the checkmark stay as they are.",
+    saidLtr: "ltr: things start from the left.",
+  },
+};
+
+export function RtlLayout({ locale = "ko" }: { locale?: Locale }) {
+  const tx = RTL_TEXT[locale];
   const [dir, setDir] = useState<"ltr" | "rtl">("rtl");
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
-      <Seg legend="dir" value={dir} onChange={setDir} options={[["ltr", "ltr (왼→오)"], ["rtl", "rtl (오→왼)"]]} />
-      <div dir={dir} role="group" aria-label="앱 화면 모형" data-mock className="space-y-3 rounded-xl border border-line bg-surface p-3 text-sm">
+      <Seg legend="dir" value={dir} onChange={setDir} options={[["ltr", tx.ltr], ["rtl", tx.rtl]]} />
+      <div dir={dir} role="group" aria-label={tx.mock} data-mock className="space-y-3 rounded-xl border border-line bg-surface p-3 text-sm">
         <div className="flex items-center gap-2">
-          <span data-back aria-label="뒤로" role="img" className="inline-block text-lg" style={dir === "rtl" ? { transform: "scaleX(-1)" } : undefined}>
+          <span data-back aria-label={tx.back} role="img" className="inline-block text-lg" style={dir === "rtl" ? { transform: "scaleX(-1)" } : undefined}>
             ←
           </span>
-          <b className="flex-1 text-start">주문 상세</b>
+          <b className="flex-1 text-start">{tx.title}</b>
           <span data-logo className="rounded bg-plate px-1.5 text-xs font-black">
             LOGO
           </span>
         </div>
-        <p className="text-start text-ink-muted">글은 시작 쪽(start)에 맞춰요</p>
+        <p className="text-start text-ink-muted">{tx.start}</p>
         <div>
           <div className="flex justify-between text-xs tabular-nums">
             <span>1</span>
@@ -183,33 +239,51 @@ export function RtlLayout() {
           <div className="h-2 rounded-full bg-plate">
             <div className="h-2 w-2/3 rounded-full bg-accent" />
           </div>
-          <p className="mt-1 text-xs text-ink-muted">배송 3단계 중 2단계</p>
+          <p className="mt-1 text-xs text-ink-muted">{tx.step}</p>
         </div>
         <p className="text-xs">
-          <span aria-hidden="true">✓</span> 결제 완료 · 사진·로고·체크 표시는 뒤집지 않아요
+          <span aria-hidden="true">✓</span>
+          {tx.paid}
         </p>
       </div>
-      <Status
-        msg={
-          dir === "rtl"
-            ? "rtl: 줄이 오른쪽부터 놓이고, 뒤로 가기 화살표·진행 막대 방향·1·2·3 순서가 뒤집혔어요. 숫자 모양·로고·체크 표시는 그대로예요."
-            : "ltr: 왼쪽부터 놓여요."
-        }
-      />
+      <Status msg={dir === "rtl" ? tx.saidRtl : tx.saidLtr} />
     </div>
   );
 }
 
 /* ───────── 가로세로 비율 ───────── */
 
-const RATIOS = [
-  { value: "16 / 9", label: "16 / 9 (영상)" },
-  { value: "4 / 3", label: "4 / 3 (사진)" },
-  { value: "1", label: "1 (정사각형)" },
-  { value: "3 / 4", label: "3 / 4 (세로)" },
-];
+const RATIO_TEXT = {
+  ko: {
+    ratios: [
+      { value: "16 / 9", label: "16 / 9 (영상)" },
+      { value: "4 / 3", label: "4 / 3 (사진)" },
+      { value: "1", label: "1 (정사각형)" },
+      { value: "3 / 4", label: "3 / 4 (세로)" },
+    ],
+    width: (w: number) => `폭 ${w}px`,
+    cover: "cover (잘라 채움)",
+    contain: "contain (다 보임)",
+    img: "3:2 원본 그림(예시)",
+    said: (w: number, ratio: string, h: number) => `폭 ${w}px × aspect-ratio ${ratio} → 높이 ${h}px. 폭을 바꿔도 비율이 지켜져요.`,
+  },
+  en: {
+    ratios: [
+      { value: "16 / 9", label: "16 / 9 (video)" },
+      { value: "4 / 3", label: "4 / 3 (photo)" },
+      { value: "1", label: "1 (square)" },
+      { value: "3 / 4", label: "3 / 4 (portrait)" },
+    ],
+    width: (w: number) => `Width ${w}px`,
+    cover: "cover (crop to fill)",
+    contain: "contain (show all)",
+    img: "3:2 source image (example)",
+    said: (w: number, ratio: string, h: number) => `Width ${w}px × aspect-ratio ${ratio} → height ${h}px. The ratio holds even when you change the width.`,
+  },
+};
 
-export function AspectRatio() {
+export function AspectRatio({ locale = "ko" }: { locale?: Locale }) {
+  const tx = RATIO_TEXT[locale];
   const [ratio, setRatio] = useState("16 / 9");
   const [w, setW] = useState(240);
   const [fit, setFit] = useState<"cover" | "contain">("cover");
@@ -221,22 +295,22 @@ export function AspectRatio() {
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
       <Controls>
-        <Select label="aspect-ratio" value={ratio} options={RATIOS} onChange={setRatio} />
+        <Select label="aspect-ratio" value={ratio} options={tx.ratios} onChange={setRatio} />
         <label className="block text-sm font-bold text-ink-muted">
-          폭 {w}px
+          {tx.width(w)}
           <input type="range" min={120} max={320} step={20} value={w} onChange={(e) => setW(Number(e.target.value))} className="mt-1 block w-40 accent-accent" />
         </label>
       </Controls>
-      <Seg legend="object-fit" value={fit} onChange={setFit} options={[["cover", "cover (잘라 채움)"], ["contain", "contain (다 보임)"]]} />
+      <Seg legend="object-fit" value={fit} onChange={setFit} options={[["cover", tx.cover], ["contain", tx.contain]]} />
       <div ref={box} data-box style={{ aspectRatio: ratio, width: w }} className="mx-auto overflow-hidden rounded-xl bg-plate">
         {/* 원본은 3:2 그림 — 상자 비율과 다를 때 object-fit이 하는 일을 보인다 */}
-        <svg viewBox="0 0 300 200" preserveAspectRatio={fit === "cover" ? "xMidYMid slice" : "xMidYMid meet"} role="img" aria-label="3:2 원본 그림(예시)" className="size-full">
+        <svg viewBox="0 0 300 200" preserveAspectRatio={fit === "cover" ? "xMidYMid slice" : "xMidYMid meet"} role="img" aria-label={tx.img} className="size-full">
           <rect width="300" height="200" fill="var(--accent-soft)" />
           <circle cx="150" cy="100" r="60" fill="var(--accent)" />
           <rect x="4" y="4" width="292" height="192" fill="none" stroke="currentColor" strokeWidth="4" strokeDasharray="10 6" />
         </svg>
       </div>
-      <Status msg={`폭 ${w}px × aspect-ratio ${ratio} → 높이 ${h}px. 폭을 바꿔도 비율이 지켜져요.`} />
+      <Status msg={tx.said(w, ratio, h)} />
     </div>
   );
 }
@@ -313,19 +387,49 @@ export function Container({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 스택 ───────── */
 
-export function Stack() {
+const STACK_TEXT = {
+  ko: {
+    items: ["이름", "이메일", "비밀번호"],
+    dir: "방향",
+    column: "세로",
+    row: "가로",
+    how: "간격 넣기",
+    gap: "부모 gap (스택)",
+    margin: "자식 margin",
+    size: "간격",
+    hide: "가운데 항목 숨기기",
+    saidGap: (gap: number) => `항목 사이에만 ${gap}px — 끝에는 남는 여백이 없고, 항목을 숨겨도 간격이 그대로예요.`,
+    saidMargin: (column: boolean, gap: number) => `자식마다 ${column ? "아래" : "끝"} 여백 ${gap}px — 마지막 항목 뒤에도 여백이 남아 점선 틀이 늘어나요.`,
+  },
+  en: {
+    items: ["Name", "Email", "Password"],
+    dir: "Direction",
+    column: "Vertical",
+    row: "Horizontal",
+    how: "How to add spacing",
+    gap: "Parent gap (stack)",
+    margin: "Child margin",
+    size: "Spacing",
+    hide: "Hide the middle item",
+    saidGap: (gap: number) => `${gap}px only between items — no leftover space at the end, and the spacing stays the same when you hide an item.`,
+    saidMargin: (column: boolean, gap: number) => `${gap}px of ${column ? "bottom" : "end"} margin on every child — margin is left after the last item too, so the dashed frame grows.`,
+  },
+};
+
+export function Stack({ locale = "ko" }: { locale?: Locale }) {
+  const tx = STACK_TEXT[locale];
   const [dir, setDir] = useState<"column" | "row">("column");
   const [gap, setGap] = useState(16);
   const [how, setHow] = useState<"gap" | "margin">("gap");
   const [hide, setHide] = useState(false);
-  const items = ["이름", "이메일", "비밀번호"].filter((t) => !(hide && t === "이메일"));
+  const items = tx.items.filter((_, i) => !(hide && i === 1));
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
-      <Seg legend="방향" value={dir} onChange={setDir} options={[["column", "세로"], ["row", "가로"]]} />
-      <Seg legend="간격 넣기" value={how} onChange={setHow} options={[["gap", "부모 gap (스택)"], ["margin", "자식 margin"]]} />
+      <Seg legend={tx.dir} value={dir} onChange={setDir} options={[["column", tx.column], ["row", tx.row]]} />
+      <Seg legend={tx.how} value={how} onChange={setHow} options={[["gap", tx.gap], ["margin", tx.margin]]} />
       <Controls>
-        <Select label="간격" value={gap} options={[0, 8, 16, 24].map((v) => ({ value: v, label: `${v}px` }))} onChange={setGap} />
-        <Check label="가운데 항목 숨기기" checked={hide} onChange={setHide} />
+        <Select label={tx.size} value={gap} options={[0, 8, 16, 24].map((v) => ({ value: v, label: `${v}px` }))} onChange={setGap} />
+        <Check label={tx.hide} checked={hide} onChange={setHide} />
       </Controls>
       <div data-stack className="flex rounded-xl border-2 border-dashed border-accent p-0" style={{ flexDirection: dir, gap: how === "gap" ? gap : 0 }}>
         {items.map((t) => (
@@ -338,13 +442,7 @@ export function Stack() {
           </div>
         ))}
       </div>
-      <Status
-        msg={
-          how === "gap"
-            ? `항목 사이에만 ${gap}px — 끝에는 남는 여백이 없고, 항목을 숨겨도 간격이 그대로예요.`
-            : `자식마다 ${dir === "column" ? "아래" : "끝"} 여백 ${gap}px — 마지막 항목 뒤에도 여백이 남아 점선 틀이 늘어나요.`
-        }
-      />
+      <Status msg={how === "gap" ? tx.saidGap(gap) : tx.saidMargin(dir === "column", gap)} />
     </div>
   );
 }
@@ -534,16 +632,38 @@ export function Feed({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 목록 구역 고정 머리 ───────── */
 
-const GROUPS: [string, string[]][] = [
-  ["ㄱ", ["강하늘", "고은비", "김민수", "김서연"]],
-  ["ㄴ", ["나영", "남도윤", "노을"]],
-  ["ㄷ", ["다은", "도하", "동현", "두리"]],
-  ["ㅁ", ["마루", "문지호", "민서"]],
-];
+const STICKY_TEXT = {
+  ko: {
+    groups: [
+      ["ㄱ", ["강하늘", "고은비", "김민수", "김서연"]],
+      ["ㄴ", ["나영", "남도윤", "노을"]],
+      ["ㄷ", ["다은", "도하", "동현", "두리"]],
+      ["ㅁ", ["마루", "문지호", "민서"]],
+    ] as [string, string[]][],
+    check: "묶음 제목 고정 (position: sticky)",
+    region: "연락처 목록",
+    on: (now: string) => `지금 '${now}' 묶음 — 내리는 동안 이 묶음 제목이 위에 붙어 있다가 다음 제목이 오면 밀려나요.`,
+    off: (now: string) => `지금 '${now}' 묶음 — 제목이 줄과 함께 올라가 버려요.`,
+  },
+  en: {
+    groups: [
+      ["H", ["Hana Kim", "Hannah Jung", "Henry Oh", "Hyun Seo"]],
+      ["J", ["Jiho Moon", "Jun Park", "Junseo Yoo"]],
+      ["M", ["Mina Kang", "Minho Choi", "Minsu Kim", "Mira Han"]],
+      ["S", ["Sena Lim", "Seoyeon Lee", "Sora Nam"]],
+    ] as [string, string[]][],
+    check: "Stick the group headers (position: sticky)",
+    region: "Contact list",
+    on: (now: string) => `Now in group '${now}' — while you scroll, this group's header stays stuck to the top until the next header pushes it out.`,
+    off: (now: string) => `Now in group '${now}' — the header scrolls away with the rows.`,
+  },
+};
 
-export function StickySectionHeader() {
+export function StickySectionHeader({ locale = "ko" }: { locale?: Locale }) {
+  const tx = STICKY_TEXT[locale];
+  const GROUPS = tx.groups;
   const [sticky, setSticky] = useState(true);
-  const [now, setNow] = useState("ㄱ");
+  const [now, setNow] = useState(GROUPS[0][0]);
   const box = useRef<HTMLDivElement>(null);
   const onScroll = () => {
     const b = box.current;
@@ -555,8 +675,8 @@ export function StickySectionHeader() {
   };
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
-      <Check label="묶음 제목 고정 (position: sticky)" checked={sticky} onChange={setSticky} />
-      <div ref={box} tabIndex={0} role="region" aria-label="연락처 목록" onScroll={onScroll} className={scrollBox} style={{ height: 200 }}>
+      <Check label={tx.check} checked={sticky} onChange={setSticky} />
+      <div ref={box} tabIndex={0} role="region" aria-label={tx.region} onScroll={onScroll} className={scrollBox} style={{ height: 200 }}>
         {GROUPS.map(([g, names]) => (
           <section key={g} data-group={g}>
             <h3 className={`${sticky ? "sticky top-0" : ""} bg-accent-soft px-3 py-1 text-sm font-bold`}>{g}</h3>
@@ -570,14 +690,36 @@ export function StickySectionHeader() {
           </section>
         ))}
       </div>
-      <Status msg={sticky ? `지금 '${now}' 묶음 — 내리는 동안 이 묶음 제목이 위에 붙어 있다가 다음 제목이 오면 밀려나요.` : `지금 '${now}' 묶음 — 제목이 줄과 함께 올라가 버려요.`} />
+      <Status msg={sticky ? tx.on(now) : tx.off(now)} />
     </div>
   );
 }
 
 /* ───────── 스크롤 막대 ───────── */
 
-export function Scrollbar() {
+const SCROLLBAR_TEXT = {
+  ko: {
+    state: (scrolls: boolean, bar: number, hidden: boolean) =>
+      `${scrolls ? "스크롤할 내용이 더 있어요" : "내용이 다 보여요"} · 막대 자리 ${bar}px${hidden ? " — 막대가 없어 더 있는 줄 모르기 쉬워요(NN/g)" : ""}`,
+    short: "내용 짧게 (다 보이게)",
+    region: "스크롤 막대 체험 상자",
+    item: (n: number) => `알림 ${n}`,
+    note: "휴대폰·일부 운영체제는 막대를 스크롤할 때만 겹쳐 보여 줘서 자리가 0px일 수 있어요.",
+    top: "맨 위로",
+  },
+  en: {
+    state: (scrolls: boolean, bar: number, hidden: boolean) =>
+      `${scrolls ? "There's more content to scroll" : "All the content is visible"} · scrollbar space ${bar}px${hidden ? " — with no scrollbar, it's easy to miss that there's more (NN/g)" : ""}`,
+    short: "Shorten the content (so it all fits)",
+    region: "Scrollbar demo box",
+    item: (n: number) => `Notification ${n}`,
+    note: "Phones and some operating systems overlay the scrollbar only while you scroll, so the space can be 0px.",
+    top: "Back to top",
+  },
+};
+
+export function Scrollbar({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SCROLLBAR_TEXT[locale];
   const [width, setWidth] = useState("auto");
   const [gutter, setGutter] = useState("auto");
   const [short, setShort] = useState(false);
@@ -588,28 +730,28 @@ export function Scrollbar() {
     if (!b) return;
     const scrolls = b.scrollHeight > b.clientHeight;
     const bar = b.offsetWidth - b.clientWidth - 2; // 테두리 2px 빼기
-    setState(`${scrolls ? "스크롤할 내용이 더 있어요" : "내용이 다 보여요"} · 막대 자리 ${Math.max(0, bar)}px${width === "none" && scrolls ? " — 막대가 없어 더 있는 줄 모르기 쉬워요(NN/g)" : ""}`);
-  }, [width, gutter, short]);
+    setState(tx.state(scrolls, Math.max(0, bar), width === "none" && scrolls));
+  }, [width, gutter, short, tx]);
   return (
     <div className={`${panel} mx-auto max-w-md space-y-3`}>
       <Controls>
         <Select label="scrollbar-width" value={width} options={["auto", "thin", "none"].map((v) => ({ value: v, label: v }))} onChange={setWidth} />
         <Select label="scrollbar-gutter" value={gutter} options={["auto", "stable"].map((v) => ({ value: v, label: v }))} onChange={setGutter} />
       </Controls>
-      <Check label="내용 짧게 (다 보이게)" checked={short} onChange={setShort} />
-      <div ref={box} data-scroll tabIndex={0} role="region" aria-label="스크롤 막대 체험 상자" className={scrollBox} style={{ height: 160, scrollbarWidth: width as "auto", scrollbarGutter: gutter as "auto" }}>
+      <Check label={tx.short} checked={short} onChange={setShort} />
+      <div ref={box} data-scroll tabIndex={0} role="region" aria-label={tx.region} className={scrollBox} style={{ height: 160, scrollbarWidth: width as "auto", scrollbarGutter: gutter as "auto" }}>
         <ul className="p-2 text-sm">
           {Array.from({ length: short ? 3 : 14 }, (_, i) => (
             <li key={i} className="border-b border-line py-1.5">
-              알림 {i + 1}
+              {tx.item(i + 1)}
             </li>
           ))}
         </ul>
       </div>
       <Status msg={state} />
-      <p className="text-xs text-ink-muted">휴대폰·일부 운영체제는 막대를 스크롤할 때만 겹쳐 보여 줘서 자리가 0px일 수 있어요.</p>
+      <p className="text-xs text-ink-muted">{tx.note}</p>
       <button type="button" className={secondaryBtn} onClick={() => box.current?.scrollTo({ top: 0 })}>
-        맨 위로
+        {tx.top}
       </button>
     </div>
   );

@@ -103,45 +103,83 @@ const PLANS = [
   { id: "team", name: "팀", month: 9000, year: 7500, desc: "작은 팀의 협업", cta: "팀으로 시작", feats: ["프로젝트 무제한", "저장 공간 100GB", "팀 관리 있음"], pick: true },
   { id: "biz", name: "기업", month: null, year: null, desc: "보안·계약이 필요할 때", cta: "기업 문의", feats: ["프로젝트 무제한", "저장 공간 1TB", "팀 관리 있음"] },
 ] as const;
+const PLANS_EN = [
+  { id: "free", name: "Free", month: 0, year: 0, desc: "Try it on your own", cta: "Start for free", feats: ["3 projects", "1GB storage", "No team management"] },
+  { id: "team", name: "Team", month: 9000, year: 7500, desc: "Collaboration for small teams", cta: "Start with Team", feats: ["Unlimited projects", "100GB storage", "Team management"], pick: true },
+  { id: "biz", name: "Enterprise", month: null, year: null, desc: "When you need security and contracts", cta: "Contact sales", feats: ["Unlimited projects", "1TB storage", "Team management"] },
+] as const;
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
+const PRICING_TEXT = {
+  ko: {
+    plans: PLANS,
+    cycle: "결제 주기",
+    toYear: "연 결제로 바꿨어요 — 팀 요금제는 월 7,500원(연 90,000원).",
+    toMonth: "월 결제로 바꿨어요 — 팀 요금제는 월 9,000원.",
+    month: "월 결제",
+    year: "연 결제",
+    list: "요금제",
+    pick: "추천",
+    ask: "문의",
+    zero: "0원",
+    price: (n: number) => `월 ${won(n)}`,
+    off: (f: string) => f.endsWith("없음"),
+    chose: (name: string) => `${name} 요금제를 골랐어요 — 체험이라 결제하지 않아요.`,
+  },
+  en: {
+    plans: PLANS_EN,
+    cycle: "Billing period",
+    toYear: "Switched to yearly billing — the Team plan is $7.50 a month ($90.00 a year).",
+    toMonth: "Switched to monthly billing — the Team plan is $9.00 a month.",
+    month: "Monthly",
+    year: "Yearly",
+    list: "Plans",
+    pick: "Recommended",
+    ask: "Contact us",
+    zero: "$0",
+    price: (n: number) => `$${(n / 1000).toFixed(2)}/mo`,
+    off: (f: string) => f.startsWith("No "),
+    chose: (name: string) => `You chose the ${name} plan — this is a demo, so nothing is charged.`,
+  },
+};
 
 /** 가격표: 결제 주기 라디오로 가격만 바꾸고, 추천은 글자 배지, 버튼 이름에 요금제를 넣는다. */
-export function PricingTable() {
+export function PricingTable({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PRICING_TEXT[locale];
   const [cycle, setCycle] = useState<"month" | "year">("month");
   const [msg, setMsg] = useState("");
   return (
     <div className={`${panel} mx-auto max-w-xl space-y-3`}>
       <Seg
-        legend="결제 주기"
+        legend={tx.cycle}
         value={cycle}
         onChange={(v) => {
           setCycle(v);
-          setMsg(v === "year" ? "연 결제로 바꿨어요 — 팀 요금제는 월 7,500원(연 90,000원)." : "월 결제로 바꿨어요 — 팀 요금제는 월 9,000원.");
+          setMsg(v === "year" ? tx.toYear : tx.toMonth);
         }}
-        options={[["month", "월 결제"], ["year", "연 결제"]]}
+        options={[["month", tx.month], ["year", tx.year]]}
       />
-      <ul aria-label="요금제" className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(8.5rem, 1fr))" }}>
-        {PLANS.map((p) => {
+      <ul aria-label={tx.list} className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(8.5rem, 1fr))" }}>
+        {tx.plans.map((p) => {
           const price = cycle === "month" ? p.month : p.year;
           const pick = "pick" in p && p.pick;
           return (
             <li key={p.id} className={`flex flex-col rounded-xl border bg-plate p-3 ${pick ? "border-accent" : "border-line"}`}>
               <div className="flex flex-wrap items-center gap-2">
                 <h4 className="font-bold">{p.name}</h4>
-                {pick && <span className="rounded-full bg-accent-soft px-2 text-xs font-semibold text-ink">추천</span>}
+                {pick && <span className="rounded-full bg-accent-soft px-2 text-xs font-semibold text-ink">{tx.pick}</span>}
               </div>
               <p className="mt-1 text-lg font-bold tabular-nums">
-                {price === null ? "문의" : price === 0 ? "0원" : `월 ${won(price)}`}
+                {price === null ? tx.ask : price === 0 ? tx.zero : tx.price(price)}
               </p>
               <p className="text-xs text-ink-muted">{p.desc}</p>
               <ul className="mt-2 flex-1 space-y-1 text-xs">
                 {p.feats.map((f) => (
-                  <li key={f} className={f.endsWith("없음") ? "text-ink-muted" : ""}>
+                  <li key={f} className={tx.off(f) ? "text-ink-muted" : ""}>
                     {f}
                   </li>
                 ))}
               </ul>
-              <button type="button" className={`${pick ? primaryBtn : secondaryBtn} mt-3 w-full px-2`} onClick={() => setMsg(`${p.name} 요금제를 골랐어요 — 체험이라 결제하지 않아요.`)}>
+              <button type="button" className={`${pick ? primaryBtn : secondaryBtn} mt-3 w-full px-2`} onClick={() => setMsg(tx.chose(p.name))}>
                 {p.cta}
               </button>
             </li>
@@ -163,8 +201,49 @@ const SPECS: [string, string[]][] = [
   ["충전 거치대", ["있음", "있음", "있음"]],
 ];
 
+const COMPARE_TEXT = {
+  ko: {
+    products: PRODUCTS,
+    specs: SPECS,
+    removed: (name: string, h: number) => `${name}${eulReul(name)} 비교에서 뺐어요.${h ? ` 값이 모두 같은 줄 ${h}개를 숨겼어요.` : ""}`,
+    hid: (h: number) => `값이 모두 같은 줄 ${h}개를 숨겼어요.`,
+    all: "모든 줄을 보여요.",
+    diffOnly: "다른 점만 보기",
+    caption: "무선 청소기 비교",
+    removeLabel: (name: string) => `${name} 비교에서 빼기`,
+    remove: "빼기",
+    restored: "세 모델을 모두 다시 넣었어요.",
+    restore: "모두 되돌리기",
+    hidden: (h: number) => `같은 줄 ${h}개 숨김`,
+  },
+  en: {
+    products: ["Light model", "Power model", "Mop model"],
+    specs: [
+      ["Price", ["$320.00", "$450.00", "$390.00"]],
+      ["Weight", ["1.2kg", "1.6kg", "1.4kg"]],
+      ["Run time", ["40 min", "60 min", "60 min"]],
+      ["Mop", ["No", "Yes", "Yes"]],
+      ["Dustbin", ["0.5L", "0.5L", "0.5L"]],
+      ["Charging dock", ["Yes", "Yes", "Yes"]],
+    ] as [string, string[]][],
+    removed: (name: string, h: number) => `Removed ${name} from the comparison.${h ? ` Hid ${h} ${h === 1 ? "row" : "rows"} where every value is the same.` : ""}`,
+    hid: (h: number) => `Hid ${h} ${h === 1 ? "row" : "rows"} where every value is the same.`,
+    all: "Showing all rows.",
+    diffOnly: "Show differences only",
+    caption: "Cordless vacuum comparison",
+    removeLabel: (name: string) => `Remove ${name} from the comparison`,
+    remove: "Remove",
+    restored: "Put all three models back.",
+    restore: "Restore all",
+    hidden: (h: number) => `${h} identical ${h === 1 ? "row" : "rows"} hidden`,
+  },
+};
+
 /** 비교표: 칸=상품·줄=속성, '다른 점만 보기'로 같은 줄을 숨기고, 상품을 빼면 다음 빼기 버튼으로 초점. */
-export function ComparisonTable() {
+export function ComparisonTable({ locale = "ko" }: { locale?: Locale }) {
+  const tx = COMPARE_TEXT[locale];
+  const PRODUCTS = tx.products;
+  const SPECS = tx.specs;
   const [shown, setShown] = useState([0, 1, 2]);
   const [diffOnly, setDiffOnly] = useState(false);
   const [msg, setMsg] = useState("");
@@ -185,7 +264,7 @@ export function ComparisonTable() {
     setShown(left);
     focusNext.current = left.length > 2 ? `[data-remove="${next}"]` : "[data-restore]";
     const h = diffOnly ? SPECS.filter(([, v]) => left.every((k) => v[k] === v[left[0]])).length : 0;
-    setMsg(`${PRODUCTS[i]}${eulReul(PRODUCTS[i])} 비교에서 뺐어요.${h ? ` 값이 모두 같은 줄 ${h}개를 숨겼어요.` : ""}`);
+    setMsg(tx.removed(PRODUCTS[i], h));
   };
   return (
     <div ref={box} className={`${panel} mx-auto max-w-xl space-y-3`}>
@@ -197,14 +276,14 @@ export function ComparisonTable() {
           onChange={(e) => {
             setDiffOnly(e.target.checked);
             const h = SPECS.filter(([, v]) => same(v)).length;
-            setMsg(e.target.checked ? `값이 모두 같은 줄 ${h}개를 숨겼어요.` : "모든 줄을 보여요.");
+            setMsg(e.target.checked ? tx.hid(h) : tx.all);
           }}
           className="size-4 accent-accent"
         />
-        다른 점만 보기
+        {tx.diffOnly}
       </label>
       <table className="w-full table-fixed border-collapse text-xs">
-        <caption className="mb-2 text-left text-sm font-bold">무선 청소기 비교</caption>
+        <caption className="mb-2 text-left text-sm font-bold">{tx.caption}</caption>
         <thead>
           <tr>
             <td className="w-[22%]" />
@@ -212,8 +291,8 @@ export function ComparisonTable() {
               <th key={i} scope="col" className="border-b border-line px-1 pb-2 text-left align-top font-bold">
                 <span className="block break-keep">{PRODUCTS[i]}</span>
                 {canRemove && (
-                  <button type="button" data-remove={i} aria-label={`${PRODUCTS[i]} 비교에서 빼기`} className="mt-1 text-xs font-semibold text-accent underline underline-offset-2" onClick={() => remove(i)}>
-                    빼기
+                  <button type="button" data-remove={i} aria-label={tx.removeLabel(PRODUCTS[i])} className="mt-1 text-xs font-semibold text-accent underline underline-offset-2" onClick={() => remove(i)}>
+                    {tx.remove}
                   </button>
                 )}
               </th>
@@ -243,13 +322,13 @@ export function ComparisonTable() {
           onClick={() => {
             setShown([0, 1, 2]);
             focusNext.current = "[data-diff]";
-            setMsg("세 모델을 모두 다시 넣었어요.");
+            setMsg(tx.restored);
           }}
         >
-          모두 되돌리기
+          {tx.restore}
         </button>
       )}
-      {hidden > 0 && <p className="text-xs text-ink-muted">같은 줄 {hidden}개 숨김</p>}
+      {hidden > 0 && <p className="text-xs text-ink-muted">{tx.hidden(hidden)}</p>}
       <Status msg={msg} />
     </div>
   );
@@ -379,10 +458,37 @@ export function Landmarks({ locale = "ko" }: { locale?: Locale }) {
 }
 
 const CARDS = ["텀블러", "머그컵", "물병", "보온병"];
+const RESPONSIVE_TEXT = {
+  ko: {
+    cards: CARDS,
+    stages: ["", "한 단 · 메뉴 접힘", "카드 두 단 · 메뉴 접힘", "왼쪽 메뉴 + 카드 두 단"],
+    width: "체험 영역 폭",
+    note: "이 사전의 체험: 실제 창 크기가 아니라 아래 영역의 폭을 바꿔요— 가장 오른쪽이 지금 화면에서 쓸 수 있는 폭이에요. 브레이크포인트는 200px · 380px.",
+    shop: "상점",
+    menu: "메뉴",
+    menuMock: "메뉴 모형",
+    menuItems: ["새 상품", "할인", "고객센터"],
+    productMock: "상품 모형",
+    status: (w: number, stage: string) => `영역 폭 ${w}px — ${stage}`,
+  },
+  en: {
+    cards: ["Tumbler", "Mug", "Water bottle", "Thermos"],
+    stages: ["", "One column · menu collapsed", "Two columns of cards · menu collapsed", "Left menu + two columns of cards"],
+    width: "Demo area width",
+    note: "This dictionary's demo: it changes the width of the area below, not the real window size — the far right is the width available on this screen. The breakpoints are 200px · 380px.",
+    shop: "Shop",
+    menu: "Menu",
+    menuMock: "Menu mockup",
+    menuItems: ["New arrivals", "Sale", "Support"],
+    productMock: "Product mockup",
+    status: (w: number, stage: string) => `Area width ${w}px — ${stage}`,
+  },
+};
 
 /** 반응형: 실제 창이 아니라 체험 영역의 폭을 바꾸고, 그 폭으로 배치를 고른다(200px·380px 브레이크포인트).
  *  슬라이더 최댓값은 지금 쓸 수 있는 폭이라, 좁은 화면에서도 움직이는 만큼 영역이 바뀐다. */
-export function ResponsiveLayout() {
+export function ResponsiveLayout({ locale = "ko" }: { locale?: Locale }) {
+  const tx = RESPONSIVE_TEXT[locale];
   const id = useId();
   const [w, setW] = useState(640);
   const [avail, setAvail] = useState(0);
@@ -400,38 +506,38 @@ export function ResponsiveLayout() {
   const width = Math.min(Math.max(w, MIN), max);
   const actual = avail ? width : 0;
   const stage = actual >= 380 ? 3 : actual >= 200 ? 2 : 1;
-  const stageText = ["", "한 단 · 메뉴 접힘", "카드 두 단 · 메뉴 접힘", "왼쪽 메뉴 + 카드 두 단"][stage];
+  const stageText = tx.stages[stage];
   return (
     <div className={`${panel} mx-auto max-w-2xl space-y-3`}>
       <div>
         <label htmlFor={`${id}-w`} className="text-sm font-bold text-ink-muted">
-          체험 영역 폭
+          {tx.width}
         </label>
         <input id={`${id}-w`} type="range" min={MIN} max={max} step={20} value={width} aria-valuetext={`${width}px`} onChange={(e) => setW(Number(e.target.value))} className="mt-1 block w-full accent-accent" />
-        <p className="text-xs text-ink-muted">이 사전의 체험: 실제 창 크기가 아니라 아래 영역의 폭을 바꿔요— 가장 오른쪽이 지금 화면에서 쓸 수 있는 폭이에요. 브레이크포인트는 200px · 380px.</p>
+        <p className="text-xs text-ink-muted">{tx.note}</p>
       </div>
       <div ref={room}>
         <div data-area className={`${mock} mx-auto box-border`} style={{ width }}>
           <div className="flex items-center justify-between gap-2">
-            <span className={bar}>상점</span>
+            <span className={bar}>{tx.shop}</span>
             {stage < 3 && (
               <button type="button" aria-expanded={menu} aria-controls={`${id}-menu`} className="rounded-lg border border-line bg-surface px-2 py-1 text-xs font-semibold" onClick={() => setMenu(!menu)}>
-                메뉴
+                {tx.menu}
               </button>
             )}
           </div>
           <div className="mt-2 flex gap-2">
             {stage === 3 && (
-              <ul aria-label="메뉴 모형" className="w-24 shrink-0 space-y-1 text-xs">
-                {["새 상품", "할인", "고객센터"].map((m) => (
+              <ul aria-label={tx.menuMock} className="w-24 shrink-0 space-y-1 text-xs">
+                {tx.menuItems.map((m) => (
                   <li key={m} className="rounded-md bg-surface px-2 py-1">
                     {m}
                   </li>
                 ))}
               </ul>
             )}
-            <ul aria-label="상품 모형" className="grid flex-1 gap-2" style={{ gridTemplateColumns: stage === 1 ? "1fr" : "1fr 1fr" }}>
-              {CARDS.map((c) => (
+            <ul aria-label={tx.productMock} className="grid flex-1 gap-2" style={{ gridTemplateColumns: stage === 1 ? "1fr" : "1fr 1fr" }}>
+              {tx.cards.map((c) => (
                 <li key={c} className={bar}>
                   <span aria-hidden="true" className="mb-1 block h-6 rounded bg-accent-soft" />
                   {c}
@@ -440,8 +546,8 @@ export function ResponsiveLayout() {
             </ul>
           </div>
           {stage < 3 && menu && (
-            <ul id={`${id}-menu`} aria-label="메뉴 모형" className="mt-2 space-y-1 text-xs">
-              {["새 상품", "할인", "고객센터"].map((m) => (
+            <ul id={`${id}-menu`} aria-label={tx.menuMock} className="mt-2 space-y-1 text-xs">
+              {tx.menuItems.map((m) => (
                 <li key={m} className="rounded-md bg-surface px-2 py-1">
                   {m}
                 </li>
@@ -450,7 +556,7 @@ export function ResponsiveLayout() {
           )}
         </div>
       </div>
-      <Status msg={actual ? `영역 폭 ${actual}px — ${stageText}` : ""} />
+      <Status msg={actual ? tx.status(actual, stageText) : ""} />
     </div>
   );
 }
@@ -744,8 +850,46 @@ export function PageHeader({ locale = "ko" }: { locale?: Locale }) {
   );
 }
 
+const MEDIA_TEXT = {
+  ko: {
+    msg: (left: boolean, icon: boolean, stack: boolean, nest: boolean) => `그림 ${left ? "왼쪽" : "오른쪽"} · ${icon ? "아이콘" : "사진"} · ${stack ? "좁아서 위아래로 쌓음" : "두 칸"}${nest ? " · 안에 답글 하나" : ""}`,
+    image: "그림",
+    left: "왼쪽",
+    right: "오른쪽",
+    size: "크기",
+    icon: "아이콘",
+    photo: "사진",
+    width: "폭",
+    wide: "넓게",
+    narrow: "좁게",
+    nest: "안에 답글 넣기(미디어 객체 안의 미디어 객체)",
+    name: "김하늘",
+    text: "주말 장터 사진을 올렸어요. 글이 길어져도 그림 아래로 흘러 들어가지 않고 글 칸 안에서 줄을 바꿔요.",
+    replyName: "박준",
+    reply: "사진 고마워요!",
+  },
+  en: {
+    msg: (left: boolean, icon: boolean, stack: boolean, nest: boolean) => `Image ${left ? "left" : "right"} · ${icon ? "icon" : "photo"} · ${stack ? "narrow, so stacked top to bottom" : "two columns"}${nest ? " · one reply inside" : ""}`,
+    image: "Image",
+    left: "Left",
+    right: "Right",
+    size: "Size",
+    icon: "Icon",
+    photo: "Photo",
+    width: "Width",
+    wide: "Wide",
+    narrow: "Narrow",
+    nest: "Nest a reply (a media object inside a media object)",
+    name: "Hana Kim",
+    text: "I posted photos from the weekend market. Even when the text gets long, it doesn't flow under the image — it wraps inside the text column.",
+    replyName: "Jun Park",
+    reply: "Thanks for the photos!",
+  },
+};
+
 /** 미디어 객체: 그림 칸 + 글 칸. 그림 위치·크기·안에 넣기·좁은 폭(쌓기)을 바꾼다. 좌우를 바꿔도 문서 순서는 그대로. */
-export function MediaObject() {
+export function MediaObject({ locale = "ko" }: { locale?: Locale }) {
+  const tx = MEDIA_TEXT[locale];
   const [side, setSide] = useState<"left" | "right">("left");
   const [size, setSize] = useState<"icon" | "photo">("icon");
   const [w, setW] = useState<"wide" | "narrow">("wide");
@@ -767,23 +911,23 @@ export function MediaObject() {
       </div>
     </div>
   );
-  const msg = `그림 ${side === "left" ? "왼쪽" : "오른쪽"} · ${size === "icon" ? "아이콘" : "사진"} · ${stack ? "좁아서 위아래로 쌓음" : "두 칸"}${nest ? " · 안에 답글 하나" : ""}`;
+  const msg = tx.msg(side === "left", size === "icon", stack, nest);
   return (
     <div className={`${panel} mx-auto max-w-xl space-y-3`}>
-      <Seg legend="그림" value={side} onChange={setSide} options={[["left", "왼쪽"], ["right", "오른쪽"]]} />
-      <Seg legend="크기" value={size} onChange={setSize} options={[["icon", "아이콘"], ["photo", "사진"]]} />
-      <Seg legend="폭" value={w} onChange={setW} options={[["wide", "넓게"], ["narrow", "좁게"]]} />
+      <Seg legend={tx.image} value={side} onChange={setSide} options={[["left", tx.left], ["right", tx.right]]} />
+      <Seg legend={tx.size} value={size} onChange={setSize} options={[["icon", tx.icon], ["photo", tx.photo]]} />
+      <Seg legend={tx.width} value={w} onChange={setW} options={[["wide", tx.wide], ["narrow", tx.narrow]]} />
       <label className={checkRow}>
         <input type="checkbox" checked={nest} onChange={(e) => setNest(e.target.checked)} className="size-4 accent-accent" />
-        안에 답글 넣기(미디어 객체 안의 미디어 객체)
+        {tx.nest}
       </label>
       <div className={`${mock} mx-auto`} style={{ maxWidth: stack ? 220 : undefined }}>
         {media(
           side,
           size,
-          "김하늘",
-          "주말 장터 사진을 올렸어요. 글이 길어져도 그림 아래로 흘러 들어가지 않고 글 칸 안에서 줄을 바꿔요.",
-          nest && <div className="mt-2 rounded-lg bg-surface p-2">{media(side, "icon", "박준", "사진 고마워요!")}</div>,
+          tx.name,
+          tx.text,
+          nest && <div className="mt-2 rounded-lg bg-surface p-2">{media(side, "icon", tx.replyName, tx.reply)}</div>,
         )}
       </div>
       <Status msg={msg} />

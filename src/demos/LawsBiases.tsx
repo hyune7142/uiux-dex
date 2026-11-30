@@ -355,24 +355,56 @@ export function OccamsRazor({ locale = "ko" }: { locale?: Locale }) {
 /* ───────── 파레토 법칙: 기능 사용 분포 ───────── */
 
 const USAGE = [
-  { name: "검색", n: 420 },
-  { name: "장바구니", n: 260 },
-  { name: "상품 상세", n: 140 },
-  { name: "찜", n: 60 },
-  { name: "리뷰 쓰기", n: 40 },
-  { name: "쿠폰함", n: 30 },
-  { name: "선물하기", n: 20 },
-  { name: "설정", n: 15 },
-  { name: "공지", n: 10 },
-  { name: "고객센터", n: 5 },
+  { name: "검색", en: "Search", n: 420 },
+  { name: "장바구니", en: "Cart", n: 260 },
+  { name: "상품 상세", en: "Product details", n: 140 },
+  { name: "찜", en: "Wishlist", n: 60 },
+  { name: "리뷰 쓰기", en: "Write a review", n: 40 },
+  { name: "쿠폰함", en: "Coupons", n: 30 },
+  { name: "선물하기", en: "Send a gift", n: 20 },
+  { name: "설정", en: "Settings", n: 15 },
+  { name: "공지", en: "Notices", n: 10 },
+  { name: "고객센터", en: "Help center", n: 5 },
 ];
 const TOTAL = USAGE.reduce((a, b) => a + b.n, 0);
 const pct = (n: number) => Math.round((n / TOTAL) * 100);
+const PARETO_TEXT = {
+  ko: {
+    order: "정렬",
+    usage: "많이 쓴 순",
+    name: "가나다순",
+    top: "앞에서 몇 개까지",
+    count: (n: number) => `${n}개`,
+    caption: `기능별 사용 횟수 (체험용 가상 데이터, 모두 ${TOTAL.toLocaleString("ko-KR")}회)`,
+    feature: "기능",
+    used: "사용",
+    cum: "누적",
+    live: (byUsage: boolean, top: number, share: number) =>
+      `${byUsage ? "많이 쓴" : "가나다"} 순으로 앞 ${top}개 기능이 사용 횟수의 ${share}%를 차지해요 (기능 ${top * 10}%).`,
+    note: "이 가상 데이터에선 앞 3개(기능 30%)가 82%예요. 실제 데이터는 꼭 80/20으로 나뉘지 않아요 — 중요한 건 정확한 숫자가 아니라 쏠림의 크기예요(NN/g). 많이 쓴 순으로 놓아야 쏠림이 보여요.",
+  },
+  en: {
+    order: "Sort",
+    usage: "Most used",
+    name: "A–Z",
+    top: "How many from the top",
+    count: (n: number) => String(n),
+    caption: `Uses per feature (made-up demo data, ${TOTAL.toLocaleString("en-US")} uses in all)`,
+    feature: "Feature",
+    used: "Uses",
+    cum: "Total",
+    live: (byUsage: boolean, top: number, share: number) =>
+      `Sorted ${byUsage ? "by most used" : "A–Z"}, the top ${top} ${top === 1 ? "feature accounts" : "features account"} for ${share}% of uses (${top * 10}% of features).`,
+    note: "In this made-up data the top 3 (30% of features) make up 82%. Real data doesn't always split 80/20 — what matters isn't the exact number but how lopsided it is (NN/g). The lopsidedness only shows when you sort by most used.",
+  },
+};
 
-export function ParetoPrinciple() {
+export function ParetoPrinciple({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PARETO_TEXT[locale];
+  const label = (r: (typeof USAGE)[number]) => (locale === "en" ? r.en : r.name);
   const [order, setOrder] = useState<"usage" | "name">("usage");
   const [top, setTop] = useState(2);
-  const rows = [...USAGE].sort((a, b) => (order === "usage" ? b.n - a.n : a.name.localeCompare(b.name, "ko")));
+  const rows = [...USAGE].sort((a, b) => (order === "usage" ? b.n - a.n : label(a).localeCompare(label(b), locale, { sensitivity: "base" })));
   const withCum = rows.map((r, i) => ({ ...r, cum: pct(rows.slice(0, i + 1).reduce((a, b) => a + b.n, 0)) }));
   const share = withCum[top - 1].cum;
 
@@ -380,29 +412,29 @@ export function ParetoPrinciple() {
     <div className={`${panel} mx-auto max-w-md`}>
       <div className="flex flex-wrap items-end gap-3">
         <Pills
-          legend="정렬"
+          legend={tx.order}
           value={order}
           options={[
-            { value: "usage", label: "많이 쓴 순" },
-            { value: "name", label: "가나다순" },
+            { value: "usage", label: tx.usage },
+            { value: "name", label: tx.name },
           ]}
           onChange={setOrder}
         />
-        <Pick label="앞에서 몇 개까지" value={top} options={USAGE.map((_, i) => ({ value: i + 1, label: `${i + 1}개` }))} onChange={setTop} />
+        <Pick label={tx.top} value={top} options={USAGE.map((_, i) => ({ value: i + 1, label: tx.count(i + 1) }))} onChange={setTop} />
       </div>
       <table className="mt-3 w-full table-fixed text-sm">
-        <caption className="text-left text-xs text-ink-muted">기능별 사용 횟수 (체험용 가상 데이터, 모두 {TOTAL.toLocaleString("ko-KR")}회)</caption>
+        <caption className="text-left text-xs text-ink-muted">{tx.caption}</caption>
         <thead>
           <tr className="text-left text-xs text-ink-muted">
-            <th scope="col" className="w-24 py-1 font-semibold">기능</th>
-            <th scope="col" className="py-1 font-semibold">사용</th>
-            <th scope="col" className="w-14 py-1 text-right font-semibold">누적</th>
+            <th scope="col" className="w-24 py-1 font-semibold">{tx.feature}</th>
+            <th scope="col" className="py-1 font-semibold">{tx.used}</th>
+            <th scope="col" className="w-14 py-1 text-right font-semibold">{tx.cum}</th>
           </tr>
         </thead>
         <tbody>
           {withCum.map((r, i) => (
             <tr key={r.name} className={i < top ? "font-bold" : "text-ink-muted"} data-top={i < top || undefined}>
-              <th scope="row" className="truncate py-0.5 pr-1 text-left font-[inherit]">{r.name}</th>
+              <th scope="row" className="truncate py-0.5 pr-1 text-left font-[inherit]">{label(r)}</th>
               <td className="py-0.5">
                 <div className="flex items-center gap-1.5">
                   <div className={`h-3 rounded-sm ${i < top ? "bg-accent" : "bg-line"}`} style={{ width: `${(r.n / USAGE[0].n) * 70}%` }} aria-hidden="true" />
@@ -414,25 +446,40 @@ export function ParetoPrinciple() {
           ))}
         </tbody>
       </table>
-      <Live className="mt-2 font-semibold">
-        {order === "usage" ? "많이 쓴" : "가나다"} 순으로 앞 {top}개 기능이 사용 횟수의 {share}%를 차지해요 (기능 {top * 10}%).
-      </Live>
-      <p className={note}>
-        이 가상 데이터에선 앞 3개(기능 30%)가 82%예요. 실제 데이터는 꼭 80/20으로 나뉘지 않아요 — 중요한 건 정확한 숫자가 아니라 쏠림의 크기예요(NN/g). 많이 쓴 순으로 놓아야 쏠림이 보여요.
-      </p>
+      <Live className="mt-2 font-semibold">{tx.live(order === "usage", top, share)}</Live>
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }
 
 /* ───────── 후광 효과: 같은 내용, 다른 겉모습 ───────── */
 
-function ProductCard({ tidy }: { tidy: boolean }) {
-  const lines = ["한 번 충전에 8시간", "무게 5g", "39,000원"];
+const HALO_TEXT = {
+  ko: {
+    lines: ["한 번 충전에 8시간", "무게 5g", "39,000원"],
+    name: "무선 이어폰 ‘소리온’",
+    question: "이 회사 고객센터는 얼마나 친절할 것 같나요? (1 = 불친절, 5 = 친절)",
+    messy: "엉성한 겉모습",
+    tidy: "다듬은 겉모습",
+    summary: "두 카드의 글은 똑같고, 고객센터에 대한 정보는 어디에도 없어요. 그래도 한 가지 인상(겉모습)이 상관없는 면의 판단까지 물들이기 쉬워요 — 후광 효과예요(NN/g). 점수 차이는 사람마다 다를 수 있고, 차이가 없었다면 그것도 자연스러운 결과예요.",
+  },
+  en: {
+    lines: ["8 hours per charge", "Weighs 5 g", "$39.00"],
+    name: "Wireless earbuds ‘Moa Buds’",
+    question: "How friendly do you think this company's customer service is? (1 = unfriendly, 5 = friendly)",
+    messy: "Sloppy look",
+    tidy: "Polished look",
+    summary: "Both cards have exactly the same text, and nothing anywhere says anything about customer service. Still, one impression (the look) easily colors judgments about unrelated things — that's the halo effect (NN/g). Score differences can vary from person to person, and if there was no difference, that's a natural result too.",
+  },
+};
+
+function ProductCard({ tidy, locale = "ko" }: { tidy: boolean; locale?: Locale }) {
+  const { lines, name } = HALO_TEXT[locale];
   return tidy ? (
     <div className="rounded-xl border border-line bg-surface p-4">
       <div className="flex items-center gap-3">
         <span className="grid size-12 place-items-center rounded-full bg-accent-soft text-2xl" aria-hidden="true">🎧</span>
-        <p className="text-base font-bold">무선 이어폰 &lsquo;소리온&rsquo;</p>
+        <p className="text-base font-bold">{name}</p>
       </div>
       <ul className="mt-3 space-y-1 text-sm">
         {lines.map((l) => (
@@ -444,7 +491,7 @@ function ProductCard({ tidy }: { tidy: boolean }) {
     </div>
   ) : (
     <div className="rounded-sm border-2 border-dashed border-ink-muted bg-plate p-2">
-      <p className="ml-4 text-xs font-bold">무선 이어폰 &lsquo;소리온&rsquo; <span aria-hidden="true">🎧</span></p>
+      <p className="ml-4 text-xs font-bold">{name} <span aria-hidden="true">🎧</span></p>
       <ul className="mt-1 text-sm">
         {lines.map((l, i) => (
           <li key={l} className={i === 1 ? "ml-10 text-base" : i === 2 ? "ml-1 font-bold" : "ml-6 text-xs"}>
@@ -456,19 +503,17 @@ function ProductCard({ tidy }: { tidy: boolean }) {
   );
 }
 
-export function HaloEffect() {
+export function HaloEffect({ locale = "ko" }: { locale?: Locale }) {
+  const tx = HALO_TEXT[locale];
   return (
     <TwoRounds
-      question="이 회사 고객센터는 얼마나 친절할 것 같나요? (1 = 불친절, 5 = 친절)"
+      question={tx.question}
       rounds={[
-        { label: "엉성한 겉모습", body: () => <ProductCard tidy={false} /> },
-        { label: "다듬은 겉모습", body: () => <ProductCard tidy /> },
+        { label: tx.messy, body: () => <ProductCard tidy={false} locale={locale} /> },
+        { label: tx.tidy, body: () => <ProductCard tidy locale={locale} /> },
       ]}
-      summary={
-        <p>
-          두 카드의 글은 똑같고, 고객센터에 대한 정보는 어디에도 없어요. 그래도 한 가지 인상(겉모습)이 상관없는 면의 판단까지 물들이기 쉬워요 — 후광 효과예요(NN/g). 점수 차이는 사람마다 다를 수 있고, 차이가 없었다면 그것도 자연스러운 결과예요.
-        </p>
-      }
+      summary={<p>{tx.summary}</p>}
+      locale={locale}
     />
   );
 }
@@ -476,8 +521,44 @@ export function HaloEffect() {
 /* ───────── 소유 효과: 살 때 값 vs 내 것이 된 뒤 팔 때 값 ───────── */
 
 const PRICES = [2000, 4000, 6000, 8000, 10000, 12000];
+/** 영어 화면 가격: 원화의 1/1000 달러(39,000원 → $39.00) */
+const usd = (n: number) => `$${(n / 1000).toFixed(2)}`;
 
-export function EndowmentEffect() {
+const ENDOWMENT_TEXT = {
+  ko: {
+    money: won,
+    mug: "대학 로고 머그잔",
+    shelf: "가게에 진열된 머그잔이에요.",
+    yours: "이 머그잔은 이제 당신 것이에요(체험).",
+    buyQ: "산다면 최대 얼마까지 낼 건가요?",
+    sellQ: "누가 사겠다면 최소 얼마는 받아야 팔 건가요?",
+    decided: "정했어요",
+    buy: "살 때 낼 값",
+    sell: "내 것일 때 받을 값",
+    reset: "처음부터",
+    more: (r: number) => `팔 때 값이 살 때 값의 ${r}배예요.`,
+    notMore: "팔 때 값이 살 때 값보다 높지 않았어요.",
+    note: "머그잔 실험에서는 머그잔을 받은 학생들이 사려는 학생들이 낼 값의 거의 두 배를 원했어요(Kahneman, Knetsch & Thaler, 1990 — The Decision Lab). 실험은 서로 다른 사람에게 따로 물었고, 한 사람이 둘 다 답하면 결과가 다를 수 있어요. 사람마다 다를 수 있어요.",
+  },
+  en: {
+    money: usd,
+    mug: "College logo mug",
+    shelf: "This mug is on display in a shop.",
+    yours: "This mug is now yours (demo).",
+    buyQ: "If you were buying it, what's the most you'd pay?",
+    sellQ: "If someone wanted to buy it, what's the least you'd accept?",
+    decided: "Done",
+    buy: "Price to buy",
+    sell: "Price to sell (once it's mine)",
+    reset: "Start over",
+    more: (r: number) => `Your selling price is ${r} times your buying price.`,
+    notMore: "Your selling price wasn't higher than your buying price.",
+    note: "In the mug experiment, students given a mug asked for almost twice what would-be buyers were willing to pay (Kahneman, Knetsch & Thaler, 1990 — The Decision Lab). The experiment asked different people separately; answering both yourself may give a different result. It can vary from person to person.",
+  },
+};
+
+export function EndowmentEffect({ locale = "ko" }: { locale?: Locale }) {
+  const tx = ENDOWMENT_TEXT[locale];
   const [step, setStep] = useState<"buy" | "sell" | "done">("buy");
   const [buy, setBuy] = useState<number | null>(null);
   const [sell, setSell] = useState<number | null>(null);
@@ -489,25 +570,25 @@ export function EndowmentEffect() {
       <div className="flex items-center gap-3 rounded-xl bg-plate p-3">
         <span className="grid size-12 place-items-center rounded-lg bg-surface text-2xl" aria-hidden="true">☕</span>
         <p className="text-sm">
-          <b className="text-base">대학 로고 머그잔</b>
+          <b className="text-base">{tx.mug}</b>
           <br />
-          {step === "buy" ? "가게에 진열된 머그잔이에요." : "이 머그잔은 이제 당신 것이에요(체험)."}
+          {step === "buy" ? tx.shelf : tx.yours}
         </p>
       </div>
       <div ref={box} tabIndex={-1} className="mt-3 outline-none">
         {step === "buy" && (
           <>
-            <RadioGrid legend="산다면 최대 얼마까지 낼 건가요?" value={buy} options={PRICES.map((p) => ({ value: p, label: won(p) }))} onChange={setBuy} />
+            <RadioGrid legend={tx.buyQ} value={buy} options={PRICES.map((p) => ({ value: p, label: tx.money(p) }))} onChange={setBuy} />
             <button type="button" className={`${primaryBtn} mt-3`} disabled={buy === null} onClick={() => setStep("sell")}>
-              정했어요
+              {tx.decided}
             </button>
           </>
         )}
         {step === "sell" && (
           <>
-            <RadioGrid legend="누가 사겠다면 최소 얼마는 받아야 팔 건가요?" value={sell} options={PRICES.map((p) => ({ value: p, label: won(p) }))} onChange={setSell} />
+            <RadioGrid legend={tx.sellQ} value={sell} options={PRICES.map((p) => ({ value: p, label: tx.money(p) }))} onChange={setSell} />
             <button type="button" className={`${primaryBtn} mt-3`} disabled={sell === null} onClick={() => setStep("done")}>
-              정했어요
+              {tx.decided}
             </button>
           </>
         )}
@@ -515,12 +596,12 @@ export function EndowmentEffect() {
           <>
             <dl className="grid grid-cols-2 gap-2 text-center">
               <div className="rounded-xl bg-plate p-3">
-                <dt className="text-xs text-ink-muted">살 때 낼 값</dt>
-                <dd className="text-lg font-bold tabular-nums">{won(buy!)}</dd>
+                <dt className="text-xs text-ink-muted">{tx.buy}</dt>
+                <dd className="text-lg font-bold tabular-nums">{tx.money(buy!)}</dd>
               </div>
               <div className="rounded-xl bg-plate p-3">
-                <dt className="text-xs text-ink-muted">내 것일 때 받을 값</dt>
-                <dd className="text-lg font-bold tabular-nums">{won(sell!)}</dd>
+                <dt className="text-xs text-ink-muted">{tx.sell}</dt>
+                <dd className="text-lg font-bold tabular-nums">{tx.money(sell!)}</dd>
               </div>
             </dl>
             <button
@@ -532,17 +613,15 @@ export function EndowmentEffect() {
                 setStep("buy");
               }}
             >
-              처음부터
+              {tx.reset}
             </button>
           </>
         )}
       </div>
       <Live className="mt-2 font-semibold">
-        {step === "done" && ratio !== null && (ratio > 1 ? `팔 때 값이 살 때 값의 ${ratio}배예요.` : "팔 때 값이 살 때 값보다 높지 않았어요.")}
+        {step === "done" && ratio !== null && (ratio > 1 ? tx.more(ratio) : tx.notMore)}
       </Live>
-      <p className={note}>
-        머그잔 실험에서는 머그잔을 받은 학생들이 사려는 학생들이 낼 값의 거의 두 배를 원했어요(Kahneman, Knetsch &amp; Thaler, 1990 — The Decision Lab). 실험은 서로 다른 사람에게 따로 물었고, 한 사람이 둘 다 답하면 결과가 다를 수 있어요. 사람마다 다를 수 있어요.
-      </p>
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }
@@ -551,6 +630,39 @@ export function EndowmentEffect() {
 
 const FILLS = { solid: "bg-accent text-accent-ink", soft: "bg-accent-soft text-ink", line: "border-2 border-accent bg-surface text-ink" } as const;
 type Fill = keyof typeof FILLS;
+
+const IKEA_TEXT = {
+  ko: {
+    fills: { solid: "진한 채움", soft: "연한 채움", line: "테두리" },
+    icons: { "🌱": "새싹", "🌙": "달", "⭐": "별" } as Record<string, string>,
+    titles: ["오늘 메모", "생각 노트", "작은 기록"],
+    now: "지금 표지: ",
+    bg: "바탕",
+    pic: "그림",
+    name: "이름",
+    done: "다 만들었어요",
+    question: "이 메모장 표지가 얼마나 마음에 드나요? (1 = 별로, 5 = 아주)",
+    ready: "미리 만든 표지",
+    mine: "직접 꾸민 표지",
+    readyTitle: "별빛 메모장",
+    summary: "실험에서 사람들은 미리 조립된 것보다 직접 만든 것을 더 높이 쳤고, 끝까지 만들었을 때만 그랬어요(Norton, Mochon & Ariely — The Decision Lab). 두 표지는 생김새가 달라 이 비교는 공정한 실험이 아니에요. 점수 차이는 사람마다 다를 수 있어요.",
+  },
+  en: {
+    fills: { solid: "Solid", soft: "Soft", line: "Outline" },
+    icons: { "🌱": "Sprout", "🌙": "Moon", "⭐": "Star" } as Record<string, string>,
+    titles: ["Today's notes", "Idea notebook", "Little log"],
+    now: "Current cover: ",
+    bg: "Background",
+    pic: "Picture",
+    name: "Name",
+    done: "I'm done",
+    question: "How much do you like this notebook cover? (1 = not much, 5 = a lot)",
+    ready: "Ready-made cover",
+    mine: "Cover you made",
+    readyTitle: "Starlight notebook",
+    summary: "In experiments, people valued things they built themselves more than pre-assembled ones — but only when they finished building them (Norton, Mochon & Ariely — The Decision Lab). The two covers look different, so this comparison isn't a fair experiment. Score differences can vary from person to person.",
+  },
+};
 
 function Cover({ fill, icon, title }: { fill: Fill; icon: string; title: string }) {
   return (
@@ -561,22 +673,23 @@ function Cover({ fill, icon, title }: { fill: Fill; icon: string; title: string 
   );
 }
 
-function CoverBuilder({ onDone }: { onDone: () => void }) {
+function CoverBuilder({ onDone, locale = "ko" }: { onDone: () => void; locale?: Locale }) {
+  const tx = IKEA_TEXT[locale];
   const [fill, setFill] = useState<Fill>("soft");
   const [icon, setIcon] = useState("🌱");
-  const [title, setTitle] = useState("오늘 메모");
+  const [title, setTitle] = useState(tx.titles[0]);
   const [done, setDone] = useState(false);
   return (
     <div>
       <Cover fill={fill} icon={icon} title={title} />
       <p className="sr-only" role="status">
-        지금 표지: {fill === "solid" ? "진한 채움" : fill === "soft" ? "연한 채움" : "테두리"}, {icon === "🌱" ? "새싹" : icon === "🌙" ? "달" : "별"}, {title}
+        {tx.now}{tx.fills[fill]}, {tx.icons[icon]}, {title}
       </p>
       {!done && (
         <div className="mt-3 space-y-2">
-          <Pills legend="바탕" value={fill} options={[{ value: "solid", label: "진한 채움" }, { value: "soft", label: "연한 채움" }, { value: "line", label: "테두리" }]} onChange={setFill} />
-          <Pills legend="그림" value={icon} options={[{ value: "🌱", label: "새싹" }, { value: "🌙", label: "달" }, { value: "⭐", label: "별" }]} onChange={setIcon} />
-          <Pills legend="이름" value={title} options={["오늘 메모", "생각 노트", "작은 기록"].map((t) => ({ value: t, label: t }))} onChange={setTitle} />
+          <Pills legend={tx.bg} value={fill} options={(["solid", "soft", "line"] as const).map((f) => ({ value: f, label: tx.fills[f] }))} onChange={setFill} />
+          <Pills legend={tx.pic} value={icon} options={["🌱", "🌙", "⭐"].map((i) => ({ value: i, label: tx.icons[i] }))} onChange={setIcon} />
+          <Pills legend={tx.name} value={title} options={tx.titles.map((t) => ({ value: t, label: t }))} onChange={setTitle} />
           <button
             type="button"
             className={primaryBtn}
@@ -585,7 +698,7 @@ function CoverBuilder({ onDone }: { onDone: () => void }) {
               onDone();
             }}
           >
-            다 만들었어요
+            {tx.done}
           </button>
         </div>
       )}
@@ -593,20 +706,18 @@ function CoverBuilder({ onDone }: { onDone: () => void }) {
   );
 }
 
-export function IkeaEffect() {
+export function IkeaEffect({ locale = "ko" }: { locale?: Locale }) {
+  const tx = IKEA_TEXT[locale];
   return (
     <TwoRounds
-      question="이 메모장 표지가 얼마나 마음에 드나요? (1 = 별로, 5 = 아주)"
+      question={tx.question}
       ready={(r) => r === 0}
       rounds={[
-        { label: "미리 만든 표지", body: () => <Cover fill="solid" icon="⭐" title="별빛 메모장" /> },
-        { label: "직접 꾸민 표지", body: (onReady) => <CoverBuilder onDone={onReady} /> },
+        { label: tx.ready, body: () => <Cover fill="solid" icon="⭐" title={tx.readyTitle} /> },
+        { label: tx.mine, body: (onReady) => <CoverBuilder onDone={onReady} locale={locale} /> },
       ]}
-      summary={
-        <p>
-          실험에서 사람들은 미리 조립된 것보다 직접 만든 것을 더 높이 쳤고, 끝까지 만들었을 때만 그랬어요(Norton, Mochon &amp; Ariely — The Decision Lab). 두 표지는 생김새가 달라 이 비교는 공정한 실험이 아니에요. 점수 차이는 사람마다 다를 수 있어요.
-        </p>
-      }
+      summary={<p>{tx.summary}</p>}
+      locale={locale}
     />
   );
 }
@@ -614,15 +725,41 @@ export function IkeaEffect() {
 /* ───────── 부정성 편향: 좋은 일 넷, 나쁜 일 하나 ───────── */
 
 const EVENTS = [
-  { t: "주문한 지 하루 만에 도착했어요", good: true },
-  { t: "포장이 꼼꼼했어요", good: true },
-  { t: "고객센터 답장이 하루 늦었어요", good: false },
-  { t: "쿠폰이 자동으로 적용됐어요", good: true },
-  { t: "설명대로 크기가 잘 맞았어요", good: true },
+  { t: "주문한 지 하루 만에 도착했어요", en: "It arrived one day after I ordered", good: true },
+  { t: "포장이 꼼꼼했어요", en: "It was packed carefully", good: true },
+  { t: "고객센터 답장이 하루 늦었어요", en: "Customer service replied a day late", good: false },
+  { t: "쿠폰이 자동으로 적용됐어요", en: "The coupon was applied automatically", good: true },
+  { t: "설명대로 크기가 잘 맞았어요", en: "The size fit just as described", good: true },
 ];
 const RECALL_ORDER = [3, 0, 4, 2, 1];
+const NEGATIVITY_TEXT = {
+  ko: {
+    read: "어느 쇼핑몰에서 이번 주에 겪은 일이에요. 읽어 보세요.",
+    readDone: "다 읽었어요",
+    first: "방금 읽은 일 중 가장 먼저 떠오르는 하나는?",
+    again: "이 쇼핑몰을 다시 이용할 마음 (1 = 전혀, 5 = 꼭)",
+    result: "결과 보기",
+    reset: "처음부터",
+    live: (t: string, good: boolean, score: number | null) =>
+      `고른 일: '${t}' (${good ? "좋은" : "나쁜"} 일) · 다시 이용할 마음 ${score}점. 다섯 가지 중 넷이 좋은 일, 하나가 나쁜 일이었어요.`,
+    summary: "나쁜 일 하나가 먼저 떠올랐거나 점수를 끌어내렸다면 부정성 편향이에요 — 크기가 같아도 나쁜 일이 더 크게 와닿기 쉬워요(The Decision Lab). 그렇지 않았을 수도 있어요; 사람마다 달라요. NN/g는 그래서 결함 하나가 좋은 기능 여럿보다 무겁다고 써요.",
+  },
+  en: {
+    read: "Here's what happened with an online store this week. Read it through.",
+    readDone: "I've read it",
+    first: "Of what you just read, which one comes to mind first?",
+    again: "How likely are you to shop here again? (1 = not at all, 5 = definitely)",
+    result: "See results",
+    reset: "Start over",
+    live: (t: string, good: boolean, score: number | null) =>
+      `You picked: '${t}' (a ${good ? "good" : "bad"} thing) · Likelihood to shop again: ${score}. Of the five, four were good and one was bad.`,
+    summary: "If the one bad thing came to mind first or pulled your score down, that's negativity bias — even when they're the same size, bad things tend to hit harder (The Decision Lab). Maybe it didn't; it varies from person to person. That's why NN/g writes that one flaw weighs more than several good features.",
+  },
+};
 
-export function NegativityBias() {
+export function NegativityBias({ locale = "ko" }: { locale?: Locale }) {
+  const tx = NEGATIVITY_TEXT[locale];
+  const text = (x: (typeof EVENTS)[number]) => (locale === "en" ? x.en : x.t);
   const [step, setStep] = useState<"read" | "ask" | "done">("read");
   const [first, setFirst] = useState<number | null>(null);
   const [score, setScore] = useState<number | null>(null);
@@ -634,31 +771,31 @@ export function NegativityBias() {
       <div ref={box} tabIndex={-1} className="outline-none">
         {step === "read" && (
           <>
-            <p className="text-sm font-bold">어느 쇼핑몰에서 이번 주에 겪은 일이에요. 읽어 보세요.</p>
+            <p className="text-sm font-bold">{tx.read}</p>
             <ul className="mt-2 space-y-1 rounded-xl bg-plate p-3 text-sm">
               {EVENTS.map((x) => (
-                <li key={x.t}>· {x.t}</li>
+                <li key={x.t}>· {text(x)}</li>
               ))}
             </ul>
             <button type="button" className={`${primaryBtn} mt-3`} onClick={() => setStep("ask")}>
-              다 읽었어요
+              {tx.readDone}
             </button>
           </>
         )}
         {step === "ask" && (
           <>
             <RadioGrid
-              legend="방금 읽은 일 중 가장 먼저 떠오르는 하나는?"
+              legend={tx.first}
               cols="grid-cols-1"
               value={first}
-              options={RECALL_ORDER.map((i) => ({ value: i, label: EVENTS[i].t }))}
+              options={RECALL_ORDER.map((i) => ({ value: i, label: text(EVENTS[i]) }))}
               onChange={setFirst}
             />
             <div className="mt-3">
-              <Scale legend="이 쇼핑몰을 다시 이용할 마음 (1 = 전혀, 5 = 꼭)" value={score} onChange={setScore} />
+              <Scale legend={tx.again} value={score} onChange={setScore} />
             </div>
             <button type="button" className={`${primaryBtn} mt-3`} disabled={first === null || score === null} onClick={() => setStep("done")}>
-              결과 보기
+              {tx.result}
             </button>
           </>
         )}
@@ -672,17 +809,15 @@ export function NegativityBias() {
               setStep("read");
             }}
           >
-            처음부터
+            {tx.reset}
           </button>
         )}
       </div>
       <Live className="mt-2 font-semibold">
-        {step === "done" && e && `고른 일: '${e.t}' (${e.good ? "좋은" : "나쁜"} 일) · 다시 이용할 마음 ${score}점. 다섯 가지 중 넷이 좋은 일, 하나가 나쁜 일이었어요.`}
+        {step === "done" && e && tx.live(text(e), e.good, score)}
       </Live>
       {step === "done" && (
-        <p className="mt-1 text-sm">
-          나쁜 일 하나가 먼저 떠올랐거나 점수를 끌어내렸다면 부정성 편향이에요 — 크기가 같아도 나쁜 일이 더 크게 와닿기 쉬워요(The Decision Lab). 그렇지 않았을 수도 있어요; 사람마다 달라요. NN/g는 그래서 결함 하나가 좋은 기능 여럿보다 무겁다고 써요.
-        </p>
+        <p className="mt-1 text-sm">{tx.summary}</p>
       )}
     </div>
   );
@@ -691,57 +826,87 @@ export function NegativityBias() {
 /* ───────── 가용성 어림법: 유명한 도시가 섞인 지명 명단 ───────── */
 
 // 원전(트버스키·카너먼, 1973)은 유명인이 섞인 남녀 이름 명단이다. 실존 인물을 쓰지 않으려고 소재를 지명으로 바꿨다.
+// 영어 화면은 '우리나라 동네' 대신 지어낸 작은 마을 이름을 쓴다(유명 도시 넷 · 작은 마을 여섯은 같음).
 const PLACES = [
-  { n: "파리", abroad: true },
-  { n: "솔밭마을", abroad: false },
-  { n: "뉴욕", abroad: true },
-  { n: "느티골", abroad: false },
-  { n: "새터말", abroad: false },
-  { n: "런던", abroad: true },
-  { n: "버들개", abroad: false },
-  { n: "윗말", abroad: false },
-  { n: "도쿄", abroad: true },
-  { n: "갈매기골", abroad: false },
+  { n: "파리", en: "Paris", abroad: true },
+  { n: "솔밭마을", en: "Pinebrook", abroad: false },
+  { n: "뉴욕", en: "New York", abroad: true },
+  { n: "느티골", en: "Elmhollow", abroad: false },
+  { n: "새터말", en: "Newfield", abroad: false },
+  { n: "런던", en: "London", abroad: true },
+  { n: "버들개", en: "Willowmere", abroad: false },
+  { n: "윗말", en: "Upton End", abroad: false },
+  { n: "도쿄", en: "Tokyo", abroad: true },
+  { n: "갈매기골", en: "Gullcombe", abroad: false },
 ];
 const ABROAD = PLACES.filter((x) => x.abroad).length;
 const HOME = PLACES.length - ABROAD;
+const AVAILABILITY_TEXT = {
+  ko: {
+    show: `지명 ${PLACES.length}개예요. 외국 도시와 우리나라 동네가 섞여 있어요. 훑어보고 ‘다 봤어요’를 누르세요.`,
+    seen: "다 봤어요",
+    ask: "명단을 다시 보지 말고 — 어느 쪽 지명이 더 많았나요?",
+    f: "외국 도시",
+    m: "우리나라 동네",
+    same: "같았다",
+    check: "확인",
+    reset: "처음부터",
+    said: { f: "외국 도시가 더 많았다", m: "우리나라 동네가 더 많았다", same: "똑같았다" },
+    live: (said: string) => `'${said}'고 답했어요. 실제로는 우리나라 동네 ${HOME}개, 외국 도시 ${ABROAD}개였어요.`,
+    note: `외국 도시 ${ABROAD}곳은 모두 널리 알려진 곳이라 더 쉽게 떠올랐을 수 있어요. 원전(트버스키·카너먼, 1973)은 유명한 사람 이름이 섞인 남녀 이름 명단을 보여 주고 어느 쪽이 많았는지 물었어요(The Decision Lab) — 이 사전의 체험은 짜임만 옮기고 소재를 지명으로 바꿨어요. 사람마다 다를 수 있어요.`,
+  },
+  en: {
+    show: `Here are ${PLACES.length} place names, a mix of big world cities and small towns. Skim them and press ‘I've seen them’.`,
+    seen: "I've seen them",
+    ask: "Without looking back at the list — which kind of place was there more of?",
+    f: "Big cities",
+    m: "Small towns",
+    same: "Same",
+    check: "Check",
+    reset: "Start over",
+    said: { f: "There were more big cities", m: "There were more small towns", same: "They were the same" },
+    live: (said: string) => `You answered '${said}'. In fact there were ${HOME} small towns and ${ABROAD} big cities.`,
+    note: `The ${ABROAD} big cities are all well known, so they may have come to mind more easily. The original study (Tversky & Kahneman, 1973) showed lists of men's and women's names mixed with famous people's names and asked which there were more of (The Decision Lab) — this dictionary's demo keeps only the setup and swaps the material for place names. It can vary from person to person.`,
+  },
+};
 
-export function AvailabilityHeuristic() {
+export function AvailabilityHeuristic({ locale = "ko" }: { locale?: Locale }) {
+  const tx = AVAILABILITY_TEXT[locale];
   const [step, setStep] = useState<"show" | "ask" | "done">("show");
   const [ans, setAns] = useState<"f" | "m" | "same" | null>(null);
   const box = useFocusOnChange(step);
-  const said = ans === "f" ? "외국 도시가 더 많았다" : ans === "m" ? "우리나라 동네가 더 많았다" : "똑같았다";
+  const said = tx.said[ans ?? "same"];
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
       <div ref={box} tabIndex={-1} className="outline-none">
         {step === "show" && (
           <>
-            <p className="text-sm font-bold">지명 {PLACES.length}개예요. 외국 도시와 우리나라 동네가 섞여 있어요. 훑어보고 &lsquo;다 봤어요&rsquo;를 누르세요.</p>
+            <p className="text-sm font-bold">{tx.show}</p>
             <ul className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-plate p-3 text-sm sm:grid-cols-3">
               {PLACES.map((x) => (
-                <li key={x.n}>{x.n}</li>
+                <li key={x.n}>{locale === "en" ? x.en : x.n}</li>
               ))}
             </ul>
             <button type="button" className={`${primaryBtn} mt-3`} onClick={() => setStep("ask")}>
-              다 봤어요
+              {tx.seen}
             </button>
           </>
         )}
         {step === "ask" && (
           <>
             <Pills
-              legend="명단을 다시 보지 말고 — 어느 쪽 지명이 더 많았나요?"
+              legend={tx.ask}
               value={ans}
               options={[
-                { value: "f", label: "외국 도시" },
-                { value: "m", label: "우리나라 동네" },
-                { value: "same", label: "같았다" },
+                { value: "f", label: tx.f },
+                { value: "m", label: tx.m },
+                { value: "same", label: tx.same },
               ]}
               onChange={setAns}
             />
             <button type="button" className={`${primaryBtn} mt-3`} disabled={ans === null} onClick={() => setStep("done")}>
-              확인
+              {tx.check}
             </button>
           </>
         )}
@@ -754,16 +919,14 @@ export function AvailabilityHeuristic() {
               setStep("show");
             }}
           >
-            처음부터
+            {tx.reset}
           </button>
         )}
       </div>
       <Live className="mt-2 font-semibold">
-        {step === "done" && `'${said}'고 답했어요. 실제로는 우리나라 동네 ${HOME}개, 외국 도시 ${ABROAD}개였어요.`}
+        {step === "done" && tx.live(said)}
       </Live>
-      <p className={note}>
-        외국 도시 {ABROAD}곳은 모두 널리 알려진 곳이라 더 쉽게 떠올랐을 수 있어요. 원전(트버스키·카너먼, 1973)은 유명한 사람 이름이 섞인 남녀 이름 명단을 보여 주고 어느 쪽이 많았는지 물었어요(The Decision Lab) — 이 사전의 체험은 짜임만 옮기고 소재를 지명으로 바꿨어요. 사람마다 다를 수 있어요.
-      </p>
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }
@@ -771,18 +934,18 @@ export function AvailabilityHeuristic() {
 /* ───────── 만족화: 긴 목록에서 조건에 맞는 첫 숙소 ───────── */
 
 const STAYS = [
-  { n: "바람채 호텔", p: 72000, r: 4.6 },
-  { n: "골목 게스트하우스", p: 38000, r: 3.7 },
-  { n: "역앞 비즈니스", p: 55000, r: 4.2 },
-  { n: "숲속 민박", p: 46000, r: 4.1 },
-  { n: "강변 스테이", p: 49000, r: 4.4 },
-  { n: "도심 캡슐", p: 29000, r: 3.9 },
-  { n: "언덕 펜션", p: 61000, r: 4.7 },
-  { n: "햇살 모텔", p: 42000, r: 4.3 },
-  { n: "항구 여관", p: 35000, r: 4.0 },
-  { n: "정원 하우스", p: 50000, r: 4.8 },
-  { n: "기차역 호스텔", p: 31000, r: 4.5 },
-  { n: "공원 레지던스", p: 58000, r: 4.5 },
+  { n: "바람채 호텔", en: "Breeze Hotel", p: 72000, r: 4.6 },
+  { n: "골목 게스트하우스", en: "Alley Guesthouse", p: 38000, r: 3.7 },
+  { n: "역앞 비즈니스", en: "Station Business Hotel", p: 55000, r: 4.2 },
+  { n: "숲속 민박", en: "Forest B&B", p: 46000, r: 4.1 },
+  { n: "강변 스테이", en: "Riverside Stay", p: 49000, r: 4.4 },
+  { n: "도심 캡슐", en: "Downtown Capsule", p: 29000, r: 3.9 },
+  { n: "언덕 펜션", en: "Hillside Lodge", p: 61000, r: 4.7 },
+  { n: "햇살 모텔", en: "Sunny Motel", p: 42000, r: 4.3 },
+  { n: "항구 여관", en: "Harbor Inn", p: 35000, r: 4.0 },
+  { n: "정원 하우스", en: "Garden House", p: 50000, r: 4.8 },
+  { n: "기차역 호스텔", en: "Railway Hostel", p: 31000, r: 4.5 },
+  { n: "공원 레지던스", en: "Park Residence", p: 58000, r: 4.5 },
 ];
 const OK = (s: (typeof STAYS)[number]) => s.p <= 50000 && s.r >= 4.0;
 const SORTS = {
@@ -790,8 +953,38 @@ const SORTS = {
   price: (a: (typeof STAYS)[number], b: (typeof STAYS)[number]) => a.p - b.p,
   rating: (a: (typeof STAYS)[number], b: (typeof STAYS)[number]) => b.r - a.r || a.p - b.p,
 };
+const SATISFICING_TEXT = {
+  ko: {
+    money: won,
+    miss: (n: string, p: string, r: string) => `'${n}'은 조건에 안 맞아요(${p} · ★${r}).`,
+    chose: (n: string, pos: number, fits: number, cheap: string, cheapP: string, best: string, bestR: string, firstFit: boolean) =>
+      `'${n}'(목록 ${pos}번째)을 골랐어요. 조건에 맞는 곳은 모두 ${fits}곳 — 가장 싼 곳은 ${cheap}(${cheapP}), 평점이 가장 높은 곳은 ${best}(★${bestR})이에요. ${firstFit ? "조건을 채운 첫 숙소에서 멈췄어요 — 만족화예요." : "조건을 채운 첫 숙소보다 더 살펴봤어요."} 어디서 멈출지는 사람마다 달라요.`,
+    goal: "조건: 1박 5만 원 이하, 평점 4.0 이상인 숙소 하나를 고르세요.",
+    sort: "정렬",
+    rec: "추천순",
+    price: "낮은 가격순",
+    rating: "평점순",
+    list: (n: number) => `숙소 ${n}곳`,
+    note: "NN/g는 정렬이 ‘이만하면 된’ 보기를 맨 위로 올려 만족화하는 사용자를 돕는다고 써요. 정렬을 바꿔 다시 골라 보세요.",
+  },
+  en: {
+    money: usd,
+    miss: (n: string, p: string, r: string) => `'${n}' doesn't meet the criteria (${p} · ★${r}).`,
+    chose: (n: string, pos: number, fits: number, cheap: string, cheapP: string, best: string, bestR: string, firstFit: boolean) =>
+      `You chose '${n}' (#${pos} in the list). ${fits} places meet the criteria — the cheapest is ${cheap} (${cheapP}) and the highest rated is ${best} (★${bestR}). ${firstFit ? "You stopped at the first place that met the criteria — that's satisficing." : "You looked further than the first place that met the criteria."} Where people stop varies from person to person.`,
+    goal: "Criteria: choose one place at $50.00 or less per night, rated 4.0 or higher.",
+    sort: "Sort",
+    rec: "Recommended",
+    price: "Lowest price",
+    rating: "Rating",
+    list: (n: number) => `${n} places to stay`,
+    note: "NN/g writes that sorting helps satisficing users by bringing ‘good enough’ options to the top. Change the sort and choose again.",
+  },
+};
 
-export function Satisficing() {
+export function Satisficing({ locale = "ko" }: { locale?: Locale }) {
+  const tx = SATISFICING_TEXT[locale];
+  const name = (s: (typeof STAYS)[number]) => (locale === "en" ? s.en : s.n);
   const [sort, setSort] = useState<keyof typeof SORTS>("rec");
   const [msg, setMsg] = useState("");
   const list = [...STAYS].sort(SORTS[sort]);
@@ -801,29 +994,27 @@ export function Satisficing() {
 
   const choose = (s: (typeof STAYS)[number]) => {
     const pos = list.indexOf(s) + 1;
-    if (!OK(s)) return setMsg(`'${s.n}'은 조건에 안 맞아요(${won(s.p)} · ★${s.r.toFixed(1)}).`);
+    if (!OK(s)) return setMsg(tx.miss(name(s), tx.money(s.p), s.r.toFixed(1)));
     const firstFit = list.find(OK) === s;
-    setMsg(
-      `'${s.n}'(목록 ${pos}번째)을 골랐어요. 조건에 맞는 곳은 모두 ${fits.length}곳 — 가장 싼 곳은 ${cheapest.n}(${won(cheapest.p)}), 평점이 가장 높은 곳은 ${best.n}(★${best.r.toFixed(1)})이에요. ${firstFit ? "조건을 채운 첫 숙소에서 멈췄어요 — 만족화예요." : "조건을 채운 첫 숙소보다 더 살펴봤어요."} 어디서 멈출지는 사람마다 달라요.`,
-    );
+    setMsg(tx.chose(name(s), pos, fits.length, name(cheapest), tx.money(cheapest.p), name(best), best.r.toFixed(1), firstFit));
   };
 
   return (
     <div className={`${panel} mx-auto max-w-md`}>
-      <p className="text-sm font-bold">조건: 1박 5만 원 이하, 평점 4.0 이상인 숙소 하나를 고르세요.</p>
+      <p className="text-sm font-bold">{tx.goal}</p>
       <div className="mt-2">
         <Pills
-          legend="정렬"
+          legend={tx.sort}
           value={sort}
           options={[
-            { value: "rec", label: "추천순" },
-            { value: "price", label: "낮은 가격순" },
-            { value: "rating", label: "평점순" },
+            { value: "rec", label: tx.rec },
+            { value: "price", label: tx.price },
+            { value: "rating", label: tx.rating },
           ]}
           onChange={(v) => (setSort(v), setMsg(""))}
         />
       </div>
-      <ul className="mt-3 space-y-1" aria-label={`숙소 ${STAYS.length}곳`}>
+      <ul className="mt-3 space-y-1" aria-label={tx.list(STAYS.length)}>
         {list.map((s) => (
           <li key={s.n}>
             <button
@@ -831,26 +1022,59 @@ export function Satisficing() {
               className="flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-left text-sm hover:border-ink-muted"
               onClick={() => choose(s)}
             >
-              <span className="min-w-0 truncate font-semibold">{s.n}</span>
+              <span className="min-w-0 truncate font-semibold">{name(s)}</span>
               <span className="shrink-0 tabular-nums text-ink-muted">
-                {won(s.p)} · ★{s.r.toFixed(1)}
+                {tx.money(s.p)} · ★{s.r.toFixed(1)}
               </span>
             </button>
           </li>
         ))}
       </ul>
       <Live className="mt-2 font-semibold">{msg}</Live>
-      <p className={note}>NN/g는 정렬이 &lsquo;이만하면 된&rsquo; 보기를 맨 위로 올려 만족화하는 사용자를 돕는다고 써요. 정렬을 바꿔 다시 골라 보세요.</p>
+      <p className={note}>{tx.note}</p>
     </div>
   );
 }
 
 /* ───────── 상호성 원리: 먼저 가입 요구 vs 먼저 가치 주기 ───────── */
 
-function MockBox({ children }: { children: ReactNode }) {
+const RECIPROCITY_TEXT = {
+  ko: {
+    mock: "레시피 앱 첫 화면 (체험용 그림 — 입력은 받지 않아요)",
+    question: "이 앱에 가입하고 싶은 마음이 얼마나 드나요? (1 = 전혀, 5 = 아주)",
+    askFirst: "먼저 가입 요구",
+    gate: "가입해야 레시피를 볼 수 있어요",
+    email: "이메일",
+    password: "비밀번호",
+    signUpView: "가입하고 레시피 보기",
+    giveFirst: "먼저 가치 주기",
+    recipe: "10분 김치볶음밥",
+    steps: ["김치와 대파를 잘게 썰어요.", "기름에 대파를 볶다가 김치를 넣어요.", "밥을 넣고 간장 한 숟가락으로 마무리해요."],
+    save: "이 레시피를 저장하고 싶다면 가입하세요.",
+    signUpSave: "가입하고 저장하기",
+    summary: "NN/g는 무엇이든 요구하기 전에 먼저 주라고 써요. 다만 NN/g가 소개한 연구(Gamberini 외, 2007)에서는 내용을 먼저 본 쪽이 양식에 정보를 더 많이 적었지만, 양식을 제출할 가능성은 먼저 요구한 쪽이 더 높았어요 — ‘먼저 주면 가입이 무조건 는다’가 아니라 오래 가는 관계와 더 많은 정보 쪽에 이로워요. 점수 차이는 사람마다 다를 수 있어요.",
+  },
+  en: {
+    mock: "Recipe app home screen (a picture for the demo — it doesn't take input)",
+    question: "How much do you feel like signing up for this app? (1 = not at all, 5 = very much)",
+    askFirst: "Ask to sign up first",
+    gate: "Sign up to see recipes",
+    email: "Email",
+    password: "Password",
+    signUpView: "Sign up and see recipes",
+    giveFirst: "Give value first",
+    recipe: "10-minute kimchi fried rice",
+    steps: ["Finely chop the kimchi and green onion.", "Fry the green onion in oil, then add the kimchi.", "Add the rice and finish with a spoonful of soy sauce."],
+    save: "Sign up if you'd like to save this recipe.",
+    signUpSave: "Sign up and save",
+    summary: "NN/g says to give before you ask for anything. But in a study NN/g cites (Gamberini et al., 2007), people who saw the content first entered more information in the form, while those asked first were more likely to submit it — giving first doesn't always mean more sign-ups; it helps long-lasting relationships and richer information. Score differences can vary from person to person.",
+  },
+};
+
+function MockBox({ children, locale = "ko" }: { children: ReactNode; locale?: Locale }) {
   return (
     <div className="rounded-xl border border-line bg-surface p-4">
-      <p className="text-xs font-bold text-ink-muted">레시피 앱 첫 화면 (체험용 그림 — 입력은 받지 않아요)</p>
+      <p className="text-xs font-bold text-ink-muted">{RECIPROCITY_TEXT[locale].mock}</p>
       {children}
     </div>
   );
@@ -858,43 +1082,41 @@ function MockBox({ children }: { children: ReactNode }) {
 const fakeInput = "mt-1 h-9 rounded-lg border border-line bg-plate px-3 text-sm leading-9 text-ink-muted";
 const fakeBtn = "mt-2 h-9 rounded-lg bg-accent text-center text-sm leading-9 font-bold text-accent-ink";
 
-export function ReciprocityPrinciple() {
+export function ReciprocityPrinciple({ locale = "ko" }: { locale?: Locale }) {
+  const tx = RECIPROCITY_TEXT[locale];
   return (
     <TwoRounds
-      question="이 앱에 가입하고 싶은 마음이 얼마나 드나요? (1 = 전혀, 5 = 아주)"
+      question={tx.question}
       rounds={[
         {
-          label: "먼저 가입 요구",
+          label: tx.askFirst,
           body: () => (
-            <MockBox>
-              <p className="mt-2 text-base font-bold">가입해야 레시피를 볼 수 있어요</p>
-              <div className={fakeInput}>이메일</div>
-              <div className={fakeInput}>비밀번호</div>
-              <div className={fakeBtn}>가입하고 레시피 보기</div>
+            <MockBox locale={locale}>
+              <p className="mt-2 text-base font-bold">{tx.gate}</p>
+              <div className={fakeInput}>{tx.email}</div>
+              <div className={fakeInput}>{tx.password}</div>
+              <div className={fakeBtn}>{tx.signUpView}</div>
             </MockBox>
           ),
         },
         {
-          label: "먼저 가치 주기",
+          label: tx.giveFirst,
           body: () => (
-            <MockBox>
-              <p className="mt-2 text-base font-bold">10분 김치볶음밥</p>
+            <MockBox locale={locale}>
+              <p className="mt-2 text-base font-bold">{tx.recipe}</p>
               <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm">
-                <li>김치와 대파를 잘게 썰어요.</li>
-                <li>기름에 대파를 볶다가 김치를 넣어요.</li>
-                <li>밥을 넣고 간장 한 숟가락으로 마무리해요.</li>
+                {tx.steps.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
               </ol>
-              <div className="mt-3 rounded-lg bg-plate p-2 text-sm">이 레시피를 저장하고 싶다면 가입하세요.</div>
-              <div className={fakeBtn}>가입하고 저장하기</div>
+              <div className="mt-3 rounded-lg bg-plate p-2 text-sm">{tx.save}</div>
+              <div className={fakeBtn}>{tx.signUpSave}</div>
             </MockBox>
           ),
         },
       ]}
-      summary={
-        <p>
-          NN/g는 무엇이든 요구하기 전에 먼저 주라고 써요. 다만 NN/g가 소개한 연구(Gamberini 외, 2007)에서는 내용을 먼저 본 쪽이 양식에 정보를 더 많이 적었지만, 양식을 제출할 가능성은 먼저 요구한 쪽이 더 높았어요 — &lsquo;먼저 주면 가입이 무조건 는다&rsquo;가 아니라 오래 가는 관계와 더 많은 정보 쪽에 이로워요. 점수 차이는 사람마다 다를 수 있어요.
-        </p>
-      }
+      summary={<p>{tx.summary}</p>}
+      locale={locale}
     />
   );
 }
@@ -955,16 +1177,50 @@ export function AuthorityPrinciple({ locale = "ko" }: { locale?: Locale }) {
 
 /* ───────── 일관성 원리: 큰 요청 먼저 vs 작은 약속 먼저 ───────── */
 
-function OneQuestion({ onDone }: { onDone: () => void }) {
+const COMMIT_TEXT = {
+  ko: {
+    survey: "고객 설문 (체험 — 답은 어디에도 보내지 않아요)",
+    one: "한 문항만 답해 주세요: 이 사전을 얼마나 자주 보나요?",
+    opts: ["처음", "가끔", "자주"],
+    thanks: "고마워요! 몇 문항 더 이어서 답해 볼까요?",
+    progress: "설문 진행",
+    progressText: "20문항 중 1문항 답함",
+    question: "설문을 계속할 마음이 얼마나 드나요? (1 = 전혀, 5 = 아주)",
+    big: "큰 요청 먼저",
+    surveyShort: "고객 설문 (체험)",
+    bigAsk: "설문 20문항(약 10분)에 답해 주실래요?",
+    start: "지금 시작하기",
+    small: "작은 약속 먼저",
+    summary: "NN/g는 처음 약속이 부담 적고 쉬울 때 다음 행동으로 이어지기 쉽다고 써요 — 23andMe가 짧은 설문 뒤 ‘계속 답하기’와 진행 막대를 보여 주는 것처럼. 반대로 이어 가지 않을 자유도 남겨 두어야 해요. 점수 차이는 사람마다 다를 수 있어요.",
+  },
+  en: {
+    survey: "Customer survey (demo — your answers aren't sent anywhere)",
+    one: "Just one question: how often do you use this dictionary?",
+    opts: ["First time", "Sometimes", "Often"],
+    thanks: "Thank you! Want to keep going with a few more questions?",
+    progress: "Survey progress",
+    progressText: "1 of 20 questions answered",
+    question: "How much do you feel like continuing the survey? (1 = not at all, 5 = very much)",
+    big: "Big request first",
+    surveyShort: "Customer survey (demo)",
+    bigAsk: "Would you answer a 20-question survey (about 10 minutes)?",
+    start: "Start now",
+    small: "Small commitment first",
+    summary: "NN/g writes that a first commitment that's small and easy is more likely to lead to the next action — like 23andMe showing ‘Keep answering’ and a progress bar after a short survey. On the other hand, people should stay free not to continue. Score differences can vary from person to person.",
+  },
+};
+
+function OneQuestion({ onDone, locale = "ko" }: { onDone: () => void; locale?: Locale }) {
+  const tx = COMMIT_TEXT[locale];
   const [a, setA] = useState<string | null>(null);
   return (
     <div className="rounded-xl border border-line bg-surface p-4">
-      <p className="text-xs font-bold text-ink-muted">고객 설문 (체험 — 답은 어디에도 보내지 않아요)</p>
+      <p className="text-xs font-bold text-ink-muted">{tx.survey}</p>
       <div className="mt-2">
         <Pills
-          legend="한 문항만 답해 주세요: 이 사전을 얼마나 자주 보나요?"
+          legend={tx.one}
           value={a}
-          options={["처음", "가끔", "자주"].map((x) => ({ value: x, label: x }))}
+          options={tx.opts.map((x) => ({ value: x, label: x }))}
           onChange={(v) => {
             if (a === null) onDone();
             setA(v);
@@ -973,48 +1229,46 @@ function OneQuestion({ onDone }: { onDone: () => void }) {
       </div>
       {a !== null && (
         <div className="mt-3">
-          <p className="text-sm font-semibold">고마워요! 몇 문항 더 이어서 답해 볼까요?</p>
+          <p className="text-sm font-semibold">{tx.thanks}</p>
           <div
             role="progressbar"
-            aria-label="설문 진행"
+            aria-label={tx.progress}
             aria-valuemin={0}
             aria-valuemax={20}
             aria-valuenow={1}
-            aria-valuetext="20문항 중 1문항 답함"
+            aria-valuetext={tx.progressText}
             className="mt-2 h-2 overflow-hidden rounded-full bg-plate"
           >
             <div className="h-full w-[5%] rounded-full bg-accent" />
           </div>
-          <p className="mt-1 text-xs text-ink-muted">20문항 중 1문항 답함</p>
+          <p className="mt-1 text-xs text-ink-muted">{tx.progressText}</p>
         </div>
       )}
     </div>
   );
 }
 
-export function CommitmentConsistency() {
+export function CommitmentConsistency({ locale = "ko" }: { locale?: Locale }) {
+  const tx = COMMIT_TEXT[locale];
   return (
     <TwoRounds
-      question="설문을 계속할 마음이 얼마나 드나요? (1 = 전혀, 5 = 아주)"
+      question={tx.question}
       ready={(r) => r === 0}
       rounds={[
         {
-          label: "큰 요청 먼저",
+          label: tx.big,
           body: () => (
             <div className="rounded-xl border border-line bg-surface p-4">
-              <p className="text-xs font-bold text-ink-muted">고객 설문 (체험)</p>
-              <p className="mt-2 text-base font-bold">설문 20문항(약 10분)에 답해 주실래요?</p>
-              <div className={fakeBtn}>지금 시작하기</div>
+              <p className="text-xs font-bold text-ink-muted">{tx.surveyShort}</p>
+              <p className="mt-2 text-base font-bold">{tx.bigAsk}</p>
+              <div className={fakeBtn}>{tx.start}</div>
             </div>
           ),
         },
-        { label: "작은 약속 먼저", body: (onReady) => <OneQuestion onDone={onReady} /> },
+        { label: tx.small, body: (onReady) => <OneQuestion onDone={onReady} locale={locale} /> },
       ]}
-      summary={
-        <p>
-          NN/g는 처음 약속이 부담 적고 쉬울 때 다음 행동으로 이어지기 쉽다고 써요 — 23andMe가 짧은 설문 뒤 &lsquo;계속 답하기&rsquo;와 진행 막대를 보여 주는 것처럼. 반대로 이어 가지 않을 자유도 남겨 두어야 해요. 점수 차이는 사람마다 다를 수 있어요.
-        </p>
-      }
+      summary={<p>{tx.summary}</p>}
+      locale={locale}
     />
   );
 }

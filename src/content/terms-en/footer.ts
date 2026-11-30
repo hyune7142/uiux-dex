@@ -8,7 +8,7 @@ const term: TermEn = {
   usage: [
     "Common to every page. At the end of a long page, it shows again 'where to go next'.",
     "Gather links under group headings, at most two levels deep. Utility links that are in the header at the top also go in the footer once more.",
-    "On an infinite scroll page the footer can't be reached — in that case, put a small sticky footer in the right-hand column or switch to a 'Load more' button (Nielsen Norman Group).",
+    "On an infinite scroll page the footer can't be reached — in that case, put the links that would be in the footer in a \"mini footer\" in the right rail, or within a larger, expanded global navigation (Nielsen Norman Group). Switching to a 'Load more' button so the footer can be reached is another way — this dictionary's note.",
   ],
   confusables: [
     { slug: "header", diff: "The header handles 'what to do now' at the very top of the page, such as the logo, main menu and search. The footer handles 'information people come looking for' at the very bottom, such as contact details, terms and a site map." },

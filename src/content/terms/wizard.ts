@@ -18,7 +18,7 @@ const term: Term = {
   confusables: [
     { slug: "step-indicator", diff: "단계 표시기는 '① 배송 ② 결제'처럼 지금 위치를 보여 주는 부품 하나다. 위저드는 그 표시와 단계별 화면·이전·다음 버튼을 묶은 흐름 전체다." },
     { slug: "single-column-form", diff: "한 단 폼은 한 화면 안에서 입력칸을 한 줄로 쌓는 배치다. 위저드는 입력을 여러 화면(단계)으로 나누고, 각 단계 안은 한 단 폼으로 쌓을 수 있다." },
-    { slug: "progressive-disclosure", diff: "닐슨 노먼 그룹은 위저드를 '단계적 공개(staged disclosure)'의 대표 예로 든다. 점진적 공개는 대부분 첫 화면에서 끝나고 고급 설정만 원할 때 펼치며, 위저드는 모든 단계를 순서대로 거친다." },
+    { slug: "progressive-disclosure", diff: "닐슨 노먼 그룹(점진적 공개 글)은 위저드를 '단계적 공개(staged disclosure)'의 대표 예로 든다. 점진적 공개는 대부분 첫 화면에서 끝나고 고급 설정만 원할 때 펼치며, 위저드는 모든 단계를 순서대로 거친다." },
     { slug: "task-list-screen", diff: "작업 목록 화면은 여러 작업을 목록으로 보여 주고 가능하면 아무 순서로 하게 한다(GOV.UK). 위저드는 정해진 순서대로 한 단계씩 앞으로 나아간다." },
     { slug: "commitment-consistency", diff: "일관성 원리는 처음의 작은 약속이 다음 행동으로 이어지게 하는 설득 원리다. 위저드의 첫 단계를 쉽고 부담 적게 두면 그 원리가 돕는다 — 이 사전의 설명." },
     { slug: "hard-to-cancel", diff: "해지 방해는 해지 절차를 가입보다 길고 복잡하게 만드는 다크 패턴이다. 해지에 위저드처럼 여러 단계를 늘어놓으면 FTC가 말한 '지루하고 시간이 드는 해지 절차'가 된다 — 이 사전의 설명." },
@@ -44,6 +44,7 @@ const term: Term = {
   },
   sources: [
     { title: "Nielsen Norman Group — Wizards: Definition and Design Recommendations", url: "https://www.nngroup.com/articles/wizards/" },
+    { title: "Nielsen Norman Group — Progressive Disclosure", url: "https://www.nngroup.com/articles/progressive-disclosure/" },
     { title: "ui-patterns.com — Wizard", url: "https://ui-patterns.com/patterns/Wizard" },
     { title: "GOV.UK Design System — Question pages", url: "https://design-system.service.gov.uk/patterns/question-pages/" },
   ],

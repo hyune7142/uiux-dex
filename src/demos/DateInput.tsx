@@ -1,17 +1,48 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
+import type { Locale } from "@/lib/i18n";
 import { panel, primaryBtn } from "./ui";
 
 type Field = "y" | "m" | "d";
-const FIELDS: { key: Field; label: string; width: string; auto: string }[] = [
-  { key: "y", label: "연", width: "w-20", auto: "bday-year" },
-  { key: "m", label: "월", width: "w-14", auto: "bday-month" },
-  { key: "d", label: "일", width: "w-14", auto: "bday-day" },
+const FIELDS: { key: Field; width: string; auto: string }[] = [
+  { key: "y", width: "w-20", auto: "bday-year" },
+  { key: "m", width: "w-14", auto: "bday-month" },
+  { key: "d", width: "w-14", auto: "bday-day" },
 ];
+// 영어 글(terms-en/date-input)이 연 → 월 → 일 순서와 '1990 3 7' 예시를 쓰므로 칸 순서는 두 언어가 같다
+const TEXT = {
+  ko: {
+    labels: { y: "연", m: "월", d: "일" },
+    all: "생년월일을 입력해 주세요",
+    missing: (labels: string[]) => `생년월일에 ${labels.join("·")}을 넣어 주세요`,
+    year: "연은 4자리 숫자로 입력해 주세요 (예: 1990)",
+    real: "실제로 있는 날짜를 입력해 주세요",
+    past: "생년월일은 오늘보다 앞이어야 해요",
+    saved: (y: number, m: number, d: number) => `${y}년 ${m}월 ${d}일로 저장했어요`,
+    legend: "생년월일",
+    hint: "예: 1990 3 7",
+    error: "오류: ",
+    submit: "확인",
+  },
+  en: {
+    labels: { y: "Year", m: "Month", d: "Day" },
+    all: "Enter your date of birth",
+    missing: (labels: string[]) => `Date of birth must include a ${labels.join(" and ").toLowerCase()}`,
+    year: "Enter the year as 4 digits (for example, 1990)",
+    real: "Enter a date that actually exists",
+    past: "Date of birth must be before today",
+    saved: (y: number, m: number, d: number) => `Saved as ${new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`,
+    legend: "Date of birth",
+    hint: "For example, 1990 3 7",
+    error: "Error: ",
+    submit: "Continue",
+  },
+};
 
 /** GOV.UK 날짜 입력: fieldset + legend, 연·월·일 세 칸(inputmode numeric), 틀린 칸에만 aria-invalid와 오류 문장. */
-export default function DateInput() {
+export default function DateInput({ locale = "ko" }: { locale?: Locale }) {
+  const t = TEXT[locale];
   const id = useId();
   const [v, setV] = useState<Record<Field, string>>({ y: "", m: "", d: "" });
   const [error, setError] = useState<{ text: string; fields: Field[] } | null>(null);
@@ -20,14 +51,14 @@ export default function DateInput() {
 
   const check = (): { text: string; fields: Field[] } | null => {
     const empty = FIELDS.filter((f) => !v[f.key].trim()).map((f) => f.key);
-    if (empty.length === 3) return { text: "생년월일을 입력해 주세요", fields: ["y", "m", "d"] };
-    if (empty.length) return { text: `생년월일에 ${empty.map((k) => FIELDS.find((f) => f.key === k)!.label).join("·")}을 넣어 주세요`, fields: empty };
+    if (empty.length === 3) return { text: t.all, fields: ["y", "m", "d"] };
+    if (empty.length) return { text: t.missing(empty.map((k) => t.labels[k])), fields: empty };
     const [y, m, d] = (["y", "m", "d"] as Field[]).map((k) => Number(v[k]));
-    if (!/^\d{4}$/.test(v.y.trim())) return { text: "연은 4자리 숫자로 입력해 주세요 (예: 1990)", fields: ["y"] };
+    if (!/^\d{4}$/.test(v.y.trim())) return { text: t.year, fields: ["y"] };
     const date = new Date(y, m - 1, d);
     if ([m, d].some(Number.isNaN) || date.getMonth() !== m - 1 || date.getDate() !== d)
-      return { text: "실제로 있는 날짜를 입력해 주세요", fields: ["m", "d"] };
-    if (date > new Date()) return { text: "생년월일은 오늘보다 앞이어야 해요", fields: ["y", "m", "d"] };
+      return { text: t.real, fields: ["m", "d"] };
+    if (date > new Date()) return { text: t.past, fields: ["y", "m", "d"] };
     return null;
   };
 
@@ -38,20 +69,20 @@ export default function DateInput() {
     if (err) {
       setSaved("");
       refs.current[err.fields[0]]?.focus(); // 첫 번째 틀린 칸으로
-    } else setSaved(`${Number(v.y)}년 ${Number(v.m)}월 ${Number(v.d)}일로 저장했어요`);
+    } else setSaved(t.saved(Number(v.y), Number(v.m), Number(v.d)));
   };
 
   return (
     <form noValidate onSubmit={onSubmit} className={`${panel} mx-auto max-w-sm`}>
       <fieldset aria-describedby={`${id}-hint${error ? ` ${id}-err` : ""}`}>
-        <legend className="font-semibold">생년월일</legend>
+        <legend className="font-semibold">{t.legend}</legend>
         <p id={`${id}-hint`} className="mt-1 text-sm text-ink-muted">
-          예: 1990 3 7
+          {t.hint}
         </p>
         {error && (
           <p id={`${id}-err`} className="mt-1 text-sm font-semibold text-ink">
             <span aria-hidden="true">⚠ </span>
-            <span className="sr-only">오류: </span>
+            <span className="sr-only">{t.error}</span>
             {error.text}
           </p>
         )}
@@ -59,7 +90,7 @@ export default function DateInput() {
           {FIELDS.map((f) => (
             <div key={f.key}>
               <label htmlFor={`${id}-${f.key}`} className="block text-sm font-bold text-ink-muted">
-                {f.label}
+                {t.labels[f.key]}
               </label>
               <input
                 ref={(el) => {
@@ -80,7 +111,7 @@ export default function DateInput() {
         </div>
       </fieldset>
       <button type="submit" className={`${primaryBtn} mt-4`}>
-        확인
+        {t.submit}
       </button>
       <p role="status" className="mt-2 min-h-5 text-sm text-ink-muted">
         {saved}

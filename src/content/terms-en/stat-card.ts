@@ -4,7 +4,7 @@ const term: TermEn = {
   slug: "stat-card",
   tagline: "A card that shows one key number and its change in large type",
   summary:
-    "A card that holds a metric name, a big number and the change against a comparison period, like 'Today's revenue ₩12.4M ▲ 12% (vs last week)'. Three or four are placed side by side at the very top of a dashboard so you can see the current state at a glance. The Carbon Design System says a presentation dashboard shows the current state of key performance indicators (KPIs) related to a business problem, and says to cut metrics that aren't essential. If up and down are shown only with green and red, people who have trouble telling colors apart miss them, so use ▲/▼ shapes and text like 'up' as well (WCAG 1.4.1).",
+    "A card that holds a metric name, a big number and the change against a comparison period, like 'Today's revenue $12,400 ▲ 12% (vs last week)'. Three or four are placed side by side at the very top of a dashboard so you can see the current state at a glance. The Carbon Design System says a presentation dashboard shows the current state of key performance indicators (KPIs) related to a business problem, and says to cut metrics that aren't essential. If up and down are shown only with green and red, people who have trouble telling colors apart miss them, so use ▲/▼ shapes and text like 'up' as well (WCAG 1.4.1).",
   usage: [
     "The 3–4 key numbers at the very top of a dashboard or admin home screen (revenue, orders, visitors, conversion rate).",
     "Always attach what a number is compared with ('vs last week') — without a comparison you can't tell whether a number is good or bad.",

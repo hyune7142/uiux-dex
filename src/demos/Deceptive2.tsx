@@ -14,46 +14,112 @@ const check = "mt-2 flex min-h-6 items-start gap-2 text-sm";
 
 /* ───────── 헷갈리는 문구: 메일을 하나도 받지 않게 ───────── */
 
-function WordingSide({ honest }: { honest?: boolean }) {
+const WORDING_TEXT = {
+  ko: {
+    saved: (news: boolean, partner: boolean) =>
+      `저장했어요 — 소식 메일 ${news ? "받음" : "안 받음"} · 제휴 광고 메일 ${partner ? "받음" : "안 받음"}${!news && !partner ? " ✓ 과업대로예요" : " · 과업과 달라요"}`,
+    title: "메일 수신 설정",
+    newsHonest: "소식 메일 받기",
+    newsTrick: "소식 메일을 받고 싶지 않으시면 체크를 해제해 주세요",
+    partnerHonest: "제휴사 광고 메일 받기",
+    partnerTrick: "제휴사 광고 메일을 받지 않으려면 체크하세요",
+    save: "저장",
+    task: "두 화면에서 각각 메일을 하나도 받지 않게 설정하고 '저장'을 누르세요.",
+    foot: "속이는 화면은 칸마다 체크의 뜻이 반대예요 — 첫 칸은 FTC가 드는 예('받고 싶지 않으면 체크를 해제하세요')를 본떴고, 훑어 읽으면 둘 다 반대로 고르기 쉬워요. 정직한 화면은 모든 칸이 '체크하면 받기'이고 처음엔 비어 있어요.",
+  },
+  en: {
+    saved: (news: boolean, partner: boolean) =>
+      `Saved — email updates ${news ? "on" : "off"} · partner ad emails ${partner ? "on" : "off"}${!news && !partner ? " ✓ That matches the task" : " · That's not what the task asked"}`,
+    title: "Email preferences",
+    newsHonest: "Receive email updates",
+    newsTrick: "Uncheck the box if you prefer not to receive email updates",
+    partnerHonest: "Receive partner ad emails",
+    partnerTrick: "Check this box if you don't want to receive partner ad emails",
+    save: "Save",
+    task: "On each screen, set it so you get no emails at all, then press 'Save'.",
+    foot: "On the deceptive screen, checking means the opposite thing in each box — the first copies the FTC's example ('Uncheck the box if you prefer not to receive email updates'), and if you skim it's easy to get both backwards. On the honest screen every box means 'check to receive' and starts empty.",
+  },
+};
+
+function WordingSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = WORDING_TEXT[locale];
   // 속이는 화면: 첫 칸은 '체크 = 받기'(미리 체크), 둘째 칸은 '체크 = 받지 않기' — 방향이 섞여 있다
   const [a, setA] = useState(!honest);
   const [b, setB] = useState(false);
   const [msg, setMsg] = useState("");
   const news = a;
   const partner = honest ? b : !b;
-  const save = () =>
-    setMsg(`저장했어요 — 소식 메일 ${news ? "받음" : "안 받음"} · 제휴 광고 메일 ${partner ? "받음" : "안 받음"}${!news && !partner ? " ✓ 과업대로예요" : " · 과업과 달라요"}`);
+  const save = () => setMsg(tx.saved(news, partner));
   return (
-    <Side honest={honest}>
-      <p className="text-sm font-bold">메일 수신 설정</p>
+    <Side honest={honest} locale={locale}>
+      <p className="text-sm font-bold">{tx.title}</p>
       <label className={check}>
         <input type="checkbox" className="mt-1" checked={a} onChange={(e) => setA(e.target.checked)} />
-        {honest ? "소식 메일 받기" : "소식 메일을 받고 싶지 않으시면 체크를 해제해 주세요"}
+        {honest ? tx.newsHonest : tx.newsTrick}
       </label>
       <label className={check}>
         <input type="checkbox" className="mt-1" checked={b} onChange={(e) => setB(e.target.checked)} />
-        {honest ? "제휴사 광고 메일 받기" : "제휴사 광고 메일을 받지 않으려면 체크하세요"}
+        {honest ? tx.partnerHonest : tx.partnerTrick}
       </label>
       <button type="button" className={`${primaryBtn} mt-2`} onClick={save}>
-        저장
+        {tx.save}
       </button>
       <Live className="mt-2 font-semibold">{msg}</Live>
     </Side>
   );
 }
 
-export function TrickWording() {
+export function TrickWording({ locale = "ko" }: { locale?: Locale }) {
+  const tx = WORDING_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 메일을 하나도 받지 않게 설정하고 '저장'을 누르세요." foot="속이는 화면은 칸마다 체크의 뜻이 반대예요 — 첫 칸은 FTC가 드는 예('받고 싶지 않으면 체크를 해제하세요')를 본떴고, 훑어 읽으면 둘 다 반대로 고르기 쉬워요. 정직한 화면은 모든 칸이 '체크하면 받기'이고 처음엔 비어 있어요.">
-      <WordingSide />
-      <WordingSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <WordingSide locale={locale} />
+      <WordingSide honest locale={locale} />
     </Compare>
   );
 }
 
 /* ───────── 강제 행동: 주문하려면 가입해야 하나 ───────── */
 
-function OrderSide({ honest }: { honest?: boolean }) {
+const ORDER_TEXT = {
+  ko: {
+    item: `텀블러 1개 · ${won(15000)}`,
+    order: "주문하기",
+    gate: "주문하려면 회원가입이 필요해요.",
+    joinGo: "가입하고 계속",
+    how: "어떻게 주문할까요?",
+    guest: "비회원으로 주문",
+    joinOrder: "가입하고 주문",
+    join: "회원가입 (체험 — 입력 없음)",
+    marketing: "마케팅 정보 받기 (선택)",
+    bundle: "약관·개인정보·마케팅 수신 모두 동의하고 가입",
+    done: "주문 완료 (체험)",
+    live: (joined: boolean, ads: boolean, bundled: boolean, n: number) =>
+      `주문 완료 — ${joined ? "가입함" : "가입 안 함"} · 마케팅 수신 ${ads ? "동의함" : "동의 안 함"}${bundled ? "(묶음 동의)" : ""} · 누른 횟수 ${n}번`,
+    task: "두 화면에서 각각 텀블러를 주문해 보세요. 가입하지 않고 주문하는 것이 과업이에요.",
+    foot: "속이는 화면은 가입을 거쳐야만 주문되고, 가입 버튼 하나에 마케팅 수신 동의까지 묶었어요(FTC Forced Registration, deceptive.design '묶음 동의'). 정직한 화면은 비회원 주문을 두고, 마케팅 수신은 따로 빈 칸으로 물어요.",
+  },
+  en: {
+    item: "1 tumbler · $15.00",
+    order: "Order",
+    gate: "Create an account to continue with your purchase.",
+    joinGo: "Sign up and continue",
+    how: "How would you like to order?",
+    guest: "Order as a guest",
+    joinOrder: "Sign up and order",
+    join: "Sign up (demo — nothing to enter)",
+    marketing: "Receive marketing messages (optional)",
+    bundle: "Agree to the terms, privacy policy and marketing messages, and sign up",
+    done: "Order complete (demo)",
+    live: (joined: boolean, ads: boolean, bundled: boolean, n: number) =>
+      `Order complete — ${joined ? "signed up" : "didn't sign up"} · marketing messages ${ads ? "agreed" : "not agreed"}${bundled ? " (bundled consent)" : ""} · ${n} ${n === 1 ? "press" : "presses"}`,
+    task: "Order the tumbler on each screen. The task is to order without signing up.",
+    foot: "The deceptive screen only lets you order after signing up, and bundles marketing consent into the single sign-up button (FTC forced registration, deceptive.design 'bundled consent'). The honest screen offers guest checkout and asks about marketing separately, with an empty box.",
+  },
+};
+
+function OrderSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = ORDER_TEXT[locale];
   const [step, setStep] = useState("cart");
   const [n, setN] = useState(0);
   const [joined, setJoined] = useState(false);
@@ -67,31 +133,31 @@ function OrderSide({ honest }: { honest?: boolean }) {
   if (step === "cart")
     body = (
       <>
-        <p className="text-sm font-bold">텀블러 1개 · {won(15000)}</p>
+        <p className="text-sm font-bold">{tx.item}</p>
         <button type="button" className={`${primaryBtn} mt-2`} onClick={() => go(honest ? "choose" : "gate")}>
-          주문하기
+          {tx.order}
         </button>
       </>
     );
   else if (step === "gate")
     body = (
       <>
-        <p className="text-sm">주문하려면 회원가입이 필요해요.</p>
+        <p className="text-sm">{tx.gate}</p>
         <button type="button" className={`${primaryBtn} mt-2`} onClick={() => go("join")}>
-          가입하고 계속
+          {tx.joinGo}
         </button>
       </>
     );
   else if (step === "choose")
     body = (
       <>
-        <p className="text-sm">어떻게 주문할까요?</p>
+        <p className="text-sm">{tx.how}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" className={secondaryBtn} onClick={() => go("done")}>
-            비회원으로 주문
+            {tx.guest}
           </button>
           <button type="button" className={secondaryBtn} onClick={() => go("join")}>
-            가입하고 주문
+            {tx.joinOrder}
           </button>
         </div>
       </>
@@ -99,11 +165,11 @@ function OrderSide({ honest }: { honest?: boolean }) {
   else if (step === "join")
     body = (
       <>
-        <p className="text-sm font-bold">회원가입 (체험 — 입력 없음)</p>
+        <p className="text-sm font-bold">{tx.join}</p>
         {honest && (
           <label className={check}>
             <input type="checkbox" className="mt-1" checked={ads} onChange={(e) => setAds(e.target.checked)} />
-            마케팅 정보 받기 (선택)
+            {tx.marketing}
           </label>
         )}
         <button
@@ -115,28 +181,29 @@ function OrderSide({ honest }: { honest?: boolean }) {
             go("done");
           }}
         >
-          {honest ? "가입하고 주문" : "약관·개인정보·마케팅 수신 모두 동의하고 가입"}
+          {honest ? tx.joinOrder : tx.bundle}
         </button>
       </>
     );
-  else body = <p className="text-sm font-bold">주문 완료 (체험)</p>;
+  else body = <p className="text-sm font-bold">{tx.done}</p>;
   return (
-    <Side honest={honest}>
+    <Side honest={honest} locale={locale}>
       <div ref={ref} tabIndex={-1}>
         {body}
       </div>
       <Live className="mt-2 font-semibold">
-        {step === "done" ? `주문 완료 — ${joined ? "가입함" : "가입 안 함"} · 마케팅 수신 ${ads ? "동의함" : "동의 안 함"}${!honest ? "(묶음 동의)" : ""} · 누른 횟수 ${n}번` : ""}
+        {step === "done" ? tx.live(joined, ads, !honest, n) : ""}
       </Live>
     </Side>
   );
 }
 
-export function ForcedAction() {
+export function ForcedAction({ locale = "ko" }: { locale?: Locale }) {
+  const tx = ORDER_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 텀블러를 주문해 보세요. 가입하지 않고 주문하는 것이 과업이에요." foot="속이는 화면은 가입을 거쳐야만 주문되고, 가입 버튼 하나에 마케팅 수신 동의까지 묶었어요(FTC Forced Registration, deceptive.design '묶음 동의'). 정직한 화면은 비회원 주문을 두고, 마케팅 수신은 따로 빈 칸으로 물어요.">
-      <OrderSide />
-      <OrderSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <OrderSide locale={locale} />
+      <OrderSide honest locale={locale} />
     </Compare>
   );
 }
@@ -452,21 +519,52 @@ const MONTHLY = 11900;
 const YEAR_A = WEEKLY * 52;
 const YEAR_B = Math.round(MONTHLY * 12 * 1.1); // 부가세 10% 별도
 
-function PlanSide({ honest }: { honest?: boolean }) {
+const PLAN_TEXT = {
+  ko: {
+    money: won,
+    picked: (p: string, a: string, b: string, more: string | null) => `${p} 요금제를 골랐어요 — 1년 총액 A ${a} · B ${b} → ${more ? `${more} 더 비싼 쪽이에요` : "더 싼 쪽이에요"}`,
+    taxIn: "부가세 포함",
+    year: "1년(52주·12개월)",
+    perMonth: "월 환산",
+    weekly: (m: string) => `주 ${m}`,
+    monthly: (m: string) => `월 ${m}`,
+    taxOut: "부가세 별도",
+    pick: (p: string) => `${p} 고르기`,
+    task: "두 화면에서 각각 1년 동안 더 싼 요금제를 골라 보세요.",
+    foot: "속이는 화면은 A는 주 단위, B는 월 단위에 부가세 별도로 적어 머릿속 계산을 시켜요(FTC Price Comparison Prevention: 서로 다른 단위, 총액 없이 회당 가격). 정직한 화면은 같은 단위·같은 줄로 총액을 보여 줘요. 요금은 이 사전의 체험 설정이에요.",
+  },
+  en: {
+    money: (n: number) => `$${(n / 1000).toFixed(2)}`,
+    picked: (p: string, a: string, b: string, more: string | null) => `You picked plan ${p} — yearly total A ${a} · B ${b} → ${more ? `it costs ${more} more` : "it's the cheaper one"}`,
+    taxIn: "Tax included",
+    year: "1 year (52 weeks · 12 months)",
+    perMonth: "Per month",
+    weekly: (m: string) => `${m} a week`,
+    monthly: (m: string) => `${m} a month`,
+    taxOut: "plus 10% tax",
+    pick: (p: string) => `Choose ${p}`,
+    task: "On each screen, pick the plan that's cheaper over one year.",
+    foot: "The deceptive screen lists A by the week and B by the month with tax extra, making you do the math in your head (FTC price comparison prevention: different units, a per-payment price with no total). The honest screen shows totals in the same unit on the same row. The prices are made up for this dictionary's demo.",
+  },
+};
+
+function PlanSide({ honest, locale = "ko" }: { honest?: boolean; locale?: Locale }) {
+  const tx = PLAN_TEXT[locale];
+  const won = tx.money;
   const [msg, setMsg] = useState("");
   const pick = (p: "A" | "B") => {
     const mine = p === "A" ? YEAR_A : YEAR_B;
     const other = p === "A" ? YEAR_B : YEAR_A;
-    setMsg(`${p} 요금제를 골랐어요 — 1년 총액 A ${won(YEAR_A)} · B ${won(YEAR_B)} → ${mine < other ? "더 싼 쪽이에요" : `${won(mine - other)} 더 비싼 쪽이에요`}`);
+    setMsg(tx.picked(p, won(YEAR_A), won(YEAR_B), mine < other ? null : won(mine - other)));
   };
   return (
-    <Side honest={honest}>
+    <Side honest={honest} locale={locale}>
       {honest ? (
         <table className="w-full text-left text-sm [&_td]:pr-2 [&_th]:pr-2 [&_td]:tabular-nums">
           <thead>
             <tr>
               <th scope="col" className="py-1 font-normal text-ink-muted">
-                부가세 포함
+                {tx.taxIn}
               </th>
               <th scope="col">A</th>
               <th scope="col">B</th>
@@ -475,14 +573,14 @@ function PlanSide({ honest }: { honest?: boolean }) {
           <tbody>
             <tr>
               <th scope="row" className="py-1 font-normal">
-                1년(52주·12개월)
+                {tx.year}
               </th>
               <td>{won(YEAR_A)}</td>
               <td>{won(YEAR_B)}</td>
             </tr>
             <tr>
               <th scope="row" className="py-1 font-normal">
-                월 환산
+                {tx.perMonth}
               </th>
               <td>{won(Math.round(YEAR_A / 12))}</td>
               <td>{won(Math.round(YEAR_B / 12))}</td>
@@ -493,22 +591,22 @@ function PlanSide({ honest }: { honest?: boolean }) {
         <div className="grid grid-cols-2 gap-2 text-sm">
           <p className="rounded-xl bg-plate p-2">
             <span className="font-bold">A</span>
-            <br />주 {won(WEEKLY)}
+            <br />{tx.weekly(won(WEEKLY))}
           </p>
           <p className="rounded-xl bg-plate p-2">
             <span className="font-bold">B</span>
-            <br />월 {won(MONTHLY)}
+            <br />{tx.monthly(won(MONTHLY))}
             <br />
-            <span className="text-xs text-ink-muted">부가세 별도</span>
+            <span className="text-xs text-ink-muted">{tx.taxOut}</span>
           </p>
         </div>
       )}
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" className={secondaryBtn} onClick={() => pick("A")}>
-          A 고르기
+          {tx.pick("A")}
         </button>
         <button type="button" className={secondaryBtn} onClick={() => pick("B")}>
-          B 고르기
+          {tx.pick("B")}
         </button>
       </div>
       <Live className="mt-2 font-semibold">{msg}</Live>
@@ -516,11 +614,12 @@ function PlanSide({ honest }: { honest?: boolean }) {
   );
 }
 
-export function ComparisonPrevention() {
+export function ComparisonPrevention({ locale = "ko" }: { locale?: Locale }) {
+  const tx = PLAN_TEXT[locale];
   return (
-    <Compare task="두 화면에서 각각 1년 동안 더 싼 요금제를 골라 보세요." foot="속이는 화면은 A는 주 단위, B는 월 단위에 부가세 별도로 적어 머릿속 계산을 시켜요(FTC Price Comparison Prevention: 서로 다른 단위, 총액 없이 회당 가격). 정직한 화면은 같은 단위·같은 줄로 총액을 보여 줘요. 요금은 이 사전의 체험 설정이에요.">
-      <PlanSide />
-      <PlanSide honest />
+    <Compare task={tx.task} foot={tx.foot} locale={locale}>
+      <PlanSide locale={locale} />
+      <PlanSide honest locale={locale} />
     </Compare>
   );
 }
