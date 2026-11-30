@@ -31,6 +31,8 @@ export default function EnLayout({ children }: LayoutProps<"/en">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: listScript }} />
+        {/* 이 사이트를 설명하는 영어 llms.txt (llmstxt.org 권장 rel="describedby") */}
+        <link rel="describedby" href="/en/llms.txt" />
       </head>
       <body className="min-h-dvh">
         <SiteChrome locale="en">{children}</SiteChrome>

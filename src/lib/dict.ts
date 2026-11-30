@@ -110,7 +110,7 @@ const en: Dict = {
     aria: "Accessibility attributes",
     keyboard: "Keyboard",
     sources: "Sources",
-    md: "Source text for AI tools (Korean):",
+    md: "Source text for AI tools:",
     mdLink: "View as Markdown",
     table: (name) => `${name} table`,
   },

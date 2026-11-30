@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { terms } from "@/content";
+import { getTermEn, termsEn } from "@/content/en";
 import { llmsTxt, termMarkdown } from "./markdown";
 
 describe("AI가 읽는 형태", () => {
@@ -42,5 +43,38 @@ describe("AI가 읽는 형태", () => {
     const txt = llmsTxt("https://example.com");
     expect(txt).toContain("라이브러리: shadcn/ui Switch");
     expect(txt).toContain("이름 같고 뜻 다름 주의: shadcn/ui Toggle, Radix UI Toggle.");
+  });
+
+  // 영어판: 한글은 language-switcher의 prompts.en에 든 '한국어' 한 단어만 허용(e2e/i18n.spec.ts와 같은 예외)
+  const noHangul = (x: string) => x.replaceAll("한국어", "").match(/[가-힣]/g);
+
+  it("영어 llms.txt: 영어 분류 머리, /en/md 링크, 항목 수만큼 줄, 한글 없음", () => {
+    const txt = llmsTxt("https://example.com", "en");
+    expect(txt.startsWith("# UI · UX Dex (UI · UX Glossary)")).toBe(true);
+    expect(txt).toContain("\n## Components\n");
+    expect(txt).toContain("- [Toggle switch](https://example.com/en/md/toggle.md): ");
+    expect(txt.match(/^- \[.+\]\(https:\/\/example\.com\/en\/md\/[a-z0-9-]+\.md\)/gm)).toHaveLength(termsEn.length);
+    expect(txt).toContain("Libraries: shadcn/ui Switch");
+    expect(txt).toContain("Same name, different meaning: shadcn/ui Toggle, Radix UI Toggle.");
+    expect(noHangul(txt)).toBeNull();
+  });
+
+  it("영어 항목 마크다운: 머리, Say it to AI는 영어 한 문장, 라이브러리 영어 이름", () => {
+    const md = termMarkdown(getTermEn("toggle")!, "https://example.com", "en");
+    expect(md.startsWith("# Toggle switch\n\nCategory: Components > ")).toBe(true);
+    expect(md).toContain("URL: https://example.com/en/components/toggle\n");
+    const say = md.split("## Say it to AI\n- ")[1].split("\n")[0];
+    expect(say).toBe(getTermEn("toggle")!.prompts.en);
+    expect(md).not.toContain("Also called: \n");
+    const chart = termMarkdown(getTermEn("chart-axis")!, "https://example.com", "en");
+    expect(chart).toContain("axis option");
+    expect(termMarkdown(getTermEn("alert")!, "https://example.com", "en")).toMatch(/The UI with this name is .+ \(https:\/\/example\.com\/en\/md\/callout\.md\)/);
+  });
+
+  it("영어 항목 마크다운 전수: 한글 없음, 별칭은 한글 없는 것만", () => {
+    for (const t of termsEn) {
+      const md = termMarkdown(t, "https://example.com", "en");
+      expect(noHangul(md), t.slug).toBeNull();
+    }
   });
 });

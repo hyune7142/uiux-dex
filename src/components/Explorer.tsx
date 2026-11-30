@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useDeferredValue, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
-import { showPreview } from "@/content/previews";
 import type { Category, Term } from "@/content/schema";
 import { browseHref, isList, parseBrowse, type Browse } from "@/lib/browse";
 import { dict } from "@/lib/dict";
@@ -277,7 +276,7 @@ export function Explorer({
                               data-term={t.slug}
                               className="block h-full rounded-[20px] border border-line bg-surface p-3 transition-colors hover:border-ink-muted"
                             >
-                              {showPreview(t.slug, locale) && <PreviewVideo slug={t.slug} />}
+                              <PreviewVideo slug={t.slug} />
                               <div className="px-1.5 pt-3 pb-1">
                                 <h4 className="text-[17px] leading-6 font-bold">{nm(t)}</h4>
                                 {!en && <p className="text-sm font-medium text-ink-muted">{t.nameEn}</p>}

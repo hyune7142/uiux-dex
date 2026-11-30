@@ -5,7 +5,6 @@ import { PreviewVideo } from "@/components/PreviewVideo";
 import { bullets } from "@/components/TermDetail";
 import { categoryOf, categoryPath, termPath } from "@/content";
 import { type ComparePair } from "@/content/compare";
-import { showPreview } from "@/content/previews";
 import type { Term } from "@/content/schema";
 import { dict } from "@/lib/dict";
 import { localePath, type Locale } from "@/lib/i18n";
@@ -69,7 +68,7 @@ export function ComparePairView({ pair: p, locale = "ko" }: { pair: ComparePair;
             <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-8">
               {sides.map((t) => (
                 <section key={t.slug} aria-labelledby={`side-${t.slug}`} className="min-w-0">
-                  {showPreview(t.slug, locale) && <PreviewVideo slug={t.slug} />}
+                  <PreviewVideo slug={t.slug} />
                   <h2 id={`side-${t.slug}`} className="mt-4 text-lg leading-[26px] font-bold">
                     {nm(t)}
                   </h2>

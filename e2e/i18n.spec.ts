@@ -206,24 +206,29 @@ test("390 폭 영어 상세 전체: 가로 넘침 없음(영어 라벨이 길어
   expect(over).toEqual([]);
 });
 
-// 미리보기 영상은 한국어 데모를 찍은 것 — 글자 없는 장면(content/previews.ts)만 영어 페이지에 보인다
-const TEXT_FREE = [...readFileSync("src/content/previews.ts", "utf8").match(/TEXT_FREE_PREVIEWS = new Set\((\[[^\]]*\])\)/)![1].matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
+// 미리보기 영상은 한국어 데모를 찍은 것 — 영어 페이지도 같은 영상을 쓴다(대장님 결정 2026-12-01)
 const previews = (page: Page) => page.locator('img[src^="/previews/"]');
 const previewSlugs = async (page: Page) =>
   [...new Set((await previews(page).evaluateAll((xs) => xs.map((x) => x.getAttribute("src")!))).map((src) => src.match(/^\/previews\/(.+)-(light|dark)\.webp$/)![1]))];
 
-test("영어 페이지는 한국어 글자가 든 미리보기를 숨기고, 글자 없는 것만 보인다(목록·상세·비교)", async ({ page }) => {
-  expect(TEXT_FREE).toEqual(["fade-in", "skeleton"]);
+test("영어 페이지도 한국어와 같은 미리보기를 보인다(목록·상세·비교)", async ({ page }) => {
   await page.goto("/en?c=all");
   await expect(page.locator("a[data-term]")).toHaveCount(translated.length);
-  expect((await previewSlugs(page)).sort()).toEqual(TEXT_FREE);
-  // 상세: 헷갈릴 수 있는 UI 카드(이즈 인 → 페이드 인은 보임), 비교: 스피너(숨김) vs 스켈레톤(보임)
-  for (const [path, shown] of [["/en/motion/ease-in", ["fade-in"]], ["/en/components/toggle", []], ["/en/compare/spinner-vs-skeleton", ["skeleton"]]] as const) {
+  expect((await previewSlugs(page)).length).toBe(translated.length);
+  for (const [path, shown] of [["/en/components/toggle", ["checkbox"]], ["/en/compare/spinner-vs-skeleton", ["skeleton", "spinner"]]] as const) {
     await page.goto(path);
-    expect(await previewSlugs(page), path).toEqual(shown);
+    expect((await previewSlugs(page)).sort(), path).toEqual(expect.arrayContaining([...shown]));
   }
-  // 한국어 페이지는 그대로 모두 보인다
-  await page.goto("/compare/spinner-vs-skeleton");
-  expect((await previewSlugs(page)).sort()).toEqual(["skeleton", "spinner"]);
 });
 
+test("영어 AI용 문서: /en/llms.txt, /en/md/<항목>.md, describedby", async ({ page, request }) => {
+  const llms = await request.get("/en/llms.txt");
+  expect(llms.headers()["content-type"]).toContain("text/plain");
+  expect(await llms.text()).toContain("/en/md/toggle.md");
+  const md = await request.get("/en/md/toggle.md");
+  expect(md.headers()["content-type"]).toContain("text/markdown");
+  expect(md.headers()["link"]).toMatch(/\/en\/components\/toggle>; rel="canonical"$/);
+  expect((await request.get("/en/md/nope.md")).status()).toBe(404);
+  await page.goto("/en/components/toggle");
+  await expect(page.locator('head link[rel="describedby"]')).toHaveAttribute("href", "/en/llms.txt");
+});

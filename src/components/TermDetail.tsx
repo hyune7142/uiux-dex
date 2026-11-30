@@ -3,7 +3,6 @@ import { Fragment, type ReactNode } from "react";
 import { categoryOf, categoryPath, getTerm, subcategoryOf, termPath } from "@/content";
 import { comparePath, pairOf } from "@/content/compare";
 import { termFor } from "@/content/en";
-import { showPreview } from "@/content/previews";
 import type { Term } from "@/content/schema";
 import { demos } from "@/demos";
 import { dict } from "@/lib/dict";
@@ -185,9 +184,9 @@ export function TermDetail({
             return (
               <li
                 key={other.slug}
-                className={`grid gap-4 rounded-[20px] border border-line p-3 sm:p-4 ${showPreview(other.slug, locale) ? "sm:grid-cols-[minmax(0,220px)_1fr]" : ""}`}
+                className="grid gap-4 rounded-[20px] border border-line p-3 sm:grid-cols-[minmax(0,220px)_1fr] sm:p-4"
               >
-                {showPreview(other.slug, locale) && <PreviewVideo slug={other.slug} />}
+                <PreviewVideo slug={other.slug} />
                 <div>
                   <p className="text-[13px] font-medium text-ink-muted">
                     {nm(subcategoryOf(other))}
@@ -338,7 +337,7 @@ export function TermDetail({
         </ul>
         <p className="mt-6 text-sm text-ink-muted">
           {d.md}{" "}
-          <NewTabLink href={`/md/${t.slug}.md`} locale={locale} className="text-accent underline underline-offset-4">
+          <NewTabLink href={lp(`/md/${t.slug}.md`)} locale={locale} className="text-accent underline underline-offset-4">
             {d.mdLink}
           </NewTabLink>
         </p>

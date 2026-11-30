@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps<"/en/[category]/[sl
   return {
     title: `${t.nameEn}: Meaning and Examples`,
     description: shortDescription(t.summary),
-    alternates: alternatesFor(termPath(t), "en", true),
+    alternates: { ...alternatesFor(termPath(t), "en", true), types: { "text/markdown": `/en/md/${t.slug}.md` } },
     openGraph: { ...baseOpenGraphEn, type: "article", url: path },
   };
 }
