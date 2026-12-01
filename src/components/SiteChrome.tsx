@@ -1,13 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { enFallback, enKoPaths } from "@/content/en-paths";
+import { enFallback, enMissing } from "@/content/en-paths";
 import type { Locale } from "@/lib/i18n";
 import { AUTHOR } from "@/lib/site";
 import { LangSwitch } from "./LangSwitch";
 import { NewTabLink } from "./NewTabLink";
 import { ThemeToggle } from "./ThemeToggle";
-
-const enPaths = [...enKoPaths];
 
 /** 두 루트 레이아웃(한국어 (ko), 영어 en)이 함께 쓰는 머리줄·바닥글. 상세 창이 열리면 #page 전체가 inert가 된다. */
 export function SiteChrome({ locale, children }: { locale: Locale; children: ReactNode }) {
@@ -20,7 +18,7 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
             UI · UX Dex
           </Link>
           <div className="flex items-center gap-1">
-            <LangSwitch locale={locale} enPaths={enPaths} fallback={enFallback} />
+            <LangSwitch locale={locale} enMissing={enMissing} fallback={enFallback} />
             <ThemeToggle locale={locale} />
           </div>
         </div>

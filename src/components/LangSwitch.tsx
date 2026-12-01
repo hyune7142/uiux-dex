@@ -8,7 +8,7 @@ import { koPath, localePath, type Locale } from "@/lib/i18n";
  * 상세 창 가로채기를 피하려고 일반 <a>. 영어판이 없는 한국어 페이지는 fallback(영어 분류 페이지나 /en)으로 가며 그 사실을 적는다.
  * 브라우저 언어로 자동 이동하지 않는다(ADR 0003).
  */
-export function LangSwitch({ locale, enPaths = [], fallback }: { locale: Locale; enPaths?: string[]; fallback?: Record<string, string> }) {
+export function LangSwitch({ locale, enMissing = [], fallback }: { locale: Locale; enMissing?: string[]; fallback?: Record<string, string> }) {
   const path = usePathname();
   const link = "rounded-lg px-2 py-1 text-sm font-semibold text-ink-muted hover:bg-plate hover:text-ink";
   if (locale === "en") {
@@ -18,7 +18,7 @@ export function LangSwitch({ locale, enPaths = [], fallback }: { locale: Locale;
       </a>
     );
   }
-  if (enPaths.includes(path)) {
+  if (!enMissing.includes(path)) {
     return (
       <a href={localePath("en", path)} hrefLang="en" lang="en" className={link}>
         English
