@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import robots from "@/app/robots";
-import sitemap from "@/app/sitemap";
+import robots, { robotsTxt } from "@/lib/robots";
+import sitemap, { sitemapXml } from "@/lib/sitemap";
 import { getTerm, terms } from "@/content";
 import { categoryPages } from "@/content/category-pages";
 import { comparePairs, getPair } from "@/content/compare";
@@ -79,6 +79,16 @@ describe("검색·AI 노출", () => {
       expect(agents).toContain(bot);
     }
     expect(r.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
+  });
+
+  it("sitemap.xml·robots.txt 글: 주소 수와 언어 짝, 특수문자 이스케이프, Sitemap 줄", () => {
+    const xml = sitemapXml();
+    expect(xml.match(/<loc>/g)).toHaveLength(sitemap().length);
+    expect(xml).toContain('<xhtml:link rel="alternate" hreflang="en" href="' + SITE_URL + '/en/components/toggle" />');
+    expect(xml).not.toMatch(/&(?!amp;|lt;|gt;)/);
+    const txt = robotsTxt();
+    expect(txt).toMatch(/^User-Agent: \*\nAllow: \/\n\nUser-Agent: OAI-SearchBot\n/);
+    expect(txt).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
   });
 
   it("JSON-LD 문자열은 </script>로 끝나지 않고 그대로 되읽힌다", () => {
