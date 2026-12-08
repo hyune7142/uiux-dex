@@ -93,6 +93,29 @@ test("검색: 영문·별칭·초성, 결과 없음과 지우기", async ({ page
   await expect(cards).toHaveCount(442);
 });
 
+test("검색 데이터: 처음 HTML에는 없고 카드 링크는 남으며, 검색칸을 누르면 정적 파일을 한 번 받고, 주소로 바로 들어와도 요약·라이브러리 이름으로 찾는다", async ({ page, request }) => {
+  const html = await (await request.get("/")).text();
+  expect(html).toContain('href="/components/toggle"');
+  expect(html).not.toContain("ModalBottomSheet"); // 라이브러리 이름은 검색 데이터에만 있다
+  const data: Record<string, [string[], string, string[]]> = await (await request.get("/search/ko.json")).json();
+  expect(Object.keys(data)).toHaveLength(442);
+  expect(data["bottom-sheet"][2]).toContain("ModalBottomSheet");
+
+  const files: string[] = [];
+  page.on("request", (r) => r.url().includes("/search/") && files.push(new URL(r.url()).pathname));
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  expect(files).toEqual([]); // 검색 전에는 받지 않는다
+  await page.getByRole("searchbox", { name: "용어 검색" }).focus();
+  await expect.poll(() => files).toEqual(["/search/ko.json"]);
+
+  await page.goto("/?q=ModalBottomSheet");
+  await expect(card(page, "bottom-sheet")).toBeVisible();
+  await expect(page.locator("a[data-term]")).toHaveCount(1);
+  await page.goto("/?q=%EC%95%84%EB%9E%98%EC%84%9C+%EC%98%AC%EB%9D%BC%EC%98%A4%EB%8A%94");
+  await expect(card(page, "bottom-sheet")).toBeVisible();
+});
+
 test("큰 분류로 거르기: 큰 분류 줄은 펼치면서 거르고, 다시 누르면 접기만(거르기 유지)", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "분류" });
@@ -2061,6 +2084,7 @@ test.describe("분류 탐색기 (T-06)", () => {
   test("상세 창을 열고 닫아도 거르기와 검색어가 남고 카드로 초점이 돌아온다", async ({ page }) => {
     await page.goto("/?c=components&s=input&q=%ED%86%A0");
     await expect(page.getByRole("searchbox", { name: "용어 검색" })).toHaveValue("토");
+    await expect(page.getByRole("status")).toContainText("‘토’"); // 검색 데이터를 받아 거른 뒤
     const before = await cards(page).count();
     await card(page, "toggle").click();
     await expect(page).toHaveURL("/components/toggle");

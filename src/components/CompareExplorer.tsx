@@ -1,14 +1,15 @@
 "use client";
 
-import { useDeferredValue, useEffect, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { useDeferredValue, useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import type { Term } from "@/content/schema";
 import { dict } from "@/lib/dict";
 import { localePath, type Locale } from "@/lib/i18n";
 import { matches } from "@/lib/search";
+import { useSearchData } from "@/lib/useSearchData";
 import { chipClass, num, shellClass, type NavCat } from "./CategoryNav";
 import { SiteNav } from "./SiteNav";
 
-export type PairTerm = Pick<Term, "nameKo" | "nameEn" | "aliases" | "category" | "subcategory">;
+export type PairTerm = Pick<Term, "nameKo" | "nameEn" | "category" | "subcategory">;
 type Cat = { slug: string; nameKo: string; nameEn: string; subs: { slug: string; nameKo: string; nameEn: string }[] };
 
 /** 분류가 다른 짝(두 항목의 큰 분류가 다름)을 가리키는 거르기 값 */
@@ -82,12 +83,16 @@ export function CompareExplorer({
   const params = new URLSearchParams(search);
   const query = params.get("q") ?? "";
   const q = useDeferredValue(query);
+  // 별칭은 무거워 처음 HTML에 싣지 않는다 — 검색칸을 누르거나 검색어가 있으면 받아 온다(받는 동안은 목록을 그대로 두고, 받기에 실패하면 이름만으로 찾는다)
+  const [warm, setWarm] = useState(false);
+  const extra = useSearchData(locale, warm || query !== "");
+  const qe = extra === undefined ? "" : q;
 
   const kindOf = ([a, b]: [string, string]) => (terms[a].category === terms[b].category ? terms[a].category : CROSS);
   // 작은 분류 규칙: 같은 큰 분류 쌍 중 두 항목 가운데 하나라도 그 작은 분류면 포함(두 작은 분류에 함께 나올 수 있다)
   const inSub = ([a, b]: [string, string], sub: string) => terms[a].subcategory === sub || terms[b].subcategory === sub;
   // 이름(한글·영문·별칭·초성)으로만 찾는다 — 요약은 쌍 목록에 보내지 않는다
-  const hit = (slug: string) => matches({ ...terms[slug], summary: "" }, q);
+  const hit = (slug: string) => matches({ ...terms[slug], aliases: extra?.[slug]?.[0] ?? [], summary: "" }, qe);
   const found = pairs.filter(([a, b]) => hit(a) || hit(b));
 
   // 쌍이 하나라도 있는 큰·작은 분류만(개수는 검색 전 기준으로 거를지 정하고, 보이는 개수는 검색 결과 기준)
@@ -160,6 +165,7 @@ export function CompareExplorer({
               id="q"
               type="search"
               value={query}
+              onFocus={() => setWarm(true)}
               // 글자마다 기록을 쌓지 않도록 검색어는 지금 기록을 바꾼다
               onChange={(e) => go(href(c, s, e.target.value), true)}
               placeholder={en ? "Search by name" : "이름·영문·초성으로 찾기"}
@@ -199,7 +205,7 @@ export function CompareExplorer({
         </div>
 
         <p role="status" className="sr-only">
-          {q || c ? d.search.status(label, q, shown.length) : ""}
+          {qe || c ? d.search.status(label, qe, shown.length) : ""}
         </p>
 
         {sections.length === 0 ? (

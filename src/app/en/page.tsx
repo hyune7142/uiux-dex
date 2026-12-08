@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Explorer } from "@/components/Explorer";
 import { Intro } from "@/components/Intro";
-import { categories, librarySearchNames } from "@/content";
+import { categories } from "@/content";
 import { comparePairsEn } from "@/content/compare";
 import { termsEn } from "@/content/en";
 import { alternatesFor, baseOpenGraphEn, homeJsonLd, jsonLdString } from "@/lib/seo";
@@ -14,10 +14,8 @@ export const metadata: Metadata = {
 };
 
 export default function EnHome() {
-  // 카드에 필요한 필드만 브라우저로 보낸다. 검색은 영어 이름·별칭(한국어 별칭 포함)·영어 요약에서
-  const cards = termsEn.map(({ slug, category, subcategory, nameKo, nameEn, aliases, summary }) => ({
-    slug, category, subcategory, nameKo, nameEn, aliases, summary, libs: librarySearchNames(slug),
-  }));
+  // 카드에 필요한 필드만 브라우저로 보낸다(검색용 별칭·요약·라이브러리 이름은 public/search/*.json, 검색할 때 받는다)
+  const cards = termsEn.map(({ slug, category, subcategory, nameKo, nameEn }) => ({ slug, category, subcategory, nameKo, nameEn }));
   return (
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(homeJsonLd(SITE_URL, "en")) }} />

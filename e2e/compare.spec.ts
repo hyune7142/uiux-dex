@@ -280,6 +280,7 @@ test.describe("/compare 목록 검색·분류 칩", () => {
       await page.goto("/compare");
       await search(page).fill(q);
       await expect(page).toHaveURL(`/compare?q=${encodeURIComponent(q)}`);
+      await expect(page.getByRole("status")).toContainText(`‘${q}’`); // 검색 데이터를 받아 거른 뒤
       const texts = await cards(page).allTextContents();
       expect(texts.length).toBeGreaterThan(0);
       for (const t of texts) expect(t).toContain(want);
@@ -290,6 +291,7 @@ test.describe("/compare 목록 검색·분류 칩", () => {
   test("검색 + 분류 함께, 주소 유지(새로고침·뒤로 가기)", async ({ page }) => {
     await page.goto("/compare?c=components&q=%ED%86%A0%EC%8A%A4%ED%8A%B8");
     await expect(search(page)).toHaveValue("토스트");
+    await expect(page.getByRole("status")).toContainText("‘토스트’"); // 검색 데이터를 받아 거른 뒤
     await expect(chips(page).getByRole("link", { name: /^컴포넌트/ })).toHaveAttribute("aria-current", "true");
     const n = await uniquePairs(page);
     expect(n).toBe(await chipCount(page, /^컴포넌트/));

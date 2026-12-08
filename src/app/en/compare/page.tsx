@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CompareExplorer, type PairTerm } from "@/components/CompareExplorer";
 import { navCatsFor } from "@/components/NavShell";
 import { categories } from "@/content";
-import { comparePairsEn, comparePath } from "@/content/compare";
+import { comparePairsEn, comparePath, featuredPairs } from "@/content/compare";
 import { termsEn } from "@/content/en";
 import { dict } from "@/lib/dict";
 import { alternatesFor, baseOpenGraphEn, collectionJsonLd, jsonLdString } from "@/lib/seo";
@@ -18,9 +18,12 @@ export const metadata: Metadata = {
   openGraph: { ...baseOpenGraphEn, type: "website", url: "/en/compare" },
 };
 
+// 쌍이 900개가 넘어 목록 구조화 데이터에는 대표 쌍만 넣는다(한국어 목록과 같은 규칙)
+const featured = new Set(featuredPairs.map((p) => p.slug));
+
 export default function EnCompareListPage() {
   const used = Object.fromEntries(
-    termsEn.map(({ slug, nameKo, nameEn, aliases, category, subcategory }): [string, PairTerm] => [slug, { nameKo, nameEn, aliases, category, subcategory }]),
+    termsEn.map(({ slug, nameKo, nameEn, category, subcategory }): [string, PairTerm] => [slug, { nameKo, nameEn, category, subcategory }]),
   );
   return (
     <main>
@@ -34,7 +37,7 @@ export default function EnCompareListPage() {
                 name: d.title,
                 description: d.description,
                 crumbs: [{ name: d.title, path: "/en/compare" }],
-                items: comparePairsEn.map((p) => ({ name: d.vs(p.a.nameEn, p.b.nameEn), path: comparePath(p, "en") })),
+                items: comparePairsEn.filter((p) => featured.has(p.slug)).map((p) => ({ name: d.vs(p.a.nameEn, p.b.nameEn), path: comparePath(p, "en") })),
               },
               SITE_URL,
               "en",

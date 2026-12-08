@@ -7,10 +7,12 @@ import { browseHref, isList, parseBrowse, type Browse } from "@/lib/browse";
 import { dict } from "@/lib/dict";
 import { localePath, type Locale } from "@/lib/i18n";
 import { matches } from "@/lib/search";
+import { useSearchData } from "@/lib/useSearchData";
 import { CategoryNav, chipClass, shellClass } from "./CategoryNav";
 import { PreviewVideo } from "./PreviewVideo";
 
-export type CardTerm = Pick<Term, "slug" | "category" | "subcategory" | "nameKo" | "nameEn" | "aliases" | "summary"> & { libs: string[] };
+// 별칭·요약·라이브러리 이름은 무거워 처음 HTML에 싣지 않는다 — 검색할 때 useSearchData로 받는다
+export type CardTerm = Pick<Term, "slug" | "category" | "subcategory" | "nameKo" | "nameEn">;
 
 // 거르기 상태의 원본은 주소(?c=&s=&q=). useSearchParams는 정적 페이지에서 목록 전체를 브라우저 렌더로 미뤄
 // 검색 노출을 잃으므로, 주소를 직접 구독한다. 상세 창(가로채기 라우트)이 열려 주소가 바뀌어도
@@ -67,6 +69,10 @@ export function Explorer({
   const list = search === null ? null : isList(search);
   const { c, s, q: query } = parseBrowse(search ?? "", categories, terms);
   const q = useDeferredValue(query);
+  // 검색칸을 누르거나 검색어가 있으면 검색 데이터를 받아 온다. 받는 동안은 목록을 그대로 두고(받기에 실패하면 이름만으로 찾는다).
+  const [warm, setWarm] = useState(false);
+  const extra = useSearchData(locale, warm || query !== "");
+  const qe = extra === undefined ? "" : q;
   const bar = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
 
@@ -75,7 +81,7 @@ export function Explorer({
     .map((cat) => ({ ...cat, subs: cat.subcategories.filter((sub) => terms.some((t) => t.category === cat.slug && t.subcategory === sub.slug)) }))
     .filter((cat) => cat.subs.length);
 
-  const found = terms.filter((t) => matches(t, q));
+  const found = terms.filter((t) => matches({ ...t, aliases: extra?.[t.slug]?.[0] ?? [], summary: extra?.[t.slug]?.[1] ?? "", libs: extra?.[t.slug]?.[2] }, qe));
   const counts = new Map<string, number>();
   for (const t of found) {
     for (const k of [t.category, `${t.category}/${t.subcategory}`]) counts.set(k, (counts.get(k) ?? 0) + 1);
@@ -189,6 +195,7 @@ export function Explorer({
               id="q"
               type="search"
               value={query}
+              onFocus={() => setWarm(true)}
               // 글자마다 기록을 쌓지 않도록 검색어는 지금 기록을 바꾼다
               onChange={(e) => go(browseHref({ c, s, q: e.target.value }, locale), true)}
               placeholder={d.search.placeholder}
@@ -218,7 +225,7 @@ export function Explorer({
         </div>
 
         <p role="status" className="sr-only">
-          {q || c ? d.search.status(label, q, shown.length) : ""}
+          {qe || c ? d.search.status(label, qe, shown.length) : ""}
         </p>
 
         <div ref={results}>

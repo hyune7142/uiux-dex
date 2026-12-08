@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function CompareListPage() {
   // 브라우저에는 이름·분류만 보낸다(쌍은 slug 두 개)
   const used = Object.fromEntries(
-    terms.map(({ slug, nameKo, nameEn, aliases, category, subcategory }): [string, PairTerm] => [slug, { nameKo, nameEn, aliases, category, subcategory }]),
+    terms.map(({ slug, nameKo, nameEn, category, subcategory }): [string, PairTerm] => [slug, { nameKo, nameEn, category, subcategory }]),
   );
   return (
     <main>

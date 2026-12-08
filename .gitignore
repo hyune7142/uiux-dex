@@ -32,3 +32,6 @@ playwright-report/
 .captures/
 .previews-build/
 .env*
+
+# 배포용 묶음을 만들 때 생성되는 검색 데이터(scripts/build-search-data.mjs)
+public/search/
