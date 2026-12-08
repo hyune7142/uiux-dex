@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { Fragment } from "react";
 import { categoryPath, termPath } from "@/content";
 import type { CategoryPage } from "@/content/category-pages";
@@ -117,11 +118,11 @@ export function CategoryView({ page: p, siblings, locale = "ko" }: { page: Categ
               <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
                 {g.page.items.map((t) => (
                   <li key={t.slug}>
-                    <Link href={localePath(locale, termPath(t))} className="block h-full rounded-[20px] border border-line bg-surface p-4 transition-colors hover:border-ink-muted">
+                    <HoverLink href={localePath(locale, termPath(t))} className="block h-full rounded-[20px] border border-line bg-surface p-4 transition-colors hover:border-ink-muted">
                       <h3 className="text-[17px] leading-6 font-bold">{nm(t)}</h3>
                       {!en && <p className="text-sm font-medium text-ink-muted">{t.nameEn}</p>}
                       <p className="mt-2 text-[15px] leading-[22px] text-ink">{t.tagline}</p>
-                    </Link>
+                    </HoverLink>
                   </li>
                 ))}
               </ul>

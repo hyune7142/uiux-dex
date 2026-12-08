@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { useDeferredValue, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import type { Category, Term } from "@/content/schema";
 import { browseHref, isList, parseBrowse, type Browse } from "@/lib/browse";
@@ -271,7 +271,7 @@ export function Explorer({
                       <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
                         {g.items.map((t) => (
                           <li key={t.slug}>
-                            <Link
+                            <HoverLink
                               href={localePath(locale, `/${t.category}/${t.slug}`)}
                               data-term={t.slug}
                               className="block h-full rounded-[20px] border border-line bg-surface p-3 transition-colors hover:border-ink-muted"
@@ -281,7 +281,7 @@ export function Explorer({
                                 <h4 className="text-[17px] leading-6 font-bold">{nm(t)}</h4>
                                 {!en && <p className="text-sm font-medium text-ink-muted">{t.nameEn}</p>}
                               </div>
-                            </Link>
+                            </HoverLink>
                           </li>
                         ))}
                       </ul>

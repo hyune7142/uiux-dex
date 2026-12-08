@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { Crumbs } from "@/components/CategoryView";
 import { CopyButton } from "@/components/CopyButton";
 import { NavShell } from "@/components/NavShell";
@@ -71,9 +71,9 @@ export default function VibeCodingPage() {
                       <CopyButton text={t.prompts.ko} label={`${t.nameKo} 한국어 문장`} />
                     </div>
                     <p className="mt-2 flex-1 text-[15px] leading-[22px]">{t.prompts.ko}</p>
-                    <Link href={termPath(t)} className={`mt-3 self-start text-sm ${textLink}`}>
+                    <HoverLink href={termPath(t)} className={`mt-3 self-start text-sm ${textLink}`}>
                       {t.nameKo} 자세히 보기 →
-                    </Link>
+                    </HoverLink>
                   </li>
                 ))}
               </ul>

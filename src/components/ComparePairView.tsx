@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { CopyButton } from "@/components/CopyButton";
 import { NavShell } from "@/components/NavShell";
 import { PreviewVideo } from "@/components/PreviewVideo";
@@ -92,12 +93,12 @@ export function ComparePairView({ pair: p, locale = "ko" }: { pair: ComparePair;
                     <p className="mt-2">{prompt(t).text}</p>
                   </div>
 
-                  <Link
+                  <HoverLink
                     href={lp(termPath(t))}
                     className="mt-4 inline-flex text-sm font-semibold text-accent underline-offset-4 hover:underline"
                   >
                     {dict(locale).term.more(nm(t))}
-                  </Link>
+                  </HoverLink>
                 </section>
               ))}
             </div>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { Fragment, type ReactNode } from "react";
 import { categoryOf, categoryPath, getTerm, subcategoryOf, termPath } from "@/content";
 import { comparePath, pairOf } from "@/content/compare";
@@ -211,12 +211,12 @@ export function TermDetail({
                       </div>
                     ))}
                   </dl>
-                  <Link
+                  <HoverLink
                     href={lp(termPath(other))}
                     className="mt-3 inline-flex text-sm font-semibold text-accent underline-offset-4 hover:underline"
                   >
                     {d.more(nm(other))}
-                  </Link>
+                  </HoverLink>
                   {pair && (
                     // 일반 <a>(전체 이동): next/link로 가면 상세 창 가로채기((.)[category]/[slug])가 /compare/<쌍>을 잡아 404 창이 뜬다
                     <a
@@ -270,12 +270,12 @@ export function TermDetail({
                 <span className="font-semibold">“{w.text}”</span>
                 <span className="text-ink-muted"> — {w.why}</span>
                 {to && (
-                  <Link
+                  <HoverLink
                     href={lp(termPath(to))}
                     className="ml-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
                   >
                     {d.see(nm(to))}
-                  </Link>
+                  </HoverLink>
                 )}
               </li>
             );

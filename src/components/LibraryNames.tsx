@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { librariesOf, termPath } from "@/content";
 import { libraryNoteEn, termFor } from "@/content/en";
 import { LIB_CHECKED, LIBS } from "@/content/libraries";
@@ -74,9 +74,9 @@ export function LibraryNames({ term: t, H, locale = "ko" }: { term: Term; H: "h2
                         </>
                       )}
                       {see && (
-                        <Link href={localePath(locale, termPath(see))} className="font-semibold text-accent underline-offset-4 hover:underline">
+                        <HoverLink href={localePath(locale, termPath(see))} className="font-semibold text-accent underline-offset-4 hover:underline">
                           {d.seeTerm(r.name, en ? see.nameEn : see.nameKo)}
-                        </Link>
+                        </HoverLink>
                       )}
                     </p>
                   )}
