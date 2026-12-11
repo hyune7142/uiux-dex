@@ -70,13 +70,17 @@ describe("검색·AI 노출", () => {
     expect(ogImages("/", "x", "opengraph-image.tsx").images[0].url.split("?")[1]).not.toBe(img.url.split("?")[1]);
   });
 
-  it("robots: 모두 허용, AI 수집기도 이름으로 허용, sitemap 주소 안내", () => {
+  it("robots: 모두·AI 검색 수집기 허용, 학습용 수집기 차단, sitemap 주소 안내", () => {
     const r = robots();
     const rules = [r.rules].flat();
-    expect(rules.every((x) => x.allow === "/" && !x.disallow)).toBe(true);
-    const agents = rules.flatMap((x) => [x.userAgent].flat());
-    for (const bot of ["*", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Google-Extended", "ClaudeBot", "Claude-SearchBot"]) {
-      expect(agents).toContain(bot);
+    const allowed = rules.filter((x) => x.allow === "/" && !x.disallow).flatMap((x) => [x.userAgent].flat());
+    const blocked = rules.filter((x) => x.disallow === "/").flatMap((x) => [x.userAgent].flat());
+    for (const bot of ["*", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot", "Claude-User"]) {
+      expect(allowed).toContain(bot);
+    }
+    for (const bot of ["GPTBot", "ClaudeBot", "Google-Extended", "CCBot"]) {
+      expect(blocked).toContain(bot);
+      expect(allowed).not.toContain(bot);
     }
     expect(r.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
   });
@@ -88,6 +92,8 @@ describe("검색·AI 노출", () => {
     expect(xml).not.toMatch(/&(?!amp;|lt;|gt;)/);
     const txt = robotsTxt();
     expect(txt).toMatch(/^User-Agent: \*\nAllow: \/\n\nUser-Agent: OAI-SearchBot\n/);
+    expect(txt).toContain("User-Agent: GPTBot\nUser-Agent: ClaudeBot\n");
+    expect(txt).toMatch(/User-Agent: meta-externalagent\nDisallow: \/\n/);
     expect(txt).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
   });
 
